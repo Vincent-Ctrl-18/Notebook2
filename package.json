@@ -7,8 +7,10 @@
     "url": "git+https://github.com/Vincent-Ctrl-18/Notebook2.git"
   },
   "dependencies": {
+    "iframe-worker": "^1.0.4",
     "katex": "^0.19.1",
-    "mermaid": "^12.4.0"
+    "mermaid": "^12.4.0",
+    "resize-observer-polyfill": "^1.5.1"
   },
   "private": true
 }

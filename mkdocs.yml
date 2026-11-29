@@ -32,6 +32,14 @@ plugins:
   - search
   - offline
 
+hooks:
+  - tools/localize_material.py
+
+extra:
+  polyfills:
+    - assets/vendor/iframe-worker/shim.js
+    - assets/vendor/mermaid/mermaid.min.js
+
 markdown_extensions:
   - admonition
   - pymdownx.details
@@ -58,5 +66,4 @@ extra_css:
 
 extra_javascript:
   - assets/vendor/katex/katex.min.js
-  - assets/vendor/mermaid/mermaid.min.js
   - assets/js/notes.js

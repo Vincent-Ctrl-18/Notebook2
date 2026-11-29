@@ -5,3 +5,4 @@ pillow==13.0.0
 rapidocr-onnxruntime==1.4.4
 numpy==2.5.5
 scikit-learn==1.9.1
+jieba==0.42.1

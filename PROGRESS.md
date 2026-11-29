@@ -2,7 +2,7 @@
 
 ## 当前任务
 
-P0-7 验证首页和写作样板的离线搜索、公式、折叠、图表与主题。同步核对计网旧卷合订本。
+P1-1 确认四门课课件数量与逐页提取结果。P1-2 正在核对计网旧卷 OCR 与卷面边界。
 
 ## 勾选清单
 
@@ -19,7 +19,7 @@ P0-7 验证首页和写作样板的离线搜索、公式、折叠、图表与主
   - `tools/check_notes.py`、`tools/check_math.mjs`（见 AGENTS.md §5）。
   - `tools/build.ps1`：依次运行 check_notes → mkdocs build --strict → check_math → CDN URL 扫描（`site/` 中不得出现 `unpkg|jsdelivr|cdnjs|googleapis|cloudflare`）。
   - `tools/shot.ps1 <page>`：Edge 无头截图到 `work/shots/`。
-- [ ] **P0-7** 验收：`docs/index.md` 占位 + 样板页构建通过；**双击 `site/index.html`（file://）** 时搜索、公式、Mermaid、折叠、深浅色均正常（用截图确认，Mermaid 不能回退到 CDN）。提交。
+- [x] **P0-7** 验收：`docs/index.md` 占位 + 样板页构建通过；**双击 `site/index.html`（file://）** 时搜索、公式、Mermaid、折叠、深浅色均正常（用截图确认，Mermaid 不能回退到 CDN）。提交。
 ### Phase 1 — 资料提取与盘点
 - [ ] **P1-1** 对四门课全部课件 PDF 运行 `extract_text.py`。生成 `work/sources.md`：每个文件 → 课程、章号、页数、文字页/图片页数量。
 - [ ] **P1-2** 计网参考资料盘点（`D:\大学\大三上\计算机网络\计网\计网\`）：
@@ -114,3 +114,4 @@ P0-7 验证首页和写作样板的离线搜索、公式、折叠、图表与主
 - 2026-11-29 加入课件来源、算法步骤表、图表和打印样式。
 - 2026-11-29 依据《第3章 有穷自动机》p.35–40 写作，样板状态转换 6 项及 63 个输入串验证通过。
 - 2026-11-29 验证 123 页文本提取、指定页渲染、WebP 裁剪、RapidOCR、结构错误检测、KaTeX 错误检测和 Edge 截图。
+- 2026-11-29 Edge 离线打开首页，中文搜索「造表法」可导航，样板公式及两张 Mermaid 图渲染，例题解答可展开，深浅色可切换。检查 145 条公式、54 个文本文件，零远程引用。
