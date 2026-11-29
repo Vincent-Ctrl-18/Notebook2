@@ -143,3 +143,4 @@ nav:
       - "IPv4 子网与 CIDR": tools/ipv4-subnets.md
       - "CRC 模 2 除法": tools/crc.md
       - "NFA → DFA 子集构造": tools/nfa-to-dfa.md
+      - "FIRST／FOLLOW／LL(1)": tools/ll1.md

@@ -115,4 +115,80 @@ import nfaWidget from "../docs/assets/tools/nfa-to-dfa.js";
     /未声明状态 X/);
 }
 
+import ll1Widget from "../docs/assets/tools/ll1.js";
+
+{
+  const { parseGrammar, firstOf, analyzeGrammar, tokenizeInput, traceInput } = ll1Widget;
+  const grammar = parseGrammar("E->TE'\nE'->+TE'|ε\nT->FT'\nT'->*FT'|ε\nF->(E)|i");
+  const arithmetic = analyzeGrammar(grammar);
+  const compareSets = (map, expected) => {
+    assert.deepEqual(Object.fromEntries(map), Object.fromEntries(
+      Object.entries(expected).map(([key, values]) => [key, new Set(values)]),
+    ));
+  };
+  // ch05_top_down.py: Examples 5.6 and 5.9, including compact slide notation.
+  compareSets(arithmetic.first, {
+    E: ["(", "i"], "E′": ["+", "ε"], T: ["(", "i"], "T′": ["*", "ε"], F: ["(", "i"],
+  });
+  compareSets(arithmetic.follow, {
+    E: [")", "#"], "E′": [")", "#"], T: ["+", ")", "#"], "T′": ["+", ")", "#"],
+    F: ["*", "+", ")", "#"],
+  });
+  assert.deepEqual(firstOf(["F", "T′"], arithmetic.first), new Set(["(", "i"]));
+  assert.deepEqual(firstOf(["T′", "+", "T"], arithmetic.first), new Set(["*", "+"]));
+  assert.deepEqual(arithmetic.selections.map(({ select }) => select), [
+    new Set(["(", "i"]), new Set(["+"]), new Set([")", "#"]), new Set(["(", "i"]),
+    new Set(["*"]), new Set(["+", ")", "#"]), new Set(["("]), new Set(["i"]),
+  ]);
+  assert.equal([...arithmetic.table.values()].flatMap((row) => [...row.values()]).flat().length, 13);
+  assert.deepEqual(arithmetic.conflicts, []);
+  const actionTrace = (analysis, input) => traceInput(analysis, input).map(({
+    stack, rest, action, rule, top, lookahead,
+  }) => [
+    stack.join(""), rest.join(""),
+    ({
+      expand: rule && rule.head+"→"+(rule.body.join("") || "ε"),
+      match: "match "+lookahead,
+      empty: "error M["+top+","+lookahead+"]",
+    })[action] ?? action,
+  ]);
+  const opening = (word) => [
+    ["E#", word, "E→TE′"], ["TE′#", word, "T→FT′"],
+    ["FT′E′#", word, "F→i"], ["iT′E′#", word, "match i"],
+  ];
+  assert.deepEqual(actionTrace(arithmetic, tokenizeInput("i*i#", grammar.terminals)), [
+    ...opening("i*i#"), ["T′E′#", "*i#", "T′→*FT′"], ["*FT′E′#", "*i#", "match *"],
+    ["FT′E′#", "i#", "F→i"], ["iT′E′#", "i#", "match i"],
+    ["T′E′#", "#", "T′→ε"], ["E′#", "#", "E′→ε"], ["#", "#", "accept"],
+  ]);
+  assert.deepEqual(actionTrace(arithmetic, tokenizeInput("i*)", grammar.terminals)).at(-1),
+    ["FT′E′#", ")#", "error M[F,)]"]);
+  assert.deepEqual(actionTrace(arithmetic, tokenizeInput("i + * i", grammar.terminals)).at(-1),
+    ["TE′#", "*i#", "error M[T,*]"]);
+  assert.throws(() => tokenizeInput("i##", grammar.terminals), /末尾/);
+
+  // Example 5.8: keep both alternatives in the dangling-else conflict.
+  const dangling = analyzeGrammar(parseGrammar("S → if E then S S′ | a\nE → b\nS′ → else S | ε"));
+  assert.deepEqual(dangling.follow.get("S"), new Set(["else", "#"]));
+  assert.deepEqual(dangling.follow.get("S′"), new Set(["else", "#"]));
+  assert.deepEqual(dangling.table.get("S′").get("else").map((rule) => rule.body), [["else", "S"], []]);
+  assert.equal(dangling.conflicts.length, 1);
+
+  // Q5–Q8: propagate through nullable suffixes and retain FIRST/FOLLOW conflicts.
+  const prefix = analyzeGrammar(parseGrammar("S→A B C\nA→a|ε\nB→b|ε\nC→c"));
+  assert.deepEqual(firstOf(["A", "B"], prefix.first), new Set(["a", "b", "ε"]));
+  assert.deepEqual(firstOf(["A", "B", "C"], prefix.first), new Set(["a", "b", "c"]));
+  const nullable = analyzeGrammar(parseGrammar("S→A B\nA→a A|\nB→b B|"));
+  compareSets(nullable.follow, { S: ["#"], A: ["b", "#"], B: ["#"] });
+  assert.deepEqual(actionTrace(nullable, ["a", "b"]), [
+    ["S#", "ab#", "S→AB"], ["AB#", "ab#", "A→aA"],
+    ["aAB#", "ab#", "match a"], ["AB#", "b#", "A→ε"],
+    ["B#", "b#", "B→bB"], ["bB#", "b#", "match b"], ["B#", "#", "B→ε"], ["#", "#", "accept"],
+  ]);
+  assert.equal(traceInput(nullable, []).at(-1).action, "accept");
+  const conflict = analyzeGrammar(parseGrammar("S→A c\nA→c|ε"));
+  assert.deepEqual(conflict.table.get("A").get("c").map((rule) => rule.body), [["c"], []]);
+  assert.throws(() => parseGrammar("S→ε x"), /独占/);
+}
+
 console.log("离线工具用例全部通过。");
