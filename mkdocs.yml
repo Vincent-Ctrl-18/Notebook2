@@ -67,3 +67,75 @@ extra_css:
 extra_javascript:
   - assets/vendor/katex/katex.min.js
   - assets/js/notes.js
+
+nav:
+  - 首页: index.md
+  - 计算机网络:
+      - networks/index.md
+      - "1 引言": networks/ch01-introduction.md
+      - "2 物理层": networks/ch02-physical-layer.md
+      - "3 数据链路层": networks/ch03-data-link-layer.md
+      - "4 MAC 子层": networks/ch04-mac.md
+      - "5 网络层（上）": networks/ch05-network-layer.md
+      - "5 网络层（下）": networks/ch05b-routing-ipv6.md
+      - "6 传输层": networks/ch06-transport-layer.md
+      - "7 应用层": networks/ch07-application-layer.md
+      - "8 网络安全": networks/ch08-network-security.md
+      - "9 新型网络与技术": networks/ch09-modern-networks.md
+      - 术语表: networks/glossary.md
+      - 考前速查: networks/cheatsheet.md
+      - 考点分析: networks/exam-analysis.md
+      - 模拟卷: networks/mock-exam.md
+  - 编译原理:
+      - compilers/index.md
+      - "1 引论": compilers/ch01-introduction.md
+      - "2 形式语言概论": compilers/ch02-formal-languages.md
+      - "3 有穷自动机": compilers/ch03-finite-automata.md
+      - "4 词法分析": compilers/ch04-lexical-analysis.md
+      - "5 自上而下语法分析": compilers/ch05-top-down-parsing.md
+      - "6 自下而上语法分析": compilers/ch06-bottom-up-parsing.md
+      - "7 LR 分析（上）": compilers/ch07-lr-parsing.md
+      - "7 LR 分析（下）": compilers/ch07b-lr1-lalr.md
+      - "8 语法制导翻译法": compilers/ch08-syntax-directed-translation.md
+      - "9 运行阶段存储": compilers/ch09-runtime-storage.md
+      - "10 符号表": compilers/ch10-symbol-tables.md
+      - "11 代码优化": compilers/ch11-code-optimization.md
+      - "12 目标代码生成": compilers/ch12-code-generation.md
+      - 术语表: compilers/glossary.md
+      - 考前速查: compilers/cheatsheet.md
+      - 考点分析: compilers/exam-analysis.md
+      - 模拟卷: compilers/mock-exam.md
+  - 数据库系统:
+      - databases/index.md
+      - "1 绪论": databases/ch01-introduction.md
+      - "2 关系模型": databases/ch02-relational-model.md
+      - "3 SQL 上篇": databases/ch03-sql.md
+      - "3 SQL 下篇": databases/ch03b-sql-updates-views.md
+      - "4 数据库安全性": databases/ch04-security.md
+      - "5 数据库完整性": databases/ch05-integrity.md
+      - "6 关系数据理论": databases/ch06-relational-design-theory.md
+      - "7 数据库设计": databases/ch07-database-design.md
+      - "8 数据库恢复技术": databases/ch08-recovery.md
+      - "9 并发控制": databases/ch09-concurrency.md
+      - 术语表: databases/glossary.md
+      - 考前速查: databases/cheatsheet.md
+      - 考点分析: databases/exam-analysis.md
+      - 模拟卷: databases/mock-exam.md
+  - 机器学习:
+      - ml/index.md
+      - "0 数学基础提要": ml/ch00-math-foundations.md
+      - "1 概论": ml/ch01-introduction.md
+      - "2 模型评估与选择": ml/ch02-model-evaluation.md
+      - "3 线性模型": ml/ch03-linear-models.md
+      - "4 贝叶斯分类器": ml/ch04-bayesian-classifiers.md
+      - "5 支持向量机": ml/ch05-support-vector-machines.md
+      - "6 决策树": ml/ch06-decision-trees.md
+      - "7 集成学习": ml/ch07-ensemble-learning.md
+      - "8 降维与度量学习": ml/ch08-dimensionality-reduction.md
+      - "9 聚类": ml/ch09-clustering.md
+      - "10 强化学习": ml/ch10-reinforcement-learning.md
+      - "11 神经网络": ml/ch11-neural-networks.md
+      - 术语表: ml/glossary.md
+      - 考前速查: ml/cheatsheet.md
+      - 考点分析: ml/exam-analysis.md
+      - 模拟卷: ml/mock-exam.md

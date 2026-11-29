@@ -1,7 +1,101 @@
 # 大三上课程笔记
 
-这里汇集计算机网络、编译原理、数据库系统和机器学习的自学笔记。
+四门课都从基础概念讲起。每章有课件页码、逐步例题和折叠自测，学时可按基础和做题速度调整。
 
-打开 `site/index.html` 即可离线阅读。顶部可以搜索术语、切换深浅色。从章首导航开始，先顺着知识地图读推导，再合上答案做自测。
+## 选一门课
 
-- [写作样板 · 有穷自动机的造表法](_style-guide.md)
+<div class="grid cards" markdown>
+
+- **[计算机网络](networks/index.md)**
+
+    从分层与链路开始，练习路由、子网、TCP 和应用协议。
+
+- **[编译原理](compilers/index.md)**
+
+    从文法和自动机开始，沿词法、语法、翻译走到生成代码。
+
+- **[数据库系统](databases/index.md)**
+
+    用选课数据练查询、关系设计、恢复与并发。
+
+- **[机器学习](ml/index.md)**
+
+    从向量和评估开始，手算分类、聚类、强化学习与反向传播。
+
+</div>
+
+## 阅读与自测
+
+1. 双击构建后的 `site/index.html`，保留整个 `site` 目录。浏览器可以离线搜索、看公式和图、切换深浅色。
+2. 从课程路线选章节。跟一遍例题的中间步骤，合上答案用纸重做，再展开核对。
+3. 完成课程后，用术语表查概念、用速查页默写公式。做模拟卷时按页首分值计分。
+4. 计算机网络的真题数据按来源和证据分组。其他三门课程的训练题型与重要度来自课件推断。
+
+## 全部章节建议学时
+
+上、下篇分列。总计 **199.5 h**。
+
+### 计算机网络（50 h）
+
+| 章节 | 建议学时 |
+|---|---:|
+| [1 引言](networks/ch01-introduction.md) | 4 h |
+| [2 物理层](networks/ch02-physical-layer.md) | 5 h |
+| [3 数据链路层](networks/ch03-data-link-layer.md) | 6 h |
+| [4 MAC 子层](networks/ch04-mac.md) | 7 h |
+| [5 网络层（上）](networks/ch05-network-layer.md) | 5.5 h |
+| [5 网络层（下）](networks/ch05b-routing-ipv6.md) | 3.5 h |
+| [6 传输层](networks/ch06-transport-layer.md) | 7 h |
+| [7 应用层](networks/ch07-application-layer.md) | 6 h |
+| [8 网络安全](networks/ch08-network-security.md) | 3 h |
+| [9 新型网络与技术](networks/ch09-modern-networks.md) | 3 h |
+
+### 编译原理（45 h）
+
+| 章节 | 建议学时 |
+|---|---:|
+| [1 引论](compilers/ch01-introduction.md) | 2 h |
+| [2 形式语言概论](compilers/ch02-formal-languages.md) | 4 h |
+| [3 有穷自动机](compilers/ch03-finite-automata.md) | 5 h |
+| [4 词法分析](compilers/ch04-lexical-analysis.md) | 2.5 h |
+| [5 自上而下语法分析](compilers/ch05-top-down-parsing.md) | 5 h |
+| [6 自下而上语法分析](compilers/ch06-bottom-up-parsing.md) | 2.5 h |
+| [7 LR 分析（上）](compilers/ch07-lr-parsing.md) | 3.5 h |
+| [7 LR 分析（下）](compilers/ch07b-lr1-lalr.md) | 3.5 h |
+| [8 语法制导翻译法](compilers/ch08-syntax-directed-translation.md) | 6 h |
+| [9 运行阶段存储](compilers/ch09-runtime-storage.md) | 3 h |
+| [10 符号表](compilers/ch10-symbol-tables.md) | 2 h |
+| [11 代码优化](compilers/ch11-code-optimization.md) | 3 h |
+| [12 目标代码生成](compilers/ch12-code-generation.md) | 3 h |
+
+### 数据库系统（44 h）
+
+| 章节 | 建议学时 |
+|---|---:|
+| [1 绪论](databases/ch01-introduction.md) | 3 h |
+| [2 关系模型](databases/ch02-relational-model.md) | 5 h |
+| [3 SQL 上篇](databases/ch03-sql.md) | 5 h |
+| [3 SQL 下篇](databases/ch03b-sql-updates-views.md) | 3 h |
+| [4 数据库安全性](databases/ch04-security.md) | 3 h |
+| [5 数据库完整性](databases/ch05-integrity.md) | 4 h |
+| [6 关系数据理论](databases/ch06-relational-design-theory.md) | 7 h |
+| [7 数据库设计](databases/ch07-database-design.md) | 5 h |
+| [8 数据库恢复技术](databases/ch08-recovery.md) | 4 h |
+| [9 并发控制](databases/ch09-concurrency.md) | 5 h |
+
+### 机器学习（60.5 h）
+
+| 章节 | 建议学时 |
+|---|---:|
+| [0 数学基础提要](ml/ch00-math-foundations.md) | 4 h |
+| [1 概论](ml/ch01-introduction.md) | 2 h |
+| [2 模型评估与选择](ml/ch02-model-evaluation.md) | 5 h |
+| [3 线性模型](ml/ch03-linear-models.md) | 6 h |
+| [4 贝叶斯分类器](ml/ch04-bayesian-classifiers.md) | 5 h |
+| [5 支持向量机](ml/ch05-support-vector-machines.md) | 5 h |
+| [6 决策树](ml/ch06-decision-trees.md) | 5 h |
+| [7 集成学习](ml/ch07-ensemble-learning.md) | 4 h |
+| [8 降维与度量学习](ml/ch08-dimensionality-reduction.md) | 5 h |
+| [9 聚类](ml/ch09-clustering.md) | 6 h |
+| [10 强化学习](ml/ch10-reinforcement-learning.md) | 5.5 h |
+| [11 神经网络](ml/ch11-neural-networks.md) | 8 h |
