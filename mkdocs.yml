@@ -145,3 +145,4 @@ nav:
       - "NFA → DFA 子集构造": tools/nfa-to-dfa.md
       - "FIRST／FOLLOW／LL(1)": tools/ll1.md
       - "属性闭包、候选码与最小依赖集": tools/functional-dependencies.md
+      - "决策树划分": tools/tree-split.md

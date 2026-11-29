@@ -278,4 +278,31 @@ import functionalDependencies from "../docs/assets/tools/functional-dependencies
   assert.throws(() => parseFunctionalDependencies("AB", "", "Z"), /闭包种子/);
 }
 
+import treeWidget from "../docs/assets/tools/tree-split.js";
+
+{
+  const { entropy, gini, parseTreeRows, treeSplit } = treeWidget;
+  const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 5e-7, "received " + actual + ", expected " + expected);
+
+  // ch06_decision_trees.py: grouped SHOP age counts.
+  const age = treeSplit(parseTreeRows("青年 买 128\n青年 不买 256\n中年 买 256\n老年 买 257\n老年 不买 127"));
+  assert.deepEqual(age.parent.counts, [641, 383]);
+  assert.deepEqual(age.branches.map((group) => group.counts), [[128, 256], [256, 0], [257, 127]]);
+  near(age.parent.entropy, .95371136868);
+  near(age.gain, .2659743);
+  near(age.conditionalEntropy, .68773704);
+
+  // Loan example A3 (house), then the same boundary as a binary CART split.
+  const house = treeSplit(parseTreeRows("有 批准 6\n无 批准 3\n无 拒绝 6"));
+  near(house.parent.entropy, .97095059);
+  near(house.gainRatio, .43253807);
+  near(house.weightedGini, 4 / 15);
+  near(entropy([4, 4]), 1);
+  near(gini([4, 4]), .5);
+  near(entropy([8, 0]), 0);
+  near(gini([8, 0]), 0);
+  assert.equal(treeSplit(parseTreeRows("左 是 8")).gainRatio, null);
+  assert.throws(() => parseTreeRows("左 是 -2"), /频数/);
+}
+
 console.log("离线工具用例全部通过。");
