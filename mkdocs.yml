@@ -139,3 +139,5 @@ nav:
       - 考前速查: ml/cheatsheet.md
       - 考点分析: ml/exam-analysis.md
       - 模拟卷: ml/mock-exam.md
+  - 离线工具:
+      - "IPv4 子网与 CIDR": tools/ipv4-subnets.md

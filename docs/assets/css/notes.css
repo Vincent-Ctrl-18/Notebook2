@@ -73,3 +73,26 @@
     content-visibility: visible;
   }
 }
+
+.md-typeset form :is(input:not([type="checkbox"]), select, textarea) {
+  max-width: 100%;
+  padding: 0.4em 0.6em;
+  border: 1px solid var(--md-default-fg-color--light);
+  border-radius: 0.2rem;
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  font: inherit;
+}
+
+.md-typeset form textarea {
+  display: block;
+  width: min(100%, 36rem);
+  min-height: 4em;
+  margin-block: 0.3em 0.8em;
+  resize: vertical;
+}
+
+.md-typeset form :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--md-accent-fg-color);
+  outline-offset: 2px;
+}

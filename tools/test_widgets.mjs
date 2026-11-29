@@ -1,0 +1,48 @@
+import assert from "node:assert/strict";
+
+import ipv4Assert from "node:assert/strict";
+import ipv4 from "../docs/assets/tools/ipv4-subnets.js";
+
+{
+  const sample = ipv4.subnet("172.16.2.160/26");
+  ipv4Assert.deepEqual([sample.mask, sample.network, sample.broadcast, sample.firstUsable, sample.lastUsable, sample.usableCount],
+    ["255.255.255.192", "172.16.2.128", "172.16.2.191", "172.16.2.129", "172.16.2.190", 62]);
+  const other = ipv4.subnet("192.168.20.70/27");
+  ipv4Assert.deepEqual([other.mask, other.network, other.broadcast, other.firstUsable, other.lastUsable, other.usableCount],
+    ["255.255.255.224", "192.168.20.64", "192.168.20.95", "192.168.20.65", "192.168.20.94", 30]);
+  ipv4Assert.equal(ipv4.subnet("172.16.0.0/12").broadcast, "172.31.255.255");
+  ipv4Assert.equal(ipv4.subnet("198.51.100.5/0").lastUsable, "255.255.255.254");
+  ipv4Assert.equal(ipv4.subnet("10.0.0.1/31").usableCount, 2);
+  ipv4Assert.equal(ipv4.subnet("10.0.0.1/32").usableCount, 1);
+
+  const campus = ipv4.allocateVlsm("206.0.68.0/22", "400, 200, 100, 100");
+  ipv4Assert.deepEqual(campus.rows.map(row => row.cidr), [
+    "206.0.68.0/23", "206.0.70.0/24", "206.0.71.0/25", "206.0.71.128/25",
+  ]);
+  ipv4Assert.deepEqual(campus.rows.map(row => row.usableCount), [510, 254, 126, 126]);
+  ipv4Assert.equal(campus.remaining, 0);
+  ipv4Assert.throws(() => ipv4.allocateVlsm("192.0.2.0/30", "2,2"), /不足/);
+
+  const summary = ipv4.aggregate("202.114.96.0 - 202.114.127.255");
+  ipv4Assert.deepEqual(summary.blocks.map(row => [row.cidr, row.size]), [["202.114.96.0/19", 8192]]);
+  const split = ipv4.splitSubnets("202.114.96.0/19", 24);
+  ipv4Assert.equal(split.total, 32);
+  ipv4Assert.equal(split.rows.at(-1).cidr, "202.114.127.0/24");
+  ipv4Assert.deepEqual(ipv4.aggregate("10.0.0.0/25\n10.0.0.128/25\n10.0.2.0/24").blocks.map(row => row.cidr),
+    ["10.0.0.0/24", "10.0.2.0/24"]);
+  ipv4Assert.equal(ipv4.splitSubnets("0.0.0.0/0", 32, 4294967296).rows[0].cidr, "255.255.255.255/32");
+
+  const slideRoutes = "200.23.16.0/21 0\n200.23.24.0/24 1\n200.23.24.0/21 2\n0.0.0.0/0 3";
+  ipv4Assert.deepEqual(["200.23.22.161", "200.23.24.170"]
+    .map(address => ipv4.longestPrefix(address, slideRoutes).best[0].nextHop), ["0", "1"]);
+  const examRoutes = "2.128.0.0/9 1\n2.192.0.0/10 2\n2.0.0.0/8 3\n2.2.3.0/24 4\n0.0.0.0/0 5";
+  ipv4Assert.deepEqual(["2.5.1.2", "2.200.1.2", "2.150.1.2", "3.150.1.2", "2.2.3.99"]
+    .map(address => ipv4.longestPrefix(address, examRoutes).best[0].nextHop), ["3", "2", "1", "5", "4"]);
+  ipv4Assert.equal(ipv4.longestPrefix("128.1.24.1", "128.1.24.0/22 0\n128.1.24.0/24 1").best[0].nextHop, "1");
+  ipv4Assert.deepEqual(ipv4.longestPrefix("10.0.0.2", "11.0.0.0/8 X").best, []);
+  ipv4Assert.throws(() => ipv4.subnet("300.0.0.1/24"), /IPv4/);
+  ipv4Assert.throws(() => ipv4.subnet("10.0.0.1/33"), /前缀/);
+  ipv4Assert.throws(() => ipv4.splitSubnets("10.0.0.1/24", 16), /新前缀/);
+}
+
+console.log("离线工具用例全部通过。");
