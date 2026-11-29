@@ -1,0 +1,152 @@
+"""NumPy recomputation of the numeric examples and self-tests in lecture 8."""
+import numpy as np
+from numpy.testing import assert_allclose
+
+
+def axes(matrix):
+    values, vectors = np.linalg.eigh(matrix)
+    return values[::-1], vectors[:, ::-1]
+
+
+def pca(x):
+    mean = x.mean(axis=1, keepdims=True)
+    centered = x - mean
+    values, vectors = axes(centered @ centered.T / x.shape[1])
+    return mean, centered, values, vectors
+
+
+def shortest_paths(adjacency):
+    distance = adjacency.copy()
+    for i in range(len(distance)):
+        distance = np.minimum(distance, distance[:, i, None] + distance[None, i, :])
+    return distance
+
+
+def mds(distance):
+    h = np.eye(len(distance)) - np.ones_like(distance) / len(distance)
+    gram = -0.5 * h @ (distance ** 2) @ h
+    values, vectors = axes(gram)
+    vector = vectors[:, 0]
+    if vector[-1] < 0:
+        vector = -vector
+    return gram, values[0], vector * np.sqrt(values[0])
+
+
+def scatter(classes):
+    means = classes.mean(axis=1)
+    within = ((classes - means[:, None]) ** 2).mean()
+    between = np.var(means)
+    return classes.mean(), within, between, np.var(classes)
+
+
+# 8.1–8.2: shape features and the class/total scatter identity.
+r, a, b = 2, 1, 4
+circle = [np.pi * r**2, 2*np.pi*r, 2*r]
+strip = [a*b, 2*(a+b), min(a,b)]
+assert_allclose(circle, [4*np.pi, 4*np.pi, 4])
+assert_allclose(strip, [4, 10, 1])
+assert_allclose([circle[2]**2/circle[0], strip[2]**2/strip[0]], [4/np.pi, 1/4])
+for scale in (0.5, 2, 5):
+    assert_allclose((scale*circle[2])**2 / (scale**2*circle[0]), 4/np.pi)
+assert_allclose(np.ones(2) @ [1,3] / np.sqrt(2), 2*np.sqrt(2))
+assert_allclose(scatter(np.array([[-1,1],[3,5]])), [2,1,4,5])
+one = np.array([-1,1])
+pairwise = (one[:, None] - one) ** 2
+assert pairwise.mean() == 2
+assert pairwise[np.nonzero(pairwise)].mean() == 4
+assert_allclose(2**2 / np.array([4, 2]), [1,2])
+
+# 8.3: K-L source data, PCA source data, and source four-subject matrix.
+points = np.array([[2,2,3],[2,3,3]])
+both = np.column_stack([points, -points])
+raw = both @ both.T / both.shape[1]
+assert_allclose(raw, np.array([[17,19],[19,22]]) / 3)
+values, vectors = axes(raw)
+main = np.abs(vectors[:,0])
+assert_allclose(values, [12.88792263, 0.11207737])
+assert_allclose(main, [0.65937299, 0.75181597])
+assert_allclose(main @ both, [2.82238, 3.57419, 4.23357, -2.82238, -3.57419, -4.23357], atol=5e-6)
+assert_allclose(axes(np.array([[5.7,6.3],[6.3,7.3]]))[0], [12.85059052,.14940948], atol=5e-5)
+points = np.array([[-1,-1,0,2,0],[-2,0,0,1,1]])
+mean, centered, values, vectors = pca(points)
+assert_allclose(mean, np.zeros((2,1)))
+assert_allclose(centered @ centered.T / 5, [[6/5,4/5],[4/5,6/5]])
+assert_allclose(values, [2,.4])
+main = np.abs(vectors[:,0])
+projection = main @ centered
+assert_allclose(projection, np.array([-3,-1,0,3,1])/np.sqrt(2))
+reconstructed = np.outer(main, projection)
+assert_allclose(reconstructed[:,0], [-1.5,-1.5])
+assert_allclose(np.sum((points[:,0] - reconstructed[:,0])**2), .5)
+assert_allclose(np.mean(np.sum((points-reconstructed)**2,axis=0)), .4)
+assert_allclose(values[0]/values.sum(), 5/6)
+correlation = np.array([
+    [1,.44,.29,.33], [.44,1,.35,.32], [.29,.35,1,.60], [.33,.32,.60,1]
+])
+values, vectors = axes(correlation)
+assert_allclose(values, [2.17016506,.87100546,.56617908,.39265040])
+rates = np.cumsum(values) / values.sum()
+assert_allclose(rates[:2], [.5425413,.76029263], atol=1e-8)
+assert np.argmax(rates > .75) + 1 == 2
+assert_allclose(np.abs(vectors[2:,0]) * np.sqrt(values[0]), [0.77892661,0.78234444])
+
+# 8.6: centering the Gram matrix and constructing a unit feature axis.
+train = np.array([-1., 1.])
+k = np.outer(train, train)
+values, vectors = axes(k)
+assert_allclose(values, [2,0])
+v = vectors[:,0]
+if v[-1] < 0:
+    v = -v
+alpha = v / np.sqrt(values[0])
+assert_allclose(alpha, [-.5,.5])
+assert_allclose(np.outer(train, train), [[1,-1],[-1,1]])
+assert_allclose(alpha @ (2*train), 2)
+assert (np.inner([1,2],[2,1])+1)**2 == 25
+
+# 8.7–8.8: Isomap and MDS walk through to the recovered distances.
+distance = shortest_paths(np.array([[0,1,np.inf],[1,0,2],[np.inf,2,0]]))
+assert_allclose(distance, [[0,1,3],[1,0,2],[3,2,0]])
+assert_allclose((distance**2).mean(axis=1), np.array([10,5,13])/3)
+assert_allclose((distance**2).mean(), 28/9)
+gram, value, z = mds(distance)
+assert_allclose(gram, np.array([[16,4,-20],[4,1,-5],[-20,-5,25]])/9)
+assert_allclose(value,14/3)
+assert_allclose(z, np.array([-4,-1,5])/3)
+assert_allclose(np.abs(z[:,None]-z), distance)
+
+# Q1–Q7: scale invariance, metrics, eigenvalues and scores.
+assert 12 / 3 == (12 * 2) / (3 * 2)
+diff = np.array([4,1]) - [1,-3]
+assert_allclose(
+    [np.linalg.norm(diff), np.linalg.norm(diff,ord=1),
+     np.sqrt(diff @ np.linalg.solve(np.diag([9,4]),diff))], [5,7,np.sqrt(5)],
+)
+assert_allclose(scatter(np.array([[0,2],[4,6]])), [3,1,4,5])
+assert_allclose((1-4)**2 / np.array([3,9]), [3,1])
+values, vectors = axes(np.diag([1,9,4]))
+assert_allclose(values, [9,4,1])
+assert_allclose(np.abs(vectors[:,:2]) .T @ [2,3,5], [3,5])
+mean, centered, values, vectors = pca(np.array([[1,3],[3,5]]))
+assert_allclose(mean[:,0], [2,4])
+assert_allclose(centered @ centered.T / 2, np.ones((2,2)))
+assert_allclose(values, [2,0])
+assert_allclose(np.abs(vectors[:,0]) @ centered, [-np.sqrt(2),np.sqrt(2)])
+spectrum = np.array([6,2,1,1])
+keep = np.argmax(np.cumsum(spectrum)/spectrum.sum() >= .8) + 1
+assert keep == 2 and spectrum[keep:].sum() == 2
+
+# Q9–Q12: kernel projection, shortest paths, LLE weights, and two-point MDS.
+coeff = np.array([1,-1]) / (np.sqrt(2) * np.sqrt(8))
+assert_allclose(coeff, [.25,-.25])
+assert_allclose(coeff @ [2,-2], 1)
+matrix = np.array([[0,2,np.inf],[2,0,5],[np.inf,5,0]])
+assert shortest_paths(matrix)[0,2] == 7
+matrix[1,2] = matrix[2,1] = np.inf
+assert np.isinf(shortest_paths(matrix)[0,2])
+assert_allclose(np.linalg.solve([[-2,1],[1,1]],[0,1]), [1/3,2/3])
+gram, value, z = mds(np.array([[0,4],[4,0]]))
+assert_allclose(gram, [[4,-4],[-4,4]])
+assert_allclose(value,8)
+assert_allclose(z, [-2,2])
+print("ML-08: scatter, K-L, PCA, KPCA, graph paths, LLE and MDS verified.")
