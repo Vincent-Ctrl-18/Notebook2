@@ -1,0 +1,137 @@
+"""Verify the lecture's hard/soft-margin and kernel calculations."""
+
+from math import exp, isclose
+
+import numpy as np
+from scipy.optimize import minimize
+from sklearn.datasets import load_iris
+from sklearn.metrics import confusion_matrix
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+
+def dual(gram, labels, C=None):
+    hessian = gram * np.outer(labels, labels)
+    fit = minimize(
+        lambda alpha: 0.5 * alpha @ hessian @ alpha - alpha.sum(),
+        np.zeros(len(labels)),
+        jac=lambda alpha: hessian @ alpha - 1,
+        bounds=[(0, C)] * len(labels),
+        constraints={"type": "eq", "fun": lambda alpha: labels @ alpha, "jac": lambda alpha: labels},
+        method="SLSQP",
+        options={"ftol": 1e-12},
+    )
+    assert fit.success, fit.message
+    return fit.x, -fit.fun
+
+
+def check_distance_and_hard_margin():
+    w, b, x = np.array([3, 4]), -5, np.array([2, 1])
+    score = w @ x + b
+    normal_projection = x - score * w / (w @ w)
+    np.testing.assert_allclose(normal_projection, [7 / 5, 1 / 5])
+    assert isclose(w @ normal_projection + b, 0, abs_tol=1e-12)
+    assert np.linalg.norm(x - normal_projection) == score / np.linalg.norm(w) == 1
+    assert 2 / np.linalg.norm(w) == 0.4
+    assert (2 * w @ x + 2 * b) / np.linalg.norm(2 * w) == 1
+    assert isclose((-5) / np.linalg.norm(w), -1)
+
+    # The constrained minimum is attained at x=z=1, with lambda=-2.
+    result = minimize(lambda x: x @ x, [0., 2.], constraints={"type": "eq", "fun": lambda x: x.sum() - 2})
+    np.testing.assert_allclose(result.x, [1., 1.], atol=1e-8)
+    assert isclose(result.fun, 2)
+
+    points = np.array([[-1, 0], [1, 0], [3, 1], [-3, 1]])
+    labels = np.array([-1, 1, 1, -1])
+    gram = points @ points.T
+    alpha, dual_value = dual(gram, labels)
+    np.testing.assert_allclose(alpha, [.5, .5, 0, 0], atol=1e-7)
+    weights = (alpha * labels) @ points
+    bias = labels[1] - weights @ points[1]
+    margins = labels * (points @ weights + bias)
+    np.testing.assert_allclose(weights, [1, 0], atol=1e-8)
+    assert isclose(bias, 0, abs_tol=1e-8)
+    np.testing.assert_allclose(margins, [1, 1, 3, 3])
+    np.testing.assert_allclose(alpha * (margins - 1), 0, atol=1e-8)
+    assert isclose(0.5 * weights @ weights, dual_value)
+    assert isclose(weights @ [-2, 10] + bias, -2)
+
+
+def check_soft_margin():
+    points = np.array([-2, -.5, .5, 2])
+    labels = np.array([-1, 1, -1, 1])
+    gram = np.outer(points, points)
+    for C, expected_alpha, expected_w, expected_slack, expected_objective in (
+        (0.5, [.25, .5, .5, .25], .5, [0, 1.25, 1.25, 0], 1.375),
+        (0.1, [.1, .1, .1, .1], .3, [.4, 1.15, 1.15, .4], .355),
+    ):
+        alpha, dual_value = dual(gram, labels, C)
+        np.testing.assert_allclose(alpha, expected_alpha, atol=1e-7)
+        weight = np.dot(alpha * labels, points)
+        assert isclose(weight, expected_w, abs_tol=1e-8)
+        free = np.flatnonzero((alpha > 1e-6) & (alpha < C - 1e-6))
+        bias = labels[free[0]] - weight * points[free[0]] if len(free) else 0.0
+        assert isclose(bias, 0, abs_tol=1e-8)
+        margins = labels * (weight * points + bias)
+        slack = np.maximum(0, 1 - margins)
+        np.testing.assert_allclose(slack, expected_slack, atol=1e-8)
+        np.testing.assert_allclose(alpha * (margins - 1 + slack), 0, atol=1e-8)
+        np.testing.assert_allclose((C - alpha) * slack, 0, atol=1e-8)
+        assert isclose(0.5 * weight ** 2 + C * slack.sum(), dual_value)
+        assert isclose(dual_value, expected_objective)
+        assert (margins < 0).sum() == 2
+    np.testing.assert_allclose(1 - np.array([0, .3, 1, 1.6]), [1, .7, 0, -.6])
+
+
+def quadratic_features(points):
+    return np.column_stack((points[:, 0] ** 2, np.sqrt(2) * points.prod(axis=1), points[:, 1] ** 2))
+
+
+def check_kernel():
+    ellipse = np.array([[1., .5], [1., 1.]])
+    np.testing.assert_allclose((ellipse ** 2) @ np.array([.25, 1.]), [.5, 1.25])
+    np.testing.assert_allclose(np.array([-2, 0, 2]) ** 2 - 1, [3, -1, 3])
+    points = np.array([[1, 1], [1, -1], [-1, 1], [-1, -1]])
+    labels = np.array([1, -1, -1, 1])
+    gram = (points @ points.T) ** 2
+    np.testing.assert_allclose(gram, [[4, 0, 0, 4], [0, 4, 4, 0], [0, 4, 4, 0], [4, 0, 0, 4]])
+    mapped = quadratic_features(points)
+    np.testing.assert_allclose(mapped @ mapped.T, gram, atol=1e-12)
+    np.testing.assert_allclose(np.linalg.eigvalsh(gram), [0, 0, 8, 8], atol=1e-12)
+    alpha, value = dual(gram, labels, C=1)
+    np.testing.assert_allclose(alpha, [1 / 8] * 4)
+    bias = labels[0] - (alpha * labels) @ gram[:, 0]
+    assert isclose(bias, 0, abs_tol=1e-8)
+    assert isclose(value, 0.25)
+    np.testing.assert_allclose((alpha * labels) @ gram + bias, labels, atol=1e-8)
+    test = np.array([[2, -1], [2, 1], [0, 2]])
+    np.testing.assert_allclose((alpha * labels) @ (points @ test.T) ** 2 + bias, [-2, 2, 0], atol=1e-8)
+    invalid = np.array([[1, 2], [2, 1]])
+    assert np.array([1, -1]) @ invalid @ np.array([1, -1]) == -2
+    assert isclose(exp(-0.1 * 4), 0.670320046)
+    assert isclose(exp(-5 * 4), 2.061153622438558e-9)
+    assert 1 / (2 * 2 ** 2) == (1 / (2 * 1 ** 2)) / 4
+    assert exp(-4 / 8) > exp(-4 / 2)
+
+
+def check_experiment():
+    data = load_iris()
+    train, test, train_y, test_y = train_test_split(data.data[:, :2], data.target, test_size=.3, random_state=42)
+    scaler = StandardScaler().fit(train)
+    scaled_train, scaled_test = scaler.transform(train), scaler.transform(test)
+    np.testing.assert_allclose(scaled_train.mean(axis=0), 0, atol=1e-12)
+    model = SVC(kernel="linear", C=1., random_state=42).fit(scaled_train, train_y)
+    predicted = model.predict(scaled_test)
+    matrix = confusion_matrix(test_y, predicted)
+    np.testing.assert_array_equal(matrix, [[19, 0, 0], [0, 7, 6], [0, 6, 7]])
+    assert (predicted == test_y).sum() == 33 and len(test_y) == 45
+    assert len(train_y) == 105 and matrix[1, 1] / matrix[1].sum() == 7 / 13
+
+
+if __name__ == "__main__":
+    check_distance_and_hard_margin()
+    check_soft_margin()
+    check_kernel()
+    check_experiment()
+    print("ML-05 checks passed: primal/dual agreement, KKT, kernels, and the Iris experiment")
