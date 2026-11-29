@@ -1,0 +1,81 @@
+:root {
+  --md-text-font: system-ui, "Microsoft YaHei", "PingFang SC", sans-serif;
+  --md-code-font: "Cascadia Mono", Consolas, monospace;
+}
+
+.md-typeset {
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+}
+
+.md-typeset .chapter-meta {
+  padding: 0.75rem 1rem;
+  border-inline-start: 0.18rem solid var(--md-accent-fg-color);
+  border-radius: 0.12rem;
+  background-color: var(--md-code-bg-color);
+  color: var(--md-default-fg-color--light);
+  font-size: 0.75rem;
+}
+
+.md-typeset .src {
+  margin-block-start: 1.4em;
+  color: var(--md-default-fg-color--light);
+  font-size: 0.7rem;
+}
+
+.md-typeset table:not([class]) tbody tr:nth-child(even),
+.md-typeset table.steps tbody tr:nth-child(even) {
+  background-color: var(--md-code-bg-color);
+}
+
+.md-typeset table.steps {
+  font-family: var(--md-code-font-family);
+  font-variant-numeric: tabular-nums;
+}
+
+.md-typeset pre.mermaid {
+  overflow: auto;
+  padding: 0.75rem;
+  border: 0.05rem solid var(--md-default-fg-color--lightest);
+  border-radius: 0.2rem;
+  text-align: center;
+}
+
+.md-typeset pre.mermaid svg {
+  display: block;
+  height: auto;
+  margin-inline: auto;
+}
+
+.md-typeset .katex-display {
+  overflow-x: auto;
+  padding-block: 0.25em;
+}
+
+@media print {
+  .md-header,
+  .md-tabs,
+  .md-sidebar,
+  .md-footer,
+  .md-top {
+    display: none !important;
+  }
+
+  .md-main__inner,
+  .md-content__inner {
+    margin: 0;
+    padding: 0;
+  }
+
+  .md-typeset :is(h2, h3, summary) {
+    break-after: avoid;
+  }
+
+  .md-typeset :is(pre.mermaid, tr) {
+    break-inside: avoid;
+  }
+
+  .md-typeset details:not([open])::details-content {
+    content-visibility: visible;
+  }
+}
