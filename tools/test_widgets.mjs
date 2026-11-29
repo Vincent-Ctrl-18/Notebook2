@@ -70,4 +70,49 @@ import crc from "../docs/assets/tools/crc.js";
   crcAssert.throws(() => crc.verify("01", "1011"), /完整码字/);
 }
 
+import nfaWidget from "../docs/assets/tools/nfa-to-dfa.js";
+
+{
+  const { parseNfa, determinize } = nfaWidget;
+  const slide = parseNfa({
+    states: "S A B C D Z",
+    starts: "S",
+    finals: "Z",
+    alphabet: "a b",
+    transitions: "S ε → A\nA ε → B C\nC ε → A\nA a → D\nD a → A\nC a → C\nC b → C\nB b → Z",
+  });
+  // ch03_finite_automata.py: Example 3.5 and Q5.
+  const dfa = determinize(slide);
+  assert.deepEqual(dfa.initial, [..."ABCS"]);
+  assert.deepEqual(dfa.rows.map((row) => row.subset.join("")), ["ABCS", "ABCD", "ABCZ"]);
+  assert.deepEqual(dfa.steps.map((step) => step.direct.join("")), ["CD", "CZ", "ACD", "CZ", "CD", "CZ"]);
+  assert.deepEqual(dfa.rows.map((row) => row.targets), [[1, 2], [1, 2], [1, 2]]);
+  const accepts = (word) => dfa.rows[[...word].reduce(
+    (state, letter) => dfa.rows[state].targets[slide.alphabet.indexOf(letter)], 0)].accepting;
+  assert.deepEqual(["bba", "bb", "bab", ""].map(accepts), [false, true, true, false]);
+  const incomplete = determinize({ ...slide, edges: slide.edges.filter(
+    ([from, letter]) => from !== "C" || letter !== "b",
+  ) });
+  assert.deepEqual(incomplete.steps[1].direct, ["Z"]);
+
+  // Q6: a missing path becomes an explicit rejecting sink.
+  const sink = determinize(parseNfa({
+    states: "S F", starts: "S", finals: "F", alphabet: "a,b", transitions: "S a -> F",
+  }));
+  assert.deepEqual(sink.rows.map((row) => row.subset), [["S"], ["F"], []]);
+  assert.deepEqual(sink.rows.map((row) => row.targets), [[1, 2], [2, 2], [2, 2]]);
+  assert.deepEqual(sink.rows.map((row) => row.accepting), [false, true, false]);
+
+  // Example 3.4: six states reachable from [0], four accepting.
+  const ordinary = determinize(parseNfa({
+    states: "0 1 2 3", starts: "0", finals: "1", alphabet: "x y",
+    transitions: "0 x -> 1 2\n0 y -> 0\n1 x -> 0\n1 y -> 1 2\n2 x -> 3\n2 y -> 3\n3 x -> 1 3\n3 y -> 3",
+  }));
+  assert.deepEqual(ordinary.rows.map((row) => row.subset.join("")).sort(),
+    ["0", "03", "0123", "013", "12", "123"].sort());
+  assert.equal(ordinary.rows.filter((row) => row.accepting).length, 4);
+  assert.throws(() => parseNfa({ ...slide, states: "S", alphabet: "a", starts: "S", finals: "X", transitions: "" }),
+    /未声明状态 X/);
+}
+
 console.log("离线工具用例全部通过。");

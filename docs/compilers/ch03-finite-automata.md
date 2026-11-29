@@ -699,3 +699,5 @@ NDFA 多个分支方便写算法的构造图，例如把两个词法模式并在
     ??? success "答案"
 
         先写 \(S\to(x\mid y)S\mid y\)，再为 \(S\to xS\mid yS\mid y\)。两条带 S 的规则生成任意前缀，最后一条以 y 结束。空串和 yyx 都不生成，xxy 可由 \(S\Rightarrow xS\Rightarrow xxS\Rightarrow xxy\) 生成。
+
+[用子集构造工具核对 NFA → DFA](../tools/nfa-to-dfa.md)
