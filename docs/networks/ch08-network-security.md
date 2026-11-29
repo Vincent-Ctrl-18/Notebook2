@@ -573,11 +573,11 @@ IP 安全协议体系（Internet Protocol Security，IPsec）在网络层保护 
 | p.150 的演进 | 课件中的机制与局限 |
 | --- | --- |
 | WEP（Wired Equivalent Privacy） | RC4 一类历史保护，密钥和随机参数的设计有严重局限 |
-| WPA（Wi-Fi Protected Access） | 过渡使用 TKIP 等改进，课件以共享口令配置举例 |
-| WPA2 | 基于 802.11i，常用 AES-CCMP，配置和实现仍会影响安全 |
+| WPA（Wi-Fi Protected Access） | 过渡使用临时密钥完整性协议（Temporal Key Integrity Protocol，TKIP）等改进，课件以共享口令配置举例 |
+| WPA2 | 基于 802.11i，常用以 AES 为基础的计数器模式与 CBC 消息认证码协议（Counter Mode with CBC-MAC Protocol，CCMP）。配置和实现仍会影响安全 |
 | WPA3 | 个人模式用对等实体同时认证（Simultaneous Authentication of Equals，SAE），企业模式可采用不同的强度配置，课件举 192 bit 安全级别 |
 
-p.151 的机会性无线加密（Opportunistic Wireless Encryption，OWE）让无口令的开放接入也能协商链路加密，减轻被动窃听风险；它并不提供经过认证的网络身份。p.152 标题写「SEA」，正文及图中的协议为 SAE。它用于基于共享密码进行认证式协商，再建立下游会话密钥。课件称 PMK 为成对主密钥，PTK 为按会话派生的临时密钥。p.153、160 用历代 Wi-Fi 的容量与场景对比，Wi-Fi 6 与安全配置属于不同维度，需看网络选用的具体认证和加密。
+p.151 的机会性无线加密（Opportunistic Wireless Encryption，OWE）让无口令的开放接入也能协商链路加密，减轻被动窃听风险。要确认网络身份还需认证机制。p.152 标题写「SEA」，正文及图中的协议为对等同步认证（Simultaneous Authentication of Equals，SAE）。它用于基于共享密码进行认证式协商。课件用成对主密钥（Pairwise Master Key，PMK）和成对临时密钥（Pairwise Transient Key，PTK）说明后续密钥层次。p.153、160 用历代 Wi-Fi 的容量与场景对比，安全属性取决于网络选用的认证和加密配置。
 
 | p.154–159 教学阶段 | STA、AP、AS 怎么分工 |
 | --- | --- |

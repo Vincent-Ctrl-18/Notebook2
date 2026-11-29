@@ -40,7 +40,7 @@ p.3–5 以历史线索引入概念。1999 年课件以 Kevin Ashton 结合互�
 | --- | --- | --- |
 | 感知层（Perception Layer） | 我知道哪件物、位于何处、发生了什么 | RFID、传感器、短距机器通信（Machine-to-Machine，M2M）、摄像、GPS/北斗、智能网关。部署常需控制功耗和设备成本 |
 | 网络层（Network Layer） | 数据怎么接入、跨网送达并接受管理 | 接入网连接终端，核心网用 IP 等协议跨网承载，业务支撑平台做管理。边缘侧可在靠近现场的节点控制或预处理 |
-| 应用层（Application Layer） | 将数据变成用户能用的决策或服务 | 智能交通、制造、医疗、农业。云平台可供基础设施（IaaS）、开发与运行平台（PaaS）或现成软件服务（SaaS） |
+| 应用层（Application Layer） | 将数据变成用户能用的决策或服务 | 智能交通、制造、医疗、农业。云平台可提供基础设施即服务（Infrastructure as a Service，IaaS）、平台即服务（Platform as a Service，PaaS）或软件即服务（Software as a Service，SaaS） |
 
 自动识别（Automatic Identification，Auto-ID）有两类对象。识别物品可以用一维码、二维码、近场通信（Near Field Communication，NFC）、RFID 和传感器。识别人可用声音、人脸、指纹和行为信息。识别结果之后才能和同一对象的其他状态记录对应。
 
@@ -48,7 +48,7 @@ p.3–5 以历史线索引入概念。1999 年课件以 Kevin Ashton 结合互�
 | --- | --- |
 | LoRa（Long Range） | 面向低功耗长距离连接，适合小数据量、间隔较长的业务 |
 | 窄带物联网（Narrowband Internet of Things，NB-IoT） | 依托蜂窝系统，面向广覆盖、低功耗的大量设备 |
-| 第五代移动通信（5G） | p.14 分三种场景，增强移动宽带（eMBB）关注速率，超可靠低时延通信（uRLLC）关注低时延和可靠性，海量机器类通信（mMTC）关注大量连接 |
+| 第五代移动通信（5G） | p.14 分三种场景。增强移动宽带（Enhanced Mobile Broadband，eMBB）关注速率，超可靠低时延通信（Ultra-Reliable Low-Latency Communications，uRLLC）关注低时延和可靠性，海量机器类通信（Massive Machine-Type Communications，mMTC）关注大量连接 |
 
 可靠传输可用有线、Wi-Fi、红外、蓝牙或蜂窝等方法，因距离、速率、供电和部署场地而选。到了应用层，云计算、人工智能、大数据等可帮助汇总数据及智能决策。
 
@@ -102,7 +102,7 @@ flowchart BT
     Cloud["工业数据与云平台"] --- Plant
 ```
 
-现场总线（Fieldbus）连接传感、执行和控制设备。工业以太网（Industrial Ethernet）连接车间设备及监控系统。互联网或专线承担更大范围的业务互联。工厂内依 p.26 的示例，现场级有可编程逻辑控制器（Programmable Logic Controller，PLC）和过程或分散控制系统（DCS/FCS），车间级有人机界面（Human–Machine Interface，HMI）和数据采集与监视控制（Supervisory Control and Data Acquisition，SCADA）。工厂级有企业资源计划（ERP）、制造执行系统（MES）、供应链管理（SCM）和客户关系管理（CRM）。
+现场总线（Fieldbus）连接传感、执行和控制设备。工业以太网（Industrial Ethernet）连接车间设备及监控系统。互联网或专线承担更大范围的业务互联。工厂内依 p.26 的示例，现场级有可编程逻辑控制器（Programmable Logic Controller，PLC）和过程或分散控制系统（DCS/FCS），车间级有人机界面（Human–Machine Interface，HMI）和数据采集与监视控制（Supervisory Control and Data Acquisition，SCADA）。工厂级有企业资源计划（Enterprise Resource Planning，ERP）、制造执行系统（Manufacturing Execution System，MES）、供应链管理（Supply Chain Management，SCM）和客户关系管理（Customer Relationship Management，CRM）。
 
 时间敏感网络（Time-Sensitive Networking，TSN）是工业以太网中的方案，可在车间局域网安排实时数据的传输时序，减少实时业务在共享网络上的等待和抖动。课件将它的位置类比为工业互联网内的局域网（LAN）接入方案。传统现场网络因分层、标准多和设备异构导致 IT、OT 之间数据交换困难，p.26 把 IP 化、扁平化、无线化、灵活组网列作趋势，提到 5G 接入、软件定义网络（SDN）和网络虚拟化两个演进方向。
 
@@ -303,7 +303,7 @@ Pensieve（SIGCOMM 2017）用客户端度量作为状态、目标视频码率作
 | Remy（p.66） | 离线在模拟环境中根据业务模型、带宽、时延、队列等先验，搜索状态到动作的表格 | `Rule(r_ewma, s_ewma, rtt_ratio)` 对应 $\langle m,b,\tau\rangle$，在线根据 ACK/RTT 等反馈查已生成的规则并调整窗口或节奏 |
 | Indigo（p.67） | 离线模仿学习（Imitation Learning），用长短期记忆网络（Long Short-Term Memory，LSTM）处理连续观测 | 学习参考策略的窗口动作。上线效果仍要比较模拟数据与真实环境的观测和分布 |
 | PCC、PCC-Vivace（p.67） | 在线试探速率，根据效用反馈选较好的动作 | PCC 比较高、低速率的试探结果，Vivace 使用梯度思路 |
-| Orca（p.68） | 两级反馈，经典 TCP 快速细粒度调整，深度强化学习较慢地设置粗粒度控制 | 课件在跨洋、内陆和 LTE 路径比较开销、公平性、与其他流的友好性及主动队列管理（AQM）的影响 |
+| Orca（p.68） | 两级反馈，经典 TCP 快速细粒度调整，深度强化学习较慢地设置粗粒度控制 | 课件在跨洋、内陆和 LTE 路径比较开销、公平性、与其他流的友好性及主动队列管理（Active Queue Management，AQM）的影响 |
 | DeepCC（p.69–71） | 离线学习多目标策略，以不同权重组合吞吐、时延、丢包等指标 | 上线后根据应用需求和观测性能调目标权重，策略输出发送速率。换权重适应多种目标，泛化仍需评估 |
 
 ### 网络层预测路由表现
