@@ -1,0 +1,10 @@
+.venv/
+site/
+node_modules/
+__pycache__/
+*.py[cod]
+work/pages/
+work/text/
+work/ocr/
+work/exams/
+work/shots/
