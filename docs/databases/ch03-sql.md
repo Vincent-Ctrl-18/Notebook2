@@ -1,0 +1,628 @@
+# 第3章 关系数据库标准语言 SQL（上）
+
+<div class="chapter-meta">课件：`数据库系统-第3章 关系数据库标准语言SQL.pdf`（共 164 页，本篇 p.1–120）｜建议学时：5 h｜重要度：★★★★★（推断）</div>
+
+## 本章导航
+
+- **掌握**基本表和索引的定义，单表查询、连接、分组、子查询及集合查询。目标见课件 p.1。本篇重点是从题意选出需要的表、筛选范围和输出列。
+- **理解（推断）**模式、数据类型、连接的执行方式、派生表和递归。前置知识是[第2章 关系模型](ch02-relational-model.md)的选择、投影、连接、除与集合运算。
+- **下篇**[数据更新、视图与嵌入式 SQL](ch03b-sql-updates-views.md)。本页例题的可执行语句和边界结果均在 SQLite 复跑。课件用到的其他方言注明仅语法核对。
+
+```mermaid
+flowchart TB
+    A["模式与类型给数据命名"] --> B["基本表用键和检查约束记录"]
+    B --> C["SELECT 确定输出"]
+    C --> D["连接找到相关记录"]
+    D --> E["聚合、子查询、集合和递归"]
+    E --> F["逐步核对结果，再修改或建立视图"]
+```
+
+## 3.1 SQL 概述
+
+结构化查询语言（Structured Query Language，SQL）让使用者描述要什么结果，数据库管理系统选择访问和执行办法。比如「找出平均分超过 88 的人」可以写选择、分组及条件，系统决定是否使用索引以及用什么方式连接表。课件 p.2–5 按标准化进程引入 SQL，强调高度非过程化（Nonprocedural）、面向集合（Set-oriented）、统一数据定义、操作与控制，并能在终端交互或嵌入程序使用。
+
+| 主要功能 | 课件的核心动词 | 发生什么 |
+|---|---|---|
+| 定义（Data Definition Language，DDL） | `CREATE`、`ALTER`、`DROP` | 创建、修改、删除数据库对象 |
+| 操作（Data Manipulation Language，DML） | `SELECT`、`INSERT`、`UPDATE`、`DELETE` | 读数据，增加、修改或删除行 |
+| 控制（Data Control Language，DCL） | `GRANT`、`REVOKE` | 授予、收回使用权限 |
+
+模式中记录基本表（Base Table）的结构，外模式通常通过视图（View）定制给不同用户。内模式描述怎样存储、索引和访问。基本表是逻辑上独立存在的关系，由存储文件在物理层承载。视图由一个查询定义，课件称虚表，查询时表现为表。文件及索引位于实现一侧，用户通常不需要知道每行的存储地址。
+
+| p.9–10 类型组 | 什么时候用 |
+|---|---|
+| `CHAR(n)`、`VARCHAR(n)` | 固定或可变长度字符。学号等可能含前导零，适合字符类型 |
+| `SMALLINT`、`INTEGER`、`DECIMAL(p,s)`、`REAL` 等 | 整数、定点或近似数值。固定精度概念与字符串长度分开 |
+| `BIT(n)`、`BIT VARYING(n)` | 位串及其长度 |
+| `DATE`、`TIME`、`TIMESTAMP` | 日期、时间和时间戳 |
+| `BOOLEAN`、`BLOB`、`CLOB` | 布尔、大二进制对象、大字符对象 |
+| 域（Domain） | 为有名称的一类值集中声明数据类型和约束 |
+
+!!! tip "考点（推断）"
+
+    给出一句任务常要求选出 DDL/DML/DCL 动词。区分对表结构的更改和对同一结构中数据行的更改。
+
+<p class="src">📄 课件 ch3 p.2–10</p>
+
+## 3.2 数据定义
+
+### 模式和基本表
+
+模式（Schema）给数据库对象划定命名范围。课件 p.12 的 `CREATE SCHEMA Teaching_db AUTHORIZATION Hang` 指明模式名与属主。`DROP SCHEMA ... CASCADE` 会连同内容级联删除，`RESTRICT` 遇仍有下属对象则拒绝。表有列名、数据类型和约束（Constraint）。每个字段的限制可以就地写，涉及多列的组合通常写在列声明后面。外码（Foreign Key）声明另一张表或本表中可引用的目标主键。主键（Primary Key）对应行的标识，多个列一起作为主键时，每个分量单独可以重复。
+
+!!! example "例题 3.1"
+
+    按课件 p.17–19 创建 Student、Course、SC。指出 Course 的先修课可以为空的原因，判断同一学生能否同时选两门课、同一门课重复选两次。
+
+    ??? success "解答"
+
+        `Course.pcno` 参照 `Course.cno`，允许 NULL 表示没有先修课。SC 的主键为 `(sno,cno)`，学生可以拥有多个不同课程记录，同一学生和课程的组合只能出现一次。成绩为空表示尚无成绩，非空时范围 0–100。
+
+        ```sql
+        -- check: ddl
+        CREATE TABLE Student (
+            sno CHAR(5),
+            sname CHAR(8) NOT NULL,
+            sex CHAR(2),
+            age SMALLINT,
+            dept CHAR(20),
+            PRIMARY KEY(sno),
+            CHECK (sex IN ('男','女'))
+        );
+        CREATE TABLE Course (
+            cno CHAR(4),
+            cname CHAR(10) NOT NULL,
+            pcno CHAR(4),
+            credit SMALLINT,
+            PRIMARY KEY(cno),
+            FOREIGN KEY(pcno) REFERENCES Course(cno)
+        );
+        CREATE TABLE SC (
+            sno CHAR(5),
+            cno CHAR(4),
+            grade SMALLINT,
+            PRIMARY KEY(sno,cno),
+            FOREIGN KEY(sno) REFERENCES Student(sno),
+            FOREIGN KEY(cno) REFERENCES Course(cno) ON DELETE CASCADE,
+            CHECK ((grade IS NULL) OR (grade BETWEEN 0 AND 100))
+        );
+        ```
+
+        p.17 的 CHECK 补上标准语句的括号。p.19 把课程的级联动作接在相应外码约束后。SQLite 测试启用 `PRAGMA foreign_keys=ON`。课件 p.37 的查询使用六位学号，查询练习与 p.17 的长度示例分开。SQLite 的 `CHAR(n)` 本身不强制长度，普通表中的非整数主键还有 NULL 兼容行为。实际要强制这些要求应明确写长度约束及 `NOT NULL`，闭卷仍按题目与课件定义判断。
+
+### 变更与依赖
+
+| 课件操作 | 常用写法或例子 | 要看清什么 |
+|---|---|---|
+| 删除表 | `DROP TABLE Student CASCADE` | 级联时依赖的 `IS_Student` 视图一并删除。`RESTRICT` 遇依赖时拒绝 |
+| 增列 | `ALTER TABLE Student ADD (place CHAR(20), addr CHAR(20))` | 扩充两列，从源表定义改变 |
+| 删列 | `ALTER TABLE Student DROP addr` | 受限删除要求没有引用，级联规则按系统 |
+| 改类型 | `ALTER TABLE Student MODIFY place CHAR(8)` | 原数据能否转成新类型 |
+| 补加/删除主键 | `ADD PRIMARY KEY(...)`、`DROP PRIMARY KEY` | 先检查重复、NULL 和参照依赖 |
+| 创建域 | `CREATE DOMAIN GradeValue AS SMALLINT CHECK (VALUE BETWEEN 0 AND 100)` | 把常用的值约束集中为一个可以重复引用的域 |
+
+这些课件模式、级联表删除、批量 ADD、MODIFY、独立改主键和 DOMAIN 语法仅作语法核对。SQLite 可用下面的小操作练习加减列。要改列类型或表级主键时通常新建带目标定义的表，复制并校验数据，按依赖更新，再切换对象。
+
+```sql
+-- check: add_drop
+ALTER TABLE Student ADD COLUMN addr CHAR(20);
+ALTER TABLE Student DROP COLUMN addr;
+```
+
+### 索引
+
+索引（Index）提供从列值到记录的额外存取路径（Access Path）。B+ 树适合按键查找、范围和有序读，哈希（Hash）擅长键的等值查找。检索能减少逐行检查，写入则还要维护索引。唯一索引（Unique Index）要求索引键不重复。聚簇索引（Clustered Index）在课件语境中将记录按索引键组织，一张表通常只有一种这样的组织顺序。频繁更新的表要权衡搬动成本。p.32 的 `CREATE CLUSTERED INDEX clu_stu ON Student(SNO ASC)` 为方言实例，仅语法核对。普通结果若要保证顺序，查询应明确写 `ORDER BY`。
+
+!!! example "例题 3.2"
+
+    课件 p.31 给 SC 的 `(SNO,CNO)` 和仅 `SNO` 尝试建唯一索引。两者各可能得到什么？给出 Student 的普通复合索引例。
+
+    ??? success "解答"
+
+        当前 SC 的复合主键已经保证组合唯一，建第一个索引可以成功但功能重叠。已存在一名学生的多门课时，仅学号的唯一索引会因重复失败。下面语句在练习库单独执行，先创建再清理成功创建的索引。
+
+        ```sql
+        -- check: index
+        CREATE UNIQUE INDEX uq_idx1 ON SC(sno ASC,cno DESC);
+        CREATE INDEX idx_stu_dept_age ON Student(dept,age DESC);
+        DROP INDEX idx_stu_dept_age;
+        ```
+
+!!! warning "易错点"
+
+    主键约束描述逻辑完整性，索引描述访问路径。唯一组合也允许每个分量单独重复。建了索引并不能替代符合题意的查询和排序语句。
+
+!!! tip "考点（推断）"
+
+    先写三表各自的主键与引用图，再填 DDL。看到「一个学生选多门、一个课程被多人选」要想到连接表使用复合主键。
+
+<p class="src">📄 课件 ch3 p.11–33</p>
+
+## 3.3 数据查询
+
+### 一个查询块解决三件事
+
+`SELECT` 写输出什么列，`FROM` 写数据来自哪张表，`WHERE` 写保留哪些行。关系代数的选择和投影，可以分别体会为保留行和保留输出属性。SQL 默认会保留重复行。要明确去重时用 `DISTINCT`。标量表达式可以把原列算成新列，以 `AS` 写可读别名。
+
+本页练习库使用以下数据。课程号 001、002、003、004、005、006 依次是数学、英语、高级语言、数据结构、数据库、操作系统，沿 p.66。另设 008 为考查课，`2` 为专题课。p.51 和 p.62–63 的原始表在相关例题另列。姓名与设定来自课件示例或教学补行。
+
+| 学号 | 姓名 | 性别与年龄 | 院系与籍贯 | 已选课号及成绩 |
+|---|---|---|---|---|
+| 200101 | 王迎 | 女，20 | 信息院，湖北 | 001:90、005:92、008:55 |
+| 202601 | 王萧虎 | 男，18 | 信息院，湖北 | 001:88、002:95、003:90、004:94、005:96、006:92、008:58、2:95 |
+| 200103 | 刘凡 | 女，22 | 计算机，河北 | 001:58、005:78 |
+| 200104 | 欧阳明 | 男，21 | 数学，湖南 | 003:90、005:90、2:92 |
+| 200105 | 欧阳小明 | 女，21 | 计算机，湖北 | 005:NULL |
+| 200106 | 王洁 | 女，19 | 数学，河北 | 005:85 |
+| 200107 | 张宁 | 男，23 | 信息院，湖北 | 无 |
+
+!!! example "例题 3.3"
+
+    写课件 p.37–38 的姓名、学号、院系列，以及姓名和按 2026 算的出生年。再查不及格的去重学号。本页练习库保留 p.37 的王萧虎 `202601`，课程数据沿 p.66，并为其它题补了测试行。p.51、p.62–63 的原始小表分别在相应例题核对。
+
+    ??? success "解答"
+
+        ```sql
+        -- check: projection
+        SELECT sname, sno, dept FROM Student WHERE sno='202601';
+        ```
+
+        得到（王萧虎，202601，信息院）。查询全体时省略 WHERE。p.37 的 `WHERE .T.` 是无条件示意。
+
+        ```sql
+        -- check: birth
+        SELECT sname, 2026-age AS Birth FROM Student WHERE sno='202601';
+        ```
+
+        本行年龄为 18，因此 Birth=2008。用 SQL 表达式中的 2026，p.38 表头一处残留的 2025 带入会错一年。
+
+        ```sql
+        -- check: failed
+        SELECT DISTINCT sno FROM SC WHERE grade<60 ORDER BY sno;
+        ```
+
+        在练习库得到 200101、200103、202601。去掉 ORDER BY 时行序由执行决定，SELECT 结果没有指定顺序。
+
+| 条件 | 课件写法示例 | 判读 |
+|---|---|---|
+| 比较与逻辑 | `grade>=90 AND dept='信息院'`，`AND/OR/NOT` | 混用时用括号标清，比较只有结果为真才保留 |
+| 区间 | `grade BETWEEN 80 AND 90` | 两端均包含，`NOT BETWEEN` 取区间外 |
+| 成员资格 | `dept IN ('信息院','数学')` | 集合内任一值命中，`NOT IN` 要留意是否有 NULL |
+| 字符模式 | `LIKE '欧阳_'`、`LIKE '_阳%'` | `_` 恰好一个字符，`%` 零个或更多字符 |
+| 查询字面符号 | `LIKE '数据\_%原_' ESCAPE '\'` | 第一个下划线是原字符，最后的下划线仍匹配一个字符 |
+| 排序 | `ORDER BY age ASC, sno DESC` | 先按年龄升序，年龄相同按学号降序，ASC 可省 |
+
+p.41 例用 `LIKE '刘%' OR LIKE '王%'` 取两类。要找两类之外的人时，两个 `NOT LIKE` 用 AND 联接。如果原文仅说「不姓刘或不姓王」，按 OR 的字面逻辑几乎每个非空名字都通过，作答时根据题意写清是否取并集的补集。
+
+!!! example "例题 3.4"
+
+    对照 p.40–46 找三字欧阳、第二字为阳的名字、带字面下划线的课程。再对男生按年龄升序、学号降序。
+
+    ??? success "解答"
+
+        | 条件 | 结果 |
+        |---|---|
+        | `sname LIKE '欧阳_'` | 欧阳明 |
+        | `sname LIKE '_阳%'` | 欧阳明、欧阳小明 |
+        | `cname LIKE '数据\_%原_' ESCAPE '\'` | 匹配练习临时加入的课程名「数据_库原理」 |
+        | `sex='男' ORDER BY age ASC,sno DESC` | 王萧虎、欧阳明、张宁 |
+
+        三字约束来自末尾唯一的 `_`，不是 `%`。在多个排序键中，第二键只在第一键相同才比较。
+
+### 聚集与分组
+
+聚集函数（Aggregate Function）对一批行计算一个值。`COUNT(*)` 数行，`COUNT(col)` 数非 NULL 的值，`COUNT(DISTINCT col)` 再把非空值去重。`SUM`、`AVG`、`MIN`、`MAX` 忽略 NULL。除了计数，空输入没有可用聚合结果时通常得 NULL。p.49 的 `SELECT cname AS course_name, credit*18 AS course_time FROM Course` 是逐行表达式，例如 3 学分得到 54 学时，并非把课程聚成一组。
+
+!!! example "例题 3.5"
+
+    课件 p.51 给出 000101 的 90、85、80，010101 的 85、75，020101 的 80。分别求每个学生均分，筛出均分大于 88 的组。另写「至少选 4 门」和「至少 3 门而且这些门课 >=90」的条件。
+
+    ??? success "解答"
+
+        | 一组 | 输入的成绩 | 组内均分 | 是否通过 >88 |
+        |---|---|---:|---|
+        | 000101 | 90、85、80 | 85 | 否 |
+        | 010101 | 85、75 | 80 | 否 |
+        | 020101 | 80 | 80 | 否 |
+
+        ```sql
+        -- check: slide51
+        SELECT sno, AVG(grade) AS 平均成绩 FROM SC GROUP BY sno ORDER BY sno;
+        ```
+
+        第二问加 `HAVING AVG(grade)>88`，给出的三组没有结果。至少 4 门先把所有所选课程按人分组，再用 `HAVING COUNT(*)>=4`，练习库中只有 202601。至少 3 门高分课先用 `WHERE grade>=90` 留下高分行，然后分组并用 `HAVING COUNT(*)>=3`，得到 200104 的 3 门与 202601 的 6 门。
+
+        | 步骤 | 以课件 p.53 高分题为例 |
+        |---:|---|
+        | 1 | WHERE 先取 `grade>=90` 的行 |
+        | 2 | GROUP BY 按 sno 分组 |
+        | 3 | 计算每组 COUNT(*) |
+        | 4 | HAVING 去掉小于 3 的组 |
+        | 5 | SELECT 输出学号及计数 |
+
+p.54 的题意「不少于 30 人」应用 `HAVING COUNT(sno)>=30`，原投影片例句用 `>30` 会排除恰好 30 人。姓名、性别或籍贯会先参与 WHERE，分组后选择的普通列应在分组列中，或者具有题设明确保证的依赖。用聚集表达式写 HAVING 比依赖某些数据库允许的输出别名更便于移植。p.48 的女学生人数和年龄可写 `COUNT(*)`、`AVG(age)` 同时输出，另可用 MAX、MIN、SUM 比较指定课程及格行。
+
+### 将两份信息接起来
+
+每个学生选了什么课在 SC 表里，名字在 Student，课程名在 Course。连接（Join）通过学号或课程号找到相关的行。等值连接用等号配对，非等值连接还可用大于、小于或区间。列来自哪张表可能有歧义，写 `s.sno` 和 `sc.sno`。算法上可逐个左行试遍右表（Nested-loop Join），把两边按键排序后走同值段（Sort-merge Join），或对每个外部键查内表的索引（Index Join）。这些是执行办法，表意相同的 SQL 可以有不同计划。
+
+!!! example "例题 3.6"
+
+    p.62–63 的李勇选 1、2、3，刘晨选 2、3，王敏和张立无选课。先对 Student 和 SC 作等值连接，再对照自然连接、左外连接，列行数和王敏、张立的表现。
+
+    ??? success "解答"
+
+        | 方法 | 行数 | 未选课学生 | 同名列 |
+        |---|---:|---|---|
+        | INNER JOIN ON `s.sno=sc.sno`，选两表全部列 | 5 | 均不返回 | 两个 sno 都保留 |
+        | NATURAL JOIN，在这两表只共有 sno | 5 | 均不返回 | 合并一列 sno |
+        | LEFT OUTER JOIN，Student 放左边 | 7 | 各有一行，cno、grade 均为 NULL | 选列时可只保留左学号 |
+
+        ```sql
+        -- check: left_join
+        SELECT s.sname, sc.cno, sc.grade
+        FROM Student AS s LEFT OUTER JOIN SC AS sc ON s.sno=sc.sno
+        ORDER BY s.sno,sc.cno;
+        ```
+
+        自然连接（Natural Join）对所有同名列使用相等条件。表结构变化增加了同名列时，行为可能改变。外连接（Outer Join）将指定外侧的未匹配行补空。p.71–72 简写的外连接在实际 SQL 中需明确 `ON` 或 `USING`，例如教师与任职表可按姓名配对。左外连接保左，右外连接保右，全外连接都保。若加 `sc.grade>=90` 到 ON，未满足右侧条件的左行仍留着。若把同一条件写在 WHERE，右侧补 NULL 的行被删除，由此可能失去「查所有学生」的题意。
+
+!!! example "例题 3.7"
+
+    用课件 p.64–66 的方法写三表查询和间接先修课。说明怎样查询比王迎年龄大的学生。
+
+    ??? success "解答"
+
+        ```sql
+        -- check: join_three
+        SELECT s.sno,s.sname,c.cname,sc.grade
+        FROM Student AS s JOIN SC AS sc ON s.sno=sc.sno
+        JOIN Course AS c ON c.cno=sc.cno
+        WHERE s.sno='200101'
+        ORDER BY c.cno;
+        ```
+
+        先用学号找该人选课行，再用课程号取课程名。得到数学 90、数据库 92、考查课 55。
+
+        ```sql
+        -- check: indirect_prereq
+        SELECT d1.cno,d2.pcno
+        FROM Course AS d1 JOIN Course AS d2 ON d1.pcno=d2.cno
+        ORDER BY d1.cno;
+        ```
+
+        d1 用其先修号找到 d2，再拿 d2 的 pcno。004→003→001，005、006 都经 004 到 003。003 经 001 后已无更前的课，输出 NULL，若题目只要存在间接先修课的课号则再筛掉 NULL。
+
+        p.65 的非等值自身连接把 Student 叫作 `s1`、`s2` 两份。s2 筛选姓名为王迎，s1 保留 `s1.age>s2.age`。按练习数据，阈值 20，返回刘凡、欧阳明、欧阳小明、张宁。
+
+!!! example "例题 3.8"
+
+    按 p.74–76 对比三种综合过滤。a. 选课号 `'2'` 且成绩 >90。b. 湖北或河北的学生查出 >=90 的各门选课。c. 在统计时去掉 008，求其余所选课都及格的学生及平均分，按均分倒序。
+
+    ??? success "解答"
+
+        a. 按学号连接 Student 与 SC，WHERE 加 `sc.cno='2' AND sc.grade>90`，得到王萧虎和欧阳明。本例特意区分 `'2'` 与 `'002'`。b. 加 `s.place IN ('湖北','河北') AND sc.grade>=90`，返回符合的单项记录。
+
+        ```sql
+        -- check: all_passing
+        SELECT s.sno,s.sname,AVG(sc.grade) AS avg_g
+        FROM Student AS s JOIN SC AS sc ON s.sno=sc.sno
+        WHERE sc.cno<>'008'
+        GROUP BY s.sno,s.sname
+        HAVING MIN(sc.grade)>=60
+        ORDER BY avg_g DESC,s.sno;
+        ```
+
+        本页练习数据依次为王萧虎 $650/7$、王迎 91、欧阳明 $272/3$、王洁 85。被排除的 008 行不参与 MIN 或 AVG。若题目规定没登记的 NULL 成绩也不能算通过，再加 `COUNT(*)=COUNT(sc.grade)`，防止忽略 NULL 后误判。没有其余课程的学生在此内连接题中也不出现。
+
+### 嵌套查询与 NULL
+
+先查询课程号再找选课记录，自然可拆成两层。外层称父查询（Outer Query），括号内称子查询（Subquery）。若内层无须知道外层当前行，是不相关子查询（Uncorrelated Subquery）。若要读取当前行的学号、课程号等，是相关子查询（Correlated Subquery）。手算时每换一条外层候选行，就按它提供的值解释内层查询。执行器实际可改写计划。
+
+!!! example "例题 3.9"
+
+    用 IN 查已选数据库课程的学号与成绩，查成绩不低于本人均分的课号。说明标量子查询为什么只能返回一个值。
+
+    ??? success "解答"
+
+        ```sql
+        -- check: nested_in
+        SELECT sno,grade
+        FROM SC
+        WHERE cno IN (SELECT cno FROM Course WHERE cname='数据库')
+        ORDER BY sno;
+        ```
+
+        内层返回集合 {005}，外层逐行检验。含一行已选数据库但尚无成绩的 200105。
+
+        ```sql
+        -- check: personal_average
+        SELECT x.sno,x.cno
+        FROM SC AS x
+        WHERE x.grade >= (SELECT AVG(y.grade) FROM SC AS y WHERE y.sno=x.sno)
+        ORDER BY x.sno,x.cno;
+        ```
+
+        课件 p.85–87 的示例可用原始的五条成绩复算。对每人的均值先保留精度，再作比较。
+
+        | 外层学号 | 内层成绩 | 精确平均值 | 通过 >= 的课程 |
+        |---|---|---:|---|
+        | 200215121 | 92、85、88 | $265/3$ | 1 |
+        | 200215122 | 90、80 | 85 | 2 |
+
+        课件 p.86 为讲执行过程把第一位均值近似写成 88，p.87 因此也列了（200215121，3）。SQL 中未调用舍入函数，原值 $265/3>88$，直接执行不返回课 3。若题面明确取整，才先取整再比较。
+
+        标量子查询（Scalar Subquery）是用于单值位置的子查询。`AVG` 对整组给一个值，因此可与一行成绩作标量比较。查超过全体平均年龄的学生则用 `WHERE age>(SELECT AVG(age) FROM Student)`，无需绑定外层学号。p.81 的同系例先查出刘晨所在系，再用 IN 包含该系的学生。
+
+| 谓词 | 条件何时为真 | 课件例与 SQLite |
+|---|---|---|
+| `> SOME` / `> ANY` | 至少一个值满足 `>` | SQLite 用匹配比较的 `EXISTS` 改写。已知范围无 NULL 时可借最值判断 |
+| `>= ALL` | 无一比较为假或未知。空集合中没有违反项 | p.89 要求最高均分。按可比较均分求最大再保留等于最大者 |
+| `= SOME` | 等于集合中的某个值 | 与 IN 等义。p.90 用 `sno IN (SELECT sno ... WHERE grade>=90)` |
+| `EXISTS` | 内层至少返回一行 | 返回列可写 1 或 *，列里的值并不参与存在性判定 |
+| `NOT EXISTS` | 内层无任何行 | 常用来排除已选课程或寻找不存在的反例 |
+| `IS NULL` / `IS NOT NULL` | 检查一个值缺不缺 | `grade=NULL` 得 UNKNOWN。要用 IS NULL |
+
+标准的 `SOME/ANY/ALL` 形式仅语法核对，SQLite 可写等价筛选。p.88 页上添加的 `MAX(age)` 是把「比某位信息院学生年轻」化成「比信息院最大已知年龄小」。在有 NULL 时先明确题目是否把未知值排除。对于 `WHERE x>ANY(...)`，只要有正例就返回。对于 `WHERE x>ALL(...)`，要把 NULL 引起的未知比较也视作这一行无法通过，空集合仍按全称为真处理。最高均分题常直接求已知均分的最大，表中所有均分都可比较时与课件写法等效。
+
+!!! example "例题 3.10"
+
+    比较 p.88–97 的三个目标。找其它系年龄小于信息院某人的学生，找已知均分最高的人，找未选数据库的人。
+
+    ??? success "解答"
+
+        信息院的最大年龄为 23。比信息院某人小的其它系学生有刘凡、欧阳明、欧阳小明、王洁。最高已知均分用派生结果逐人计算，再与最大均分比较，保留并列。
+
+        ```sql
+        -- check: top_average
+        WITH Means AS (SELECT sno,AVG(grade) AS g FROM SC GROUP BY sno)
+        SELECT sno,g FROM Means
+        WHERE g=(SELECT MAX(g) FROM Means)
+        ORDER BY sno;
+        ```
+
+        练习结果是欧阳明 200104，均分 $272/3$。均分为 NULL 的行不与最大值比较通过。
+
+        ```sql
+        -- check: not_enrolled
+        SELECT s.sno,s.sname
+        FROM Student AS s
+        WHERE NOT EXISTS (
+            SELECT 1 FROM SC AS sc WHERE sc.sno=s.sno AND sc.cno='005'
+        );
+        ```
+
+        返回 200107 张宁。尚无成绩的 200105 有选课行，仍属于已选。判断「未选」看选课记录的存在性，判断「未登记成绩」看该行 grade 的 NULL。
+
+### 全称、集合与派生关系
+
+要查「选完全部课程」，很难直接给每人逐门写条件。课件 p.98–101 转为找这样的学生：**不存在一门目标课是他没选的**。第一层 `NOT EXISTS` 排除反例。第二层的 `NOT EXISTS` 对某门课测试有没有对应 SC 行。限定目标课是某位学号的已选课程时，只把第一层搜索范围从 Course 改为该学号的 SC。若范围为空，就没有反例，所有外层候选结果都符合全称。
+
+!!! example "例题 3.11"
+
+    写「至少选修了 200101 所选全部课程」并给出匹配的人。说明如果目标是全库课程，将哪里换掉。
+
+    ??? success "解答"
+
+        ```sql
+        -- check: covers_peer
+        SELECT x.sno,x.sname
+        FROM Student AS x
+        WHERE NOT EXISTS (
+            SELECT 1 FROM SC AS y
+            WHERE y.sno='200101'
+              AND NOT EXISTS (
+                  SELECT 1 FROM SC AS z WHERE z.sno=x.sno AND z.cno=y.cno
+              )
+        )
+        ORDER BY x.sno;
+        ```
+
+        | 步 | 要查什么 | 得到什么 |
+        |---:|---|---|
+        | 1 | 200101 的目标课程 | 001、005、008 |
+        | 2 | 对每位学生找目标课缺项 | 200101 与 202601 都无缺项 |
+        | 3 | 外层只保留不存在缺项的学生 | 王迎、王萧虎 |
+
+        若目标是所有课程，外层不变，把中间一层改为 `SELECT 1 FROM Course AS y WHERE NOT EXISTS (...)`，仍用最里层检查它的 cno。练习库中只有王萧虎选完整库的课程。
+
+集合查询按列**位置**合并查询结果，两侧列数应相同，类型相容。`UNION` 给并集并消除全行重复，`UNION ALL` 保留重复次数。`INTERSECT` 取共有行，`EXCEPT` 取左有右无。用几条简单 WHERE 能实现的也可用这些运算表达。p.104 与 p.106 分别是院系和年龄条件的交与差。若年龄允许 NULL，差集的「左查到但右没查到」会保留某些 NULL 行，与直接写 `age>19` 有区别。来源不同使任何一侧列顺序写错都可能得到不相干的比较。
+
+!!! example "例题 3.12"
+
+    写 p.107 的「选修 001 或 002，且没选 003」。再按 p.108–109 用派生表（Derived Table）把逐学生均值与他本人选课对应起来。
+
+    ??? success "解答"
+
+        ```sql
+        -- check: courses_except
+        SELECT sno FROM SC WHERE cno IN ('001','002')
+        EXCEPT
+        SELECT sno FROM SC WHERE cno='003'
+        ORDER BY sno;
+        ```
+
+        左侧去重后 {200101,200103,202601}，右侧 {200104,202601}，故保留 200101 和 200103。SQLite 的复合查询直接写两个 SELECT，省去课件分支外层的括号。
+
+        ```sql
+        -- check: derived_avg
+        SELECT x.sno,x.cno,x.grade,m.g
+        FROM SC AS x
+        JOIN (SELECT sno,AVG(grade) AS g FROM SC GROUP BY sno) AS m
+            ON x.sno=m.sno
+        WHERE x.sno='200101' AND x.grade>=m.g
+        ORDER BY x.cno;
+        ```
+
+        派生表暂为一个查询提供按人分组的均分，别名 m 可用于后续引用。200101 均分 79，001 的 90 和 005 的 92 达标，008 的 55 不达标。
+
+### 递归查询与 SELECT 的完整顺序
+
+递归查询（Recursive Query）适合「走几步才能到」的关系。把一跳的直接关系当初始行，找上一个结果还能如何延长，直到没有新关系。公用表表达式（Common Table Expression，CTE）`WITH RECURSIVE` 先定义临时命名的结果，再在主查询使用。航班有环时用 `UNION` 消除已发现的点对，本例最多可发现有限的有序城市对。`UNION ALL` 会保留每条不同推导，循环中需要额外条件才会终止。
+
+!!! example "例题 3.13"
+
+    p.110–111 求 Flight 的城市可达对。练习航线 A→B、B→C、C→D、A→C。按课件「先一跳，后接递归关系」的写法求全体。
+
+    ??? success "解答"
+
+        ```sql
+        -- check: reach
+        WITH RECURSIVE Reach(src,dst) AS (
+            SELECT "from","to" FROM Flight
+            UNION
+            SELECT f."from",r.dst
+            FROM Flight AS f JOIN Reach AS r ON f."to"=r.src
+        )
+        SELECT src,dst FROM Reach ORDER BY src,dst;
+        ```
+
+        | 扩展轮次 | 新得到的点对 |
+        |---:|---|
+        | 0. 直接 | A→B、A→C、B→C、C→D |
+        | 1. 接一跳 | 新增 A→D、B→D，A→C 已有 |
+        | 2. 再扩展 | 无新对 |
+
+        `"from"`、`"to"` 是字段名，引用时加双引号。若出现 A→…→A 的环，A→A 是一条确实可达的路径结果。题目若排除同一城市，可以在最终 SELECT 筛掉它。
+
+| 查询逻辑顺序 | 要写清的内容 |
+|---|---|
+| 1. FROM 与 JOIN/ON | 数据源、连接条件及保留的外侧 |
+| 2. WHERE | 组之前的行筛选 |
+| 3. GROUP BY | 哪些行归到同一组 |
+| 4. HAVING | 哪些组达到条件 |
+| 5. SELECT / DISTINCT | 输出列、表达式、去重 |
+| 6. ORDER BY | 对结果定序 |
+
+实际书写由 SELECT 开头。`IS NULL` 测试空值。SQL 的比较得到 UNKNOWN 时，WHERE 只保留 TRUE。比如 IN 子查询可能返回 NULL 时，`NOT IN` 可能把预期的无匹配行也排除，可以根据题意改为没有匹配行的 `NOT EXISTS`。
+
+!!! warning "易错点"
+
+    统计范围的行条件写 WHERE，对组的条件写 HAVING。外连接先决定补空是否应可见，再决定把条件放 ON 还是 WHERE。关键问题是题目要求「已选」或「已给分」、「全都」或「至少一个」。空值与分组能改变这些条件的结果。
+
+!!! tip "考点（推断）"
+
+    p.52–53、65–66、98–101、107–111 适合手写查询。草稿先列候选记录、确定相关键、保留层次，再写 SQL。全称题可先写中文反例，逐层翻进 NOT EXISTS。
+
+<p class="src">📄 课件 ch3 p.34–120</p>
+
+## 本章小结
+
+- 定义对象用 CREATE/ALTER/DROP，查数据用 SELECT。主键约束标识，外码约束参照，索引为访问提供额外路径。
+- 查询先确定表和连接，再选行、分组、过滤组、产出选择列并排序。普通输出列和聚集输出要对应清楚。
+- 用 DISTINCT 去掉重复。COUNT(*) 数行，COUNT(列) 数非空，AVG 忽略 NULL。检查缺失用 IS NULL。
+- 自身连接为两个角色取别名。左外连接要保左行，右侧过滤在 ON 或 WHERE 具有不同效果。
+- 相关子查询从外层当前行取值。全称题用两个 NOT EXISTS 查找是否存在缺项。集合操作按列位置配对。
+- 递归 CTE 需要种子、递归成员和收敛条件。Flight 题把本轮已知路径与航班边连接，扩大可达点对。
+
+## 自测题
+
+??? question "Q1. 表结构和表数据用什么命令"
+
+    给 Student 增一列、修改一名学生的院系、给同学开启 SELECT 权限分别属于哪一类？
+
+    ??? success "答案"
+
+        增列用 ALTER TABLE，属 DDL。改行用 UPDATE，属 DML。授权用 GRANT，属 DCL。授权属于数据库系统的权限模型，不在 SQLite 中执行该语句。
+
+??? question "Q2. 判断 SC 的三个插入"
+
+    该生已经选择 001。现在给同一学生再插 001、插一门不存在的 999、给另一门已存在的课写成绩 110，哪种约束阻止各项？
+
+    ??? success "答案"
+
+        第一项违反组合主键，已有同一学生加课程。第二项违反课程外码。第三项违反成绩 CHECK。若尚无成绩而题设允许，NULL 可作为未知值。
+
+??? question "Q3. 字符通配与前导零"
+
+    区分 `sname LIKE '欧阳_'`、`sname LIKE '欧阳%'`。在练习 Course 中查 `'2'` 是否会选到 `'002'`？
+
+    ??? success "答案"
+
+        前者只取三字全名，得到欧阳明。后者两人都符合，还得到欧阳小明。按字符课程号比较，`'2'` 与 `'002'` 不等，不能用数值 2 混淆两门课程。
+
+??? question "Q4. COUNT 遇到 NULL 和重复"
+
+    组内成绩依次为 90、NULL、90，写 COUNT(*)、COUNT(grade)、COUNT(DISTINCT grade)、AVG(grade) 的结果。
+
+    ??? success "答案"
+
+        依次为 3、2、1、90。两个有值行都计入非空计数，去重计数只保留一种 90。AVG 用两项求平均。
+
+??? question "Q5. 改用课程号分组"
+
+    用 p.51 的原始小表按 cno 计算各课程平均分。
+
+    ??? success "答案"
+
+        | cno | 成绩 | 平均 |
+        |---|---|---:|
+        | c1 | 90、85 | 87.5 |
+        | c2 | 85、75 | 80 |
+        | c3 | 80、80 | 80 |
+
+        查询用 `SELECT cno,AVG(grade) FROM SC GROUP BY cno`。分组列和输出列应一起改。
+
+??? question "Q6. 左外连接保留所有学生"
+
+    p.62 的四位学生全部要出现，只附 90 分及以上的选课行。右侧的分数条件应该写在哪？会得到几行？
+
+    ??? success "答案"
+
+        把条件加在 ON，保持 Student 在左。李勇保留 1 门，刘晨保留 2 号课一门，王敏与张立各补一行 NULL，合计 4 行。写在 WHERE 则只余 2 行达到分数的选课记录。
+
+??? question "Q7. 自身连接查先修课"
+
+    按课件 p.66，004 的直接先修为 003，003 的直接先修为 001。写出 004 的间接先修，以及 SQL 的连接条件。
+
+    ??? success "答案"
+
+        间接先修为 001。用 `Course d1 JOIN Course d2 ON d1.pcno=d2.cno`，筛 `d1.cno='004'`，输出 d2.pcno。
+
+??? question "Q8. 比名册中所有人的年龄都大"
+
+    候选年龄 23，被比较的列为 18、20、NULL。`23 > ALL(...)` 可通过 WHERE 吗？如果该列是空集合呢？
+
+    ??? success "答案"
+
+        含 NULL 时比较有 UNKNOWN 且其余比较为真，结果 UNKNOWN，不能通过 WHERE。空集合中没有一次违反，全称为真。用 SQLite 改写 WHERE 时可检查「不存在值为 NULL、或候选值不大于它的行」。
+
+??? question "Q9. 选了课但没有成绩算不算未选"
+
+    查询 200105 是否未选 005，与查 200105 的 005 未评分，条件各怎么写？
+
+    ??? success "答案"
+
+        未选用 `NOT EXISTS` 搜相应的选课行。200105 有该行，所以结论为否。未评分在 005 的选课记录中用 `grade IS NULL`；本题得到真。
+
+??? question "Q10. UNION ALL 的重复行"
+
+    左查询单列输出 1、1，右查询输出 1、2。用 UNION 和 UNION ALL 分别得到几行？INTERSECT 与 EXCEPT 各有哪些值？
+
+    ??? success "答案"
+
+        UNION 有 2 行即 1、2。UNION ALL 有 4 行，其中 1 三次。INTERSECT 给 1，左 EXCEPT 右为空。这里说的是内容，若需要特定输出顺序再排序。
+
+??? question "Q11. 双重否定中的空目标课程"
+
+    如果按 p.101 的做法把目标学号改为练习库中未选课的 200107，几名学生满足「至少覆盖其全部选课」？
+
+    ??? success "答案"
+
+        全部 7 人。目标课程集合为空，没有一门目标课能成为缺项。
+
+??? question "Q12. 向航班图再加一段"
+
+    在例题 3.13 的基础上添加 D→E。写与原来相比新增的可达点对。
+
+    ??? success "答案"
+
+        D→E 是新直接对。已有到 D 的 A、B、C 也能再到 E，新增 A→E、B→E、C→E。合计新增 4 对，没有旧对消失。
+
+??? question "Q13. 对样例手算 HAVING 与 COUNT"
+
+    在全页练习库中按学号列选课数，并只保留至少 4 门的人。NULL 成绩的选课行会计入门数吗？
+
+    ??? success "答案"
+
+        用 `GROUP BY sno HAVING COUNT(*)>=4`。本例只有 202601，选 8 门。门数取决于是否有选课行，所以未评分的选择依然计入其所属组。
