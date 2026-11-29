@@ -1,0 +1,62 @@
+site_name: 大三上课程笔记
+site_description: 计算机网络、编译原理、数据库系统和机器学习离线自学笔记
+use_directory_urls: false
+not_in_nav: |
+  /_style-guide.md
+
+theme:
+  name: material
+  language: zh
+  font: false
+  features:
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+  palette:
+    - scheme: default
+      primary: white
+      accent: teal
+      toggle:
+        icon: material/weather-night
+        name: 切换深色模式
+    - scheme: slate
+      primary: black
+      accent: teal
+      toggle:
+        icon: material/weather-sunny
+        name: 切换浅色模式
+
+plugins:
+  - search
+  - offline
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.tabbed:
+      alternate_style: true
+  - tables
+  - attr_list
+  - md_in_html
+  - footnotes
+  - pymdownx.tasklist:
+      custom_checkbox: true
+
+extra_css:
+  - assets/vendor/katex/katex.min.css
+  - assets/css/notes.css
+
+extra_javascript:
+  - assets/vendor/katex/katex.min.js
+  - assets/vendor/mermaid/mermaid.min.js
+  - assets/js/notes.js
