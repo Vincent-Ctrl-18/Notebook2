@@ -1,0 +1,194 @@
+"""Recompute chapter 6 split scores, pruning decisions and regression fits."""
+
+from collections import Counter
+
+import numpy as np
+from numpy.testing import assert_allclose
+
+
+# Shopping columns: frequency, exact age, age band, income, student, credit, buy.
+SHOP = np.array([
+    [64, 18, 1, 3, 0, 1, 0], [64, 19, 1, 3, 0, 2, 0],
+    [128, 25, 2, 3, 0, 1, 1], [60, 45, 3, 2, 0, 1, 1],
+    [64, 50, 3, 1, 1, 1, 1], [64, 55, 3, 1, 1, 2, 0],
+    [64, 28, 2, 1, 1, 2, 1], [128, 20, 1, 2, 0, 1, 0],
+    [64, 21, 1, 1, 1, 1, 1], [132, 55, 3, 2, 1, 1, 1],
+    [64, 22, 1, 2, 1, 2, 1], [32, 32, 2, 2, 0, 2, 1],
+    [32, 35, 2, 3, 1, 1, 1], [63, 60, 3, 2, 0, 2, 0],
+    [1, 65, 3, 2, 0, 2, 1],
+])
+# Loan columns: A1, A2, A3, A4, approve; work and house use 1=yes, 2=no.
+LOAN = np.array([
+    [1, 2, 2, 3, 0], [1, 2, 2, 2, 0], [1, 1, 2, 2, 1],
+    [1, 1, 1, 3, 1], [1, 2, 2, 3, 0], [2, 2, 2, 3, 0],
+    [2, 2, 2, 2, 0], [2, 1, 1, 2, 1], [2, 2, 1, 1, 1],
+    [2, 2, 1, 1, 1], [3, 2, 1, 1, 1], [3, 2, 1, 2, 1],
+    [3, 1, 2, 2, 1], [3, 1, 2, 1, 1], [3, 2, 2, 3, 0],
+])
+
+
+def entropy(counts):
+    counts = np.asarray(counts)
+    positive = counts[counts > 0]
+    p = positive / positive.sum()
+    return -np.sum(p * np.log2(p))
+
+
+def gini(counts):
+    counts = np.asarray(counts)
+    return 1 - np.sum((counts / counts.sum()) ** 2)
+
+
+def counts(labels, weights):
+    return np.bincount(labels, weights=weights, minlength=2)[::-1]
+
+
+def split_score(labels, weights, groups, impurity):
+    branches = [counts(labels[groups == branch], weights[groups == branch])
+                for branch in np.unique(groups)]
+    sizes = np.array([branch.sum() for branch in branches])
+    loss = sum(size * impurity(branch) for size, branch in zip(sizes, branches))
+    return loss / sizes.sum(), entropy(sizes), branches
+
+
+def id3(rows, attributes):
+    labels = rows[:, -1]
+    if len(np.unique(labels)) == 1 or not attributes:
+        return Counter(labels).most_common(1)[0][0]
+    weights = np.ones(len(rows))
+    chosen = min(attributes, key=lambda a: split_score(
+        labels, weights, rows[:, a], entropy)[0])
+    children = {value: id3(rows[rows[:, chosen] == value],
+                           [a for a in attributes if a != chosen])
+                for value in np.unique(rows[:, chosen])}
+    return chosen, children
+
+
+def predict_id3(tree, row):
+    while isinstance(tree, tuple):
+        attribute, children = tree
+        tree = children[row[attribute]]
+    return tree
+
+
+def regression_splits(x, y):
+    thresholds = (x[:-1] + x[1:]) / 2
+    fits = []
+    for threshold in thresholds:
+        left, right = y[x <= threshold], y[x > threshold]
+        mean_left, mean_right = left.mean(), right.mean()
+        sse = np.sum((left - mean_left)**2) + np.sum((right - mean_right)**2)
+        fits.append((threshold, mean_left, mean_right, sse))
+    return np.array(fits)
+
+
+def main():
+    weight, age, band, income, student, credit, buy = SHOP.T
+    shop_entropy = entropy(counts(buy, weight))
+    assert_allclose(counts(buy, weight), [641, 383])
+    assert_allclose(shop_entropy, .95371136868)
+    group_results = [split_score(buy, weight, values, entropy)
+                     for values in (band, income, student, credit)]
+    conds = np.array([row[0] for row in group_results])
+    assert_allclose(group_results[0][2], [[128, 256], [256, 0], [257, 127]])
+    assert_allclose(group_results[2][2], [[221, 319], [420, 64]])
+    assert_allclose(shop_entropy - conds, [.2659743, .017596, .1726117, .0453418], atol=5e-7)
+    assert np.argmin(conds) == 0
+    young = band == 1
+    assert_allclose(split_score(buy[young], weight[young], student[young], entropy)[2],
+                    [[0, 256], [128, 0]])
+    old = band == 3
+    assert_allclose(split_score(buy[old], weight[old], credit[old], entropy)[2],
+                    [[256, 0], [1, 127]])
+    old_excellent = old & (credit == 2)
+    assert_allclose(split_score(buy[old_excellent], weight[old_excellent],
+                               student[old_excellent], entropy)[2], [[1, 63], [0, 64]])
+    assert_allclose([127/128, 257/384, 383/384], [.9921875, .66927083, .99739583])
+
+    labels = LOAN[:, -1]
+    unit = np.ones(len(labels))
+    loan_entropy = entropy(counts(labels, unit))
+    results = [split_score(labels, unit, LOAN[:, a], entropy) for a in range(4)]
+    gains = loan_entropy - np.array([row[0] for row in results])
+    ratios = gains / np.array([row[1] for row in results])
+    assert_allclose(loan_entropy, .97095059)
+    assert_allclose(gains, [.0830075, .3236502, .4199731, .3629896], atol=5e-7)
+    assert_allclose(ratios, [.0523719, .3524465, .4325381, .2318539], atol=1e-6)
+    qualified = np.flatnonzero(gains > gains.mean())
+    assert qualified.tolist() == [1, 2, 3]
+    assert qualified[np.argmax(ratios[qualified])] == 2
+    for result, groups in zip(results, (
+        [[2, 3], [3, 2], [4, 1]], [[5, 0], [4, 6]],
+        [[6, 0], [3, 6]], [[4, 0], [4, 2], [1, 4]],
+    )):
+        assert_allclose(result[2], groups)
+    no_house = LOAN[LOAN[:, 2] == 2]
+    target = no_house[:, -1]
+    unit_subset = np.ones(len(target))
+    subset_h = entropy(counts(target, unit_subset))
+    subset_gains = [subset_h - split_score(target, unit_subset, no_house[:, a], entropy)[0]
+                    for a in (0, 1, 3)]
+    assert_allclose(subset_gains, [.2516292, .9182958, .4738514], atol=5e-7)
+    tree = id3(LOAN, list(range(4)))
+    assert tree == (2, {1: 1, 2: (1, {1: 1, 2: 0})})
+    assert_allclose([predict_id3(tree, row) for row in LOAN], labels)
+    candidates = [(0, 1), (0, 2), (0, 3), (1, 1), (2, 1), (3, 1), (3, 2), (3, 3)]
+    scores = [split_score(labels, unit, LOAN[:, a] == v, gini)[0] for a, v in candidates]
+    assert_allclose(scores, [.44, .48, .44, .32, .2666666667, .36363636, .47407407, .32])
+    assert candidates[np.argmin(scores)] == (2, 1)
+    assert split_score(target, unit_subset, no_house[:, 1] == 1, gini)[0] == 0
+
+    ordered = np.sort(age)
+    thresholds = (ordered[:-1] + ordered[1:]) / 2
+    split_gains = np.array([shop_entropy - split_score(buy, weight, age <= t, entropy)[0]
+                            for t in thresholds])
+    assert_allclose(thresholds, [18.5, 19.5, 20.5, 21.5, 23.5, 26.5, 30, 33.5, 40,
+                                 47.5, 52.5, 55, 57.5, 62.5])
+    assert thresholds[np.argmax(split_gains)] == 20.5
+    assert_allclose(split_gains[11], split_gains[12])
+    assert_allclose(split_gains, [.093789, .199776, .468469, .259958, .160105,
+                                 .049627, .019915, .010072, .003491, .000458,
+                                 .013473, .085552, .085552, .000660], atol=5e-7)
+    assert_allclose(split_score(buy, weight, age > 20.5, entropy)[2], [[0, 256], [641, 127]])
+    known = np.ones(len(SHOP), dtype=bool)
+    known[[0, 3, 6]] = False
+    available_counts = counts(buy[known], weight[known])
+    available_cond, _, branches = split_score(buy[known], weight[known], band[known], entropy)
+    assert_allclose(available_counts, [517, 319])
+    assert_allclose(branches, [[128, 192], [192, 0], [197, 127]])
+    available_gain = entropy(available_counts) - available_cond
+    assert_allclose(available_gain, .2130868, atol=5e-7)
+
+    y = np.array([5.56, 5.70, 5.91, 6.40, 6.80, 7.05, 8.90, 8.70, 9.00, 9.05])
+    x = np.arange(1, 11)
+    fits = regression_splits(x, y)
+    assert_allclose(fits[:, -1], [15.7230889, 12.0833875, 8.3656381, 5.775475,
+                                  3.91132, 1.9300083, 8.0098095, 11.7354, 15.7386])
+    assert_allclose(fits[np.argmin(fits[:, -1])], [6.5, 6.23666667, 8.9125, 1.93000833])
+    fits_left = regression_splits(x[:6], y[:6])
+    assert_allclose(fits_left[:, -1], [1.30868, .754, .27706667, .436725, 1.06432])
+    assert_allclose(fits_left[np.argmin(fits_left[:, -1])], [3.5, 5.72333333, 6.75, .27706667])
+    predicted = np.select([x <= 3.5, x <= 6.5], [y[:3].mean(), y[3:6].mean()],
+                          default=y[6:].mean())
+    assert_allclose(np.sum((predicted - y)**2), .3489416667)
+
+    # Self-test values, including impurity, miniature gain and complexity tie.
+    assert_allclose([entropy([4, 4]), gini([4, 4]), entropy([8, 0]), gini([8, 0])],
+                    [1, .5, 0, 0])
+    assert_allclose([entropy([1, 3])/2, gini([1, 3]), 1/4],
+                    [.40563906, .375, .25])
+    assert_allclose(np.array([3, 5]) / 8, [.375, .625])
+    assert [(8 + a, 2*a) for a in (2, 8, 10)] == [(10, 4), (16, 16), (18, 20)]
+    assert_allclose(available_gain * 836 / 1024, .173966, atol=5e-6)
+    assert_allclose(predicted[[1, 4, 7]], [5.72333333, 6.75, 8.9125])
+
+    print("Shopping gains:", shop_entropy - conds)
+    print("Loan gain ratios and mean gain:", ratios, gains.mean())
+    print("Continuous age gains:", split_gains)
+    print("Missing age:", entropy(available_counts), available_cond,
+          available_gain, available_gain * 836 / 1024)
+    print("Chapter 6 tree verification passed.")
+
+
+if __name__ == "__main__":
+    main()
