@@ -2,7 +2,7 @@
 
 ## 当前任务
 
-P0-5 写作样板及数值检查。
+P0-6、P0-7 完成构建脚本与离线验收。已提取课件，正在核对计网旧卷。
 
 ## 勾选清单
 
@@ -11,7 +11,7 @@ P0-5 写作样板及数值检查。
 - [x] **P0-2** 环境：`.venv` 安装 `mkdocs-material pymdown-extensions pymupdf pillow rapidocr-onnxruntime numpy scikit-learn`，写 `requirements.txt`；`npm init -y && npm i katex mermaid`（项目根，供 vendor 与 lint 使用）。
 - [x] **P0-3** `mkdocs.yml`：Material 主题、`language: zh`、深色/浅色切换、`navigation.sections/indexes/top/footer`、`toc.follow`、`search`、`offline` 插件、`use_directory_urls: false`；扩展 `admonition`、`pymdownx.details`、`pymdownx.superfences`（mermaid 自定义 fence）、`pymdownx.arithmatex(generic: true)`、`pymdownx.tabbed`、`tables`、`attr_list`、`md_in_html`、`footnotes`、`pymdownx.highlight`、`pymdownx.tasklist`。KaTeX 与 Mermaid 从 `node_modules` 复制到 `docs/assets/vendor/` 并本地引用。
 - [x] **P0-4** `docs/assets/css/notes.css`：`.chapter-meta`、`.src`（小号灰字）、逐步算法表格（等宽、斑马纹）、打印友好。
-- [ ] **P0-5** 写 `docs/_style-guide.md`（不进导航，`not_in_nav`）：用一个真实的小例子（例如"NFA→DFA 子集构造"的一小节）完整演示 AGENTS.md §3 的所有元素：定义、算法、逐步表格、Mermaid DFA、公式、例题+折叠解答、易错点、考点、拓展、来源页码、自测题。**以后所有章节以它为样板。**
+- [x] **P0-5** 写 `docs/_style-guide.md`（不进导航，`not_in_nav`）：用一个真实的小例子（例如"NFA→DFA 子集构造"的一小节）完整演示 AGENTS.md §3 的所有元素：定义、算法、逐步表格、Mermaid DFA、公式、例题+折叠解答、易错点、考点、拓展、来源页码、自测题。**以后所有章节以它为样板。**
 - [ ] **P0-6** 工具脚本：
   - `tools/extract_text.py`：PDF → `work/text/<course>/<文件名>.md`，每页以 `<!-- p.N -->` 分隔；输出每页字符数，字符数 < 40 的页标记为"图片页/扫描页"。
   - `tools/render_pages.py`：指定 PDF 与页码范围 → `work/pages/<course>/<文件名>/pNNN.png`（150 dpi）；支持 `--clip x0,y0,x1,y1 --out docs/assets/slides/...` 裁剪导出 WebP。
@@ -112,3 +112,4 @@ P0-5 写作样板及数值检查。
 - 2026-11-29 Python 3.12.7 依赖导入、pip check 和 Node 24.13.0 依赖清单均通过。
 - 2026-11-29 配置离线搜索和相对链接，接入本地 KaTeX、Mermaid 与字体并保留分发许可。
 - 2026-11-29 加入课件来源、算法步骤表、图表和打印样式。
+- 2026-11-29 依据《第3章 有穷自动机》p.35–40 写作，样板状态转换 6 项及 63 个输入串验证通过。
