@@ -1,0 +1,154 @@
+"""Verify the lecture's SQL transfer, buffer timeline and recovery schedules."""
+
+from collections import defaultdict
+import sqlite3
+
+
+def transfer_steps():
+    memory = {}
+    disk = {"A": 20000, "B": 13000}
+    trace = []
+    variable = None
+    instructions = [
+        ("READ", "A"), ("ARITHMETIC", -1000), ("WRITE", "A"),
+        ("READ", "B"), ("ARITHMETIC", 1000), ("WRITE", "B"),
+        ("OUTPUT", "A"), ("OUTPUT", "B"),
+    ]
+    for action, operand in instructions:
+        if action == "READ":
+            memory.setdefault(operand, disk[operand])
+            variable = memory[operand]
+        elif action == "ARITHMETIC":
+            variable += operand
+        elif action == "WRITE":
+            memory[operand] = variable
+        else:
+            disk[operand] = memory[operand]
+        trace.append((variable, memory.get("A"), memory.get("B"), disk["A"], disk["B"]))
+    return trace
+
+
+def classify(events, active=()):
+    undo = set(active)
+    redo = set()
+    trace = [(undo.copy(), redo.copy())]
+    for action, transaction, *_ in events:
+        if action == "begin":
+            undo.add(transaction)
+        elif action == "commit":
+            undo.remove(transaction)
+            redo.add(transaction)
+        elif action == "rollback":
+            undo.remove(transaction)
+        trace.append((undo.copy(), redo.copy()))
+    return trace
+
+
+def recover(initial, events):
+    """Simulate all precrash writes on disk, then course-style UNDO and REDO."""
+    disk = initial.copy()
+    logged = []
+    journal = defaultdict(list)
+    for action, transaction, *operands in events:
+        if action == "write":
+            name, new = operands
+            item = (transaction, name, disk[name], new)
+            journal[transaction].append(item)
+            logged.append(item)
+            disk[name] = new
+        elif action == "rollback":
+            for _, name, old, _ in reversed(journal[transaction]):
+                disk[name] = old
+    undo, redo = classify(events)[-1]
+    trace = [disk.copy()]
+    for transaction, name, old, _ in reversed(logged):
+        if transaction in undo:
+            disk[name] = old
+            trace.append(disk.copy())
+    for transaction, name, _, new in logged:
+        if transaction in redo:
+            disk[name] = new
+            trace.append(disk.copy())
+    return undo, redo, disk, trace
+
+
+def check_sql_transfers():
+    with sqlite3.connect(":memory:", isolation_level=None) as db:
+        db.execute("CREATE TABLE Account(ANO TEXT PRIMARY KEY,UName TEXT,Balance INTEGER)")
+        db.executemany("INSERT INTO Account VALUES (?,?,?)", [
+            ("78001", "李飞", 20000), ("78002", "张军", 13000),
+        ])
+        get_balances = "SELECT Balance FROM Account ORDER BY ANO"
+        db.execute("BEGIN TRANSACTION")
+        db.execute("UPDATE Account SET Balance=Balance-1000 WHERE ANO='78001'")
+        db.execute("UPDATE Account SET Balance=Balance+1000 WHERE ANO='78002'")
+        db.execute("COMMIT")
+        assert db.execute(get_balances).fetchall() == [(19000,), (14000,)]
+        assert db.execute("SELECT SUM(Balance) FROM Account").fetchone() == (33000,)
+        db.execute("UPDATE Account SET Balance=20000 WHERE ANO='78001'")
+        db.execute("UPDATE Account SET Balance=13000 WHERE ANO='78002'")
+        db.execute("BEGIN TRANSACTION")
+        db.execute("UPDATE Account SET Balance=Balance+30000 WHERE ANO='78002'")
+        assert db.execute(get_balances).fetchall() == [(20000,), (43000,)]
+        available, = db.execute("SELECT Balance FROM Account WHERE ANO='78001'").fetchone()
+        assert available - 30000 == -10000
+        if available < 30000:
+            db.execute("ROLLBACK")
+        assert db.execute(get_balances).fetchall() == [(20000,), (13000,)]
+
+
+def main():
+    check_sql_transfers()
+    steps = transfer_steps()
+    assert steps == [
+        (20000, 20000, None, 20000, 13000), (19000, 20000, None, 20000, 13000),
+        (19000, 19000, None, 20000, 13000), (13000, 19000, 13000, 20000, 13000),
+        (14000, 19000, 13000, 20000, 13000), (14000, 19000, 14000, 20000, 13000),
+        (14000, 19000, 14000, 19000, 13000), (14000, 19000, 14000, 19000, 14000),
+    ]
+    assert steps[6][1:] == (19000, 14000, 19000, 13000)
+    assert recover({"X": 5}, [("begin", "T"), ("write", "T", "X", 8)])[2] == {"X": 5}
+    assert recover({"X": 5}, [("begin", "T")])[2] == {"X": 5}
+
+    undo, redo, disk, trace = recover({"A": 10, "B": 20}, [
+        ("begin", "T1"), ("write", "T1", "A", 12), ("commit", "T1"),
+        ("begin", "T2"), ("write", "T2", "B", 25), ("write", "T2", "B", 28),
+    ])
+    assert (undo, redo, disk) == ({"T2"}, {"T1"}, {"A": 12, "B": 20})
+    assert [row["B"] for row in trace] == [28, 25, 20, 20]
+
+    assert classify([("commit", "T2"), ("begin", "T4"), ("commit", "T4"), ("begin", "T5")],
+                    ("T2", "T3")) == [
+        ({"T2", "T3"}, set()), ({"T3"}, {"T2"}), ({"T3", "T4"}, {"T2"}),
+        ({"T3"}, {"T2", "T4"}), ({"T3", "T5"}, {"T2", "T4"})
+    ]
+    assert classify([("commit", "P"), ("begin", "R"), ("rollback", "Q")], ("P", "Q"))[-1] == (
+        {"R"}, {"P"}
+    )
+
+    lecture = [
+        ("begin", "T1"), ("write", "T1", "A", 10), ("begin", "T2"), ("write", "T2", "B", 9),
+        ("write", "T1", "C", 11), ("commit", "T1"), ("write", "T2", "C", 13), ("begin", "T3"),
+        ("write", "T3", "A", 8), ("rollback", "T2"), ("write", "T3", "B", 7), ("begin", "T4"),
+        ("commit", "T3"), ("write", "T4", "C", 12),
+    ]
+    for index, expected_undo, expected_redo, expected_values in [
+        (14, {"T4"}, {"T1", "T3"}, (8, 7, 11)),
+        (12, {"T3", "T4"}, {"T1"}, (10, 0, 11)),
+        (11, {"T3"}, {"T1"}, (10, 0, 11)),
+        (10, {"T3"}, {"T1"}, (10, 0, 11)),
+        (9, {"T2", "T3"}, {"T1"}, (10, 0, 11)),
+        (7, {"T2"}, {"T1"}, (10, 0, 11)),
+        (5, {"T1", "T2"}, set(), (0, 0, 0)),
+    ]:
+        undo, redo, disk, _ = recover(dict.fromkeys("ABC", 0), lecture[:index])
+        assert (undo, redo) == (expected_undo, expected_redo)
+        assert tuple(disk[k] for k in "ABC") == expected_values
+
+    _, _, _, trace = recover({"X": 4}, [("begin", "T"), ("write", "T", "X", 8), ("write", "T", "X", 10)])
+    assert [row["X"] for row in trace] == [10, 8, 4]
+    print("DB-08 verified: committed/rolled-back transfers, buffer pages, checkpoint queues, and six lecture crash points")
+
+
+if __name__ == "__main__":
+    main()
