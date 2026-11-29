@@ -1,0 +1,549 @@
+# 第5章 数据库完整性
+
+<div class="chapter-meta">课件：`数据库系统-第5章 数据库完整性.pdf`（共 73 页）｜建议学时：4 h｜重要度：★★★★☆（推断）</div>
+
+## 本章导航
+
+- **掌握（推断）** 用 SQL 定义三类完整性、逐行判断修改结局、读外码动作与触发器。
+- **理解（推断）** 理解命名约束、域与断言的用途，比较声明式约束和触发器。
+- **了解（推断）** 索引检查的代价和触发器方言差异。层级据 p.1、71–73 及示例归纳。
+- **前置知识** [第2章 关系模型](ch02-relational-model.md)的键与完整性，[第3章 SQL 下篇](ch03b-sql-updates-views.md)的更新与视图。通用语句在 SQLite 复跑，方言差异单独标明。
+
+```mermaid
+flowchart LR
+    A["应用确定什么数据有效"] --> B["定义完整性约束"]
+    B --> C["主码、外码、字段与跨列条件"]
+    B --> D["跨表断言或触发器"]
+    C --> E["检查 INSERT、UPDATE、DELETE"]
+    D --> E
+    E --> F["接受、拒绝或执行指定动作"]
+```
+
+## 5.0 完整性的概念和机制
+
+数据录入会出现不合业务的值，系统故障可能丢失已经写过的数据，并发执行可能相互覆盖。完整性（integrity）要保证数据正确性（correctness）和相容性（consistency）：年龄等值符合现实语义，同一对象在不同表中的引用相互一致。安全性（security）关注哪些用户能执行哪些操作。用户有更新权限，仍可能提交不符合约束的值。
+
+关系模式 $R$ 有一组完整性约束 $F$。对具体状态 $r$，要求 $F(r)$ 为真。静态约束（static constraint）检查一个状态，例如成绩范围。动态约束（dynamic constraint）比较更新前后，例如成绩不得下降。每条规则都应说明：
+
+| 要素 | 要确定的问题 |
+| --- | --- |
+| 定义 | 通过主码、外码、CHECK 等表达哪种业务限制 |
+| 检查 | 哪些 INSERT、UPDATE 或 DELETE 可能改变结果，检测哪些数据 |
+| 违约处理 | 拒绝修改、级联、置空，或执行其他业务指定动作 |
+
+大部分约束用数据定义语言（DDL）声明，随数据库模式进入数据字典。数据库状态改变时由 DBMS 按约束检查。
+
+<p class="src">📄 课件 ch5 p.2–9</p>
+
+## 5.1 实体完整性
+
+实体完整性（entity integrity）靠主码把每个元组和其他元组区别开来。单列主码的 `PRIMARY KEY` 可跟在列声明后，也可用表级 `PRIMARY KEY(Sno)`。复合主码（composite primary key）由若干列共同标识，只用一条表级约束，不能为各列分别设主码。
+
+!!! example "例题 5.1"
+
+    按 p.11–15 定义学号及选课的主码。分别检查重复值、空值，并按课件 B+ 树查新主码 25。
+
+    ??? success "解答"
+
+        ```sql
+        CREATE TABLE Student (
+            Sno CHAR(9) PRIMARY KEY NOT NULL,
+            Sname CHAR(20) NOT NULL
+        );
+        CREATE TABLE SC (
+            Sno CHAR(9) NOT NULL,
+            Cno CHAR(4) NOT NULL,
+            Grade SMALLINT,
+            PRIMARY KEY (Sno, Cno)
+        );
+        ```
+
+        也可把 Student 的主码约束单写在表尾 `PRIMARY KEY(Sno)`。本例显式把主码分量标为 `NOT NULL`，使 SQLite 中普通表的实现也遵守课件的非空规则。
+
+        | 已有数据 | 尝试新增 | 结果 |
+        | --- | --- | --- |
+        | SC 有 `(230001,1,90)` | `(230001,2,80)` | 完整组合不同，通过 |
+        | SC 有 `(230001,1,90)` | `(230001,1,99)` | 主码重复，拒绝 |
+        | SC 有 `(230001,1,90)` | `(NULL,1,90)` | 主码分量为空，拒绝 |
+
+        插入或修改主码都要检查非空与唯一。全表扫描逐个比较全部记录，唯一索引可以直接定位候选。
+
+        | p.15 B+ 树查找步骤 | 判定 |
+        | --- | --- |
+        | 1. 根结点 `[51]` | $25<51$，进入左分支 |
+        | 2. 中间结点 `[12,30]` | $12\le25<30$，进入中间分支 |
+        | 3. 叶结点 `[15,20,25]` | 命中 25，拒绝插入 |
+
+        共读取三层结点。这是本例索引路径，实际磁盘读次数还受缓存影响。
+
+!!! tip "考点（推断）"
+
+    题目问复合主码重复时，把两个键值写成一组再比。主码的每个分量都必须有值。
+
+<p class="src">📄 课件 ch5 p.10–15</p>
+
+## 5.2 参照完整性
+
+参照完整性（referential integrity）要求外码（foreign key）找到有效目标。`FOREIGN KEY` 指明子表的列，`REFERENCES` 指明主表和目标键。`SC.Sno` 参照 Student，`SC.Cno` 参照 Course。Student、Course 是被参照表（referenced table），SC 是参照表（referencing table）。
+
+| 哪一侧执行操作 | 可能违约的情形 | 判定与处理 |
+| --- | --- | --- |
+| 子表插入 | 新外码找不到主表记录 | 拒绝。业务也可先在同一事务中合法建立主表行，再插子表 |
+| 子表修改外码 | 新外码找不到主表记录 | 拒绝。课件的递归处理须配合具体业务实现，DBMS 不自动捏造父记录 |
+| 主表删除 | 被删主码仍被引用 | 按 `ON DELETE` 执行拒绝、级联或置空等 |
+| 主表修改主码 | 旧值仍被引用 | 按 `ON UPDATE` 处理，同时检查新主码非空且唯一 |
+
+子表外码若也是复合主码的一部分，改它既需检查父表对应值，也需检查修改后整个主码的唯一性。主表主码修改还可能让另一个子表受影响。一条记录也可能处于多层引用链的中间，此时级联继续影响下游。
+
+!!! example "例题 5.2"
+
+    p.22、26 给出 `Student.Sno=230001` 被四条 SC 记录引用。假设另有学生 230002，SC 的四条记录为课程 1、2、3、4，成绩依次 90、80、75、86。分别从该初始状态考虑删除 230001 或把它改成 230123。
+
+    ??? success "解答"
+
+        | 主表动作与策略 | Student 结果 | 四条 SC 的结果 |
+        | --- | --- | --- |
+        | 删除＋拒绝（NO ACTION、RESTRICT） | 230001 保留 | 四行保留 |
+        | 删除＋级联（CASCADE） | 删除 230001 | 四行一起删除 |
+        | 更新＋拒绝 | 230001 保留 | 四行保留 |
+        | 更新＋级联 | 主码改为 230123 | 四行 Sno 都改成 230123，课程与成绩保持 |
+        | 删除或更新＋置空（SET NULL） | 若列可空才可采用 | 本例 Sno 属主码且非空，尝试置空会失败，原语句被拒绝 |
+
+        `NO ACTION` 与 `RESTRICT` 在本例的立即检查结局相同，支持延迟检查的系统可区分执行时机。p.29 还列 `SET DEFAULT`，只在默认值符合相关约束时有效。
+
+        按 p.32 可定义两条外码使用不同策略。示例以已有 `Student`、`Course` 为前提。
+
+        ```sql
+        CREATE TABLE SC (
+            Sno CHAR(9) NOT NULL,
+            Cno CHAR(4) NOT NULL,
+            Grade SMALLINT,
+            PRIMARY KEY (Sno, Cno),
+            FOREIGN KEY (Sno) REFERENCES Student(Sno)
+                ON DELETE CASCADE ON UPDATE CASCADE,
+            FOREIGN KEY (Cno) REFERENCES Course(Cno)
+                ON DELETE NO ACTION ON UPDATE CASCADE
+        );
+        ```
+
+        要求插入 `(23001,1,90)` 而无 23001 学生时，声明式外码拒绝。若应用已得到所需的学生合法信息，可以按课件 p.24 先补学生，再登记选课。课程 1 也须已经存在。
+
+!!! example "例题 5.3"
+
+    p.31 的专业表删掉专业 12。学生表的专业号可空，并声明 `ON DELETE SET NULL`。若原来专业 12 有两名学生、专业 13 有一名学生，列出删除结果。
+
+    ??? success "解答"
+
+        | 学号 | 旧专业号 | 新专业号 |
+        | --- | --- | --- |
+        | s1 | 12 | NULL |
+        | s2 | 12 | NULL |
+        | s3 | 13 | 13 |
+
+        先定位引用 12 的两行，再改它们的专业号。三条学生行均保留。若外码列改为 `NOT NULL`，置空动作会被约束阻止。此例在 SQLite 通过 `PRAGMA foreign_keys=ON` 后复跑。
+
+!!! tip "考点（推断）"
+
+    在纸上先标主表和子表。操作子表要查目标，操作主表要查有哪些引用并确定规则。最后检查级联、置空或默认值是否满足子表自身约束。
+
+<p class="src">📄 课件 ch5 p.16–32</p>
+
+## 5.3 用户定义的完整性
+
+用户定义完整性（user-defined integrity）把应用语义写为数据库规则。属性约束只看一列，元组约束可比较同一行的多个属性。插入或更新时检查，失败就拒绝操作。
+
+| SQL 约束 | p.35–39 的实例 |
+| --- | --- |
+| `NOT NULL`，非空约束（not-null constraint） | SC 的成绩必须登记时，不允许未填写的成绩 |
+| `UNIQUE`，唯一约束（unique constraint） | DEPT 的 Dname 不得和另一已登记部门名重复 |
+| 列级 `CHECK`，检查约束（check constraint） | `Ssex IN ('男','女')`；`Grade BETWEEN 0 AND 100` |
+| 元组级 `CHECK` | p.42 用 `CHECK(Ssex='女' OR Sname NOT LIKE 'Ms.%')` 联合检查性别与名字 |
+
+!!! example "例题 5.4"
+
+    用 p.36–42 的规则试插入下列候选行。假设成绩列既 `NOT NULL` 又要求 0–100，性别只设 IN 检查，部门名已有「信息系」。
+
+    ??? success "解答"
+
+        | 试写入 | 判定 |
+        | --- | --- |
+        | 新部门名为信息系 | 违反 UNIQUE |
+        | 成绩 0 或 100 | 两个边界均通过 |
+        | 成绩 101 | 违反 CHECK |
+        | 成绩 NULL | 违反 NOT NULL |
+        | 女生 `Ms.李` | 因性别是女，总条件为真 |
+        | 男生 `Ms.张` | 两个分项都为假，拒绝 |
+        | 男生 `Mr.赵` | 名字通过检查 |
+        | 性别 NULL、名字 `Ms.陈` | SQLite 按未知值通过该 CHECK。若业务只允许男、女且必须填写，再加 NOT NULL |
+
+!!! warning "易错点"
+
+    允许空值与值域检查是两件事。SQLite 中 CHECK 结果为假会失败，为未知可通过。若值必须明确，常要把 CHECK 和 NOT NULL 同时写上。
+
+<p class="src">📄 课件 ch5 p.33–43</p>
+
+## 5.4 完整性约束命名
+
+`CONSTRAINT 名称` 把规则命名，便于查看报错或用 DDL 调整。可命名主码、外码、非空、唯一和检查规则。
+
+!!! example "例题 5.5"
+
+    将 p.45–48 的学生限制和教师工资限制写成命名约束。再把学生学号更新为六位范围，年龄改为小于 40。
+
+    ??? success "解答"
+
+        ```sql
+        CREATE TABLE Student (
+            Sno NUMERIC(6) NOT NULL CONSTRAINT C1 CHECK (Sno BETWEEN 90000 AND 99999),
+            Sname CHAR(20) CONSTRAINT C2 NOT NULL,
+            Sage NUMERIC(3) CONSTRAINT C3 CHECK (Sage < 30),
+            Ssex CHAR(2) CONSTRAINT C4 CHECK (Ssex IN ('男', '女')),
+            CONSTRAINT StudentKey PRIMARY KEY (Sno)
+        );
+
+        CREATE TABLE TEACHER (
+            Eno NUMERIC(4) PRIMARY KEY,
+            Ename CHAR(10), Job CHAR(8),
+            Sal NUMERIC(7,2), Deduct NUMERIC(7,2), Deptno NUMERIC(2),
+            CONSTRAINT EMPFKey FOREIGN KEY (Deptno) REFERENCES DEPT(Deptno),
+            CONSTRAINT C1 CHECK (Sal + Deduct >= 3000)
+        );
+        ```
+
+        教师的应发工资是实发工资 Sal 加扣除项 Deduct。Sal=2600、Deduct=400 通过，Deduct=399 则应发 2999，不通过。命名 `EMPFKey` 后，部门引用检查仍独立于工资检查。
+
+        课件先删除旧约束，再增加新约束。以下是课件方言，仅语法核对：
+
+        ```sql
+        ALTER TABLE Student DROP CONSTRAINT C1;
+        ALTER TABLE Student ADD CONSTRAINT C1 CHECK (Sno BETWEEN 900000 AND 999999);
+        ALTER TABLE Student DROP CONSTRAINT C3;
+        ALTER TABLE Student ADD CONSTRAINT C3 CHECK (Sage < 40);
+        ```
+
+        若只去掉原性别规则，p.47 写 `ALTER TABLE Student DROP CONSTRAINT C4`。SQLite 不直接执行上述约束改写。可用带新约束的表核对同样的逻辑：`(900000,35)` 合格，`(900000,40)` 不合格。旧表里符合五位规则的学号须处理后才满足新区间。
+
+<p class="src">📄 课件 ch5 p.44–48</p>
+
+## 5.5 域与断言
+
+域（domain）可给多张表共用一类取值限制。p.49–50 用 `CREATE DOMAIN` 定义 `valid_no`，`VALUE` 代表实际值：
+
+```sql
+CREATE DOMAIN valid_no AS INT
+CONSTRAINT constraint_no CHECK (VALUE BETWEEN 100 AND 999);
+CREATE TABLE TestDomain (emp_id valid_no, emp_name VARCHAR(10));
+```
+
+以上域语法仅核对。SQLite 中用相同谓词 `CHECK(emp_id BETWEEN 100 AND 999)`，边界 100、999 都通过，99、1000 失败。
+
+断言（assertion）用 `CREATE ASSERTION 名称 CHECK(...)` 表达跨多表或聚集的数据库规则，删除使用 `DROP ASSERTION 名称`。相关状态一改就可能要检查。课程人数等限制可通过断言表达，检查的代价随参与的数据量和计算复杂度增加。
+
+!!! example "例题 5.6"
+
+    按 p.52–54 比较三条选课上限：数据库课总人数最多 60，各课程总人数最多 60，每学期每门课人数最多 60。设 001 为数据库课，F2024 有 60 行，008 在两个不同学期有 40、30 行。
+
+    ??? success "解答"
+
+        课件的三种声明分别使用连接后计数、按课分组、按课与学期分组。声明式断言及 `ALL` 的下列组合仅语法核对：
+
+        ```sql
+        CREATE ASSERTION ASSE_SC_DB_NUM CHECK (
+            60 >= (SELECT COUNT(*) FROM Course JOIN SC ON Course.Cno=SC.Cno
+                   WHERE Course.Cname='数据库')
+        );
+        CREATE ASSERTION ASSE_SC_CNUM1 CHECK (
+            60 >= ALL (SELECT COUNT(*) FROM SC GROUP BY Cno)
+        );
+        CREATE ASSERTION ASSE_SC_CNUM2 CHECK (
+            60 >= ALL (SELECT COUNT(*) FROM SC GROUP BY Cno, TERM)
+        );
+        ```
+
+        | 约束 | 先算的计数 | 是否违约 |
+        | --- | --- | --- |
+        | 001 数据库课总数 | 60 | 否 |
+        | 每门课总数 | 001 为 60、008 为 70 | 008 违约 |
+        | 每学期每门课 | 001/F2024 为 60，008 两组是 40、30 | 都通过 |
+
+        第三条需按 p.54 提供 `TERM` 列。本例以 `(Sno,Cno,TERM)` 为键，可在不同学期登记。若再给 001/F2024 插一条，两个有关 001 的 60 都变成 61，该课跨过三种限制。SQLite 用对应查询找反例，例如：
+
+        ```sql
+        SELECT Cno, TERM, COUNT(*) AS n
+        FROM SC
+        GROUP BY Cno, TERM
+        HAVING COUNT(*) > 60;
+        ```
+
+        初始反例表为空，插入模拟记录后得到 `(001,F2024,61)`。这条查询用于复算断言条件。真正的执行保护要由数据库采用其支持的约束或触发器实现。
+
+<p class="src">📄 课件 ch5 p.49–55</p>
+
+## 5.6 触发器
+
+触发器（trigger）是数据库内由指定事件自动激活的过程，常用于检查跨数据业务条件、记录修改历史和自动计算。存储过程（stored procedure）可以被显式调用和传参，触发器的输入来自触发事件和行上下文。课件还区分表上的 DML 触发器、替换动作的触发器，以及面向 DDL、登录等事件的系统触发器，具体支持看 DBMS。
+
+| 要素 | 课件写法和含义 |
+| --- | --- |
+| 触发事件（event） | `INSERT`、`DELETE`、`UPDATE`。`UPDATE OF Grade` 监听更新语句列出 Grade |
+| 触发时机（timing） | `BEFORE` 在原写入前，`AFTER` 在相应写入后，`INSTEAD OF` 代替原动作 |
+| 触发粒度（granularity） | `FOR EACH ROW` 每个受影响的行运行。课件的 `FOR EACH STATEMENT` 每条语句一次，零行时也可执行 |
+| 触发条件与动作（condition / action） | `WHEN` 成立才做动作，如拒绝、写记录或改基础表 |
+
+| DML 事件 | `OLD` | `NEW` |
+| --- | --- | --- |
+| INSERT | 无 | 插入后的行 |
+| UPDATE | 更新前的行 | 更新后的行 |
+| DELETE | 删除前的行 | 无 |
+
+p.60–62 用 `REFERENCING OLD AS … NEW AS …` 或转换表名指示可读的行或受影响集合。SQLite 版使用固定的 `OLD.col`、`NEW.col`，只支持行级触发器。`FOR EACH STATEMENT`、`REFERENCING … AS …` 和课件过程块按方言仅语法核对。
+
+### BEFORE 检查、AFTER 修正和记录
+
+!!! example "例题 5.7"
+
+    按 p.63，`TS(sno,cno,semester,grade)` 记录选课，`CL(cno,semester,limit)` 记录限额。设 1 号课在 F2026 上限为 2，已经有一条记录。判断再插两条的情况。
+
+    ??? success "解答"
+
+        ```sql
+        CREATE TRIGGER CountCheck BEFORE INSERT ON TS
+        FOR EACH ROW
+        WHEN (
+            SELECT COUNT(sno) FROM TS
+            WHERE cno=NEW.cno AND semester=NEW.semester
+        ) >= (
+            SELECT "limit" FROM CL
+            WHERE cno=NEW.cno AND semester=NEW.semester
+        )
+        BEGIN
+            SELECT RAISE(ABORT, 'capacity reached');
+        END;
+        ```
+
+        | 语句前人数 | 事件 | BEFORE 中读到的人数 | 结果 |
+        | ---: | --- | --- | --- |
+        | 1 | 单独插一条 | $1<2$ | 插入，变成 2 |
+        | 2 | 再插一条 | $2\ge2$ | 拒绝，仍为 2 |
+        | 1 | 一条 INSERT 同时插两条 | 第一行看到 1，第二行看到 2 | SQLite 的 ABORT 撤销本条语句的两个行变更，仍为 1 |
+
+        课件动作写 `ROLLBACK`。这里以 SQLite 的 `RAISE(ABORT,…)` 演示语句级撤销，既往事务语句另按事务处理。应同时保证 `TS` 的课程与学期在 `CL` 中有合法限额，否则右边子查询可能取不到值。
+
+!!! example "例题 5.8"
+
+    p.64 要求教授工资低于 4000 时自动提高到 4000。试写出插入 `教授,3500`、插入 `讲师,3500`、把教授工资改为 3900 的结果。
+
+    ??? success "解答"
+
+        课件用 `BEFORE INSERT OR UPDATE`，给新行 `NewTuple.Sal:=4000`。该过程式语法仅核对。SQLite 不能直接给 `NEW` 赋值，此处用两个 AFTER 触发器写回同一行。练习表 `Teacher(Eno,Job,Sal)` 的主码是 `Eno`。
+
+        ```sql
+        CREATE TRIGGER Teacher_Sal_Insert AFTER INSERT ON Teacher
+        WHEN NEW.Job='教授' AND NEW.Sal<4000
+        BEGIN
+            UPDATE Teacher SET Sal=4000 WHERE Eno=NEW.Eno;
+        END;
+
+        CREATE TRIGGER Teacher_Sal_Update AFTER UPDATE OF Job,Sal ON Teacher
+        WHEN NEW.Job='教授' AND NEW.Sal<4000
+        BEGIN
+            UPDATE Teacher SET Sal=4000 WHERE Eno=NEW.Eno;
+        END;
+        ```
+
+        | 步骤 | 输入 | 说明 | 最终工资 |
+        | --- | --- | --- | ---: |
+        | 1 | 插入教授，3500 | 触发条件为真 | 4000 |
+        | 2 | 插入讲师，3500 | 职位不触发 | 3500 |
+        | 3 | 更新教授，3900 | 触发后写回 4000 | 4000 |
+
+        写回 4000 后条件为假，递归触发也会停止。这个实现的最终值等同课件例。若还在表上设置了先拒绝低薪的 CHECK，写入可能在 AFTER 之前被拒绝，需要另选实现。
+
+!!! example "例题 5.9"
+
+    分别按 p.65 恢复降低了的成绩，按 p.66 记录涨幅至少 10% 的修改。两段代码放在独立练习库，避免两个触发器对同一语句相互影响。`SC` 的键是 `(Sno,Cno)`，日志表 `SC_U(Sno,Cno,OldGrade,NewGrade)` 存前后值。
+
+    ??? success "解答"
+
+        ```sql
+        CREATE TRIGGER Trig_grade AFTER UPDATE OF Grade ON SC
+        FOR EACH ROW WHEN OLD.Grade > NEW.Grade
+        BEGIN
+            UPDATE SC SET Grade=OLD.Grade
+            WHERE Sno=NEW.Sno AND Cno=NEW.Cno;
+        END;
+        ```
+
+        `UPDATE` 把 80 写为 75 后，触发器将它恢复为 80。题中只改成绩，定位用当前键。若业务要求直接拒绝而非写回，可在写入前做检查。
+
+        ```sql
+        CREATE TRIGGER SC_T AFTER UPDATE OF Grade ON SC
+        FOR EACH ROW WHEN 10 * NEW.Grade >= 11 * OLD.Grade
+        BEGIN
+            INSERT INTO SC_U(Sno,Cno,OldGrade,NewGrade)
+            VALUES (OLD.Sno,OLD.Cno,OLD.Grade,NEW.Grade);
+        END;
+        ```
+
+        小例用整数分数，把课件 `NEW.Grade>=1.1*OLD.Grade` 写成整数乘法避免边界小数误差。
+
+        | 旧分数 | 新分数 | 是否写日志 |
+        | ---: | ---: | --- |
+        | 80 | 87 | 否，870 小于 880 |
+        | 80 | 88 | 是，等于阈值 |
+        | 80 | 95 | 是，超过阈值 |
+
+        按课件公式，原成绩为 0 且新成绩也为 0 时这个比较成立。如果还要求分数必须实际提高，应再加 `NEW.Grade>OLD.Grade`。
+
+### INSTEAD OF 让视图动作有明确含义
+
+!!! example "例题 5.10"
+
+    p.67–68 的 `WorksIn(eno,dname)` 连接雇员 EMP、部门 DEPT。若要从视图“删掉”雇员 11111111 的部门归属，业务要求保留员工和部门，只取消该员工的部门号。写 SQLite 版。
+
+    ??? success "解答"
+
+        ```sql
+        CREATE VIEW WorksIn(eno,dname) AS
+        SELECT e.eno,d.dname FROM EMP AS e JOIN DEPT AS d ON e.dno=d.dno;
+
+        CREATE TRIGGER WorksInTrigi INSTEAD OF DELETE ON WorksIn
+        FOR EACH ROW
+        BEGIN
+            UPDATE EMP SET dno=NULL WHERE eno=OLD.eno;
+        END;
+
+        DELETE FROM WorksIn WHERE eno='11111111';
+        ```
+
+        | 步骤 | EMP | DEPT | WorksIn |
+        | --- | --- | --- | --- |
+        | 1. 原状态 | 11111111 的 dno 为 10 | 10 为信息部 | 有 (11111111,信息部) |
+        | 2. 执行替换动作 | 保留 11111111，dno 变 NULL | 部门 10 保留 | 该行因内连接无对应部门而消失 |
+
+        课件先提出删除部门、删除员工或清空部门号三个可能动作。触发器将选定语义明确写入代码。这里需允许 `EMP.dno` 为空。
+
+### 顺序、级联和维护代价
+
+课件 p.69 的顺序是前触发器、原 DML、后触发器。写入时按 DBMS 的约束检查时点处理。触发器内执行的 DML 还可能激活其他触发器。同一时机的多个触发器先后顺序有系统差异，设计时不要把业务结果依赖于未约定的顺序。若触发器需要再次修改同一属性，要确认递归能停止。
+
+删除触发器需相应权限。p.70 写 `DROP TRIGGER Insert_Sal ON Teacher`，在 SQLite 只写 `DROP TRIGGER Insert_Sal`，带 `ON` 的形式仅语法核对。约束和触发器自动集中控制错误数据，也增加每次写入的检查、查询或级联工作。优先用已能直接表达含义的主码、外码和 CHECK，需要事件前后信息或复杂动作时再用触发器。
+
+!!! tip "考点（推断）"
+
+    一行一行写 DML 改了谁、哪个时机触发、OLD/NEW 分别有哪些值和动作会不会再触发。回答最终状态时同时列出主表、子表、视图或日志表中受影响的行。
+
+<p class="src">📄 课件 ch5 p.56–73</p>
+
+## 本章小结
+
+- 完整性依应用定义、状态变更时检查、按规则恢复或拒绝。
+- 主码检查非空和整组唯一。子表新外码要有目标；主表删改要查引用并执行声明的动作。
+- `NOT NULL`、`UNIQUE` 和 `CHECK` 可命名。跨表或聚集约束可用断言表述，支持情况看方言。
+- 触发器由事件激活。按 `BEFORE → DML → AFTER` 追踪，`INSTEAD OF` 可定义视图动作，先读 OLD/NEW 可用性再算结果。
+
+## 自测题
+
+??? question "Q1. 完整性与安全性各检查什么"
+
+    用户有权录入成绩，却输入 120。另外一名用户没有查看成绩的权限。两种检查分别属于什么问题？“修改后的成绩不能比之前低”属于哪类约束？
+
+    ??? success "答案"
+
+        120 超出成绩范围，是完整性问题。查看权限属于安全性。成绩不下降要比较更新前后的状态，是动态约束。
+
+??? question "Q2. 修改复合主码是否重复"
+
+    SC 已有 `(230001,1,90)` 和 `(230001,2,80)`。把后一条的 Cno 改成 1 会怎样？前一条的成绩若改为 95 呢？
+
+    ??? success "答案"
+
+        改课号后两条行的 `(Sno,Cno)` 相同，更新被拒绝。改成绩没有改变键，若成绩等其他约束也满足，可以成功。
+
+??? question "Q3. 用 B+ 树定位候选键"
+
+    若例题 5.1 的新主码改为 35，按课件图依次查哪些结点？会因为重复而拒绝吗？
+
+    ??? success "答案"
+
+        35 小于根 51，查左子结点 `[12,30]`。35 至少为 30，查其右叶 `[30,41]`。该叶没有 35，已经存在的主码不会引起拒绝。
+
+??? question "Q4. 级联也要检查主码"
+
+    例题 5.2 启用了 Sno 的 `ON UPDATE CASCADE`。Student 已有 230002，若把 230001 改成 230002，四条 SC 会跟着成功更新吗？
+
+    ??? success "答案"
+
+        主表的两个 Sno 将重复，原更新被拒绝。Student 中两个旧键保留，四条 SC 仍是 230001。
+
+??? question "Q5. 子表外码写入与父表规则"
+
+    按例题 5.2 的 DDL，SC 已有 Cno=1 的记录。删除 Course 中的 1，和把 Course 中的 1 改为尚未使用的 5，两者分别怎样？直接向 SC 写入不存在的学生又怎样？
+
+    ??? success "答案"
+
+        删除课程按 `ON DELETE NO ACTION` 拒绝。改课程号按 `ON UPDATE CASCADE` 传播到 SC，且新主码须唯一。直接写入不存在的 Sno 会因违反外码被拒绝。
+
+??? question "Q6. 置默认值还要满足外码"
+
+    学生专业号默认 13，外码使用 `ON DELETE SET DEFAULT`。删专业 12 后，原专业 12 的学生会怎样？如果专业 13 不在专业表呢？
+
+    ??? success "答案"
+
+        专业 13 存在时，专业号改成 13。若没有专业 13，该默认值无法匹配外码目标，删除失败，原有引用保持。
+
+??? question "Q7. CHECK 和 NOT NULL 差别"
+
+    给 Grade 只加 `CHECK(Grade BETWEEN 0 AND 100)`。在 SQLite 中插入 `NULL`、100、101 各如何？如何要求登记时必须有成绩？
+
+    ??? success "答案"
+
+        `NULL` 产生未知而通过，100 在范围内而通过，101 使命题为假而失败。再加 `NOT NULL` 可要求填写成绩。
+
+??? question "Q8. 用新的命名规则重新判定"
+
+    按 p.48 的新规则，`(Sno=899999,Sage=20)`、`(900000,39)`、`(999999,40)` 分别合格吗？
+
+    ??? success "答案"
+
+        第一组违反新约束 C1，第二组合格，第三组违反年龄 C3。学号两端都包含，年龄要求严格小于 40。
+
+??? question "Q9. 断言应按哪些属性分组"
+
+    同一课在两个学期各有 55、15 条选课记录。总课上限和各学期上限均为 60。分别写分组项和结论。
+
+    ??? success "答案"
+
+        按 `Cno` 分组，总数 70，违反总数上限。按 `Cno,TERM` 分组分别得 55、15，两组均满足每学期上限。
+
+??? question "Q10. 触发次数和 OLD、NEW"
+
+    更新语句匹配 5 行，课件的行级和语句级触发器分别会激活几次？若匹配 0 行呢？INSERT 的行触发器可以读取 OLD 吗？
+
+    ??? success "答案"
+
+        匹配 5 行时分别为 5 次和 1 次。匹配 0 行时分别为 0 次和 1 次。INSERT 新产生行，提供 NEW，没有该行的 OLD。
+
+??? question "Q11. 限额按课程和学期共同确定"
+
+    例题 5.7 的 1 号课 F2026 已满，F2027 上限为 1 且尚无该课记录。插一条 F2027 的这门课会被拦吗？
+
+    ??? success "答案"
+
+        不会。两边的子查询都用 `(cno,semester)` 定位记录。F2027 已选 0 小于限额 1，可以写入，变为 1。
+
+??? question "Q12. 计算审计触发器的临界值"
+
+    例题 5.9 中三条旧成绩均为 90，分别改为 98、99、100。分别是否记日志？
+
+    ??? success "答案"
+
+        依课件谓词，阈值是 $90\times1.1=99$。98 不记录，99、100 各记录一行，并保存该行 OLD、NEW 成绩。
+
+??? question "Q13. 删除视图行后检查哪些基表"
+
+    例题 5.10 中另一个雇员 22222222 也在部门 10。执行示例删除后，视图和两个基表分别保留什么？
+
+    ??? success "答案"
+
+        员工 11111111 的部门号置空，但仍存在于 EMP。员工 22222222 仍属部门 10，两个员工都保留。DEPT 中部门 10 保留，WorksIn 中只剩 22222222 的归属记录。
