@@ -1,0 +1,7 @@
+mkdocs-material==9.8.2
+pymdown-extensions==13.1.2
+pymupdf==2.2
+pillow==13.0.0
+rapidocr-onnxruntime==1.4.4
+numpy==2.5.5
+scikit-learn==1.9.1

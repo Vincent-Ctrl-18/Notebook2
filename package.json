@@ -1,0 +1,14 @@
+{
+  "name": "notebookpro2",
+  "version": "1.0.0",
+  "description": "离线课程笔记的本地渲染依赖",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Vincent-Ctrl-18/Notebook2.git"
+  },
+  "dependencies": {
+    "katex": "^0.19.1",
+    "mermaid": "^12.4.0"
+  },
+  "private": true
+}

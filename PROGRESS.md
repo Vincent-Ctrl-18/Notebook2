@@ -2,13 +2,13 @@
 
 ## 当前任务
 
-P0-2 安装并验证 Python 和 Node 依赖。
+P0-3 至 P0-7 配置离线站点、写作样板和验收工具。课件文件已盘点，共 40 份，计网往年卷正在核对。
 
 ## 勾选清单
 
 ### Phase 0 — 搭建骨架
 - [x] **P0-1** 建 `PROGRESS.md`（结构：当前任务 / 勾选清单 / 每章统计表 / 问题与决定 / 会话日志）。`git init`，写 `.gitignore`。
-- [ ] **P0-2** 环境：`.venv` 安装 `mkdocs-material pymdown-extensions pymupdf pillow rapidocr-onnxruntime numpy scikit-learn`，写 `requirements.txt`；`npm init -y && npm i katex mermaid`（项目根，供 vendor 与 lint 使用）。
+- [x] **P0-2** 环境：`.venv` 安装 `mkdocs-material pymdown-extensions pymupdf pillow rapidocr-onnxruntime numpy scikit-learn`，写 `requirements.txt`；`npm init -y && npm i katex mermaid`（项目根，供 vendor 与 lint 使用）。
 - [ ] **P0-3** `mkdocs.yml`：Material 主题、`language: zh`、深色/浅色切换、`navigation.sections/indexes/top/footer`、`toc.follow`、`search`、`offline` 插件、`use_directory_urls: false`；扩展 `admonition`、`pymdownx.details`、`pymdownx.superfences`（mermaid 自定义 fence）、`pymdownx.arithmatex(generic: true)`、`pymdownx.tabbed`、`tables`、`attr_list`、`md_in_html`、`footnotes`、`pymdownx.highlight`、`pymdownx.tasklist`。KaTeX 与 Mermaid 从 `node_modules` 复制到 `docs/assets/vendor/` 并本地引用。
 - [ ] **P0-4** `docs/assets/css/notes.css`：`.chapter-meta`、`.src`（小号灰字）、逐步算法表格（等宽、斑马纹）、打印友好。
 - [ ] **P0-5** 写 `docs/_style-guide.md`（不进导航，`not_in_nav`）：用一个真实的小例子（例如"NFA→DFA 子集构造"的一小节）完整演示 AGENTS.md §3 的所有元素：定义、算法、逐步表格、Mermaid DFA、公式、例题+折叠解答、易错点、考点、拓展、来源页码、自测题。**以后所有章节以它为样板。**
@@ -109,3 +109,4 @@ P0-2 安装并验证 Python 和 Node 依赖。
 ## 会话日志
 
 - 2026-11-29：依据 PLAN.md 建立执行记录。
+- 2026-11-29 Python 3.12.7 依赖导入、pip check 和 Node 24.13.0 依赖清单均通过。
