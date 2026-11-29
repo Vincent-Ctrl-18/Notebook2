@@ -191,4 +191,91 @@ import ll1Widget from "../docs/assets/tools/ll1.js";
   assert.throws(() => parseGrammar("S→ε x"), /独占/);
 }
 
+import functionalDependencies from "../docs/assets/tools/functional-dependencies.js";
+
+{
+  const { parseFunctionalDependencies, attributeClosure, candidateKeys, minimalCover } = functionalDependencies;
+  const rulesOf = (universe, rules) => parseFunctionalDependencies(universe, rules).dependencies;
+  const compact = (attributes) => attributes.join("");
+  const ruleText = ({ left, right }) => compact(left) + ">" + compact(right);
+  const entails = (rules, { left, right }) => {
+    const { value } = attributeClosure(left, rules);
+    return right.every((attribute) => value.includes(attribute));
+  };
+
+  // verify/databases/ch06_relational_design_theory.py: closure_examples and all key examples.
+  const simple = rulesOf("ABCD", "A>B;B>C");
+  for (const [seed, expected] of [["A", "ABC"], ["B", "BC"], ["C", "C"], ["AD", "ABCD"]]) {
+    assert.equal(compact(attributeClosure([...seed], simple).value), expected);
+  }
+  const ae = parseFunctionalDependencies("ABCDEI", "A>D;E>C;CD>I;AB>E;BI>E", "AE");
+  assert.deepEqual(attributeClosure(ae.seed, ae.dependencies).steps.map(({ value }) => compact(value)), [
+    "AE", "ADE", "ACDE", "ACDEI",
+  ]);
+  const proof = rulesOf("ABCDEG", "AB>C;C>A;BC>D;ACD>B;D>EG;BE>C;CG>BD;CE>AG");
+  for (const [seed, expected] of [["D", "DEG"], ["BD", "ABCDEG"], ["B", "B"]]) {
+    assert.equal(compact(attributeClosure([...seed], proof).value), expected);
+  }
+  assert.equal(compact(attributeClosure(["B", "D"], rulesOf("ABCDEG", "D>EG;BE>C;C>A")).value), "ABCDEG");
+
+  for (const [universe, rules, expected] of [
+    ["ABCD", "A>B;AC>D", ["AC"]],
+    ["ABCD", "AB>C;AC>D;C>B", ["AB", "AC"]],
+    ["ABCD", "AB>C;C>D;BD>A", ["AB", "BC", "BD"]],
+    ["ABC", "A>B;B>C", ["A"]],
+    ["ABCD", "AB>CD;C>A;D>B", ["AB", "AD", "BC", "CD"]],
+    ["ABCD", "AB>CD;C>AB", ["AB", "C"]],
+    ["ABCDE", "B>D;DE>C;EC>B", ["ABE", "ACE", "ADE"]],
+    ["SNBC", "S>NBC", ["S"]],
+    ["CMDHY", "C>MDHY;DMY>C", ["C", "DMY"]],
+    ["DNOHS", "D>NOHS", ["D"]],
+    ["NFTH", "N>FTH", ["N"]],
+    ["SNY", "SN>Y", ["NS"]],
+  ]) {
+    const data = parseFunctionalDependencies(universe, rules);
+    const result = candidateKeys(data.attributes, data.dependencies);
+    assert.deepEqual(result.keys.map(compact).sort(), expected);
+    assert.equal(result.steps.filter(({ decision }) => decision === "记录候选码").length, expected.length);
+  }
+
+  // The chapter's four minimal-cover examples allow equivalent alternative outputs.
+  for (const [universe, rules, expected] of [
+    ["ABC", "B>C;C>AB;A>BC;BC>A", ["A>C", "B>A", "C>B"]],
+    ["ABCD", "AB>D;A>B;D>BC;C>B", ["A>D", "C>B", "D>C"]],
+    ["ABC", "A>B;B>C;A>C;B>A", null],
+    ["ABCD", "A>C;C>A;B>AC;D>AC", null],
+  ]) {
+    const source = rulesOf(universe, rules);
+    const result = minimalCover(source);
+    assert.ok(result.rules.every((rule) => entails(source, rule)));
+    assert.ok(source.every((rule) => entails(result.rules, rule)));
+    for (const [i, rule] of result.rules.entries()) {
+      assert.equal(rule.right.length, 1);
+      assert.ok(!entails(result.rules.filter((_, j) => i !== j), rule));
+      for (const attribute of rule.left) {
+        assert.ok(!entails(result.rules, { ...rule, left: rule.left.filter((item) => item !== attribute) }));
+      }
+    }
+    if (expected) assert.deepEqual(result.rules.map(ruleText).sort(), expected);
+  }
+
+  const named = parseFunctionalDependencies("学号，课程号、成绩", "学号 课程号 → 成绩", "课程号, 学号");
+  assert.deepEqual(attributeClosure(named.seed, named.dependencies).value, named.attributes);
+  assert.deepEqual(candidateKeys(named.attributes, named.dependencies).keys, [named.seed]);
+  const cycleAttributes = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+  const cycleRules = cycleAttributes.map((value, index) => value + " → " +
+    cycleAttributes[(index + 1) % cycleAttributes.length]).join("\n");
+  const cycle = parseFunctionalDependencies(cycleAttributes.join(""), cycleRules);
+  assert.equal(candidateKeys(cycle.attributes, cycle.dependencies).keys.length, cycleAttributes.length);
+  const empty = parseFunctionalDependencies("AB", "∅ → A； A -> B");
+  assert.deepEqual(attributeClosure(empty.seed, empty.dependencies).value, ["A", "B"]);
+  assert.deepEqual(candidateKeys(empty.attributes, empty.dependencies).keys, [[]]);
+  assert.deepEqual(minimalCover(rulesOf("AB", "A→A;B→∅")).rules, []);
+  assert.deepEqual(parseFunctionalDependencies("{ID}", "").attributes, ["ID"]);
+  assert.throws(() => parseFunctionalDependencies("AB", "A → C"), /未在 U 声明/);
+  assert.throws(() => parseFunctionalDependencies("AB", "A → B → A"), /格式不正确/);
+  assert.throws(() => parseFunctionalDependencies("∅", ""), /至少一个关系属性/);
+  assert.throws(() => parseFunctionalDependencies("AB", "", "Z"), /闭包种子/);
+}
+
 console.log("离线工具用例全部通过。");
