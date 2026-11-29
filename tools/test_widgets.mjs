@@ -45,4 +45,29 @@ import ipv4 from "../docs/assets/tools/ipv4-subnets.js";
   ipv4Assert.throws(() => ipv4.splitSubnets("10.0.0.1/24", 16), /新前缀/);
 }
 
+import crcAssert from "node:assert/strict";
+import crc from "../docs/assets/tools/crc.js";
+
+{
+  const lesson = crc.encode("1010001101", "110101");
+  crcAssert.equal(lesson.dividend, "101000110100000");
+  crcAssert.equal(lesson.remainder, "01110");
+  crcAssert.equal(lesson.codeword, "101000110101110");
+  crcAssert.deepEqual(lesson.steps.map(({ window, result }) => [window, result]), [
+    ["101000", "011101"], ["111011", "001110"], ["011101", "011101"], ["111010", "001111"],
+    ["011111", "011111"], ["111110", "001011"], ["010110", "010110"], ["101100", "011001"],
+    ["110010", "000111"], ["001110", "001110"],
+  ]);
+  crcAssert.equal(crc.verify(lesson.codeword, "110101").remainder, "00000");
+  crcAssert.equal(crc.encode("110101", "1011").remainder, "111");
+  crcAssert.equal(crc.verify("110101111", "1011").valid, true);
+  crcAssert.equal(crc.verify("110101110", "1011").remainder, "001");
+  crcAssert.equal(crc.verify("110101110", "1011").valid, false);
+  crcAssert.equal(crc.encode("10110011", "x^4+x+1").codeword, "101100110100");
+  crcAssert.equal(crc.verify("101100110100", "10011").remainder, "0000");
+  crcAssert.throws(() => crc.encode("102", "1011"), /包含/);
+  crcAssert.throws(() => crc.encode("101", "1010"), /最高位/);
+  crcAssert.throws(() => crc.verify("01", "1011"), /完整码字/);
+}
+
 console.log("离线工具用例全部通过。");

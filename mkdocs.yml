@@ -141,3 +141,4 @@ nav:
       - 模拟卷: ml/mock-exam.md
   - 离线工具:
       - "IPv4 子网与 CIDR": tools/ipv4-subnets.md
+      - "CRC 模 2 除法": tools/crc.md
