@@ -142,6 +142,15 @@ spectrum = np.array([6,2,1,1])
 keep = np.argmax(np.cumsum(spectrum)/spectrum.sum() >= .8) + 1
 assert keep == 2 and spectrum[keep:].sum() == 2
 
+# Q8: an axial LDA direction needs conditions on both means and within-class scatter.
+vertical_axis = np.linalg.solve(np.diag([100, .02]), [0, 2])
+assert_allclose(vertical_axis, [0, 100])
+within_class = np.array([[100, -1], [-1, .02]])
+half_mean_gap = np.ones(2)
+total_covariance = within_class + np.outer(half_mean_gap, half_mean_gap)
+assert_allclose(total_covariance, np.diag([101, 1.02]))
+assert_allclose(np.linalg.solve(within_class, 2 * half_mean_gap), [2.04, 202])
+
 # Q9–Q12: kernel projection, shortest paths, LLE weights, and two-point MDS.
 coeff = np.array([1,-1]) / (np.sqrt(2) * np.sqrt(8))
 assert_allclose(coeff, [.25,-.25])

@@ -44,22 +44,23 @@ def classify(events, active=()):
     return trace
 
 
-def recover(initial, events):
-    """Simulate all precrash writes on disk, then course-style UNDO and REDO."""
-    disk = initial.copy()
+def recover(initial, events, *, disk_at_crash=None):
+    """Rebuild the update log, then apply course-style UNDO and REDO."""
+    latest = initial.copy()
     logged = []
     journal = defaultdict(list)
     for action, transaction, *operands in events:
         if action == "write":
             name, new = operands
-            item = (transaction, name, disk[name], new)
+            item = (transaction, name, latest[name], new)
             journal[transaction].append(item)
             logged.append(item)
-            disk[name] = new
+            latest[name] = new
         elif action == "rollback":
             for _, name, old, _ in reversed(journal[transaction]):
-                disk[name] = old
+                latest[name] = old
     undo, redo = classify(events)[-1]
+    disk = latest if disk_at_crash is None else disk_at_crash.copy()
     trace = [disk.copy()]
     for transaction, name, old, _ in reversed(logged):
         if transaction in undo:
@@ -107,8 +108,18 @@ def main():
         (14000, 19000, 14000, 19000, 13000), (14000, 19000, 14000, 19000, 14000),
     ]
     assert steps[6][1:] == (19000, 14000, 19000, 13000)
-    assert recover({"X": 5}, [("begin", "T"), ("write", "T", "X", 8)])[2] == {"X": 5}
-    assert recover({"X": 5}, [("begin", "T")])[2] == {"X": 5}
+    initial = {"X": 5}
+    durable_updates = [("begin", "T"), ("write", "T", "X", 8)]
+    assert recover(initial, durable_updates)[2] == {"X": 5}
+    assert recover(initial, [("begin", "T")])[2] == {"X": 5}
+
+    # Example 8.4: the log is durable while the data page still has the old value.
+    undo, redo, disk, trace = recover(initial, durable_updates, disk_at_crash=initial)
+    assert (undo, redo, disk) == ({"T"}, set(), {"X": 5})
+    durable_commit = [*durable_updates, ("commit", "T")]
+    undo, redo, disk, trace = recover(initial, durable_commit, disk_at_crash=initial)
+    assert (undo, redo, disk) == (set(), {"T"}, {"X": 8})
+    assert [snapshot["X"] for snapshot in trace] == [5, 8]
 
     undo, redo, disk, trace = recover({"A": 10, "B": 20}, [
         ("begin", "T1"), ("write", "T1", "A", 12), ("commit", "T1"),

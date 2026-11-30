@@ -33,7 +33,7 @@
 | 数据库系统 | [ch05](../docs/databases/ch05-integrity.md) | 23 | 23 | 10 | 13 | 1 | 34 |
 | 数据库系统 | [ch06](../docs/databases/ch06-relational-design-theory.md) | 36 | 36 | 16 | 14 | 1 | 69 |
 | 数据库系统 | [ch07](../docs/databases/ch07-database-design.md) | 37 | 37 | 9 | 12 | 1 | 14 |
-| 数据库系统 | [ch08](../docs/databases/ch08-recovery.md) | 26 | 26 | 7 | 12 | 1 | 16 |
+| 数据库系统 | [ch08](../docs/databases/ch08-recovery.md) | 26 | 26 | 7 | 12 | 1 | 19 |
 | 数据库系统 | [ch09](../docs/databases/ch09-concurrency.md) | 27 | 27 | 16 | 13 | 1 | 66 |
 | 机器学习 | [ch00](../docs/ml/ch00-math-foundations.md) | 38 | 38 | 10 | 12 | 1 | 91 |
 | 机器学习 | [ch01](../docs/ml/ch01-introduction.md) | 29 | 29 | 7 | 12 | 1 | 33 |
@@ -43,8 +43,8 @@
 | 机器学习 | [ch05](../docs/ml/ch05-support-vector-machines.md) | 23 | 23 | 9 | 13 | 1 | 50 |
 | 机器学习 | [ch06](../docs/ml/ch06-decision-trees.md) | 28 | 28 | 10 | 12 | 1 | 41 |
 | 机器学习 | [ch07](../docs/ml/ch07-ensemble-learning.md) | 28 | 28 | 9 | 12 | 1 | 54 |
-| 机器学习 | [ch08](../docs/ml/ch08-dimensionality-reduction.md) | 33 | 33 | 8 | 12 | 1 | 58 |
+| 机器学习 | [ch08](../docs/ml/ch08-dimensionality-reduction.md) | 33 | 33 | 8 | 12 | 1 | 61 |
 | 机器学习 | [ch09](../docs/ml/ch09-clustering.md) | 33 | 33 | 9 | 12 | 1 | 30 |
 | 机器学习 | [ch10](../docs/ml/ch10-reinforcement-learning.md) | 32 | 32 | 8 | 13 | 1 | 38 |
 | 机器学习 | [ch11](../docs/ml/ch11-neural-networks.md) | 38 | 38 | 12 | 13 | 1 | 60 |
-| 合计 | 42 章（讲） | 1444 | 1444 | 442 | 569 | 44 | 2048 |
+| 合计 | 42 章（讲） | 1444 | 1444 | 442 | 569 | 44 | 2054 |
