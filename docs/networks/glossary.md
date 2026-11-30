@@ -137,7 +137,7 @@
 | 频带宽度 | bandwidth | 频率上、下限之差，单位 Hz。网络里也用带宽指速率，单位 bit/s。 |
 | 码元 | symbol | 一个规定的信号状态在一个时间格内承载的信息。 另见 [3](ch03-data-link-layer.md)。 |
 | 波特率 | baud rate | 每秒传送码元数，用 Bd，码元率乘每码元位数得到 bit/s。 |
-| 香农上限 | Shannon | W log₂(1+S/N)，分贝先转换成线性功率比。 |
+| 香农上限 | Shannon | 带限加性白高斯噪声模型的容量 W log₂(1+S/N)，分贝先转换成线性功率比。 |
 | 信噪比 | Signal-to-Noise Ratio，SNR | 接收信号功率与噪声功率之比，线性 1000 对应 30 dB。 |
 | 单工 | simplex | 只允许一个方向传数据。 |
 | 半双工 | half-duplex | 两个方向可以交替发送。 另见 [4](ch04-mac.md)。 |
@@ -679,7 +679,7 @@
 | 确认号 | Acknowledgment Number | TCP 中 ACK 号为反向下一期待字节。ACK 标志决定字段是否有效。 |
 | 最大段长 | Maximum Segment Size，MSS | 每个 TCP 段能携带的应用数据上限，不含首部。 |
 | 选择确认 | Selective Acknowledgment，SACK | 在累计确认之外报告已收到的具体非连续区段。 |
-| 快速重传 | Fast Retransmit | 同号第三个重复 ACK 提示补发当前缺失段。 |
+| 快速重传 | Fast Retransmit | 经典 TCP 根据第三个符合条件的重复 ACK 补发当前缺失段。 |
 | 往返时间 | Round-trip Time，RTT | 信号及其反馈的去回总历时，用于超时及拥塞估计。 另见 [7](ch07-application-layer.md)、[9](ch09-modern-networks.md)。 |
 | Karn 算法 | Karn's Algorithm | 重传后的确认存在二义性，取样跳过，超时可退避。 |
 | 持续计时器 | Persist Timer | 接收通告为零后安排窗口探测，避免丢失窗口重新打开的通告造成长等。 |

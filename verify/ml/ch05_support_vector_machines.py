@@ -81,6 +81,18 @@ def check_soft_margin():
         assert isclose(0.5 * weight ** 2 + C * slack.sum(), dual_value)
         assert isclose(dual_value, expected_objective)
         assert (margins < 0).sum() == 2
+        if not len(free):
+            assert np.allclose(alpha, C)
+            thresholds = labels - weight * points
+            lower = max(thresholds[labels < 0])
+            upper = min(thresholds[labels > 0])
+            np.testing.assert_allclose([lower, upper], [-.4, .4])
+            for endpoint in (lower, upper):
+                t = labels * (weight * points + endpoint)
+                assert np.all(t <= 1 + 1e-8)
+                assert isclose(0.5 * weight**2 + C * np.maximum(0, 1 - t).sum(), dual_value)
+            for outside in (lower - .01, upper + .01):
+                assert np.any(labels * (weight * points + outside) > 1 + 1e-8)
     np.testing.assert_allclose(1 - np.array([0, .3, 1, 1.6]), [1, .7, 0, -.6])
 
 

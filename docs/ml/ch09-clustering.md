@@ -53,7 +53,7 @@ JC=\frac a{a+b+c},\quad
 FMI=\sqrt{\frac{a^2}{(a+b)(a+c)}},\quad
 RI=\frac{2(a+d)}{m(m-1)}.$$
 
-杰卡德系数（Jaccard coefficient，JC）、福尔克斯–马洛斯指数（Fowlkes–Mallows index，FMI）、兰德指数（Rand index，RI）都越大越好。RI 把共同异簇也计作一致，JC 和 FMI 只以至少一方同簇的有关计数衡量。若相关分母为零，需说明题目采用的退化约定。
+杰卡德系数（Jaccard coefficient，JC）、福尔克斯–马洛斯指数（Fowlkes–Mallows index，FMI）、兰德指数（Rand index，RI）都越大越好。RI 把共同异簇也计作一致，JC 比较共同同簇数与至少一方同簇数，FMI 取 $a/(a+b)$ 和 $a/(a+c)$ 的几何平均。若相关分母为零，需说明题目采用的退化约定。
 
 !!! example "例题 9.1｜预测与参考的五点划分"
 
@@ -140,7 +140,7 @@ $$\operatorname{MinkovDM}_p(x_i,x_j)=
 \left(\sum_{u=1}^{n_c}|x_{iu}-x_{ju}|^p+
 \sum_{u=n_c+1}^{n}VDM_p(x_{iu},x_{ju})\right)^{1/p}.$$
 
-计算 VDM 需先有题目提供的簇计数，出现频数为零的取值应按题设约定处理。**加权距离（weighted distance）**在数值差的幂上乘权重，$d_{w,p}(x_i,x_j)=(\sum_u w_u|x_{iu}-x_{ju}|^p)^{1/p}$。权重较大的属性有更强影响。
+计算 VDM 需先有题目提供的簇计数，出现频数为零的取值应按题设约定处理。**加权距离（weighted distance）**在数值差的幂上乘权重，$d_{w,p}(x_i,x_j)=(\sum_u w_u|x_{iu}-x_{ju}|^p)^{1/p}$。对 $p\ge1$ 且权重全为正的数值坐标，这是度量，权重较大的属性有更强影响。权重为零的坐标差异会被忽略。
 
 !!! example "例题 9.4｜已知簇比例的混合距离"
 
@@ -232,7 +232,7 @@ $$E=\sum_{i=1}^k\sum_{x\in C_i}\|x-\mu_i\|_2^2,\qquad
 
 ### 高斯混合聚类
 
-一个圆团或椭圆团可用**多元高斯分布（multivariate Gaussian distribution）**描述。其均值 $\mu_i$ 定中心，协方差 $\Sigma_i$ 定方向和宽窄。$d$ 维样本 $x$ 的密度
+一个圆团或椭圆团可用**多元高斯分布（multivariate Gaussian distribution）**描述。其均值 $\mu_i$ 定中心，协方差 $\Sigma_i$ 定方向和宽窄。下式要求 $\Sigma_i$ 正定，保证逆矩阵存在且行列式大于零。$d$ 维样本 $x$ 的密度
 
 $$p_{\mathcal N}(x\mid\mu_i,\Sigma_i)=
 \frac{\exp[-(x-\mu_i)^\mathsf T\Sigma_i^{-1}(x-\mu_i)/2]}
@@ -249,7 +249,7 @@ $$\gamma_{ji}=P(z_j=i\mid x_j)=
 \frac{\alpha_ip_{\mathcal N}(x_j\mid\mu_i,\Sigma_i)}
 {\sum_l\alpha_lp_{\mathcal N}(x_j\mid\mu_l,\Sigma_l)}.$$
 
-M 步用各责任度作权重更新。各样本的责任度在 $i$ 上加为 1，同一分量的有效样本质量 $N_i=\sum_j\gamma_{ji}$ 可为小数。
+M 步用各责任度作权重更新。各样本的责任度在 $i$ 上加为 1，同一分量的有效样本数 $N_i=\sum_j\gamma_{ji}$ 可为小数。以下更新假定 $N_i>0$。
 
 $$
 \mu_i'=\frac{\sum_j\gamma_{ji}x_j}{N_i},\qquad
@@ -257,7 +257,7 @@ $$
 \alpha_i'=\frac{N_i}{m}.
 $$
 
-迭代至似然或参数变化小，再以 $\lambda_j=\arg\max_i\gamma_{ji}$ 作最大后验指派（maximum a posteriori assignment）。协方差更新用**新**均值；一轮的责任度全部来自**旧**参数。EM 优化极大似然，可能对初始化敏感。
+迭代至似然或参数变化小，再以 $\lambda_j=\arg\max_i\gamma_{ji}$ 作最大后验指派（maximum a posteriori assignment）。协方差更新用**新**均值；一轮的责任度全部来自**旧**参数。EM 按极大似然迭代，结果对初始化敏感。若某分量的 $N_i=0$，或重估的协方差奇异，应先按题设处理该分量，再代公式。
 
 !!! example "例题 9.7｜两点做一轮高斯混合 EM"
 
@@ -269,7 +269,7 @@ $$
         | --- | --- | --- |
         | 1 | $x_1$ 在两分量的带权密度之比 | $1:\exp(-2)$ |
         | 2 | 用 $q=1/(1+\exp(-2))\approx0.880797$ 归一化 | $\gamma_{1,\cdot}=(q,1-q),\ \gamma_{2,\cdot}=(1-q,q)$ |
-        | 3 | 对列相加求有效样本质量 | $N_1=N_2=1$ |
+        | 3 | 对列相加求有效样本数 | $N_1=N_2=1$ |
         | 4 | 重估均值 | $\mu'_1=(-1)q+1(1-q)=1-2q\approx-0.761594$，$\mu'_2\approx0.761594$ |
         | 5 | 重估方差与权重 | 两方差均 $1-(1-2q)^2\approx0.419974$，两权重均 $1/2$ |
         | 6 | 查看该次 E 步的最大后验指派 | $x_1$ 归 1，$x_2$ 归 2；继续训练时先用新参数重算 E 步 |
@@ -284,7 +284,7 @@ $$
 
 有些相似对象连成一条弯带。用质心切割容易把一条带分成两簇；检查从一个密集区域能否沿邻近点走到另一个区域，则能发现任意形状的结构。**基于密度的带噪空间聚类（Density-Based Spatial Clustering of Applications with Noise，DBSCAN）**按这一思路扩张。
 
-!!! abstract "定义：定义点与定义关系"
+!!! abstract "定义：DBSCAN 的点类型与密度关系"
 
     - $\varepsilon$ 邻域（$\varepsilon$-neighborhood）：$N_\varepsilon(x_j)=\{x_i\in D:\operatorname{dist}(x_i,x_j)\le\varepsilon\}$，包括自己。
     - 核心对象（core object）：$\lvert N_\varepsilon(x_j)\rvert\ge MinPts$。让核心之间的邻近关系把稠密区域连起来。
@@ -336,7 +336,7 @@ $$
 
 !!! note "算法：凝聚式合并"
 
-    初始让每点单独成簇，填簇间距离矩阵。找不同簇间最小距离，将对应两簇合并，再只更新与新簇相关的行列。不满足阈值、不再超过目标簇数或只剩一簇时结束。树状图的合并高度记录簇距，水平切线对应一个划分。
+    初始让每点单独成簇，填簇间距离矩阵。找不同簇间最小距离，将对应两簇合并，再只更新与新簇相关的行列。若设距离阈值，最小簇距超过阈值便结束。也可在达到目标簇数时结束，或继续合并至只剩一簇。树状图的合并高度记录簇距，水平切线对应一个划分。
 
 两簇的最近点距离（single linkage）取最小，最远点距离（complete linkage）取最大。合成新簇 $I\cup J$ 时，对任意旧簇 $H$ 用两个旧距离取 $\min$ 或 $\max$ 即可。**组平均链接（average linkage）**用所有跨簇点对的平均。课件 p.79 使用**平方**欧氏点距作为被平均的量，可记 $D^{\mathrm{avg2}}_{HK}=(n_H n_K)^{-1}\sum_{i\in H,j\in K}d_{ij}^2$。若 $K=I\cup J$，则
 

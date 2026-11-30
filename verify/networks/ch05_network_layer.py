@@ -340,6 +340,7 @@ def verify_routing_protocols_and_ipv6():
         ("A2::23", 2), ("A4::45", 1), ("A4::45", 1), ("A6::100", 0), ("A6::100", 0), (None, None)
     ]
     assert srv6_trace(["Z", "Y", "X"], ["X", "Y"]) == [("X", 2), ("Y", 1), ("Z", 0)]
+    assert srv6_trace(["only"], [None, "only"]) == [("only", 0), ("only", 0), (None, None)]
 
     # Example 5.20 and Mobile IP: verify the source figure's intended network assignments.
     assert IPv4Address("172.16.0.3") in IPv4Network("172.16.0.0/20")

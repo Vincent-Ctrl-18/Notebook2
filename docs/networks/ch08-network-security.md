@@ -212,7 +212,7 @@ p.60 列分组运行模式（Block Cipher Mode）：ECB 独立处理每块，重
 
     1. 选不同素数 $p,q$，算 $n=pq$ 和欧拉函数（Euler’s Totient Function）$\varphi(n)=(p-1)(q-1)$。
     2. 取 $1<e<\varphi(n)$ 且 $\gcd(e,\varphi(n))=1$，用扩展 Euclid 等方法找 $ed\equiv1\pmod{\varphi(n)}$。
-    3. 发布 $\mathrm{PU}=\{e,n\}$，保密 $\mathrm{PR}=\{d,n\}$。课件以模幂表达原始数学运算 $C=m^e\bmod n$，还原 $m=C^d\bmod n$。
+    3. 发布 $\mathrm{PU}=\{e,n\}$，保密 $\mathrm{PR}=\{d,n\}$。先将明文表示为整数 $0\le m<n$，再按课件的原始数学模型求 $C=m^e\bmod n$，还原 $m=C^d\bmod n$。
     4. 快速模幂（Square-and-Multiply）逐次平方并取模，再将指数二进制展开为选中的幂，乘积随时取模。
 
 !!! example "例题 8.4"
@@ -247,7 +247,7 @@ RSA 的安全依赖合适参数和标准的加密、签名方案，课件 p.68�
 
 ### 椭圆曲线的点运算
 
-椭圆曲线密码（Elliptic Curve Cryptography，ECC）在曲线点上定义运算。课件简式是 $y^2=x^3+ax+b$，要求无奇点。素域 $\operatorname{GF}(p)$ 中所有运算模 $p$，无奇点条件是 $4a^3+27b^2\not\equiv0\pmod p$。$\mathcal O$ 是无穷远点（Point at Infinity），它是加法单位元。点 $P=(x,y)$ 的逆是 $-P=(x,-y)$，所以 $P+(-P)=\mathcal O$。
+椭圆曲线密码（Elliptic Curve Cryptography，ECC）在曲线点上定义运算。课件简式是 $y^2=x^3+ax+b$，要求无奇点。对本节的短 Weierstrass 形式，取素数 $p>3$。在素域 $\operatorname{GF}(p)$ 中所有运算模 $p$，无奇点条件是 $4a^3+27b^2\not\equiv0\pmod p$。$\mathcal O$ 是无穷远点（Point at Infinity），它是加法单位元。点 $P=(x,y)$ 的逆是 $-P=(x,-y)$，所以 $P+(-P)=\mathcal O$。
 
 课件先用实数图像讲直觉。割线过 $P,Q$ 的第三个交点为 $R'$，以横轴镜射得到 $P+Q=-R'$。倍点 $P+P$ 用 $P$ 处切线。有限域中没有连续画线，转成代数式后仍可计算。对 $P=(x_1,y_1),Q=(x_2,y_2)$，先算斜率 $\lambda$，再求新坐标：
 
@@ -713,7 +713,7 @@ BB84 用两组偏振基。按 p.191 图，直基 `+` 可用垂直代表 0、水�
 
 !!! example "例题 8.12"
 
-    根据 p.193，Alice 和 Bob 的基选择依下表。筛出位置，再公开核对原序列的第 1、4 位。假设这两位核对相同，给出课件图中留下的原始密钥材料。
+    按 p.193，从左到右，Alice 的基为 `+ × + × + + × + +`，对应发送位为 `011011100`，Bob 的基为 `+ + × × + × × × +`。筛出位置，再公开核对原序列的第 1、4 位。假设这两位核对相同，给出图中留下的原始密钥材料。
 
     ??? success "解答"
 
@@ -935,7 +935,7 @@ p.217 区分自行实施或委托支持的自评估，以及通常由主管组�
 
     ??? success "答案"
 
-        走 FORWARD。IDS 看副本侧重告警、记录，串联 IPS 也可在路径上阻断。正常被报成异常是误报。若是看到了异常但报警未达到策略要求，需要继续检查阈值、基线与规则覆盖。
+        走 FORWARD。IDS 看副本侧重告警、记录，串联 IPS 也可在路径上阻断。正常被报成异常是误报。若实际异常未触发告警，则属于漏报，可检查阈值、基线与规则覆盖。
 
 ??? question "Q15. BB84 筛选与应急阶段"
 

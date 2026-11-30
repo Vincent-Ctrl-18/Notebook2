@@ -237,7 +237,7 @@ flowchart TD
 
 ### FIRST 说一段能从什么符号开始
 
-对候选式 `U→BC`，桌面上的输入可能是一个具体的 `a`，而规则的开头是非终结符 `B`。不能直接比较 `a` 和 `B`，要问 `BC` 所能生成的终结串里，有哪些可以从 `a` 开始。
+对候选式 `U→BC`，当前输入可能是一个具体的 `a`，而规则的开头是非终结符 `B`。不能直接比较 `a` 和 `B`，要问 `BC` 能否推出以 `a` 开头的串。
 
 !!! abstract "定义：首终结符集 FIRST"
 
@@ -285,6 +285,8 @@ FIRST 有交集时，可能是两个候选有相同的开头。提取公共左�
     2. 每遇 $A\to\alpha U\beta$，把 $\operatorname{FIRST}(\beta)$ 中的非 $\varepsilon$ 元素加入 $\operatorname{FOLLOW}(U)$。
     3. 若 $U$ 在右部末尾，或 $\beta$ 可空，则把 $\operatorname{FOLLOW}(A)$ 并入 $\operatorname{FOLLOW}(U)$。因为 $U$ 后面可能立即就是 $A$ 后面的内容。
     4. 循环应用第 2、3 条到没有新成员。右部中同一非终结符出现多次时，每个位置都检查。
+
+    按从开始符号可达的句型定义 FOLLOW 时，先删除不可达规则。若把不可达规则也放进第 2 步，可能加入实际分析永远看不到的后继。
 
 ### SELECT 把两种选择写成一个集合
 
@@ -342,9 +344,9 @@ FIRST 有交集时，可能是两个候选有相同的开头。提取公共左�
         | 1 | `E` 是开始符号 | `FOLLOW(E)` 加 `#` |
         | 2 | `F→(E)` 中 `)` 紧随 `E` | `FOLLOW(E)` 加 `)` |
         | 3 | `E→TE′` 的 `E′` 从 `+` 开始或为空 | `FOLLOW(T)` 加 `+` |
-        | 4 | 同一右部中 `E′` 在末尾，且 `E′` 可空 | `FOLLOW(E′)`、`FOLLOW(T)` 均并入 `FOLLOW(E) = {), #}` |
+        | 4 | 同一右部中 `E′` 在末尾，且 `E′` 可空 | 将 `FOLLOW(E) = {), #}` 中的符号加入 `FOLLOW(E′)`、`FOLLOW(T)` |
         | 5 | 检查 `E′→+TE′` | `T` 可获得 `+` 和 `FOLLOW(E′)`，均已有 |
-        | 6 | `T→FT′`，`T′` 可空且在末尾 | `FOLLOW(F)` 加 `*` 和 `FOLLOW(T)`，`FOLLOW(T′)` 并入 `FOLLOW(T)` |
+        | 6 | `T→FT′`，`T′` 可空且在末尾 | `FOLLOW(F)` 加 `*`，将 `FOLLOW(T)` 的元素加入 `FOLLOW(F)` 和 `FOLLOW(T′)` |
         | 7 | 核查 `T′→*FT′`，再次扫描所有规则 | `FOLLOW(F)` 已含 `*` 和 `FOLLOW(T′)`，无新增 |
 
         | 非终结符 | FIRST | FOLLOW |

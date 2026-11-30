@@ -93,6 +93,10 @@ def check_accumulator():
     code, final = generate([("-", "A", "B", "T")], "B")
     assert final == "T" and code == [("ST", "B"), ("LD", "A"), ("SUB", "B")]
     assert execute(code, {"A": 5}, 4) == ([4, 5, 1], {"A": 5, "B": 4})
+    # When both operands are the same newly computed value, the memory
+    # operand needs a fresh copy even though the first operand is already in ACC.
+    values, memory = execute([("ST", "T1"), ("ADD", "T1")], {"T1": 2}, 7)
+    assert values == [7, 14] and memory["T1"] == 7
 
 
 def check_costs_and_peepholes():

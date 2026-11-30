@@ -186,7 +186,7 @@ $$\operatorname{IV}(a)=-\sum_{v=1}^V\frac{|D^v|}{|D|}\log_2\frac{|D^v|}{|D|},\qq
 
 ### CART 与基尼指数
 
-**分类与回归树（Classification and Regression Tree，CART）** 的每问只分两支。对离散属性枚举「$A=a$」和「$A\ne a$」；对数值特征用切点两侧。分类树用基尼，回归树在 6.4 用平方误差。
+**分类与回归树（Classification and Regression Tree，CART）** 的每问只分两支。按课件算法 5.6，对离散属性枚举「$A=a$」与「$A\ne a$」这一对分支；对数值特征用切点两侧。分类树用基尼，回归树在 6.4 用平方误差。
 
 $$
 \operatorname{Gini}(D)=1-\sum_kp_k^2,\qquad
@@ -328,7 +328,7 @@ $N_t$ 是叶 $t$ 的训练样本数，$|T|$ 为叶数，$\alpha\ge0$ 是惩罚�
 
 ### 缺失属性的加权评估
 
-记录缺失值（missing value）时，先只用该属性已知的 $\widetilde D$ 看它有没有帮助，再按它实际覆盖的样本比例打折。已知组内部使用加权类占比与加权分支比例。令样本权重为 $w_x$，则
+记录缺失值（missing value）时，先只用该属性已知的 $\widetilde D$ 看它有没有帮助，再按它实际覆盖的样本比例打折。若当前属性没有任何正权重的已知样本，无法估计其分支比例，应跳过该候选。已知组内部使用加权类占比与加权分支比例。令样本权重为 $w_x$，则
 
 $$
 \rho=\frac{\sum_{x\in\widetilde D}w_x}{\sum_{x\in D}w_x},\quad

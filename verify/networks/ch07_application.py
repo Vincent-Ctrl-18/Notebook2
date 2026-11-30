@@ -59,10 +59,13 @@ def stream_bodies(frames):
     return {sid: "".join(chunks) for sid, chunks in parts.items()}
 
 
-def proxy_stats(object_size, requests_per_second, access_rate, hit_rate, local_time, remote_time):
-    """流量为 Mb/s，时延为秒，remote_time 是未命中的总时延。"""
+def proxy_stats(object_size, requests_per_second, access_rate, hit_rate, local_time, remote_time,
+                *, miss_object_size=None):
+    """传入各类对象的均长（Mbit）和请求命中率，返回流量（Mb/s）与平均时延（秒）。"""
+    if miss_object_size is None:
+        miss_object_size = object_size
     offered = object_size * requests_per_second
-    forwarded = offered * (1 - hit_rate)
+    forwarded = miss_object_size * requests_per_second * (1 - hit_rate)
     mean_time = hit_rate * local_time + (1 - hit_rate) * remote_time
     return offered, forwarded, Fraction(forwarded, access_rate), mean_time
 
@@ -163,6 +166,10 @@ def check_http():
     )
     assert proxy_stats(2, 5, 20, Fraction("0.25"), Fraction("0.02"), Fraction("1.02")) == (
         10, Fraction("7.5"), Fraction("0.375"), Fraction("0.77")
+    )
+    # 两个 1 Mbit 命中与两个 3 Mbit 未命中，请求命中一半，字节只命中四分之一。
+    assert proxy_stats(2, 4, 10, Fraction(1, 2), 0, 0, miss_object_size=3)[:3] == (
+        8, 6, Fraction(3, 5)
     )
 
 

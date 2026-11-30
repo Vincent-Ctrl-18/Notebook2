@@ -37,7 +37,7 @@ flowchart TD
     P(\omega_i\mid X)=\frac{p(X\mid\omega_i)P(\omega_i)}{p(X)}.
     $$
 
-    $P(\omega_i)$ 是看见 $X$ 之前的先验概率（prior probability），$p(X\mid\omega_i)$ 是类条件概率或密度（class-conditional probability or density），$P(\omega_i\mid X)$ 是看见 $X$ 之后的后验概率（posterior probability）。离散证据用 $P$，连续观测用密度 $p$，后验类别仍是离散概率。
+    $P(\omega_i)$ 是看见 $X$ 之前的先验概率（prior probability），$p(X\mid\omega_i)$ 是类条件概率或密度（class-conditional probability or density），$P(\omega_i\mid X)$ 是看见 $X$ 之后的后验概率（posterior probability）。离散证据用 $P$，连续观测用密度 $p$，后验类别仍是离散概率。分母应为正，零证据时不能直接按这个比值求后验。
 
 p.11–14 由 Thomas Bayes 的工作引出两种统计观点。频率学派用总体分布形式与样本观测推断，贝叶斯学派还显式使用经验或历史资料给出的先验信息，再用样本更新。
 
@@ -159,7 +159,7 @@ $$
 | 4 | 验证极大值并检查参数边界。高斯的均值是 $\hat\mu=\sum_k x_k/N$，方差是 $\hat\sigma^2=\sum_k(x_k-\hat\mu)^2/N$ |
 | 5 | 多维时把离差平方换为外积，$\hat C=\sum_k(X_k-\hat M)(X_k-\hat M)^{\mathsf T}/N$ |
 
-伯努利分布（Bernoulli distribution）的 $\hat p$ 是样本中 1 的比例。p.72 另列指数与泊松分布为概率复习。MLE 方差除 $N$；常见无偏样本方差除 $N-1$，读题时先确认约定。
+伯努利分布（Bernoulli distribution）的 $\hat p$ 是样本中 1 的比例。p.72 另列指数与泊松分布为概率复习。MLE 方差除 $N$；常见无偏样本方差除 $N-1$，读题时先确认约定。若全部实值样本相同，方差公式得 0，不能把结果当作具有正方差的普通高斯密度直接代入。
 
 !!! example "例题 4.4"
 
@@ -202,7 +202,7 @@ $$
 
 <p class="src">📄 课件 ch4 p.74–92</p>
 
-若特征 $j$ 有 $S_j$ 个可能值，完整组合数是 $\prod_j S_j$，样本有限时许多组合没有记录。朴素贝叶斯分类器（naïve Bayes classifier）估计生成样本的概率机制，只需估计每个类内每个属性的边缘分布。条件独立假设（conditional independence assumption）是给定 $Y=c_k$ 后，知道某个属性的值不再改变其他属性的分布。未给类时，特征仍可有关联。
+若特征 $j$ 有 $S_j$ 个可能值，完整组合数是 $\prod_j S_j$，样本有限时许多组合没有记录。朴素贝叶斯分类器（naïve Bayes classifier）估计生成样本的概率机制，只需估计每个类内每个属性的边缘分布。条件独立假设（conditional independence assumption）是给定 $Y=c_k$ 后，各属性联合独立，联合条件概率可拆成下式的乘积。只验证每一对属性彼此独立，还不足以推出整个乘积。未给类时，特征仍可有关联。
 
 $$
 P(X=x\mid Y=c_k)=\prod_{j=1}^n P(X^{(j)}=x^{(j)}\mid Y=c_k).
@@ -216,7 +216,7 @@ $$
     | 2 | 计数 $N_k=\sum_i I(y_i=c_k)$，先验 $P(Y=c_k)=N_k/N$ |
     | 3 | 每个 $k,j,l$ 计数 $\sum_i I(x_i^{(j)}=a_{jl},y_i=c_k)$，除以 $N_k$ 得该类属性分布；连续属性可用类内模型密度 |
     | 4 | 对待测 $x$，每类得分 $s_k=P(Y=c_k)\prod_j P(X^{(j)}=x^{(j)}\mid Y=c_k)$，连续项换成 $p$ |
-    | 5 | 取 $y=\arg\max_{c_k}s_k$（式 4.7）。若题目要求后验，再归一化为 $s_k/\sum_l s_l$ |
+    | 5 | 取 $y=\arg\max_{c_k}s_k$（式 4.7）。若题目要求后验，当 $\sum_l s_l>0$ 时，归一化为 $s_k/\sum_l s_l$。若各类得分都是零，先检查零频数、模型和数值下溢 |
 
 !!! example "例题 4.6"
 

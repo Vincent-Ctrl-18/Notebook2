@@ -111,7 +111,7 @@ ALTER TABLE Student DROP COLUMN addr;
 
 ### 索引
 
-索引（Index）提供从列值到记录的额外存取路径（Access Path）。B+ 树适合按键查找、范围和有序读，哈希（Hash）擅长键的等值查找。检索能减少逐行检查，写入则还要维护索引。唯一索引（Unique Index）要求索引键不重复。聚簇索引（Clustered Index）在课件语境中将记录按索引键组织，一张表通常只有一种这样的组织顺序。频繁更新的表要权衡搬动成本。p.32 的 `CREATE CLUSTERED INDEX clu_stu ON Student(SNO ASC)` 为方言实例，仅语法核对。普通结果若要保证顺序，查询应明确写 `ORDER BY`。
+索引（Index）提供从列值到记录的额外存取路径（Access Path）。B+ 树适合按键查找、范围和有序读，哈希（Hash）擅长键的等值查找。检索能减少逐行检查，写入则还要维护索引。唯一索引（Unique Index）要求不含 NULL 的索引键不重复。含 NULL 的键如何判重，按 DBMS 和索引选项决定。聚簇索引（Clustered Index）在课件语境中将记录按索引键组织，一张表通常只有一种这样的组织顺序。频繁更新的表要权衡搬动成本。p.32 的 `CREATE CLUSTERED INDEX clu_stu ON Student(SNO ASC)` 为方言实例，仅语法核对。普通结果若要保证顺序，查询应明确写 `ORDER BY`。
 
 !!! example "例题 3.2"
 
@@ -192,7 +192,7 @@ ALTER TABLE Student DROP COLUMN addr;
 | 查询字面符号 | `LIKE '数据\_%原_' ESCAPE '\'` | 第一个下划线是原字符，最后的下划线仍匹配一个字符 |
 | 排序 | `ORDER BY age ASC, sno DESC` | 先按年龄升序，年龄相同按学号降序，ASC 可省 |
 
-p.41 例用 `LIKE '刘%' OR LIKE '王%'` 取两类。要找两类之外的人时，两个 `NOT LIKE` 用 AND 联接。如果原文仅说「不姓刘或不姓王」，按 OR 的字面逻辑几乎每个非空名字都通过，作答时根据题意写清是否取并集的补集。
+p.41 例用 `sname LIKE '刘%' OR sname LIKE '王%'` 取两类。要找两类之外的人时，写 `sname NOT LIKE '刘%' AND sname NOT LIKE '王%'`。如果原文仅说「不姓刘或不姓王」，按 OR 的字面逻辑所有非 NULL 姓名都通过，作答时根据题意写清是否取并集的补集。
 
 !!! example "例题 3.4"
 
@@ -357,7 +357,7 @@ p.54 的题意「不少于 30 人」应用 `HAVING COUNT(sno)>=30`，原投影�
 | 谓词 | 条件何时为真 | 课件例与 SQLite |
 |---|---|---|
 | `> SOME` / `> ANY` | 至少一个值满足 `>` | SQLite 用匹配比较的 `EXISTS` 改写。已知范围无 NULL 时可借最值判断 |
-| `>= ALL` | 无一比较为假或未知。空集合中没有违反项 | p.89 要求最高均分。按可比较均分求最大再保留等于最大者 |
+| `>= ALL` | 无一比较为假或未知。空集合中没有违反项 | p.89 要求最高均分。先排除 NULL 均分，再在剩余均分中取最大值并保留并列者 |
 | `= SOME` | 等于集合中的某个值 | 与 IN 等义。p.90 用 `sno IN (SELECT sno ... WHERE grade>=90)` |
 | `EXISTS` | 内层至少返回一行 | 返回列可写 1 或 *，列里的值并不参与存在性判定 |
 | `NOT EXISTS` | 内层无任何行 | 常用来排除已选课程或寻找不存在的反例 |

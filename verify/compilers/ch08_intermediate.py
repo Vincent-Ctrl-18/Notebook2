@@ -211,4 +211,16 @@ for instructions in (rows, tripled):
         result, trace, end, _ = execute_ir(instructions, dict(i=i, j=j))
         assert result["k"] == value and end == 12 and trace == [1, 2, 3, 4, *tail]
 
+# Q7: generate and execute both layouts, including access to row 1's sum.
+assignment = []
+result = emit_quads(expression("a*(b+c)"), assignment, iter((1, 2)))
+assignment.append((":=", result, "_", "x"))
+assert assignment == [("+", "b", "c", "T1"), ("*", "a", "T1", "T2"), (":=", "T2", "_", "x")]
+assignment_triples = triples(assignment)
+assert assignment_triples == [("+", "b", "c"), ("*", "a", "(1)"), (":=", "(2)", "x")]
+for instructions in (assignment, assignment_triples):
+    result, trace, end, values = execute_ir(instructions, dict(a=2, b=3, c=4))
+    assert result["x"] == 14 and trace == [1, 2, 3] and end == 4
+    assert values == [7, 14]
+
 print("Chapter 8.3: ASTs, postfix words, all tuples and both jump paths passed.")

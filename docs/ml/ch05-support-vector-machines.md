@@ -193,7 +193,7 @@ flowchart LR
     | \(0<\alpha_i<C\) | \(\xi_i=0,\ t_i=1\) | 自由支持向量，恰在本类支持面 |
     | \(\alpha_i=C\) | \(t_i=1-\xi_i\) | \(\xi_i=0\) 时也可在支持面；\(0<\xi_i<1\) 进入缓冲区仍分对；\(\xi_i=1\) 落在决策面；\(\xi_i>1\) 分错 |
 
-    对紧贴约束的支持点，从应处的支持面走到样本的法向违例距离是 \(\xi_i/\|w\|_2\)。课件算法 7.3 先定 \(C\) 并解对偶，再用 \(w=\sum_i\alpha_i y_ix_i\)。定理 7.3 的 \(b=y_j-\sum_i\alpha_i y_i(x_i^\top x_j)\) 要选 \(0<\alpha_j<C\)。若没有自由支持向量，应依 KKT 的可行范围求 \(b\)。最终分类仍用 \(f(x)=\operatorname{sign}(w^\top x+b)\)，式 7.56 可把得分改写为 \(\sum_i\alpha_i y_i(x_i^\top x)+b\)。
+    对紧贴约束的支持点，从应处的支持面走到样本的法向违例距离是 \(\xi_i/\|w\|_2\)。课件算法 7.3 先定 \(C\) 并解对偶，再用 \(w=\sum_i\alpha_i y_ix_i\)。定理 7.3 的 \(b=y_j-\sum_i\alpha_i y_i(x_i^\top x_j)\) 要选 \(0<\alpha_j<C\)。若没有自由支持向量，记 \(h_i=\sum_j\alpha_jy_j(x_j^\top x_i)\)，按 \(\alpha_i=0\) 时 \(y_i(h_i+b)\ge1\)、\(\alpha_i=C\) 时 \(y_i(h_i+b)\le1\) 分别列出 \(b\) 的上下界。取满足全部不等式的一个值。核化时把 \(x_j^\top x_i\) 换为 \(K(x_j,x_i)\)。最终分类仍用 \(f(x)=\operatorname{sign}(w^\top x+b)\)，式 7.56 可把得分改写为 \(\sum_i\alpha_i y_i(x_i^\top x)+b\)。
 
 !!! example "例题 5.4 有两个错分样本也能得到软间隔"
 
@@ -229,7 +229,8 @@ flowchart LR
         | 1 | \(w=4(.1)-.1=.3\) | \(t=(.6,-.15,-.15,.6)\) |
         | 2 | \(\xi=1-t\) 各项皆非负 | \((.4,1.15,1.15,.4)\) |
         | 3 | 检查原与对偶约束、驻点与互补松弛 | 四条间隔约束取等，\(\mu=0\)，\(\sum_i\alpha_i y_i=0\)；满足 KKT |
-        | 4 | 比较两次结果 | 全宽由 4 增至 \(2/.3=20/3\)，松弛和由 2.5 到 3.1，两次都分错 2 点 |
+        | 4 | 逐点用 \(t_i\le1\) 确定 \(b\) | 负类两点给下界 \(-0.4,-1.15\)，正类两点给上界 \(1.15,0.4\)，故 \(b\in[-0.4,0.4]\)，所取 0 可行 |
+        | 5 | 比较 \(b=0\) 的两个解 | 全宽由 4 增至 \(2/.3=20/3\)，松弛和由 2.5 到 3.1，两个已求解均错分 2 点 |
 
         p.45–46 使用 Versicolor 与 Virginica 的两花瓣特征。\(C=100\) 的图中缓冲窄、违例少，\(C=1\) 的图中允许更多违例。低 \(C\) 不保证泛化总是更好，这还取决于数据与验证结果。
 
@@ -274,7 +275,7 @@ flowchart LR
     | 核函数 | 课件公式 | 可调整量 |
     |---|---|---|
     | 线性（linear） | \(x^\top z\) | 不扩展非线性特征 |
-    | 多项式（polynomial） | p.57 的 \((x^\top z)^d\)；p.58 的 \((x^\top z+1)^d\) | \(d\ge1\) 为阶数，后式还包含低阶项 |
+    | 多项式（polynomial） | p.57 的 \((x^\top z)^d\)；p.58 的 \((x^\top z+1)^d\) | \(d\) 是正整数阶数，后式还包含低阶项 |
     | 高斯径向基（Gaussian RBF） | \(\exp(-\|x-z\|_2^2/(2\sigma^2))\) | 带宽 \(\sigma>0\) |
     | 拉普拉斯（Laplacian） | p.57 的 \(\exp(-\|x-z\|/\sigma)\) | \(\sigma>0\)，课件指数里的范数不平方 |
     | Sigmoid | \(\tanh(\beta x^\top z+\theta)\) | 课件列 \(\beta>0,\theta<0\)，合法性仍需满足 PSD，不能任意给参数就保证成立 |
@@ -287,7 +288,7 @@ flowchart LR
     |---:|---|
     | 1 | 选 \(K,C\)，求 \(G_{ij}=K(x_i,x_j)\) |
     | 2 | 最小化 \(\frac12\sum_{i,j}\alpha_i\alpha_jy_i y_jG_{ij}-\sum_i\alpha_i\)，约束 \(\sum_i\alpha_iy_i=0,\ 0\le\alpha_i\le C\)（7.95–7.97） |
-    | 3 | 选 \(0<\alpha_j<C\)，用 \(b=y_j-\sum_i\alpha_i y_iK(x_i,x_j)\) |
+    | 3 | 有自由支持向量时取 \(0<\alpha_j<C\)，用 \(b=y_j-\sum_i\alpha_i y_iK(x_i,x_j)\)，否则用 §5.3 的 KKT 上下界 |
     | 4 | 预测 \(f(x)=\operatorname{sign}(\sum_i\alpha_i y_iK(x_i,x)+b)\)（7.94），只需对支持向量求核 |
 
 !!! example "例题 5.7 展开二次核并分类交叉标记"

@@ -144,7 +144,7 @@ NDFA 多个分支方便写算法的构造图，例如把两个词法模式并在
 
 !!! example "例题 3.3"
 
-    按课件 p.23 合并空移环 \(q_0\to q_1\to q_4\to q_0\)。再按 p.26 取一张没有环的图：初态 \(q_0\)，终态 \(q_4\)，\(q_0\xrightarrow{a}q_1\)，\(q_1\xrightarrow{\varepsilon}q_2\)，\(q_1\xrightarrow{c}q_3\)，\(q_2\xrightarrow{c}q_2\)、\(q_2\xrightarrow{d}q_1\)、\(q_2\xrightarrow{b}q_4\)，\(q_3\xrightarrow{d}q_3,q_4\)。去掉第二张图的空移，并检查 \(ab\) 与 \(acd\) 是否仍接受。
+    按课件 p.23 合并空移环 \(q_0\to q_1\to q_4\to q_0\)。再按 p.26 取一张没有纯空移环的图：初态 \(q_0\)，终态 \(q_4\)，\(q_0\xrightarrow{a}q_1\)，\(q_1\xrightarrow{\varepsilon}q_2\)，\(q_1\xrightarrow{c}q_3\)，\(q_2\xrightarrow{c}q_2\)、\(q_2\xrightarrow{d}q_1\)、\(q_2\xrightarrow{b}q_4\)，\(q_3\xrightarrow{d}q_3,q_4\)。去掉第二张图的空移，并检查 \(ab\) 与 \(acd\) 是否仍接受。
 
     ??? success "解答"
 

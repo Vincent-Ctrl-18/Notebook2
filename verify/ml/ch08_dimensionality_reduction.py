@@ -78,7 +78,13 @@ assert_allclose(projection, np.array([-3,-1,0,3,1])/np.sqrt(2))
 reconstructed = np.outer(main, projection)
 assert_allclose(reconstructed[:,0], [-1.5,-1.5])
 assert_allclose(np.sum((points[:,0] - reconstructed[:,0])**2), .5)
-assert_allclose(np.mean(np.sum((points-reconstructed)**2,axis=0)), .4)
+mean_reconstruction_error = np.mean(np.sum((points - reconstructed)**2, axis=0))
+assert_allclose(mean_reconstruction_error, .4)
+sample_count = centered.shape[1]
+unbiased_covariance = centered @ centered.T / (sample_count - 1)
+unbiased_trace_gap = np.trace(unbiased_covariance) - main @ unbiased_covariance @ main
+assert_allclose((sample_count - 1) / sample_count * unbiased_trace_gap,
+                mean_reconstruction_error)
 assert_allclose(values[0]/values.sum(), 5/6)
 correlation = np.array([
     [1,.44,.29,.33], [.44,1,.35,.32], [.29,.35,1,.60], [.33,.32,.60,1]

@@ -121,7 +121,7 @@ $K$-摇臂赌博机（$K$-armed bandit）只有一个状态、$K$ 种动作。�
 
 !!! abstract "定义：状态值和状态–动作值"
 
-    $V^\pi(x)$ 是从 $x$ 开始全程用 $\pi$ 的期望回报。$Q^\pi(x,a)$ 固定第一步动作 $a$，以后才按 $\pi$。两者有 $V^\pi(x)=\sum_a\pi(x,a)Q^\pi(x,a)$，若 $\pi$ 确定则 $V^\pi(x)=Q^\pi(x,\pi(x))$。用下标 $T$ 或 $\gamma$ 区分回报定义。
+    $V^\pi(x)$ 是从 $x$ 开始全程用 $\pi$ 的期望回报。$Q^\pi(x,a)$ 固定第一步动作 $a$，以后才按 $\pi$。两者有 $V^\pi(x)=\sum_a\pi(x,a)Q^\pi(x,a)$，若 $\pi$ 确定则 $V^\pi(x)=Q^\pi(x,\pi(x))$。用下标 $T$ 或 $\gamma$ 区分回报定义。固定 $T$ 步的算例提前到达终点时，该终点补零奖赏至 $T$ 步，分母仍为 $T$。
 
 !!! note "算法：Bellman 期望等式（p.31–33）"
 
@@ -140,7 +140,7 @@ V_\gamma^*(x)=\max_a \sum_{x'}P^a_{x\to x'}[R^a_{x\to x'}+\gamma V_\gamma^*(x')]
 Q_\gamma^*(x,a)=\sum_{x'}P^a_{x\to x'}[R^a_{x\to x'}+\gamma\max_{a'}Q_\gamma^*(x',a')].
 $$
 
-$T$ 步平均式同理，替换括号为 $R^a_{x\to x'}/T+(T-1)V^*_{T-1}(x')/T$。有限期动作一般还依赖剩余步数。每个状态作贪心改进时，先用旧策略的 $Q^\pi$ 决定 $\pi'(x)\in\arg\max_a Q^\pi(x,a)$，再对新策略求值。
+$T$ 步平均式同理，替换括号为 $R^a_{x\to x'}/T+(T-1)V^*_{T-1}(x')/T$。有限期的最优策略一般取决于剩余步数，应在各个剩余步数下分别选动作。对固定折扣回报逐状态作贪心改进时，先用旧策略的 $Q^\pi$ 决定 $\pi'(x)\in\arg\max_a Q^\pi(x,a)$，再对新策略求值。
 
 !!! note "算法：策略迭代（p.38–40）"
 
@@ -205,7 +205,7 @@ $T$ 步平均式同理，替换括号为 $R^a_{x\to x'}/T+(T-1)V^*_{T-1}(x')/T$�
 
 ### 时序差分：一步后更新
 
-时序差分（temporal difference, TD）用「当步实得奖赏 + 后继价值估计」作目标，等候一步即可更新。定义 TD 误差 $\delta=\text{目标}-Q(x,a)$，令 $Q(x,a)\leftarrow Q(x,a)+\alpha\delta$，$\alpha$ 为学习步长。终止状态的后继值按 0 处理。
+时序差分（temporal difference, TD）用「当步实得奖赏 + 后继价值估计」作目标，等候一步即可更新。定义 TD 误差 $\delta=\text{目标}-Q(x,a)$，令 $Q(x,a)\leftarrow Q(x,a)+\alpha\delta$，$\alpha$ 为学习步长。下表按课件的折扣回报写目标，终止状态的后继值按 0 处理。
 
 | 同一个转移 $(x,a,r,x')$ | Sarsa（p.55） | Q-学习（Q-learning，p.56） |
 | --- | --- | --- |
@@ -343,7 +343,7 @@ flowchart LR
     O --> P
 ```
 
-p.92–94 的策略模型负责生成，奖励模型代表评分，评论模型估计累积收益，参考模型是固定 SFT 备份。广义优势估计（generalized advantage estimation, GAE）使用奖赏和价值估计判断某动作相对基准有多好。参考模型的 KL 散度约束（Kullback–Leibler divergence constraint）抑制偏离初始策略，PPO-clip 限制相邻策略更新过大。讲义还画出评论员的均方误差和辅助语言模型损失；答流程题时先把生成、打分、估值、参考四个角色分别写对。
+p.92–94 的策略模型负责生成，奖励模型代表评分，评论模型估计累积收益，参考模型是固定 SFT 备份。广义优势估计（generalized advantage estimation, GAE）使用奖赏和价值估计判断某动作相对基准有多好。参考模型的 KL 散度约束（Kullback–Leibler divergence constraint）抑制偏离初始策略，PPO-clip 在目标函数中裁剪新旧策略对采样动作的概率比所带来的收益，减少更新幅度过大的动力。讲义还画出评论员的均方误差和辅助语言模型损失；答流程题时先把生成、打分、估值、参考四个角色分别写对。
 
 p.95–96 回顾有模型动态规划、无模型 MC/TD、价值近似与从示范学习，进一步阅读是 Sutton 与 Barto 的强化学习教材。
 

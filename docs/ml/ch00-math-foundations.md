@@ -73,7 +73,7 @@ flowchart LR
 
 ### 内积、夹角和规范正交基
 
-实列向量的内积（Inner Product）按课件记 $[x,y]=x^\top y=\sum_i x_i y_i$。它对两个变量都是线性的，且交换两边结果不变。取自身内积的平方根得到长度 $\lVert x\rVert_2=\sqrt{[x,x]}$。非零向量除以长度得到单位向量（Unit Vector）。复数情形将实内积改用 $x^Hy$，为共轭对称。
+实列向量的内积（Inner Product）按课件记 $[x,y]=x^\top y=\sum_i x_i y_i$。它对两个变量都是线性的，且交换两边结果不变。取自身内积的平方根得到长度 $\lVert x\rVert_2=\sqrt{[x,x]}$。非零向量除以长度得到单位向量（Unit Vector）。复数情形用 $x^Hy$，第一个变量共轭线性，第二个变量线性，交换两边会得到共轭值。
 
 对非零 $x,y$，柯西–施瓦茨不等式（Cauchy–Schwarz Inequality）给出 $\lvert[x,y]\rvert\le \lVert x\rVert_2\lVert y\rVert_2$。实向量夹角满足
 $$
@@ -217,7 +217,7 @@ p.63 给出构造例，满列秩 $S$ 可把向量范数换为 $\lVert Sx\rVert$�
 $$
 f(x)=\lVert Ax-b\rVert_2^2=x^\top A^\top Ax-2b^\top Ax+b^\top b.
 $$
-第一项用对称二次型导数，第二项是线性型，第三项是常数。因此列梯度为 $2A^\top Ax-2A^\top b$，令其为零得到**正规方程**（Normal Equations）$A^\top Ax=A^\top b$。等价地，残差 $Ax-b$ 与 $A$ 的各列正交。$A$ 列满秩时唯一解为 $(A^\top A)^{-1}A^\top b$。无满列秩时正规方程仍有解，不能贸然求逆，可用 `0.5–0.6 的办法。
+第一项用对称二次型导数，第二项是线性型，第三项是常数。因此列梯度为 $2A^\top Ax-2A^\top b$，令其为零得到**正规方程**（Normal Equations）$A^\top Ax=A^\top b$。等价地，残差 $Ax-b$ 与 $A$ 的各列正交。$A$ 列满秩时唯一解为 $(A^\top A)^{-1}A^\top b$。无满列秩时正规方程仍有解，不能贸然求逆，可用 §0.5–0.6 的奇异值分解或伪逆。
 
 !!! example "例题 0.5"
 

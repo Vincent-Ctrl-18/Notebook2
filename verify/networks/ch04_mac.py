@@ -38,6 +38,8 @@ def bit_time_us(bits, rate):
 
 
 def backoff_window(retry):
+    if retry >= 16:
+        return range(0)
     return range(2 ** min(retry, 10))
 
 
@@ -202,6 +204,7 @@ def verify_access_and_ethernet():
     assert backoff_window(1) == range(2)
     assert backoff_window(3) == range(8) and 5 in backoff_window(3)
     assert backoff_window(11) == range(1024)
+    assert len(backoff_window(15)) == 1024 and not backoff_window(16)
     assert bit_time_us(5 * 512, rate) == 256
     assert frame_fields(42) == (4, 64)
     assert backoff_window(7) == range(128) and 7 in backoff_window(7)

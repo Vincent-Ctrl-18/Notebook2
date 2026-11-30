@@ -30,13 +30,13 @@ flowchart TB
 
 | 激活 | 公式与导数 | 图上怎样读 |
 |---|---|---|
-| 对数几率函数或 Sigmoid（Logistic Sigmoid） | $\sigma(z)=1/(1+e^{-z})$，$\sigma'(z)=\sigma(z)(1-\sigma(z))$ | 两端饱和，导数趋近零。与对率回归使用的概率变换相同 |
+| S 形函数（Logistic Sigmoid） | $\sigma(z)=1/(1+e^{-z})$，$\sigma'(z)=\sigma(z)(1-\sigma(z))$ | 两端饱和，导数趋近零。与对率回归一样，把输入的对数几率变成概率 |
 | 双曲正切（Hyperbolic Tangent，Tanh） | $\tanh z=(e^z-e^{-z})/(e^z+e^{-z})$，导数 $1-\tanh^2z$ | 输出在 −1 和 1 之间，两端饱和，零处输出 0 |
 | 修正线性单元（Rectified Linear Unit，ReLU） | $\max(0,z)$，$z<0$ 导数 0，$z>0$ 导数 1 | 在 0 连续而不可作普通双侧求导。实现可选择一个约定值，作答遵从题设 |
 | 漏线性整流单元（Leaky ReLU） | 正半轴 $z$、负半轴 $\alpha z$。p.19 图举 $\alpha=0.001$ | 负侧保留一个小斜率 |
 | 参数化与随机整流（PReLU、RReLU） | PReLU 学负半轴 $\alpha$，RReLU 训练中按设定范围抽取负坡度 | 关注斜率来源 |
 | 指数线性单元（Exponential Linear Unit，ELU） | 正侧 $z$，非正侧 $\alpha(e^z-1)$ | 负侧逐渐趋近 $-\alpha$ |
-| 最大输出单元（Maxout） | $\max_k(w_k^Tx+b_k)$ | 当前梯度来自选中的仿射分支，分支平手按约定 |
+| 最大输出单元（Maxout） | $\max_k(w_k^Tx+b_k)$ | 当前梯度来自选中的仿射分支，分支平手时按实现约定分配梯度 |
 | Swish 与 SiLU | $z\sigma(\beta z)$，$\beta=1$ 即 SiLU | $\beta=0$ 给 $z/2$，$\beta$ 很大时趋近 ReLU |
 | Mish | $z\tanh(\ln(1+e^z))$ | 平滑，部分负区仍可传回梯度 |
 
@@ -124,7 +124,7 @@ $v_{ih}$ 连输入到隐层，$w_{hj}$ 连隐层到输出，$\gamma_h,\theta_j$ 
         | 该隐层加权和 | $0.5(2)-1(1)=0$ |
         | 代入激活 | $\sigma(0-(-1))=\sigma(1)\approx0.731059$ |
 
-p.37 用演示界面把输入特征及交叉、层数与单元、任务输出、激活、学习率、批大小、正则化及训练轮数可视化。训练损失用于拟合，验证用于选择超参数，测试用于最后评估。课件 p.38–39 的 PyTorch 前馈实例以 `Linear(2,7)` 接五个 `Linear(7,7)`，这六个隐层之后接 Tanh，再用 `Linear(7,1)` 和 Sigmoid 作二分类输出。`forward` 写明这条路径。多分类可改成多输出并用合适损失，回归常用线性输出。
+p.37 用演示界面把输入特征及交叉、层数与单元、任务输出、激活、学习率、批大小、正则化及训练轮数可视化。训练损失用于拟合，验证用于选择超参数，测试用于最后评估。课件 p.38–39 的 PyTorch 前馈实例以 `Linear(2,7)` 接五个 `Linear(7,7)`，每个隐层后都接 Tanh，再用 `Linear(7,1)` 和 Sigmoid 作二分类输出。`forward` 写明这条路径。多分类可改成多输出并用合适损失，回归常用线性输出。
 
 !!! warning "易错点"
 
@@ -271,7 +271,7 @@ $$
 
 ### 一批有多少样本，决定一次更新用什么梯度
 
-对同一组参数 $w$，先求批 $\mathcal B$ 中各样本的梯度，再求平均 $\bar g=|\mathcal B|^{-1}\sum_{i\in\mathcal B}\nabla_wL_i(w)$，最后更新 $w\leftarrow w-\eta\bar g$。批梯度下降（Batch Gradient Descent，BGD）每步用全体样本，计算量大，方向受个别样本影响较小。随机梯度下降（Stochastic Gradient Descent，SGD）每步用一个样本，单步开销低，方向波动较大。小批量梯度下降（Mini-batch Gradient Descent，MBGD）取中间规模，可并行处理同批数据。批大小（Batch Size）是样本数，迭代（Iteration）是一次参数更新，训练轮（Epoch）是一次遍历。保留末尾不足一批的样本时一轮更新 $\lceil n/b\rceil$ 次，每批用实际样本数平均。
+当损失是各样本损失的平均、样本间的前向计算独立时，对同一组参数 $w$，先求批 $\mathcal B$ 中各样本的梯度，再求平均 $\bar g=|\mathcal B|^{-1}\sum_{i\in\mathcal B}\nabla_wL_i(w)$，最后更新 $w\leftarrow w-\eta\bar g$。批梯度下降（Batch Gradient Descent，BGD）每步用全体样本，计算量大，方向受个别样本影响较小。随机梯度下降（Stochastic Gradient Descent，SGD）每步用一个样本，单步开销低，方向波动较大。小批量梯度下降（Mini-batch Gradient Descent，MBGD）取中间规模，可并行处理同批数据。批大小（Batch Size）是样本数，迭代（Iteration）是一次参数更新，训练轮（Epoch）是一次遍历。保留末尾不足一批的样本时一轮更新 $\lceil n/b\rceil$ 次，每批用实际样本数平均。
 
 !!! example "例题 11.8"
 
@@ -289,7 +289,7 @@ $$
 
 ### 输出层选函数后，才能求误差信号
 
-回归的输出可直接取净输入 $z$。单样本用 $\frac12(z-y)^2$ 时，$\delta=z-y$。批量均方误差（Mean Squared Error，MSE）若题设用 $m^{-1}\sum_i(\hat y^{(i)}-y^{(i)})^2$，对每条净输入的偏导是 $2(\hat y^{(i)}-y^{(i)})/m$。有无 $\frac12$、是否平均都应跟随题设。二分类把 $\hat y=\sigma(z)$ 与二元交叉熵配对，上一节已用链式法消去 $\hat y(1-\hat y)$，得到 $\delta=\hat y-y$。
+回归的输出可直接取净输入 $z$。单样本用 $\frac12(z-y)^2$ 时，$\delta=z-y$。在线性输出 $\hat y^{(i)}=z^{(i)}$ 下，批量均方误差（Mean Squared Error，MSE）若题设用 $m^{-1}\sum_i(\hat y^{(i)}-y^{(i)})^2$，对每条净输入的偏导是 $2(\hat y^{(i)}-y^{(i)})/m$。有无 $\frac12$、是否平均都应跟随题设。二分类把 $\hat y=\sigma(z)$ 与二元交叉熵配对，上一节已用链式法消去 $\hat y(1-\hat y)$，得到 $\delta=\hat y-y$。
 
 互斥多分类需要各类概率之和为 1。归一化指数函数（Softmax）把未归一分数（Logit）$z_j$ 变成 $p_j=e^{z_j}/\sum_\ell e^{z_\ell}$。数值计算时各分数同减最大值，分子分母同时乘一样的因子，概率保持不变。独热标签（One-hot Label）仅真实类为 1，损失 $L=-\sum_jy_j\ln p_j=-\ln p_{\rm true}$。商法则给出 $\partial p_j/\partial z_k=p_j(1-p_j)$ 若 $j=k$，否则 $-p_jp_k$。代回交叉熵得
 
@@ -370,7 +370,7 @@ $$
 
         均匀份额为 $0.3/6=0.05$。原损失 $-\ln0.6\approx0.510826$，平滑后的各项之和约 1.228949（由未舍入值求和）。
 
-批量归一化（Batch Normalization，BN）在每个特征维对一个训练批计算均值 $\mu_B$ 和方差 $\sigma_B^2$，进行变换 $\hat x_i=(x_i-\mu_B)/\sqrt{\sigma_B^2+\varepsilon}$，然后输出 $y_i=\gamma\hat x_i+\beta$。$\varepsilon$ 保证分母非零，$\gamma,\beta$ 是可学习的尺度和平移。标准化后的批均值为 0，批方差为 $\sigma_B^2/(\sigma_B^2+\varepsilon)$，分布形状由数据决定。典型实现推断时使用训练中记录的统计量，以便一条样本也能预测。注意这里的 $\gamma,\beta$ 含义与感知机阈值及 Softmax 分数不同。
+批量归一化（Batch Normalization，BN）依赖整批样本的统计量。前向和反向均以整批为单位，每个特征维在训练时计算均值 $\mu_B$ 和方差 $\sigma_B^2$，进行变换 $\hat x_i=(x_i-\mu_B)/\sqrt{\sigma_B^2+\varepsilon}$，然后输出 $y_i=\gamma\hat x_i+\beta$。$\varepsilon$ 保证分母非零，$\gamma,\beta$ 是可学习的尺度和平移。标准化后的批均值为 0，批方差为 $\sigma_B^2/(\sigma_B^2+\varepsilon)$，分布形状由数据决定。典型实现推断时使用训练中记录的统计量，以便一条样本也能预测。注意这里的 $\gamma,\beta$ 含义与感知机阈值及 Softmax 分数不同。
 
 !!! example "例题 11.12"
 

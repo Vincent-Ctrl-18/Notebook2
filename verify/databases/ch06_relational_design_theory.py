@@ -298,6 +298,8 @@ def test_decompositions():
         (3, 0, 3, 3, 0), (3, 0, 3, 3, 0), (3, 0, 1, 3, 0),
         (3, 0, 1, 0, 0), (3, 0, 0, 0, 0), (0, 0, 0, 0, 0),
     ]
+    # After merging b_13 with a_3, its earlier occurrences change as well.
+    assert [row[2] for row in history[4][1]] == [0, 0, 0, 0, 0]
     assert lossless("ABCDE", ("AD", "AB", "BE", "CDE", "AE"), five)
 
     functions = fds("E>I", "J>I", "I>G", "GH>I", "IH>E")

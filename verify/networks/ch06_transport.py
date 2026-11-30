@@ -190,6 +190,10 @@ def main():
          (541, 911), (541, 911), (911, 542), (911, 542), (542, 912)],
         {"A": 542, "B": 912},
     )
+    combined_release = [("A", 0, "FIN"), ("B", 0, "FIN"), ("A", 0, "")]
+    assert exchange(541, 911, combined_release, True) == (
+        [(541, 911), (911, 542), (542, 912)], {"A": 542, "B": 912}
+    )
 
     # Ex 6.10–6.12: window states, fair-share trajectory and the BDP units.
     assert normal_rounds(1, 4, 3) == [1, 2, 4, 5]

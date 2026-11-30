@@ -21,7 +21,7 @@ flowchart LR
 
 ## 1.1 机器学习的用途与定义
 
-模式识别（pattern recognition，PR）从样本中的规律完成识别、数值预测或分组。课件以动物谜语引入。眼睛听到或看到的是观测，黑白纹等是可以用于比较的特征（feature），「斑马」是识别结论。实际工作通常先把图像、语音或记录转成特征，再建模型、评估和调整。
+模式识别（pattern recognition，PR）从样本中的规律完成识别、数值预测或分组。课件以动物谜语引入。眼睛看到的纹样或耳朵听到的声音属于观测，黑白条纹等是可以用于比较的特征（feature），「斑马」是识别结论。实际工作通常先把图像、语音或记录转成特征，再建模型、评估和调整。
 
 | 任务 | 输入与输出 | 课件例 |
 | --- | --- | --- |
@@ -125,7 +125,7 @@ $$
 | --- | --- |
 | L1 损失 | 绝对误差 $\lvert \hat y_i-y_i\rvert$ |
 | L2 损失 | 平方误差 $(\hat y_i-y_i)^2$，平均即 MSE |
-| Huber 损失 | 令 $e=\hat y-y$，$\lvert e\rvert<\delta$ 取 $e^2/2$，否则取 $\delta\lvert e\rvert-\delta^2/2$ |
+| Huber 损失 | 令 $e=\hat y-y$、$\delta>0$，$\lvert e\rvert<\delta$ 取 $e^2/2$，否则取 $\delta\lvert e\rvert-\delta^2/2$ |
 | 二元交叉熵（binary cross-entropy） | $-y\ln p-(1-y)\ln(1-p)$，$y\in\{0,1\}$，$p$ 为正类概率 |
 | 铰链损失（hinge loss） | $\max(0,1-y\hat y)$，$y\in\{-1,+1\}$，$\hat y$ 为连续打分 |
 | 指数损失（exponential loss） | p.47 印为 $\exp(\hat y y)$，用分类正间隔 $y\hat y$ 的 Boosting 采用 $\exp(-y\hat y)$，详见第7讲 |

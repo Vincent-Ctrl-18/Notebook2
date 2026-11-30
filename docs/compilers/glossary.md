@@ -248,6 +248,7 @@
 | 临时工作单元 | Temporary storage | 存放计算过程的中间值，可依据其生存区间共享。 |
 | 运行栈／入栈／出栈 | Runtime stack / Push / Pop | 按后进先出管理活动记录及其临时空间。 |
 | 程序状态字 | Program status word（PSW） | 保存体系结构相关的处理器状态。课件用恢复返回地址描述调用返回后的续执行。 |
+| 程序计数器 | Program counter（PC） | 保存下一条指令的位置。题目单列 PC 时，将返回地址装入 PC。 |
 
 ## 10 符号表
 
