@@ -82,6 +82,9 @@ assert_allclose(loss_parts, [0.274811, 0.023560], atol=5e-7)
 assert_allclose(loss_parts.sum(), 0.29837110876)
 assert_allclose(out_delta, [0.138499, -0.038098], atol=5e-7)
 assert_allclose(hidden_delta, [0.00877135, 0.00995426], atol=5e-8)
+hidden_branches = w[0, :] * out_delta
+assert_allclose([*hidden_branches, hidden_branches.sum(), hidden[0] * (1 - hidden[0])],
+                [0.055399, -0.019049, 0.036350, 0.241301], atol=5e-7)
 grad_v = np.outer(x, hidden_delta)
 grad_w = np.outer(hidden, out_delta)
 assert_allclose([grad_w[0, 0], grad_v[0, 0]], [0.082167041, 0.000438568], atol=5e-10)

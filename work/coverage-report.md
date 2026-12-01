@@ -31,7 +31,7 @@
 | 数据库系统 | [ch03](../docs/databases/ch03-sql.md) / [ch03b](../docs/databases/ch03b-sql-updates-views.md) | 49 | 49 | 20 | 24 | 2 | 99 |
 | 数据库系统 | [ch04](../docs/databases/ch04-security.md) | 23 | 23 | 8 | 11 | 1 | 17 |
 | 数据库系统 | [ch05](../docs/databases/ch05-integrity.md) | 23 | 23 | 10 | 13 | 1 | 34 |
-| 数据库系统 | [ch06](../docs/databases/ch06-relational-design-theory.md) | 36 | 36 | 16 | 14 | 1 | 69 |
+| 数据库系统 | [ch06](../docs/databases/ch06-relational-design-theory.md) | 36 | 36 | 16 | 14 | 1 | 71 |
 | 数据库系统 | [ch07](../docs/databases/ch07-database-design.md) | 37 | 37 | 9 | 12 | 1 | 14 |
 | 数据库系统 | [ch08](../docs/databases/ch08-recovery.md) | 26 | 26 | 7 | 12 | 1 | 19 |
 | 数据库系统 | [ch09](../docs/databases/ch09-concurrency.md) | 27 | 27 | 16 | 13 | 1 | 66 |
@@ -46,5 +46,5 @@
 | 机器学习 | [ch08](../docs/ml/ch08-dimensionality-reduction.md) | 33 | 33 | 8 | 12 | 1 | 61 |
 | 机器学习 | [ch09](../docs/ml/ch09-clustering.md) | 33 | 33 | 9 | 12 | 1 | 30 |
 | 机器学习 | [ch10](../docs/ml/ch10-reinforcement-learning.md) | 32 | 32 | 8 | 13 | 1 | 38 |
-| 机器学习 | [ch11](../docs/ml/ch11-neural-networks.md) | 38 | 38 | 12 | 13 | 1 | 60 |
-| 合计 | 42 章（讲） | 1444 | 1444 | 442 | 569 | 44 | 2054 |
+| 机器学习 | [ch11](../docs/ml/ch11-neural-networks.md) | 38 | 38 | 12 | 13 | 1 | 61 |
+| 合计 | 42 章（讲） | 1444 | 1444 | 442 | 569 | 44 | 2057 |

@@ -292,6 +292,14 @@ def test_decompositions():
     assert not lossless("ABC", ("AB", "BC"), dependency) and preserves(("AB", "BC"), dependency)
     assert closure("B", dependency) == {"B"}
 
+    # Example 6.14: the two projections preserve dependencies but join to extra rows.
+    original = {("甲", 1, "红"), ("乙", 1, "蓝")}
+    left = {(a, b) for a, b, _ in original}
+    right = {(b, c) for _, b, c in original}
+    joined = {(a, b, c) for a, b in left for shared, c in right if b == shared}
+    assert fd_holds(original, (0,), (1,)) and fd_holds(original, (2,), (1,))
+    assert original <= joined and joined - original == {("甲", 1, "蓝"), ("乙", 1, "红")}
+
     five = fds("A>C", "B>C", "C>D", "DE>C", "CE>A")
     history = chase("ABCDE", ("AD", "AB", "BE", "CDE", "AE"), five)
     assert [state[2] for _, state in history[:6]] == [
