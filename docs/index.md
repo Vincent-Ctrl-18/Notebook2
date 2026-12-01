@@ -22,6 +22,10 @@
 
     从向量和评估开始，手算分类、聚类、强化学习与反向传播。
 
+- **[操作系统](os/index.md)** <span class="study-course-meta">课外自学 · 15 章</span>
+
+    跟着一次程序启动，学进程、线程、内存和文件怎么工作。
+
 </div>
 
 ## 阅读与自测
@@ -29,11 +33,11 @@
 1. 双击构建后的 `site/index.html`，保留整个 `site` 目录。浏览器可以离线搜索、看公式和图、切换深浅色。
 2. 从课程路线选章节。章首可展开例题解答或直接前往自测。跟一遍表旁批注，合上答案用纸重做，再展开核对。
 3. 完成课程后，用术语表查概念、用速查页默写公式。做模拟卷时按页首分值计分。
-4. 计算机网络的真题数据按来源和证据分组。其他三门课程的训练题型与重要度来自课件推断。
+4. 计算机网络的真题数据按来源和证据分组。编译原理、数据库系统和机器学习的训练题型与重要度来自课件推断。操作系统有独立的课外自学路线。
 
 ## 全部章节建议学时
 
-上、下篇分列。总计 **199.5 h**。
+上、下篇分列。四门课内课程 **199.5 h**，另有操作系统课外自学 **46.5 h**。
 
 ### 计算机网络（50 h）
 
@@ -99,3 +103,23 @@
 | [9 聚类](ml/ch09-clustering.md) | 6 h |
 | [10 强化学习](ml/ch10-reinforcement-learning.md) | 5.5 h |
 | [11 神经网络](ml/ch11-neural-networks.md) | 8 h |
+
+### 操作系统（课外自学，46.5 h）
+
+| 章节 | 建议学时 |
+|---|---:|
+| [1 导论](os/ch01-introduction.md) | 2 h |
+| [2 操作系统结构](os/ch02-os-structure.md) | 2.5 h |
+| [3 进程](os/ch03-processes.md) | 4 h |
+| [4 线程](os/ch04-threads.md) | 3 h |
+| [5 CPU 调度](os/ch05-cpu-scheduling.md) | 4 h |
+| [6 同步工具](os/ch06-sync-tools.md) | 4 h |
+| [7 同步实例](os/ch07-sync-examples.md) | 3 h |
+| [8 死锁](os/ch08-deadlocks.md) | 3 h |
+| [9 主存管理](os/ch09-main-memory.md) | 4 h |
+| [10 虚拟内存](os/ch10-virtual-memory.md) | 4 h |
+| [11 大容量存储](os/ch11-mass-storage.md) | 2.5 h |
+| [12 I/O 系统](os/ch12-io-systems.md) | 3 h |
+| [13 文件系统接口](os/ch13-file-interface.md) | 2.5 h |
+| [14 文件系统实现](os/ch14-file-implementation.md) | 3 h |
+| [15 文件系统内部](os/ch15-file-internals.md) | 2 h |

@@ -1,5 +1,5 @@
 site_name: 大三上课程笔记
-site_description: 计算机网络、编译原理、数据库系统和机器学习离线自学笔记
+site_description: 计算机网络、编译原理、数据库系统、机器学习和操作系统离线自学笔记
 use_directory_urls: false
 not_in_nav: |
   /_style-guide.md
@@ -139,6 +139,26 @@ nav:
       - 考前速查: ml/cheatsheet.md
       - 考点分析: ml/exam-analysis.md
       - 模拟卷: ml/mock-exam.md
+  - 操作系统:
+      - os/index.md
+      - "1 导论": os/ch01-introduction.md
+      - "2 操作系统结构": os/ch02-os-structure.md
+      - "3 进程": os/ch03-processes.md
+      - "4 线程": os/ch04-threads.md
+      - "5 CPU 调度": os/ch05-cpu-scheduling.md
+      - "6 同步工具": os/ch06-sync-tools.md
+      - "7 同步实例": os/ch07-sync-examples.md
+      - "8 死锁": os/ch08-deadlocks.md
+      - "9 主存管理": os/ch09-main-memory.md
+      - "10 虚拟内存": os/ch10-virtual-memory.md
+      - "11 大容量存储": os/ch11-mass-storage.md
+      - "12 I/O 系统": os/ch12-io-systems.md
+      - "13 文件系统接口": os/ch13-file-interface.md
+      - "14 文件系统实现": os/ch14-file-implementation.md
+      - "15 文件系统内部": os/ch15-file-internals.md
+      - 中英术语表: os/glossary.md
+      - 机制速查: os/cheatsheet.md
+      - 动手练习: os/practice.md
   - 离线工具:
       - "IPv4 子网与 CIDR": tools/ipv4-subnets.md
       - "CRC 模 2 除法": tools/crc.md
