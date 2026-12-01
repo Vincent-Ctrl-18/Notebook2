@@ -14,10 +14,12 @@
 | 系统调用（System Call） | 用户程序进入受控的内核服务入口。 |
 | API / ABI | API 是面向代码的接口。ABI（Application Binary Interface）规定已编译代码怎样传参、返回、链接和配合。 |
 | Shell | 解析命令、参数和管道等内容的程序，也称命令解释器。 |
+| POSIX | 一组标准化的操作系统接口规范，许多 Unix 风格的系统和工具使用它。 |
 | 驱动（Device Driver） | 实现系统接口与特定设备之间的操作。 |
 | 进程（Process） | 运行中的程序以及系统为它记录的身份、资源和状态。 |
 | 进程控制块（Process Control Block，PCB） | 内核管理进程状态及其资源时查阅的数据结构。 |
-| 程序计数器（Program Counter，PC） | 表示指令执行位置的寄存器。 |
+| 寄存器（Register） | CPU 内用于保存少量执行状态或数据的位置。 |
+| 程序计数器（Program Counter，PC） | 保存与下一步执行有关的指令地址的寄存器。 |
 | 线程（Thread） | 有独立执行现场、能单独推进的一条执行线。 |
 | 线程局部存储（Thread-Local Storage，TLS） | 同一变量名可对每条线程有独立值的存储机制。 |
 | 上下文切换（Context Switch） | 保存旧任务执行现场、恢复新任务执行现场。 |
@@ -32,6 +34,7 @@
 | 并发 / 并行（Concurrency / Parallelism） | 并发描述同一时间段内多项工作有进展。并行描述同一时刻多项工作都在执行。 |
 | 分派（Dispatch） | 把 CPU 交给调度器选中的执行对象。 |
 | 抢占（Preemption） | 任务尚能继续运行，调度器已收回它对 CPU 的使用。 |
+| CPU burst | 一段直到主动等待或结束之前所需的 CPU 工作量。抢占可以把它拆成多次执行。 |
 | 时间片（Time Quantum） | 某些调度机制下任务一轮连续使用 CPU 的配额。 |
 | FCFS / SJF / SRTF | 分别按先到、最短下一段 CPU 工作、最短剩余 CPU 工作来选任务。SRTF 允许抢占。 |
 | RR（Round Robin） | 时间片用完后仍可运行的任务回到就绪队列尾部。 |

@@ -58,6 +58,13 @@ assert translate(2000, 1024, {1: 12}) == (1, 976, 13264)
 page_count = -(-2050 // 1024)
 assert (page_count, page_count * 1024 - 2050) == (3, 1022)
 assert (2**32 // 4096) * 4 == 4 * 1024**2
+
+# The two-level page table walk in section 9.4.
+virtual_page, offset = divmod(0x00C0507B, 4096)
+first_index, second_index = divmod(virtual_page, 1024)
+directory = {3: {5: 9}}
+assert (first_index, second_index, offset) == (3, 5, 123)
+assert directory[first_index][second_index] * 4096 + offset == 36987 == 0x907B
 assert [relocate(4500, 120, x) for x in (119, 120)] == [4619, None]
 
 print("ch09 | address translation, dynamic allocation, TLB and page-table size")

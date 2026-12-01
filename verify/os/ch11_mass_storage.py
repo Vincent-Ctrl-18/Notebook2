@@ -67,6 +67,14 @@ assert parity(0b1010, 0b0011, 0b0101) == 0b1100
 assert parity(0b1100, 0b1010) == 0b0110
 assert parity(0b1100, 0b1010, 0b0101) == 0b0011
 
+# Slide p.18 C-SCAN erratum: after wrapping to 0, the next leg to 18 is 18.
+slide_requests = [55, 58, 39, 18, 90, 160, 150, 38, 184]
+slide_path = scan_up(100, slide_requests, 0, 199, round_trip=True)
+assert slide_path[4:7] == [199, 0, 18]
+assert moves(slide_path)[4:6] == [199, 18]
+assert sum(moves(slide_path)) == 388
+assert round(sum(moves(slide_path)) / len(slide_requests), 1) == 43.1
+
 # Quantitative self-tests 1, 3–4 and 6–7.
 assert 2 + average_rotation_ms(6000) == 7
 requests = [10, 70, 90]
