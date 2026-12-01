@@ -11,7 +11,7 @@ import markdown
 from pdf_inputs import ROOT
 
 DOCS = ROOT / "docs"
-COURSES = {"networks", "compilers", "databases", "ml"}
+COURSES = {"networks", "compilers", "databases", "ml", "os"}
 REQUIRED_SECTIONS = ("本章导航", "本章小结", "自测题")
 CHAPTER_FILE = re.compile(r"ch\d{2}(?:[a-z]|-\d{2})?-.+\.md")
 BODY_SECTION = re.compile(r"^\d+[a-z]?\.\d+(?:\s|$)")
