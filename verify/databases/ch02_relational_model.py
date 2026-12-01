@@ -103,6 +103,9 @@ assert divide(r_div, (0,), (1, 2), required) == {("a1",)}
 candidate_pairs = cross(project(r_div, 0), required)
 missing = candidate_pairs - r_div
 assert len(candidate_pairs) == 12 and len(missing) == 8
+assert {pair for pair in missing if pair[0] == "a2"} == {
+    ("a2", "b1", "c2"), ("a2", "b2", "c1"),
+}
 assert project(r_div, 0) - project(missing, 0) == {("a1",)}
 names = dict(S1="BAO", S2="GU", S3="AN", S4="LI")
 courses = dict(C1="DB", C2="OS", C3="DS", C4="MIS")

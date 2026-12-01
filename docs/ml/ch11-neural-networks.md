@@ -1,6 +1,6 @@
 # 第11讲 神经网络
 
-<div class="chapter-meta">课件：`第11讲-神经网络.pdf`（共 106 页）｜建议学时：8 h｜重要度：★★★★★（推断）</div>
+<div class="chapter-meta">课件：<code>第11讲-神经网络.pdf</code>（共 106 页）｜建议学时：8 h｜重要度：★★★★★（推断）</div>
 
 ## 本章导航
 

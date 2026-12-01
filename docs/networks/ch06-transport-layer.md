@@ -1,6 +1,6 @@
 # 第6章 传输层
 
-<div class="chapter-meta">课件：`ch6_传输层_v3.2.pdf`（共 217 页）｜建议学时：7 h｜重要度：★★★★☆（真题 42 次）</div>
+<div class="chapter-meta">课件：<code>ch6_传输层_v3.2.pdf</code>（共 217 页）｜建议学时：7 h｜重要度：★★★★☆（真题 42 次）</div>
 
 ## 本章导航
 

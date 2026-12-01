@@ -148,6 +148,9 @@ def check_serialization():
 
     equivalent = schedule("r1A w1A r2A w2A r1B w1B r2B w2B")
     before = conflict_pairs(equivalent)
+    assert [(left[0], right[0]) for left, right in before if left[2] == "A"] == [
+        ("r", "w"), ("w", "r"), ("w", "w"),
+    ]
     for index in (3, 4, 2, 3):
         left, right = equivalent[index:index + 2]
         assert left[1] != right[1] and not conflict_pairs([left, right])

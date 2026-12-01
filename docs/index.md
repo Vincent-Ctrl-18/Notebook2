@@ -1,24 +1,24 @@
 # 大三上课程笔记
 
-四门课都从基础概念讲起。每章有课件页码、逐步例题和折叠自测，学时可按基础和做题速度调整。
+<p class="study-intro">按课件顺序从基础学起。每章都有逐步例题、随题批注和可折叠的自测答案。</p>
 
 ## 选一门课
 
-<div class="grid cards" markdown>
+<div class="study-course-list" markdown>
 
-- **[计算机网络](networks/index.md)**
+- **[计算机网络](networks/index.md)** <span class="study-course-meta">9 章 · 50 小时</span>
 
     从分层与链路开始，练习路由、子网、TCP 和应用协议。
 
-- **[编译原理](compilers/index.md)**
+- **[编译原理](compilers/index.md)** <span class="study-course-meta">12 章 · 45 小时</span>
 
     从文法和自动机开始，沿词法、语法、翻译走到生成代码。
 
-- **[数据库系统](databases/index.md)**
+- **[数据库系统](databases/index.md)** <span class="study-course-meta">9 章 · 44 小时</span>
 
     用选课数据练查询、关系设计、恢复与并发。
 
-- **[机器学习](ml/index.md)**
+- **[机器学习](ml/index.md)** <span class="study-course-meta">12 讲 · 60.5 小时</span>
 
     从向量和评估开始，手算分类、聚类、强化学习与反向传播。
 
@@ -27,7 +27,7 @@
 ## 阅读与自测
 
 1. 双击构建后的 `site/index.html`，保留整个 `site` 目录。浏览器可以离线搜索、看公式和图、切换深浅色。
-2. 从课程路线选章节。跟一遍例题的中间步骤，合上答案用纸重做，再展开核对。
+2. 从课程路线选章节。章首可展开例题解答或直接前往自测。跟一遍表旁批注，合上答案用纸重做，再展开核对。
 3. 完成课程后，用术语表查概念、用速查页默写公式。做模拟卷时按页首分值计分。
 4. 计算机网络的真题数据按来源和证据分组。其他三门课程的训练题型与重要度来自课件推断。
 

@@ -58,10 +58,12 @@ flowchart LR
 梯度下降（Gradient Descent）由 $w^{(0)}$ 开始，在当前点求梯度，再沿负梯度走 $w^{(t+1)}=w^{(t)}-\eta\nabla L(w^{(t)})$。学习率（Learning Rate）$\eta$ 太大可能震荡或发散，太小则慢；可按梯度/损失变化或轮数停止。对课件的 $L=\mathrm{SSE}/(2m)$，梯度是 $X^\top(Xw-y)/m$，一轮同时更新各分量。
 
 岭回归（Ridge Regression）在平方误差上加 L2 正则化（L2 Regularization），鼓励较小的特征权重。p.15 的目标只惩罚 $w_1,\ldots,w_d$，令 $D=\operatorname{diag}(1,\ldots,1,0)$，则
+
 $$
 L_\lambda(w)=\frac{\lVert Xw-y\rVert^2+\lambda w^\top Dw}{2m},\qquad
 \nabla L_\lambda=\frac{X^\top(Xw-y)+\lambda Dw}{m}.
 $$
+
 $\lambda>0$ 且有样本时，最后一列常数可识别偏置，解为 $(X^\top X+\lambda D)^{-1}X^\top y$。p.15 右式写 $\lambda I$，对所有分量都惩罚才直接用该写法；若先对数据中心化，特征问题可用 $\lambda I_d$，偏置另恢复。较大的 $\lambda$ 缩小特征权重，也可能欠拟合。大数据时迭代避免显式构造或求逆大矩阵。
 
 !!! example "例题 3.2"
@@ -69,6 +71,10 @@ $\lambda>0$ 且有样本时，最后一列常数可识别偏置，解为 $(X^\to
     两个样本是 $(x,y)=(0,1),(2,5)$。从 $(w_1,w_0)=(0,0)$、$\eta=1/4$ 对半均方损失作两轮迭代，并比较普通回归、$\lambda=2$ 时两种岭回归写法的解。
 
     ??? success "解答"
+
+        **表旁批注。** 第 0 行的两份预测都是 0，逐样本的「预测减标签」是 $-1,-5$。斜率梯度要让每个误差再乘该样本的 $x$，得 $[(-1)\times0+(-5)\times2]/2=-5$。偏置对每份预测的系数都是 1，梯度就是 $(-1-5)/2=-3$。从旧值减去学习率乘梯度，分别得到 $0-\tfrac14(-5)=1.25$ 和 $0-\tfrac14(-3)=0.75$。
+
+        **读课件 p.15。** 在岭回归式里先找 $w_0$ 的惩罚条件。这里 $X$ 的最后一列全是 1，对应偏置。若只惩罚斜率，把 $\lambda=2$ 只加到原正规方程左矩阵的左上格 $4$。若连偏置也惩罚，右下格 $2$ 也加 $2$。
 
         | 步骤 | 当前 $w$ | 梯度 | 当前损失及更新 |
         | --- | --- | --- | --- |
@@ -147,6 +153,7 @@ $\lambda>0$ 且有样本时，最后一列常数可识别偏置，解为 $(X^\to
 !!! note "算法：固定增量法"
 
     p.52–56 把准则缩放成 $J(W,X)=\tfrac12(\lvert W^\top X\rvert-W^\top X)=\max(0,-W^\top X)$。以 $z=W^\top X$ 记当前分数，因 $\partial z/\partial W=X$，当 $z<0$ 时 $\nabla J=-X$，$z>0$ 时为 0。$z=0$ 是折点，课件选择按错分更新，因此
+
     $$
     W(k+1)=
     \begin{cases}
@@ -154,6 +161,7 @@ $\lambda>0$ 且有样本时，最后一列常数可识别偏置，解为 $(X^\to
     W(k)+cX,&W(k)^\top X\le 0.
     \end{cases}
     $$
+
     这是课件感知器（Perceptron）的固定增量更新。最小损失值为 0，达到它的权向量可以有多组；算法用严格正分作为训练判对条件。
 
 !!! example "例题 3.4"
@@ -184,6 +192,7 @@ $\lambda>0$ 且有样本时，最后一列常数可识别偏置，解为 $(X^\to
 <p class="src">📄 课件 ch3 p.57–77</p>
 
 线性输出 $z=x^\top w+w_0$ 可以作为连续预测，也能通过符号函数变为 $+1/-1$。换成 $0/1$ 标签时，课件的阶跃函数（Step Function）在负侧为 0，正侧为 1，零点记 0.5 作为待决。它不能告诉我们一个样本距离边界是远是近。对数几率回归（Logistic Regression，LR，也称对率或逻辑回归）把评分用 Logistic 或 Sigmoid 平滑成正类概率：
+
 $$
 p=P(y=1\mid x)=\sigma(z)=\frac1{1+e^{-z}}.
 $$
@@ -202,6 +211,7 @@ flowchart LR
 ### 从伯努利似然推出交叉熵
 
 对二值 $y_i$，如果 $y_i=1$，条件概率是 $p_i$；若 $y_i=0$，则为 $1-p_i$。合写为伯努利似然项（Bernoulli Likelihood）$p_i^{y_i}(1-p_i)^{1-y_i}$。样本独立条件下有逐步等价变换：
+
 $$
 \begin{aligned}
 \mathcal L(w)&=\prod_i p_i^{y_i}(1-p_i)^{1-y_i},\\
@@ -209,7 +219,9 @@ $$
 L(w)&=-\ell(w)=\sum_i[-y_i\ln p_i-(1-y_i)\ln(1-p_i)].
 \end{aligned}
 $$
+
 对数严格单调，先取对数再加负号便把极大似然（Maximum Likelihood）转成最小损失。每项又可写为
+
 $$
 -y_i\ln\frac{p_i}{1-p_i}-\ln(1-p_i)=\ln(1+e^{z_i})-y_i z_i.
 $$
@@ -239,10 +251,12 @@ $$
 ### 梯度、Hessian 和求解
 
 对单样本 $L_i=\ln(1+e^{z_i})-y_i z_i$，先对 $z_i$ 求导为 $p_i-y_i$，再乘 $z_i$ 对增广参数的梯度 $\tilde x_i$。因此
+
 $$
 \nabla L=X^\top(p-y),\qquad
 H=X^\top\operatorname{diag}(p_i(1-p_i))X.
 $$
+
 平均损失的两式各除 $m$。Hessian 为半正定，对任意方向 $v$ 二次型是 $\sum_i p_i(1-p_i)(\tilde x_i^\top v)^2\ge0$，所以交叉熵关于参数是凸的。Sigmoid 后的平方误差则可能不凸。令 $y=1,p=0.1$，平方误差关于 $z$ 的二阶导 $2[p^2(1-p)^2+(p-y)p(1-p)(1-2p)]=-0.1134$。非正则的线性可分数据上，凸并不保证存在有限极小参数。
 
 梯度下降减 $\eta\nabla L$。牛顿法（Newton Method）在 Hessian 可用且可逆时，解 $H\Delta=\nabla L$，再令 $w\gets w-\Delta$。课件 p.71 用星号标 Newton 法，学习时先会写一阶更新、讨论二阶矩阵形状和计算开销。
@@ -279,6 +293,8 @@ Fisher 线性判别分析（Linear Discriminant Analysis，LDA）选择一条投
 
     ??? success "解答"
 
+        **读课件 p.80。** 先在图里找过原点的直线，再看样本点 $x=(3,2)^\top$。把 $x_1=1$ 代进 $3x_1-x_2=0$ 得 $x_2=3$，所以 $(1,3)^\top$ 确实沿直线。除以长度 $\sqrt{10}$ 得单位轴 $u$。一维坐标是在这根单位轴上走多远，$u^\top x=(1\cdot3+3\cdot2)/\sqrt{10}=9/\sqrt{10}$。把这个数乘回方向 $u$，才得到平面上的点。
+
         | 步骤 | 计算 | 结果 |
         | --- | --- | --- |
         | 1 | 从方程取方向 $(1,3)^\top$ 并单位化 | $u=(1,3)^\top/\sqrt{10}$ |
@@ -290,15 +306,19 @@ Fisher 线性判别分析（Linear Discriminant Analysis，LDA）选择一条投
 ### 从类中心和散度推方向
 
 对 $d$ 维样本，第 $i$ 类均值 $\mu_i:d\times1$，课件 p.81、84 的 $\Sigma_i=\sum_{x\in X_i}(x-\mu_i)(x-\mu_i)^\top:d\times d$ 是未除样本数的类内散度。与协方差的归一化约定不同，做数值题须遵循给定分母。投影评分 $w^\top x$ 的中心为 $w^\top\mu_i$，类内投影散度为 $w^\top\Sigma_iw$。令 $\delta=\mu_0-\mu_1$：
+
 $$
 S_w=\Sigma_0+\Sigma_1,\quad S_b=\delta\delta^\top,\quad
 J(w)=\frac{(w^\top\delta)^2}{w^\top S_ww}
 =\frac{w^\top S_bw}{w^\top S_ww}.
 $$
+
 这叫广义瑞利商（Generalized Rayleigh Quotient）。同一方向倍乘不改该比值，可固定 $w^\top S_ww=1$，最大化分子。构造拉格朗日式（Lagrangian）：
+
 $$
 \mathcal J(w,\lambda)=w^\top S_bw-\lambda(w^\top S_ww-1).
 $$
+
 对 $w$ 求列梯度并约去 2，得到 $S_bw=\lambda S_ww$。若 $S_w$ 可逆，左乘 $S_w^{-1}$，又 $S_bw=\delta(\delta^\top w)$，在均值差非零时，最大化方向与 $S_w^{-1}\delta$ 成比例，整体反号也作同一投影轴。若 $S_w$ 奇异，不可直接求逆。可在题设允许时使用对角正则化等方法。
 
 对于课件 p.87 的同协方差、中点决策示例，令 $t_i=w^\top\mu_i$，中点 $t=(t_0+t_1)/2$，用 $w^\top x=t$ 作判决面。这条面垂直投影线。非等先验或非等代价时，中点不一定是所选判决规则。
@@ -342,9 +362,11 @@ $$
 OvO 投票与 §3.2 的“必须成对全胜”是两套测试规则。分胜负的训练结构相似，投票在没有全胜者时仍可能有唯一最高票。
 
 Softmax（软最大）直接把 $K$ 个增广线性分数 $z_j=\tilde x^\top w_j$ 变为一组概率：
+
 $$
 p_j=\frac{\exp(z_j)}{\sum_{\ell=1}^K\exp(z_\ell)},\qquad \sum_jp_j=1.
 $$
+
 它保持分数大小顺序，且为避免指数溢出可从每个分数减同一个最大值。二类时 $p_1=1/(1+\exp(-(z_1-z_0)))$，即差分分数经 Sigmoid。独立对 $K$ 个分数分别做 Sigmoid 则不一定归一。
 
 多类交叉熵对独热标签（One-hot Label）$y$ 为 $-\sum_j y_j\ln p_j$，只有正确类一项非零。$y_j=0$ 时该项按 0 处理；若真类概率为 0，则损失趋向无穷。
@@ -352,6 +374,7 @@ $$
 !!! example "例题 3.9"
 
     p.97 手写数字样本真实为“5”，概率列按数字 0 至 9 排列。比较
+
     $$
     p^{(1)}=(0.1,0.1,0,0,0,0.7,0,0.1,0,0),\quad
     p^{(2)}=(0.2,0.3,0.1,0,0,0.3,0.1,0,0,0).

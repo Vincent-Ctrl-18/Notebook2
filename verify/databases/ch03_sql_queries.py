@@ -118,6 +118,14 @@ def check_main_queries(database, sql):
     for name, expected_result in expected.items():
         assert rows(database, sql[name]) == expected_result, name
 
+    # Example 3.11: inspect the innermost predicate for one rejected candidate.
+    assert rows(database, """
+        SELECT y.cno, NOT EXISTS (
+            SELECT 1 FROM SC AS z WHERE z.sno='200103' AND z.cno=y.cno
+        )
+        FROM SC AS y WHERE y.sno='200101'
+        ORDER BY y.cno
+    """) == [("001", 0), ("005", 0), ("008", 1)]
     assert rows(database, sql["covers_peer"].replace("'200101'", "'200107'")) == sorted(
         (sno, name) for sno, name, *_ in STUDENTS
     )

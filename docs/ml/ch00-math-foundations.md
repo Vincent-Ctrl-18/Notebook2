@@ -40,9 +40,11 @@ flowchart LR
 !!! example "例题 0.1"
 
     对课件 p.12–13 的矩阵
+
     $$
     A=\begin{pmatrix}1&1&-1&-1\\2&-5&3&2\\7&-7&3&1\end{pmatrix}
     $$
+
     求基础解系和通解。
 
     ??? success "解答"
@@ -76,9 +78,11 @@ flowchart LR
 实列向量的内积（Inner Product）按课件记 $[x,y]=x^\top y=\sum_i x_i y_i$。它对两个变量都是线性的，且交换两边结果不变。取自身内积的平方根得到长度 $\lVert x\rVert_2=\sqrt{[x,x]}$。非零向量除以长度得到单位向量（Unit Vector）。复数情形用 $x^Hy$，第一个变量共轭线性，第二个变量线性，交换两边会得到共轭值。
 
 对非零 $x,y$，柯西–施瓦茨不等式（Cauchy–Schwarz Inequality）给出 $\lvert[x,y]\rvert\le \lVert x\rVert_2\lVert y\rVert_2$。实向量夹角满足
+
 $$
 \cos\theta=\frac{[x,y]}{\lVert x\rVert_2\lVert y\rVert_2}.
 $$
+
 因此可用内积比较方向。内积为零的非零向量方向互相垂直，称正交（Orthogonal）。两两正交的非零向量线性无关，因为把其线性组合与其中一个向量取内积，会单独留下这一项的系数。
 
 规范正交基（Orthonormal Basis，也称标准正交基）把每条基方向单位化。若 $e_i$ 都是单位且互相正交，$a=\sum_i\lambda_i e_i$ 中 $\lambda_i=e_i^\top a$。以这组向量为列，实方阵 $P$ 正交（Orthogonal Matrix）当且仅当 $P^\top P=I$。此时 $P^{-1}=P^\top$，用它变换向量不改变内积、长度和夹角。如只取若干列，仍有 $P^\top P=I$，但 $PP^\top$ 一般是投影矩阵。
@@ -118,6 +122,10 @@ $$
     对 p.30–34 的实对称矩阵 $A=\begin{pmatrix}3&2&4\\2&0&2\\4&2&3\end{pmatrix}$，求特征值和各空间的一组基，并写出正交对角化的列。
 
     ??? success "解答"
+
+        **表旁批注。** 第 4 步在求的是使 $Ax=-x$ 成立的向量。三行方程都能约成 $2x_1+x_2+2x_3=0$，所以可以先定 $x_1,x_3$，再由 $x_2=-2x_1-2x_3$ 算剩下一项。选 $(x_1,x_3)=(1,-1)$ 和 $(1,0)$，依次得到 $\alpha_2$ 和 $\alpha_3$。
+
+        **读课件 p.33–34。** p.33 先找 $\lambda=-1$ 下方的两个列向量，再看 p.34 正交化那行减掉的系数。第 5 步要减掉 $\alpha_3$ 沿 $\alpha_2$ 的分量，系数是 $(\alpha_2^\top\alpha_3)/(\alpha_2^\top\alpha_2)=1/2$。这里先做垂直，再除以各自长度，三个单位向量才可以作为 $Q$ 的列。
 
         | 步骤 | 课件步骤 | 结果 |
         | --- | --- | --- |
@@ -162,10 +170,12 @@ p.46 在任意有限维空间先选基、取坐标的 $p$ 范数；对连续函�
 - p.53 的 $\lVert A\rVert_{m1}=\sum_{ij}\lvert a_{ij}\rvert$ 与向量 1 范数相容。按列看 $AB=(Ab_1,\ldots,Ab_k)$，把每列界相加得到乘法相容性。
 - p.55–57 的 Frobenius 范数 $\lVert A\rVert_{m2}=\lVert A\rVert_F=\sqrt{\sum_{ij}\lvert a_{ij}\rvert^2}=\sqrt{\operatorname{tr}(A^HA)}$。对 $AB$ 中每个行列内积用柯西–施瓦茨，再求和，得 $\lVert AB\rVert_F\le\lVert A\rVert_F\lVert B\rVert_F$；取 $B=x$ 即得与 2 范数相容。
 - 从属范数（Induced Norm）用一个向量范数定义矩阵最大放大率
-  $$
-  \lVert A\rVert=\max_{\lVert x\rVert_V=1}\lVert Ax\rVert_V=\max_{x\ne0}\frac{\lVert Ax\rVert_V}{\lVert x\rVert_V}.
-  $$
-  由定义 $\lVert I\rVert=1$。一般矩阵范数只需 $\lVert I\rVert\ge1$。例如 $\lVert I_n\rVert_F=\sqrt n$。
+
+    $$
+    \lVert A\rVert=\max_{\lVert x\rVert_V=1}\lVert Ax\rVert_V=\max_{x\ne0}\frac{\lVert Ax\rVert_V}{\lVert x\rVert_V}.
+    $$
+
+    由定义 $\lVert I\rVert=1$。一般矩阵范数只需 $\lVert I\rVert\ge1$。例如 $\lVert I_n\rVert_F=\sqrt n$。
 - p.60 的三个从属范数分别是最大绝对列和 $\lVert A\rVert_1$、最大奇异值即谱范数（Spectral Norm）$\lVert A\rVert_2$、最大绝对行和 $\lVert A\rVert_\infty$。元素平方和根式是 Frobenius 范数，不能当作谱范数。
 
 !!! example "例题 0.4"
@@ -214,9 +224,11 @@ p.63 给出构造例，满列秩 $S$ 可把向量范数换为 $\lVert Sx\rVert$�
 ### 最小二乘与正规方程
 
 给很多可能无法同时满足的方程 $Ax=b$，选 $x$ 最小化残差平方和（Least Squares）。设 $A$ 是 $m\times n$、$x$ 是 $n\times1$、$b$ 是 $m\times1$。课件 p.72 先展开：
+
 $$
 f(x)=\lVert Ax-b\rVert_2^2=x^\top A^\top Ax-2b^\top Ax+b^\top b.
 $$
+
 第一项用对称二次型导数，第二项是线性型，第三项是常数。因此列梯度为 $2A^\top Ax-2A^\top b$，令其为零得到**正规方程**（Normal Equations）$A^\top Ax=A^\top b$。等价地，残差 $Ax-b$ 与 $A$ 的各列正交。$A$ 列满秩时唯一解为 $(A^\top A)^{-1}A^\top b$。无满列秩时正规方程仍有解，不能贸然求逆，可用 §0.5–0.6 的奇异值分解或伪逆。
 
 !!! example "例题 0.5"
@@ -321,13 +333,17 @@ p.86–87 对 $Ax=b$ 比较三种思路。若有 LU 分解（LU Factorization）
 若 $\mathbb C^n=L\oplus M$，每个 $x$ 有唯一分解 $x=y+z$，其中 $y\in L,\ z\in M$。沿 $M$ 到 $L$ 的投影（Projection）保留 $y$，丢掉 $z$。投影矩阵 $P=P_{L,M}$ 因此满足 $P^2=P$（幂等，Idempotence）。反过来，幂等矩阵沿自己的零空间投到列空间，因为 $x=Px+(I-P)x$，第二项被 $P$ 送到零。
 
 若 $X,Y$ 分别是 $L,M$ 的列基，课件 p.90 写 $P(X\mid Y)=(X\mid 0)$，故
+
 $$
 P=(X\mid0)(X\mid Y)^{-1}.
 $$
+
 若 $M=L^\perp$，就得到**正交投影**（Orthogonal Projection），此时 $P^H=P$。设 $X$ 满列秩，要找 $y=Xc$，残差应满足 $X^H(x-Xc)=0$，所以
+
 $$
 P_L=X(X^HX)^{-1}X^H.
 $$
+
 若 $X$ 本来就是规范正交列，则简化为 $XX^H$。
 
 !!! example "例题 0.9"
@@ -335,6 +351,10 @@ $$
     $L=\operatorname{span}\{(1,1)^\top\}$，$M=\operatorname{span}\{(0,1)^\top\}$。对 $x=(2,0)^\top$，分别沿 $M$ 投影和作正交投影。
 
     ??? success "解答"
+
+        **公式旁批注。** 斜投影先定残差方向 $(0,1)^\top$。把 $(a,a)+(0,b)=(2,0)$ 按坐标拆开，第一坐标给 $a=2$，第二坐标给 $a+b=0$。正交投影先让残差垂直于 $(1,1)^\top$。此时 $x-y=(2-a,-a)$，内积 $2-a-a=0$，得 $a=1$。两种投影落在同一条线上，决定落点的是不同的残差条件。
+
+        **读课件 p.88–91。** 在 p.88 先找分解式 $x=y+z$，确认其中 $y$ 属于 $L$、$z$ 属于 $M$。再对照 p.91 正交投影公式中的 $X^\top X$。本题 $X$ 只有一列，$X^\top X$ 等于这个方向向量的长度平方 $2$。
 
         | 步骤 | 计算 | 结果 |
         | --- | --- | --- |
@@ -348,11 +368,13 @@ $$
 ### Moore–Penrose 广义逆
 
 对 $A\in\mathbb C^{m\times n}$，Moore–Penrose 逆（Moore–Penrose Pseudoinverse）$A^+\in\mathbb C^{n\times m}$ 是满足四个 Penrose 方程的唯一 $X$：
+
 $$
 AXA=A,\qquad XAX=X,\qquad (AX)^H=AX,\qquad (XA)^H=XA.
 $$
 
 满列秩可用 $(A^HA)^{-1}A^H$，满行秩可用 $A^H(AA^H)^{-1}$。方阵可逆则回到 $A^{-1}$，零矩阵的伪逆也是相反尺寸的零矩阵。p.94–95 对满秩分解 $A=FG$，$F$ 满列秩、$G$ 满行秩，构造 $A^+=G^+F^+$。由 $F^+F=I,GG^+=I$ 可代回四式。SVD 基下同样直接，四式要求只反转非零伸缩，所以有
+
 $$
 A^+=V_r\Sigma_r^{-1}U_r^H.
 $$
