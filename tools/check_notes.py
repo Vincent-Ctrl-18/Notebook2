@@ -166,9 +166,14 @@ def check_chapter(path: Path, lines: list[str], parsed: NotesHTML) -> list[str]:
     if not body_sections:
         errors.append("缺少编号正文小节")
 
+    return errors + check_questions(parsed, 8, 15)
+
+
+def check_questions(parsed: NotesHTML, minimum: int, maximum: int) -> list[str]:
+    errors = []
     questions = [block for block in parsed.blocks if block.kind == "question"]
-    if not 8 <= len(questions) <= 15:
-        errors.append(f"自测题须有 8–15 道，实际渲染出 {len(questions)} 道")
+    if not minimum <= len(questions) <= maximum:
+        errors.append(f"自测题须有 {minimum}–{maximum} 道，实际渲染出 {len(questions)} 道")
     for number, question in enumerate(questions, 1):
         identifier = QUESTION.match(question.title)
         if not identifier or int(identifier[1]) != number:
@@ -178,20 +183,34 @@ def check_chapter(path: Path, lines: list[str], parsed: NotesHTML) -> list[str]:
     return errors
 
 
-def check_book_reading(lines: list[str]) -> list[str]:
-    """Require an actual source after each major section in a textbook reading."""
-    sections = [index for index, line in enumerate(lines) if line.startswith("## ")]
-    if not sections:
-        return ["教材专题缺少正文二级标题"]
+def check_book_reading(lines: list[str], parsed: NotesHTML) -> list[str]:
+    """Require sources for the body and exercises for each textbook supplement."""
+    sections = [(index, line[3:].strip()) for index, line in enumerate(lines) if line.startswith("## ")]
+    names = [name for _, name in sections]
     errors = []
-    for start, end in zip(sections, [*sections[1:], len(lines)]):
+    if not re.search(r"^# 第 [1-9]\d* 章补读｜\S", "\n".join(lines), re.M):
+        errors.append("教材补读的一级标题须用「第 N 章补读｜主题」")
+    if not any(re.fullmatch(r'<div class="chapter-meta">.+</div>', line) for line in lines):
+        errors.append('教材补读缺少 <div class="chapter-meta">')
+    if any(names.count(name) != 1 for name in REQUIRED_SECTIONS):
+        errors.append("教材补读各须有一个「本章导航」「本章小结」和「自测题」")
+    elif names[0] != REQUIRED_SECTIONS[0] or tuple(names[-2:]) != REQUIRED_SECTIONS[1:]:
+        errors.append("教材补读须从本章导航开始，以本章小结、自测题收尾")
+    body = [(start, end, name) for (start, name), (end, _) in zip(sections, [*sections[1:], (len(lines), "")])
+            if name not in REQUIRED_SECTIONS]
+    if not body:
+        errors.append("教材补读缺少正文二级标题")
+    for start, end, title in body:
         markers = [line.strip() for line in lines[start + 1:end]]
         if not any(
             BOOK_MARKER.fullmatch(line) or APPENDIX_MARKER.fullmatch(line)
             for line in markers
         ):
-            errors.append(f"第 {start + 1} 行「{lines[start][3:]}」缺少教材出处")
-    return errors
+            errors.append(f"第 {start + 1} 行「{title}」缺少教材出处")
+    examples = [block for block in parsed.blocks if block.kind == "example" and block.section not in REQUIRED_SECTIONS]
+    if not 2 <= len(examples) <= 4:
+        errors.append(f"教材补读正文须有 2–4 道例题，实际渲染出 {len(examples)} 道")
+    return errors + check_questions(parsed, 4, 6)
 
 
 def check_admonitions(lines: list[str], parsed: NotesHTML) -> list[str]:
@@ -253,6 +272,7 @@ def main() -> int:
         print("docs/ 内没有 Markdown 页面。")
         return 1
     chapters = 0
+    supplements = 0
     failures = 0
     for path in files:
         source = path.read_text(encoding="utf-8-sig")
@@ -267,12 +287,13 @@ def main() -> int:
             chapters += 1
             errors.extend(check_chapter(path, lines, parsed))
         elif path.parent.name == "architecture" and BOOK_READING.fullmatch(path.name):
-            errors.extend(check_book_reading(lines))
+            supplements += 1
+            errors.extend(check_book_reading(lines, parsed))
         for error in errors:
             print(f"{path.relative_to(ROOT).as_posix()}｜{error}")
         failures += len(errors)
 
-    print(f"结构检查｜{len(files)} 个页面，{chapters} 个章节，{failures} 个错误")
+    print(f"结构检查｜{len(files)} 个页面，{chapters} 个章节，{supplements} 篇教材补读，{failures} 个错误")
     return int(failures > 0)
 
 

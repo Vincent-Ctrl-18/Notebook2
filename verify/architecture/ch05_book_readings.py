@@ -125,9 +125,87 @@ def check_raid():
     assert updated == data[0] ^ new_data ^ data[2] == 0x8A
 
 
+def check_cache_exercises():
+    # Example 5.1: local and global miss rates and mean access time.
+    total, l2_visits, memory_visits = 2400, 240, 36
+    assert Fraction(memory_visits, l2_visits) == Fraction(15, 100)
+    assert Fraction(memory_visits, total) == Fraction(15, 1000)
+    costs = (total, l2_visits * 8, memory_visits * 50)
+    assert costs == (2400, 1920, 1800) and sum(costs) == 6120
+    assert Fraction(sum(costs), total) == Fraction(255, 100)
+
+    # Example 5.2: reconstruct the old and new line addresses.
+    address, block_size, sets = 0x9D, 16, 4
+    tag, group, offset = decode(address, block_size, sets)
+    assert (tag, group, offset) == (2, 1, 13)
+    old_tag = 0
+    writeback = (old_tag * sets + group) * block_size
+    refill = (tag * sets + group) * block_size
+    assert (writeback, refill) == (0x10, 0x90)
+
+    # Q1–Q4: conflict, critical word, bandwidth, and blocking.
+    blocks = [address // 16 for address in (0, 64, 0, 64)]
+    assert [hit for hit, _, _ in cache_trace(blocks, sets=4, ways=1)] == [False] * 4
+    assert [hit for hit, _, _ in cache_trace(blocks, sets=2, ways=2)] == [False, False, True, True]
+
+    returns = range(9, 19, 3)
+    first_order = dict(zip((0, 1, 2, 3), returns))
+    second_order = dict(zip((2, 3, 0, 1), returns))
+    assert (first_order[2], max(first_order.values())) == (15, 18)
+    assert (second_order[2], max(second_order.values())) == (9, 18)
+
+    bytes_per_second = 2_400_000_000 * (64 // 8)
+    assert Fraction(bytes_per_second, 10**9) == Fraction(192, 10)
+    assert round(Fraction(128 * 10**9, bytes_per_second), 2) == Fraction(667, 100)
+
+    block_bytes = [3 * 8 * side**2 for side in (32, 40)]
+    assert block_bytes == [24576, 38400]
+    assert [Fraction(size, 1024) for size in block_bytes] == [24, Fraction(75, 2)]
+    assert block_bytes[0] <= 32 * 1024 < block_bytes[1]
+
+
+def check_virtual_and_reliable_exercises():
+    # Example 5.1: two PTE addresses and the resulting physical byte address.
+    page_size = 4 * 1024
+    virtual_page, offset = divmod(0x00C0702C, page_size)
+    upper, lower = divmod(virtual_page, 2**10)
+    assert (upper, lower, offset) == (3, 7, 0x02C)
+    assert (0x18000 + 4 * upper, 0x24000 + 4 * lower) == (0x1800C, 0x2401C)
+    assert 0x52 * page_size + offset == 0x5202C
+
+    # Example 5.2: compute, recover, and update parity.
+    first, second, third = 0x21, 0x4E, 0xC3
+    parity = first ^ second ^ third
+    assert parity == 0xAC
+    assert parity ^ first ^ third == second
+    replacement = 0x40
+    assert parity ^ second ^ replacement == first ^ replacement ^ third == 0xA2
+
+    # Q1, Q3, Q4: nested translation, Clock, and availability.
+    virtual_page, offset = divmod(0x50A0, page_size)
+    guest_pages = {5: 0x14}
+    host_pages = {0x14: 0x3C}
+    guest_address = guest_pages[virtual_page] * page_size + offset
+    host_address = host_pages[guest_address // page_size] * page_size + offset
+    assert (offset, guest_address, host_address) == (0x0A0, 0x140A0, 0x3C0A0)
+
+    frames = [["P", 1, False], ["Q", 1, True], ["R", 0, False], ["S", 1, True]]
+    hand, cleared = 1, []
+    while frames[hand][1]:
+        cleared.append(frames[hand][0])
+        frames[hand][1] = 0
+        hand = (hand + 1) % len(frames)
+    assert cleared == ["Q"] and frames[hand] == ["R", 0, False]
+
+    availability_pct = 100 * Fraction(450, 450 + 5)
+    assert round(availability_pct, 2) == Fraction(9890, 100)
+
+
 if __name__ == "__main__":
     check_cache_access()
     check_matrix_block()
     check_reliability_and_translation()
     check_raid()
+    check_cache_exercises()
+    check_virtual_and_reliable_exercises()
     print("Chapter 5 textbook calculations passed.")

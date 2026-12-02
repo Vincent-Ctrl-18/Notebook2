@@ -1,3 +1,8 @@
+---
+search:
+  exclude: true
+---
+
 # 第3章 有穷自动机
 
 <div class="chapter-meta">课件：<code>第3章 有穷自动机.pdf</code>（共 80 页）｜建议学时：0.5 h｜重要度：★★★★☆（推断）</div>

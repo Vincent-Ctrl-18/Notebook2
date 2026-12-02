@@ -6,7 +6,9 @@ on:
     paths:
       - 'docs/**'
       - 'tools/**'
+      - 'verify/**'
       - 'mkdocs.yml'
+      - 'mkdocs.pages.yml'
       - 'requirements.txt'
       - 'package.json'
       - 'package-lock.json'
@@ -45,13 +47,14 @@ jobs:
 
       - name: Install website build dependencies
         run: |
-          grep -E '^(mkdocs-material|pymdown-extensions|jieba)==' requirements.txt > "$RUNNER_TEMP/pages-requirements.txt"
+          grep -E '^(mkdocs-material|pymdown-extensions|jieba|numpy|scikit-learn)==' requirements.txt > "$RUNNER_TEMP/pages-requirements.txt"
           python -m pip install -r "$RUNNER_TEMP/pages-requirements.txt"
           npm ci
 
-      - name: Check note structure and widgets
+      - name: Check note structure, exercises, and widgets
         run: |
           python -X utf8 tools/check_notes.py
+          python -X utf8 tools/run_verify.py
           node tools/test_widgets.mjs
 
       - name: Configure Pages
@@ -62,9 +65,11 @@ jobs:
         env:
           PAGES_URL: ${{ steps.pages.outputs.base_url }}
         run: |
-          printf 'INHERIT: mkdocs.yml\nsite_url: "%s/"\n' "${PAGES_URL%/}" > mkdocs.pages.yml
-          python -X utf8 -m mkdocs build --strict --config-file mkdocs.pages.yml
+          printf 'INHERIT: mkdocs.pages.yml\nsite_url: "%s/"\n' "${PAGES_URL%/}" > mkdocs.deploy.yml
+          python -X utf8 -m mkdocs build --strict --config-file mkdocs.deploy.yml
           node tools/check_math.mjs
+          node tools/check_mermaid.mjs
+          python -X utf8 tools/check_rendered.py
           python -X utf8 tools/check_offline.py
           test -f site/index.html
 

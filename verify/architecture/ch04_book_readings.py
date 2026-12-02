@@ -158,7 +158,75 @@ def verify_processor():
     assert start_accumulators(4, 8, 4) == [(clock, clock % 4) for clock in range(8)]
 
 
+def verify_arithmetic_exercises():
+    # Examples 3.1 and 3.2: multiply and divide one bit at a time.
+    result, partials = multiply_shift_left(0b1001, 0b0110, 4)
+    assert partials == [0, 18, 54, 54]
+    assert result == 0b00110110
+    result, trail = divide_shared_register(0b1101, 0b0011, 4)
+    assert result == divmod(13, 3) == (4, 1)
+    assert trail == [
+        (1, 1, -2, 1, 0b1010),
+        (1, 3, 0, 0, 0b0101),
+        (0, 0, -3, 0, 0b1010),
+        (1, 1, -2, 1, 0b0100),
+    ]
+    assert [row[4] & 1 for row in trail] == [0, 1, 0, 0]
+
+    # Q1: carry-save addition.
+    a, b, c = 0b1100, 0b1010, 0b0011
+    sum_bits = a ^ b ^ c
+    shifted_carry = ((a & b) | (b & c) | (a & c)) << 1
+    assert (sum_bits, shifted_carry, sum_bits + shifted_carry) == (0b00101, 0b10100, 0b11001)
+
+    # Q2: toy 4-bit significand, both products lie in [1, 2) before subtraction.
+    operand, subtrahend = Fraction(5, 4), Fraction(3, 2)
+    exact_product = operand * operand
+    rounded_product = round_to_step(exact_product, Fraction(1, 8))
+    assert (exact_product, rounded_product) == (Fraction(25, 16), Fraction(3, 2))
+    assert (rounded_product - subtrahend, exact_product - subtrahend) == (0, Fraction(1, 16))
+
+    # Q3–Q5: lanes and integer division toward zero.
+    lane_sums = [a + b for a, b in [(250, 10), (20, 15)]]
+    assert [value & 255 for value in lane_sums] == [4, 35]
+    assert [min(value, 255) for value in lane_sums] == [255, 35]
+    assert [left + col * 3 for left, col in zip((2, 0, 5, 9), (1, 4, 2, 0))] == [5, 12, 11, 9]
+    quotient = int(Fraction(-13, 3))
+    assert (quotient, -13 - quotient * 3) == (-4, -1)
+
+
+def verify_processor_exercises():
+    # Example 4.1: instruction-mix timing.
+    loads, arithmetic = 10, 6
+    multiple_cycles = loads * 5 + arithmetic * 4
+    single_cycles = loads + arithmetic
+    assert (multiple_cycles, single_cycles) == (74, 16)
+    multiple_time, single_time = multiple_cycles * 90, single_cycles * 410
+    assert (multiple_time, single_time, multiple_time - single_time) == (6660, 6560, 100)
+
+    # Example 4.2: commit only from the head of the ROB.
+    ready_at = [6, 8, 4, 5]
+    committed = []
+    for cycle in range(4, 11):
+        if ready_at[0] <= cycle:
+            committed.append(cycle)
+            ready_at.pop(0)
+    assert not ready_at and committed == [6, 8, 9, 10]
+
+    # Q2–Q4: the consumer packet, simultaneous registers, and the accumulator schedule.
+    load_mem_end = 1 + 3
+    earliest_consumer = next(packet for packet in range(2, 5) if packet + 2 > load_mem_end)
+    assert (load_mem_end, earliest_consumer) == (4, 3)
+    registers = {"a": 4, "b": 9}
+    pending = {"a": registers["b"], "b": registers["a"]}
+    registers.update(pending)
+    assert registers == {"a": 9, "b": 4}
+    assert start_accumulators(3, 6, 3) == [(0, 0), (1, 1), (2, 2), (3, 0), (4, 1), (5, 2)]
+
+
 if __name__ == "__main__":
     verify_arithmetic()
     verify_processor()
+    verify_arithmetic_exercises()
+    verify_processor_exercises()
     print("textbook ch03–04: arithmetic samples and processor timing verified")

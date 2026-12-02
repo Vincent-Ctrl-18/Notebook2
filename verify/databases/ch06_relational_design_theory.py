@@ -182,6 +182,18 @@ def fd_holds(rows, left, right):
 
 
 def test_examples():
+    # p.9 excerpt, columns SNO, CNO, TNO, ADDRESS.
+    grades = [
+        ("S1", "C1", "T1", "A1"),
+        ("S2", "C3", "T3", "A2"),
+        ("S3", "C3", "T3", "A2"),
+        ("S4", "C3", "T3", "A1"),
+        ("S4", "C4", "T1", "A1"),
+    ]
+    assert fd_holds(grades, [1], [2])
+    assert not fd_holds(grades, [2], [3])
+    assert {row[3] for row in grades if row[2] == "T3"} == {"A1", "A2"}
+
     # p.13 / p.17, columns A, B, C, D.
     records = [(1, 1, 1, d) for d in (1, 2, 3, 4)] + [
         (2, 2, 5, 1), (2, 2, 5, 2), (3, 3, 4, 2), (4, 4, 2, 2), (5, 4, 2, 4), (6, 5, 2, 5),
@@ -199,6 +211,16 @@ def test_examples():
     for part in ("SNL", "SCD", "CT", "TMGA"):
         assert highest_nf(part, project(part, students)) == "BCNF"
     assert highest_nf("CTMGA", project("CTMGA", students)) == "2NF"
+    assert keys("SCD", project("SCD", students)) == {frozenset("SC")}
+
+    # p.21, minimal identifiers in the displayed instance and keys when guaranteed.
+    records = [("a1", "d1", "e2"), ("a2", "d6", "e2"), ("a3", "d4", "e3"), ("a4", "d4", "e4")]
+    identifiers = []
+    for columns in subsets(range(3)):
+        if not any(existing <= columns for existing in identifiers) and fd_holds(records, columns, range(3)):
+            identifiers.append(columns)
+    assert identifiers == [frozenset({0}), frozenset({1, 2})]
+    assert keys("ADE", fds("A>DE", "DE>A")) == {frozenset("A"), frozenset("DE")}
 
     teacher = fds("T>C", "SC>T")
     assert keys("SCT", teacher) == set(map(frozenset, ("SC", "ST")))

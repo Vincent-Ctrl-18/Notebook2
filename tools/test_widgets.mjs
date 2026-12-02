@@ -305,4 +305,19 @@ import treeWidget from "../docs/assets/tools/tree-split.js";
   assert.throws(() => parseTreeRows("左 是 -2"), /频数/);
 }
 
+import cacheLab from "../docs/assets/js/cache-lab.js";
+
+{
+  const addresses = cacheLab.parseAddresses("0x00, 0x08，0x00 0x08, 0x04");
+  assert.deepEqual(addresses, [0, 8, 0, 8, 4]);
+  assert.throws(() => cacheLab.parseAddresses("0x100000000"), /地址须在/);
+  const direct = cacheLab.simulate(addresses, 4, 2, 1);
+  assert.deepEqual(direct.map(({ index, hit, evicted }) => [index, hit, evicted]),
+    [[0, false, null], [0, false, 0], [0, false, 2], [0, false, 0], [1, false, null]]);
+  const associative = cacheLab.simulate(addresses, 4, 1, 2);
+  assert.deepEqual(associative.map(({ hit, group }) => [hit, group]),
+    [[false, [0]], [false, [0, 2]], [true, [2, 0]], [true, [0, 2]], [false, [2, 1]]]);
+  assert.equal(cacheLab.simulate([2], 4, 1, 2)[0].offset, 2);
+}
+
 console.log("离线工具用例全部通过。");

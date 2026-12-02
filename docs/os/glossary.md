@@ -34,7 +34,7 @@
 | 并发 / 并行（Concurrency / Parallelism） | 并发描述同一时间段内多项工作有进展。并行描述同一时刻多项工作都在执行。 |
 | 分派（Dispatch） | 把 CPU 交给调度器选中的执行对象。 |
 | 抢占（Preemption） | 任务尚能继续运行，调度器已收回它对 CPU 的使用。 |
-| CPU burst | 一段直到主动等待或结束之前所需的 CPU 工作量。抢占可以把它拆成多次执行。 |
+| CPU 执行段（CPU burst） | 一段直到主动等待或结束之前所需的 CPU 工作量。抢占可以把它拆成多次执行。 |
 | 时间片（Time Quantum） | 某些调度机制下任务一轮连续使用 CPU 的配额。 |
 | FCFS / SJF / SRTF | 分别按先到、最短下一段 CPU 工作、最短剩余 CPU 工作来选任务。SRTF 允许抢占。 |
 | RR（Round Robin） | 时间片用完后仍可运行的任务回到就绪队列尾部。 |
@@ -63,11 +63,14 @@
 | 页 / 页框（Page / Frame） | 虚拟空间和物理内存中同一粒度的块。页号是虚拟的，页框号是物理的。 |
 | 页内偏移（Page Offset） | 一页内从开头量到目标字节的距离，分页转译时直接保留。 |
 | 页表与页表项（Page Table / Page Table Entry，PTE） | 保存虚拟页到物理页框的映射与权限信息。 |
-| TLB（Translation Lookaside Buffer） | 缓存近期地址转译。TLB miss 后还可从页表取得仍有效的映射。 |
+| 快表（Translation Lookaside Buffer，TLB） | 缓存近期地址转译。TLB miss 后还可从页表取得仍有效的映射。 |
+| 地址空间标识（Address Space Identifier，ASID） | 在快表查询时区分不同地址空间的同号虚拟页。 |
 | 按需分页（Demand Paging） | 等实际访问有需要时再让对应页进入可用状态。 |
 | PTE（Page Table Entry） | 一条页表记录，可存放页框号、权限、有效与访问状态。 |
 | PFF（Page Fault Frequency） | 按时间窗口观测缺页频率，用于决定是否调整帧数。 |
 | 缺页异常（Page Fault） | 当前地址访问无法按页表直接完成时进入内核的异常。处理可能需要建立映射、读入页面或拒绝访问。 |
+| 访问位 / 脏位（Reference Bit / Dirty Bit） | 分别记录页面在这轮是否被访问、内容是否改动。 |
+| 时钟置换（Clock） | 按环形顺序检查页框，用访问位给最近用过的页一次机会。 |
 | 脏页（Dirty Page） | 内容已改动；针对有后备存储的页，回收前可能需要写回。 |
 | 工作集（Working Set） | 在近期窗口中实际访问的一组页。 |
 | 抖动（Thrashing） | 页面频繁换入换出，程序大部分时间耗在处理缺页。 |
@@ -78,7 +81,7 @@
 | --- | --- |
 | 轮询（Polling） | CPU 或软件主动检查设备状态。 |
 | 中断合并（Interrupt Coalescing） | 将多个设备完成事件合批通知，减少中断次数。 |
-| DMA（Direct Memory Access） | 设备控制器在配置后按规则传输数据，减少 CPU 逐字节搬运工作。 |
+| 直接内存访问（Direct Memory Access，DMA） | 设备控制器在配置后按规则传输数据，减少 CPU 逐字节搬运工作。 |
 | FTL（Flash Translation Layer） | SSD 内将逻辑地址映射到闪存物理位置的机制。 |
 | RAID（Redundant Array of Independent Disks） | 将多个盘组合，通过条带、镜像或校验等技术获得性能或容错。 |
 | 阻塞 / 同步（Blocking / Synchronous） | 阻塞关注调用者是否等待。同步关注操作完成怎样与调用者的流程协调。看具体 API 的语义。 |

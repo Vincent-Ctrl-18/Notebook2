@@ -62,7 +62,7 @@
 | 语法图 | Syntax diagram / Syntax graph | 用可走路径表示一种语法结构可读到哪些符号。 |
 | 巴科斯范式／扩展巴科斯范式 | Backus–Naur form（BNF）/ Extended BNF（EBNF） | BNF 写候选式，EBNF还能简写可选与重复。 |
 | 文法／产生式／候选式 | Grammar / Production / Alternative | 文法给开始符号、符号集和规则。共同左部可以列若干可选右部。 |
-| 开始符号 | Start symbol | 生成句型的起点，本节写 G[S]。 |
+| 开始符号 | Start symbol | 生成句型的起点，在 `G[S]` 中用 `S` 指出。 |
 | 终结符／非终结符 | Terminal / Nonterminal | 句子的最终符号，以及推导中可展开的语法类别。 |
 | 短语结构文法 | Phrase-structure grammar（PSG） | 课程 0 型，产生式左部至少含一个非终结符。 |
 | 上下文有关文法 | Context-sensitive grammar（CSG） | 课程 1 型对产生式再加长度不缩短条件。 |
@@ -224,7 +224,7 @@
 | --- | --- | --- |
 | 运行时环境／服务子程序 | Runtime environment / Runtime support routines | 目标程序依赖的寄存器、存储结构及协助调用、分配等动作的代码。 |
 | 静态区／动态区 | Static area / Dynamic area | 静态区放代码和固定数据，动态区包括运行栈及堆。 |
-| 静态数据／动态数据 | Static data / Dynamic data | 本节按大小能否在编译阶段确定划分。 |
+| 静态数据／动态数据 | Static data / Dynamic data | 这里按大小能否在编译阶段确定来划分。 |
 | 静态存储分配 | Static allocation | 为固定布局对象预先安排单元。 |
 | 栈式存储分配 | Stack allocation | 过程活动按调用和返回次序入栈、弹栈。 |
 | 堆式存储分配 | Heap allocation | 对象在运行时向堆申请空间并于合适时刻归还。 |
@@ -243,7 +243,7 @@
 | 单块／多块存储 | Contiguous array storage / Row-by-row allocation | 数组可整块连续存放，也可让每行各占一块并用指示器表查其首址。 |
 | 形式参数／实际参数 | Formal parameter / Actual argument | 过程声明中的名字，以及调用点给出的值、变量或表达式。 |
 | 传地址／传值 | Call by reference / Call by value | 分别使用实参地址和本地副本。 |
-| 传结果 | Call by result（课程）/ Call by value-result | 本节采用先拷入实参值、返回时写回的约定，也称 copy-in/copy-out。 |
+| 传结果 | Call by result（课程）/ Call by value-result | 课程用它表示调用时复制实参值、返回时写回，也称 copy-in/copy-out。 |
 | 传名、换名／形实替换程序 | Call by name / Thunk | 每次使用按调用环境重新求实参值或地址，这里用 thunk 指地址计算程序。 |
 | 临时工作单元 | Temporary storage | 存放计算过程的中间值，可依据其生存区间共享。 |
 | 运行栈／入栈／出栈 | Runtime stack / Push / Pop | 按后进先出管理活动记录及其临时空间。 |
@@ -275,7 +275,7 @@
 | 等价／有效／合算 | Equivalence / Effectiveness / Cost-effectiveness | 保留语义，实际降低代价，编译开销和收益合理。 |
 | 机器无关／机器有关优化 | Machine-independent / Machine-dependent optimization | 主要分别在中间表示与目标机约束下考察代码。 |
 | 全局优化／循环优化 | Global / Loop optimization | 前者跨基本块，后者利用循环结构改写重复执行的代码。 |
-| 寄存器优化／并行分支优化 | Register / Parallel branch optimization | 本节列举的面向目标机的优化类别。 |
+| 寄存器优化／并行分支优化 | Register / Parallel branch optimization | 利用目标机寄存器或并行能力的优化类别。 |
 | 基本块 | Basic block | 只有入口可从外部进入、离开时经过块尾的直顺指令段。 |
 | 程序流图 | Control flow graph（CFG） | 以基本块为节点，按可能的转移或顺序执行连边。 |
 | 不可达代码 | Unreachable code | 从程序入口没有可行控制流到达的代码。 |
@@ -302,7 +302,7 @@
 | 换号／取绝对值 | Change sign（CHS）/ Absolute value（ABS） | 分别对 ACC 中的数作取负和取绝对值操作。 |
 | 寄存器分配 | Register allocation | 安排哪些活跃值留在寄存器并安排何时保存、释放。 |
 | 直接／间接寻址 | Direct / Indirect addressing | 直接定位操作数，或经一个地址值间接查到实际操作数。 |
-| 执行代价 | Instruction execution cost | 本节的指令模型取主存访问次数加 1。 |
+| 执行代价 | Instruction execution cost | 第12章的指令模型取主存访问次数加 1。 |
 | 条件码 | Condition code | 由指令设置，供后续条件判断使用的处理器状态。 |
 | 窥孔优化 | Peephole optimization | 在很短的指令窗口内改写冗余存取、转移或算术。 |
 

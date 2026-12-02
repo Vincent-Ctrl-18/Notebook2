@@ -88,7 +88,7 @@ $$DBI=\frac1k\sum_{i=1}^k\max_{j\ne i}
 \frac{\operatorname{avg}(C_i)+\operatorname{avg}(C_j)}{d_{\mathrm{cen}}(C_i,C_j)},\qquad
 DI=\frac{\min_{i\ne j} d_{\min}(C_i,C_j)}{\max_l \operatorname{diam}(C_l)}.$$
 
-DB 指数（Davies–Bouldin index，DBI）先对每簇找最难分的对手，再取平均，越小越好。邓恩指数（Dunn index，DI）用全局最小簇间距离除以最大簇直径，越大越好。若某些簇中心重合、每簇均单点等，需先检查相应分母。计算按 本例的簇内**点对平均**约定。
+DB 指数（Davies–Bouldin index，DBI）先对每簇找最难分的对手，再取平均，越小越好。邓恩指数（Dunn index，DI）用全局最小簇间距离除以最大簇直径，越大越好。若某些簇中心重合、每簇均单点等，需先检查相应分母。下面取簇内各点对距离的平均值来描述簇内差异。
 
 !!! example "例题 9.2｜两个一维簇的 DBI 与 DI"
 
@@ -118,7 +118,7 @@ DB 指数（Davies–Bouldin index，DBI）先对每簇找最难分的对手，�
 
     距离度量（distance metric）满足非负性（nonnegativity）$d(x,y)\ge0$；同一性（identity of indiscernibles）$d(x,y)=0$ 当且仅当 $x=y$；对称性（symmetry）$d(x,y)=d(y,x)$；直递性，即三角不等式（triangle inequality）$d(x,z)\le d(x,y)+d(y,z)$。
 
-**闵可夫斯基距离（Minkowski distance）**为 $d_p(x,y)=(\sum_u|x_u-y_u|^p)^{1/p}$，$p\ge1$。$p=1$ 为曼哈顿距离（Manhattan distance），逐坐标取绝对值相加。$p=2$ 为欧氏距离（Euclidean distance），平方和开方。 以模式向量 $X_1,X_2$ 表示两个样本，以 $M$ 表示均值向量，都适用此式。
+**闵可夫斯基距离（Minkowski distance）**为 $d_p(x,y)=(\sum_u|x_u-y_u|^p)^{1/p}$，$p\ge1$。$p=1$ 为曼哈顿距离（Manhattan distance），逐坐标取绝对值相加。$p=2$ 为欧氏距离（Euclidean distance），平方和开方。以模式向量 $X_1,X_2$ 表示两个样本，以 $M$ 表示均值向量，都适用此式。
 
 **马氏距离（Mahalanobis distance）**通过协方差矩阵 $\Sigma$ 调整方向与尺度。到分布均值 $M$ 的距离为 $d_M(x,M)=\sqrt{(x-M)^\mathsf T\Sigma^{-1}(x-M)}$；到另一点用 $x-y$ 替代 $x-M$。可由居中样本的外积估计协方差，样本协方差常见分母为 $m-1$，总体或极大似然形式常用 $m$。按题目指定的 $\Sigma$ 计算，求逆要求其可逆。独立坐标且 $\Sigma$ 为对角矩阵时，相当于各坐标差除以相应标准差，再取欧氏距离。非零协方差时，还要考虑特征间相关方向。
 
@@ -305,7 +305,7 @@ $$
 
     ??? success "解答"
 
-        **推导批注。** 本例的邻域按距离阈值数点，中心点距自己为 0，也要计入。 密度直达从满足最少点数要求的核心点出发。代回这里的数轴，$X_2=0.4$ 左右各有一个距离 0.4 的邻居，加自己共 3 个。$X_1=0$ 却只有自己和 $X_2$ 两个。
+        **推导批注。** 本例的邻域按距离阈值数点，中心点距自己为 0，也要计入。密度直达从满足最少点数要求的核心点出发。代回这里的数轴，$X_2=0.4$ 左右各有一个距离 0.4 的邻居，加自己共 3 个。$X_1=0$ 却只有自己和 $X_2$ 两个。
 
         **表旁批注。** 第 2 步处理核心点 2，把尚未加入的 1、3 放到队尾。第 3 步轮到点 1，它已经属于这个簇，但因只有两个邻域成员，不从它添加下一批点。队列里还留着 3，所以扩张继续到下一行。读表时分开记「已加入簇」和「还没处理的队列」。
 

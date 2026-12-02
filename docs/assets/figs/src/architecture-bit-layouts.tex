@@ -1,0 +1,102 @@
+% Build with xelatex -no-pdf, then convert each XDV page with dvisvgm --no-fonts --exact.
+\def\pgfsysdriver{pgfsys-dvisvgm.def}
+\documentclass[tikz,multi=tikzpicture,border=7pt]{standalone}
+\usepackage{xeCJK}
+\setCJKmainfont{Microsoft YaHei}
+\setCJKsansfont{Microsoft YaHei}
+\setCJKmonofont{Microsoft YaHei}
+\usetikzlibrary{arrows.meta,backgrounds,calc}
+\definecolor{navy}{HTML}{194B8F}
+\definecolor{teal}{HTML}{176C5F}
+\definecolor{amber}{HTML}{975013}
+\definecolor{violet}{HTML}{633FA4}
+\tikzset{
+  every picture/.style={font=\sffamily\small,>=Latex,show background rectangle,
+    background rectangle/.style={fill=white}},
+  band/.style={draw=#1,fill=#1!10,line width=.75pt,minimum height=6.3mm,
+    inner xsep=1pt,inner ysep=1pt,align=center},
+  move/.style={draw=#1,line width=1pt,-Latex},
+}
+\begin{document}
+
+% co02-branch-immediate.svg: bit lanes in the BNE at PC=0x114.
+\begin{tikzpicture}
+  \node[anchor=west,font=\sffamily\bfseries] at (0,3.45) {机器字 \texttt{0xFE0318E3}};
+  \node[anchor=east] at (9.9,3.45) {\texttt{bne x6, x0, loop}};
+  \node[band=navy,minimum width=1.4cm] (i12) at (.7,2.28) {\texttt{1}};
+  \node[band=teal,minimum width=1.67cm] (i105) at (2.23,2.28) {\texttt{111111}};
+  \node[band=gray,minimum width=2.77cm] (regs) at (4.45,2.28) {\texttt{00000 00110 001}};
+  \node[band=amber,minimum width=1.37cm] (i41) at (6.52,2.28) {\texttt{1000}};
+  \node[band=violet,minimum width=1.25cm] (i11) at (7.82,2.28) {\texttt{1}};
+  \node[band=gray,minimum width=1.45cm] (opcode) at (9.17,2.28) {\texttt{1100011}};
+  \foreach \place/\label in {i12/31,i105/30:25,regs/24:12,i41/11:8,i11/7,opcode/6:0}
+    \node[above=3pt] at (\place.north) {\texttt{[\label]}};
+
+  \node[band=navy,minimum width=1.2cm] (o12) at (.7,-.14) {\texttt{1}};
+  \node[band=violet,minimum width=1.2cm] (o11) at (1.9,-.14) {\texttt{1}};
+  \node[band=teal,minimum width=1.67cm] (o105) at (3.33,-.14) {\texttt{111111}};
+  \node[band=amber,minimum width=1.37cm] (o41) at (4.85,-.14) {\texttt{1000}};
+  \node[band=gray,minimum width=1.25cm] (o0) at (6.16,-.14) {\texttt{0}};
+  \draw[move=navy] (i12.south) -- (o12.north);
+  \draw[move=teal] (i105.south) -- ++(0,-.89) -| (o105.north);
+  \draw[move=amber] (i41.south) -- ++(0,-.55) -| (o41.north);
+  \draw[move=violet,preaction={draw=white,line width=3pt}]
+    (i11.south) -- ++(0,-1.36) -| (o11.north);
+  \foreach \place/\label in {o12/12,o11/11,o105/10:5,o41/4:1}
+    \node[below=3pt] at (\place.south) {\texttt{[\label]}};
+  \node[below=3pt] at (o0.south) {\texttt{[0]} 补零};
+  \node[anchor=west,align=left] at (7.0,-.22) {13 位补码 \texttt{0x1FF0}\\偏移 $-16$ 字节};
+\end{tikzpicture}
+
+% co03-float-alignment.svg: exponent alignment to zero and a nearest-even tie.
+\begin{tikzpicture}[x=.93cm,y=.68cm]
+  \node[anchor=west,font=\sffamily\bfseries] at (0,5.35) {把两个数写到同一指数下};
+  \node[anchor=west] at (0,4.40) {每列的位权};
+  \foreach \col/\exponent in {0/0,1/-1,2/-2,3/-3,4/-4,5/-5}
+    \node at ({4.5+\col},4.40) {$2^{\exponent}$};
+  \node[anchor=west] at (0,3.62) {$1.010_{2}\times2^0$};
+  \node[anchor=west] at (0,2.63) {$1.100_{2}\times2^{-3}$};
+  \node[teal,anchor=west,font=\sffamily\scriptsize] at (0,2.16) {右移 3 位，指数取 0};
+  \node[anchor=west] at (0,1.22) {精确和};
+  \foreach \row/\digits in {3.62/{1,0,1,0,0,0},2.63/{0,0,0,1,1,0},1.22/{1,0,1,1,1,0}}
+    \foreach \digit [count=\col from 0] in \digits {
+      \ifnum\col<4 \def\ink{navy}\else\def\ink{amber}\fi
+      \node[band=\ink,minimum width=.93cm,minimum height=.56cm] at ({4.5+\col},\row) {\digit};
+    }
+  \draw[black!60] (3.9,1.92) -- (10.1,1.92);
+  \draw[teal,line width=.9pt,densely dashed] (8,.66) -- (8,4.08);
+  \node[navy,below] at (6,.69) {保留 4 位};
+  \node[amber,below] at (9.25,.69) {$G=1,\ R=0,\ S=0$};
+
+  \draw[-Latex,black!70,line width=.8pt] (1.4,-1.05) -- (10.4,-1.05);
+  \foreach \x/\value/\bits/\ink in {
+    2.2/1.375/{1.011}/navy,5.6/1.4375/{1.0111}/amber,9.0/1.5/{1.100}/teal} {
+    \draw[\ink,line width=1.2pt] (\x,-1.18) -- (\x,-.92);
+    \node[\ink,above=2pt] at (\x,-.92) {\value};
+    \node[\ink,below=2pt] at (\x,-1.18) {$\mathtt{\bits}_2$};
+  }
+  \node[anchor=west,teal] at (0,-2.08) {距离相同，选保留末位为 0 的 1.5。};
+\end{tikzpicture}
+
+% co05-cache-address.svg: example 5.2, direct mapping with 8 sets of 4 bytes.
+\begin{tikzpicture}
+  \node[anchor=west,font=\sffamily\bfseries] at (0,4.30) {直接映射缓存，8 组，每组 1 行，每行 4 B};
+  \node at (3.38,3.64) {标记 \texttt{[31:5]}};
+  \node at (6.1,3.64) {组索引 \texttt{[4:2]}};
+  \node at (8.5,3.64) {偏移 \texttt{[1:0]}};
+  \foreach \row/\address/\tag in {3.00/0x16/0,2.23/0x36/1} {
+    \node[anchor=west] at (0,\row) {\texttt{\address}};
+    \node[band=navy,minimum width=2.94cm] at (3.38,\row) {\tag};
+    \node[band=amber,minimum width=2.50cm] (index) at (6.1,\row) {$\mathtt{101}_2=5$};
+    \node[band=teal,minimum width=2.30cm] at (8.5,\row) {$\mathtt{10}_2=2$};
+  }
+  \node[anchor=west] at (0,.91) {组号};
+  \foreach \set in {0,...,7} {
+    \ifnum\set=5 \def\ink{amber}\else\def\ink{gray}\fi
+    \node[band=\ink,minimum width=.96cm] (set\set) at ({1.39+1.09*\set},.26) {\set};
+  }
+  \draw[move=amber] (index.south) |- (6.84,1.35) -- (set5.north);
+  \node[anchor=west,amber] at (0,-.54) {两个块都进组 5，标记分别为 0 和 1。};
+  \node[anchor=west] at (0,-1.08) {组 5 只有一行，装入另一块时要替换原有块。};
+\end{tikzpicture}
+\end{document}

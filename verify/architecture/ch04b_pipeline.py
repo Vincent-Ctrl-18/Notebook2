@@ -1,5 +1,7 @@
 """Check path timing, a true load-use bubble, and branch penalties."""
 from fractions import Fraction
+from pathlib import Path
+import re
 
 
 def stage_times(input_instructions):
@@ -16,6 +18,21 @@ def stage_times(input_instructions):
         traces.append((decode - 1, decode, execution, execution + 1, execution + 2))
     return traces
 
+
+def check_reading_chart(traces):
+    chapter = Path(__file__).resolve().parents[2] / "docs/architecture/ch04b-pipeline.md"
+    source = chapter.read_text(encoding="utf-8")
+    table = re.search(r"data-pipeline-study[^\n]+\n\n((?:[ ]+\|[^\n]+\n)+)", source)[1]
+    rows = [[cell.strip() for cell in line.split("|")[2:-1]]
+            for line in table.splitlines()[2:]]
+    stages = ("IF", "ID", "EX", "MEM", "WB")
+    assert len(rows) == 4 and all(len(row) == 8 for row in rows)
+    for row, trace in zip(rows, traces):
+        assert all(row[cycle - 1].startswith(stage) for stage, cycle in zip(stages, trace))
+    stall = traces[1][1] + 1
+    assert rows[1][stall - 1] == "保持 ID"
+    assert rows[2][stall - 2] == "IF 未锁存" and rows[2][stall - 1] == "IF 重试"
+    assert rows[3][stall - 1] == "空出 EX" and sum(bool(cell) for cell in rows[3]) == 1
 
 
 def check_pipeline_registers():
@@ -209,6 +226,7 @@ def main():
     assert abs(8300 / 3500 - 2.37) < 0.002
     occurs = stage_times([([6], 5, True), ([5, 8], 7, False), ([7, 10], 9, False)])
     assert [t[2] for t in occurs] == [3, 5, 6] and occurs[-1][-1] == 8
+    check_reading_chart(occurs)
     writes = [(5, 5 + 8), (5, 12 - 2)]
     assert dict(writes)[5] & 6 == 2
     assert 10000 * (1 + Fraction(20, 100) * Fraction(10, 100) * 2 + Fraction(5, 100)) == 10900

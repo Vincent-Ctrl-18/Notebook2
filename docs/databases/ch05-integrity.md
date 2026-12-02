@@ -6,7 +6,7 @@
 
 - **掌握（推断）** 用 SQL 定义三类完整性、逐行判断修改结局、读外码动作与触发器。
 - **理解（推断）** 理解命名约束、域与断言的用途，比较声明式约束和触发器。
-- **了解（推断）** 索引检查的代价和触发器方言差异。层级据 及示例归纳。
+- **了解（推断）** 索引检查的代价和触发器方言差异。
 - **前置知识** [第2章 关系模型](ch02-relational-model.md)的键与完整性，[第3章 SQL 下篇](ch03b-sql-updates-views.md)的更新与视图。通用语句在 SQLite 复跑，方言差异单独标明。
 
 ```mermaid
@@ -113,9 +113,9 @@ flowchart LR
 
         **表旁批注。** 第四行先按旧学号 230001 在 SC 里找到四条受影响记录，再把各行的 Sno 改成新学号。以课程 1 为例，`(230001,1,90)` 变成 `(230123,1,90)`，随后检查新组合 `(230123,1)` 能否作主码。本例的代码在 `REFERENCES Student(Sno)` 下写两个 `CASCADE`，在 `REFERENCES Course(Cno)` 下把删除写成 `NO ACTION`，因此删除学生和删除被引用的课要各找自己的外码规则。
 
-        `NO ACTION` 与 `RESTRICT` 在本例的立即检查结局相同，支持延迟检查的系统可区分执行时机。 还列 `SET DEFAULT`，只在默认值符合相关约束时有效。
+        `NO ACTION` 与 `RESTRICT` 在本例的立即检查结局相同，支持延迟检查的系统可区分执行时机。另一种动作是 `SET DEFAULT`，要求默认值也符合相关约束。
 
-        按 可定义两条外码使用不同策略。示例以已有 `Student`、`Course` 为前提。
+        两条外码可以各选不同的策略。下面的示例假定已有 `Student`、`Course` 为前提。
 
         ```sql
         CREATE TABLE SC (
@@ -165,7 +165,7 @@ flowchart LR
 
 !!! example "例题 5.4"
 
-    用 本例的规则试插入下列候选行。假设成绩列既 `NOT NULL` 又要求 0–100，性别只设 IN 检查，部门名已有「信息系」。
+    按题设的约束测试能否插入候选行。假设成绩列既 `NOT NULL` 又要求 0–100，性别只设 IN 检查，部门名已有「信息系」。
 
     ??? success "解答"
 
@@ -227,13 +227,13 @@ flowchart LR
         ALTER TABLE Student ADD CONSTRAINT C3 CHECK (Sage < 40);
         ```
 
-        若只去掉原性别规则， 写 `ALTER TABLE Student DROP CONSTRAINT C4`。SQLite 不直接执行上述约束改写。可用带新约束的表核对同样的逻辑：`(900000,35)` 合格，`(900000,40)` 不合格。旧表里符合五位规则的学号须处理后才满足新区间。
+        若只去掉原性别规则，写 `ALTER TABLE Student DROP CONSTRAINT C4`。SQLite 不直接执行上述约束改写。可用带新约束的表核对同样的逻辑：`(900000,35)` 合格，`(900000,40)` 不合格。旧表里符合五位规则的学号须处理后才满足新区间。
 
 <p class="src">📄 课件 ch5 p.44–48</p>
 
 ## 5.5 域与断言
 
-域（domain）可给多张表共用一类取值限制。 用 `CREATE DOMAIN` 定义 `valid_no`，`VALUE` 代表实际值：
+域（domain）可给多张表共用一类取值限制。用 `CREATE DOMAIN` 定义 `valid_no`，`VALUE` 代表实际值：
 
 ```sql
 CREATE DOMAIN valid_no AS INT
@@ -247,7 +247,7 @@ CREATE TABLE TestDomain (emp_id valid_no, emp_name VARCHAR(10));
 
 !!! example "例题 5.6"
 
-    按 比较三条选课上限：数据库课总人数最多 60，各课程总人数最多 60，每学期每门课人数最多 60。设 001 为数据库课，F2024 有 60 行，008 在两个不同学期有 40、30 行。
+    比较三条选课上限：数据库课总人数最多 60，各课程总人数最多 60，每学期每门课人数最多 60。设 001 为数据库课，F2024 有 60 行，008 在两个不同学期有 40、30 行。
 
     ??? success "解答"
 
@@ -272,7 +272,7 @@ CREATE TABLE TestDomain (emp_id valid_no, emp_name VARCHAR(10));
         | 每门课总数 | 001 为 60、008 为 70 | 008 违约 |
         | 每学期每门课 | 001/F2024 为 60，008 两组是 40、30 | 都通过 |
 
-        第三条需按 提供 `TERM` 列。本例以 `(Sno,Cno,TERM)` 为键，可在不同学期登记。若再给 001/F2024 插一条，两个有关 001 的 60 都变成 61，该课跨过三种限制。SQLite 用对应查询找反例，例如：
+        第三条按学期统计，因此需要 `TERM` 列。本例以 `(Sno,Cno,TERM)` 为键，可在不同学期登记。若再给 001/F2024 插一条，两个有关 001 的 60 都变成 61，该课跨过三种限制。SQLite 用对应查询找反例，例如：
 
         ```sql
         SELECT Cno, TERM, COUNT(*) AS n
@@ -369,7 +369,7 @@ CREATE TABLE TestDomain (emp_id valid_no, emp_name VARCHAR(10));
 
 !!! example "例题 5.9"
 
-    分别按 恢复降低了的成绩，按 记录涨幅至少 10% 的修改。两段代码放在独立练习库，避免两个触发器对同一语句相互影响。`SC` 的键是 `(Sno,Cno)`，日志表 `SC_U(Sno,Cno,OldGrade,NewGrade)` 存前后值。
+    写两个触发器，一个恢复被降低的成绩，另一个记录涨幅至少 10% 的修改。两段代码放在独立练习库，避免两个触发器对同一语句相互影响。`SC` 的键是 `(Sno,Cno)`，日志表 `SC_U(Sno,Cno,OldGrade,NewGrade)` 存前后值。
 
     ??? success "解答"
 
@@ -435,7 +435,7 @@ CREATE TABLE TestDomain (emp_id valid_no, emp_name VARCHAR(10));
 
 本例的顺序是前触发器、原 DML、后触发器。写入时按 DBMS 的约束检查时点处理。触发器内执行的 DML 还可能激活其他触发器。同一时机的多个触发器先后顺序有系统差异，设计时不要把业务结果依赖于未约定的顺序。若触发器需要再次修改同一属性，要确认递归能停止。
 
-删除触发器需相应权限。 写 `DROP TRIGGER Insert_Sal ON Teacher`，在 SQLite 只写 `DROP TRIGGER Insert_Sal`，带 `ON` 的形式仅语法核对。约束和触发器自动集中控制错误数据，也增加每次写入的检查、查询或级联工作。优先用已能直接表达含义的主码、外码和 CHECK，需要事件前后信息或复杂动作时再用触发器。
+删除触发器需相应权限。课件的方言写法为 `DROP TRIGGER Insert_Sal ON Teacher`，在 SQLite 只写 `DROP TRIGGER Insert_Sal`，带 `ON` 的形式仅语法核对。约束和触发器自动集中控制错误数据，也增加每次写入的检查、查询或级联工作。优先用已能直接表达含义的主码、外码和 CHECK，需要事件前后信息或复杂动作时再用触发器。
 
 !!! tip "考点（推断）"
 
@@ -510,7 +510,7 @@ CREATE TABLE TestDomain (emp_id valid_no, emp_name VARCHAR(10));
 
 ??? question "Q8. 用新的命名规则重新判定"
 
-    按 本例的新规则，`(Sno=899999,Sage=20)`、`(900000,39)`、`(999999,40)` 分别合格吗？
+    按例题 5.5 中的新规则，`(Sno=899999,Sage=20)`、`(900000,39)`、`(999999,40)` 分别合格吗？
 
     ??? success "答案"
 

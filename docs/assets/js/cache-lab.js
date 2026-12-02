@@ -32,6 +32,9 @@
     });
   }
 
+  if (typeof module !== "undefined") module.exports = { parseAddresses, simulate };
+  if (typeof document === "undefined") return;
+
   function renderTrace(rows, target) {
     target.replaceChildren();
     if (!rows.length) return;

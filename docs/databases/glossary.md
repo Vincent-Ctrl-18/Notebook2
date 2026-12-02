@@ -58,8 +58,8 @@
 | 时序／时空／流数据 | Time-series / Spatiotemporal / Streaming Data | 强调时间序列、位置与时间、持续到达的数据。 |
 | 持久化内存 | Persistent Memory | 兼顾直接访问与断电保持的存储方向。 |
 | 联机事务处理／联机分析处理／混合事务与分析处理 | OLTP / OLAP / HTAP | 分别侧重日常读写、汇总分析、二者兼顾。 |
-| 管理信息系统／办公自动化／地理信息系统 | MIS / OA / GIS | 本节列出的典型数据管理应用。 |
-| 计算机辅助设计与制造／计算机集成制造系统 | CAD/CAM / CIMS | 本节列出的工程制造应用。 |
+| 管理信息系统／办公自动化／地理信息系统 | MIS / OA / GIS | 典型的数据管理应用。 |
+| 计算机辅助设计与制造／计算机集成制造系统 | CAD/CAM / CIMS | 工程制造中的数据管理应用。 |
 | 客户关系管理／企业资源计划 | Customer Relationship Management，CRM / Enterprise Resource Planning，ERP | 管理信息系统的常见业务类型。 |
 
 ## 2 关系模型
@@ -135,7 +135,7 @@
 | 可信计算机系统评价准则／可信数据库解释 | TCSEC / TDI | 课程历史评价框架，从策略、责任、保证、文档判断保护等级。 |
 | 最小保护／自主安全保护／受控存取保护 | Minimal / Discretionary / Controlled Access Protection | TCSEC 的 D、C1、C2。 |
 | 标记安全保护／结构化保护／安全域／验证设计 | Labeled / Structural Protection / Security Domains / Verified Design | TCSEC 的 B1、B2、B3、A1。 |
-| 欧洲评价准则／加拿大评价准则／美国联邦准则 | ITSEC / CTCPEC / FC | 本节列出的历史安全评价框架。 |
+| 欧洲评价准则／加拿大评价准则／美国联邦准则 | ITSEC / CTCPEC / FC | 数据库安全课件列举的历史评价框架。 |
 | 安全通用准则／评估保证级 | Common Criteria，CC / Evaluation Assurance Level，EAL | 区分功能与保证要求，EAL 表示评估保证程度。 |
 | 保护轮廓／安全目标 | Protection Profile，PP / Security Target，ST | 一类产品的安全需求，与具体评价目标的安全要求。 |
 | 安全功能／保证要求 | Security Functional / Assurance Requirements | 前者要求安全措施，后者要求证明其有效的过程与证据。 |

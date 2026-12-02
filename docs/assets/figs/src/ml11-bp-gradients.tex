@@ -1,0 +1,26 @@
+\documentclass[tikz,border=7pt]{standalone}
+\usetikzlibrary{arrows.meta,backgrounds}
+\tikzset{every picture/.style={show background rectangle,background rectangle/.style={fill=white}}}
+\definecolor{ink}{HTML}{183151}
+\definecolor{positive}{HTML}{236C88}
+\definecolor{negative}{HTML}{A2472D}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,text=ink,>=Stealth,
+    stage/.style={draw=ink!54,rounded corners=2pt,fill=ink!6,
+      align=center,inner sep=5pt,minimum width=2.75cm}]
+  \node[stage,text=positive] (o1) at (-2.17,4.06) {$\delta_{o_1}\approx 0.138499$};
+  \node[stage,text=negative] (o2) at (2.17,4.06) {$\delta_{o_2}\approx -0.038098$};
+  \node[stage] (combine) at (0,2.16) {$\partial L/\partial out_{h_1}$\\
+    $0.055399-0.019049\approx0.036350$};
+  \node[stage] (net) at (0,.73) {$\delta_{h_1}\approx0.008771$};
+  \node[stage] (grad) at (0,-.54) {$\partial L/\partial w_1\approx0.000438568$};
+  \draw[->,positive,thick] (o1.south)--++(0,-.72)
+    node[midway,right,font=\scriptsize] {$\times w_5=\times0.40$}--(combine.north west);
+  \draw[->,negative,thick] (o2.south)--++(0,-.72)
+    node[midway,left,font=\scriptsize] {$\times w_7=\times0.50$}--(combine.north east);
+  \draw[->,thick] (combine)--(net)
+    node[midway,right] {$\times \sigma'(net_{h_1})\approx \times0.241301$};
+  \draw[->,thick] (net)--(grad)
+    node[midway,right] {$\times x_1=\times0.05$};
+\end{tikzpicture}
+\end{document}

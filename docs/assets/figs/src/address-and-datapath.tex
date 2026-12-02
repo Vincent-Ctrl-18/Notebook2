@@ -1,0 +1,111 @@
+% Build with xelatex -no-pdf, then dvisvgm --no-fonts --exact.
+\def\pgfsysdriver{pgfsys-dvisvgm.def}
+\documentclass[tikz,multi=tikzpicture,border=8pt]{standalone}
+\usepackage{xeCJK}
+\setCJKmainfont{Microsoft YaHei}
+\setCJKsansfont{Microsoft YaHei}
+\usetikzlibrary{arrows.meta,backgrounds,calc,positioning}
+\definecolor{blueink}{HTML}{194B8F}
+\definecolor{greenink}{HTML}{176C5F}
+\definecolor{amberink}{HTML}{935019}
+\tikzset{
+  every picture/.style={font=\sffamily\small,show background rectangle,
+    background rectangle/.style={fill=white},>=Latex},
+  box/.style={draw=black!64,rounded corners=2pt,fill=black!3,align=center,
+    minimum height=8mm,inner xsep=5pt},
+  addr/.style={-Latex,thick,blueink},
+  value/.style={-Latex,thick,greenink},
+  control/.style={-Latex,thick,dashed,amberink},
+  field/.style={draw,thick,minimum height=8mm,inner sep=1pt,align=center}
+}
+\begin{document}
+
+% os09-page-address.svg: 13-bit virtual and 14-bit physical example address.
+\begin{tikzpicture}
+  \node[anchor=east] at (-.2,1.35) {虚拟地址};
+  \node[anchor=east] at (-.2,-1.45) {物理地址};
+  \node[field,draw=blueink,fill=blueink!10,minimum width=2.7cm] (vpn) at (1.35,1.35) {VPN $=\mathtt{010}_2$};
+  \node[field,draw=blueink,fill=blueink!10,minimum width=2.7cm] (pfn) at (1.35,-1.45) {PFN $=\mathtt{1000}_2$};
+  \node[field,draw=greenink,fill=greenink!12,minimum width=4.15cm,anchor=west] (off1)
+    at (vpn.east) {偏移 $=\mathtt{0111000100}_2$};
+  \node[field,draw=greenink,fill=greenink!12,minimum width=4.15cm,anchor=west] (off2)
+    at (pfn.east) {偏移 $=\mathtt{0111000100}_2$};
+  \node[box,minimum width=2.48cm] (map) at (1.35,-.05) {页表\quad $2\mapsto8$};
+  \draw[addr] (vpn) -- (map);
+  \draw[addr] (map) -- (pfn);
+  \draw[value] (off1) -- (off2) node[midway,right] {低 10 位原样保留};
+  \node[above] at (vpn.north) {第 12--10 位};
+  \node[above] at (off1.north) {第 9--0 位};
+  \node[below] at (pfn.south) {第 13--10 位};
+  \node[below] at (off2.south) {第 9--0 位};
+\end{tikzpicture}
+
+% os09-tlb-paths.svg: both lookup paths converge on one resident data access.
+\begin{tikzpicture}
+  \node[box] (req) at (0,0) {ASID, VPN};
+  \node[box,fill=blueink!8] (tlb) at (2.4,0) {查快表};
+  \node[box] (walk) at (5.45,-1.45) {查页表};
+  \node[box,fill=blueink!8] (pfn) at (8.45,0) {页框号 + 偏移};
+  \node[box,fill=greenink!10] (data) at (11.2,0) {访问数据};
+  \draw[addr] (req) -- (tlb);
+  \draw[addr] (tlb) -- node[above=5pt] {命中且允许访问} (pfn);
+  \draw[addr] (tlb.south) |- node[pos=.76,above] {未命中} (walk.west);
+  \draw[addr] (walk.east) -| node[pos=.48,below] {映射有效且允许} (pfn.south);
+  \draw[value] (pfn) -- (data);
+  \draw[control] (walk.south) -- ++(0,-.67) node[below,align=center] {页面不可用或权限不符时报告异常};
+\end{tikzpicture}
+
+% co04-single-cycle-add.svg: active data and next-PC paths of the ADD example.
+\begin{tikzpicture}
+  \node[box] (pc) at (0,0) {PC\\\texttt{0x100}};
+  \node[box] (rom) at (2.25,0) {指令\\存储器};
+  \node[box] (rf) at (5.6,0) {寄存器堆};
+  \node[box,fill=greenink!10] (alu) at (8.25,0) {ALU\\$8+13$};
+  \node[box] (mux) at (10.55,0) {写回选择器};
+  \node[box,fill=blueink!8] (next) at (2.25,1.38) {加 4};
+  \draw[addr] (pc) -- (rom);
+  \draw[addr] (pc.north) |- (next.west);
+  \draw[addr] (next.north) -- ++(0,.62) -- node[above] {下个 PC \texttt{0x104}}
+    (-1.16,2.4) |- (pc.west);
+  \draw[addr] (rom) -- node[above] {\texttt{rs1, rs2}} (rf);
+  \draw[value] ([yshift=1.4mm]rf.east) -- node[above] {\texttt{x5}: 8} ([yshift=1.4mm]alu.west);
+  \draw[value] ([yshift=-1.4mm]rf.east) -- node[below] {\texttt{x6}: 13} ([yshift=-1.4mm]alu.west);
+  \draw[value] (alu) -- node[above] {21} (mux);
+  \draw[value] (mux.south) -- ++(0,-1.13) -|
+    node[pos=.43,below] {拍末写入 21} (rf.south);
+  \draw[control] (rom.south) -- ++(0,-.47) -|
+    node[pos=.38,below] {\texttt{rd = x7}} ([xshift=-6pt]rf.south);
+\end{tikzpicture}
+
+% co04-pipeline-load.svg: the second load's destination and value travel together.
+\begin{tikzpicture}
+  \foreach \x/\stage/\signal in {0/IF/\texttt{PC=0x104},2.5/ID/\texttt{x6, imm=8},5/EX/\texttt{0x208},7.5/MEM/\texttt{RAM[0x208]=9},10/WB/\texttt{x8 = 9}} {
+    \node[box,minimum width=1.67cm] (s\stage) at (\x,0) {\textbf{\stage}\\[-1pt]\signal};
+  }
+  \foreach \x/\label/\first/\last in {1.25/IF-ID/IF/ID,3.75/ID-EX/ID/EX,6.25/EX-MEM/EX/MEM,8.75/MEM-WB/MEM/WB} {
+    \draw[blueink,very thick] (\x,-.56) -- (\x,.63);
+    \node[above,blueink,font=\sffamily\scriptsize] at (\x,.63) {\label};
+    \draw[value] (s\first.east) -- (s\last.west);
+  }
+  \draw[control] (sID.south) -- ++(0,-.72) -|
+    node[pos=.5,below] {目标 \texttt{rd=x8} 随级间寄存器传递} (sWB.south);
+\end{tikzpicture}
+
+% co04-pipeline-timing.svg: ideal pipeline, independent instructions.
+\begin{tikzpicture}[x=1.45cm,y=.7cm]
+  \node at (0,1) {时钟拍};
+  \foreach \clock in {1,...,7} {
+    \node at (\clock,1) {\clock};
+    \draw[black!15] (\clock-.5,-2.5) -- (\clock-.5,.5);
+  }
+  \draw[black!15] (7.5,-2.5) -- (7.5,.5);
+  \foreach \row/\label in {0/A,1/B,2/C} {
+    \node at (0,-\row) {\label};
+    \foreach \step/\stage in {1/IF,2/ID,3/EX,4/MEM,5/WB} {
+      \node[box,fill=blueink!9,minimum width=1.05cm,minimum height=.51cm]
+        at ({\row+\step},-\row) {\stage};
+    }
+  }
+  \draw[addr] (3,-2.53) -- ++(0,-.6) node[below] {第 3 拍，三个不同部件同时工作};
+\end{tikzpicture}
+\end{document}

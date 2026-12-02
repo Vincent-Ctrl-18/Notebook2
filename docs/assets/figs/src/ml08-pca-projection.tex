@@ -1,0 +1,25 @@
+\documentclass[tikz,border=7pt]{standalone}
+\usetikzlibrary{arrows.meta,backgrounds}
+\tikzset{every picture/.style={show background rectangle,background rectangle/.style={fill=white}}}
+\definecolor{ink}{HTML}{183151}
+\definecolor{axisblue}{HTML}{236C88}
+\definecolor{residual}{HTML}{AB5128}
+\begin{document}
+\begin{tikzpicture}[x=1.38cm,y=1.38cm,text=ink,font=\small,>=Stealth]
+  \draw[step=1,gray!24,very thin] (-3,-2.4) grid (3,2.4);
+  \draw[->,gray!65] (-3,0)--(3.03,0) node[right] {$x^{(1)}$};
+  \draw[->,gray!65] (0,-2.43)--(0,2.42) node[above] {$x^{(2)}$};
+  \draw[axisblue!60,dashed] (-2.25,2.25)--(2.25,-2.25) node[below right] {$v$};
+  \draw[->,axisblue,line width=1pt] (-2.35,-2.35)--(2.28,2.28) node[above right] {$u$};
+  \foreach \x/\y in {-1/0,0/0,2/1,0/1}
+    \fill[ink] (\x,\y) circle[radius=2.15pt];
+  \draw[residual,densely dashed,line width=1.05pt] (-1,-2)--(-1.5,-1.5);
+  \draw[residual,thick] (-1.39,-1.39)--(-1.28,-1.50)--(-1.39,-1.61);
+  \fill[ink] (-1,-2) circle[radius=2.5pt];
+  \fill[white] (-1.5,-1.5) circle[radius=2.6pt];
+  \draw[axisblue,thick] (-1.5,-1.5) circle[radius=2.6pt];
+  \node[anchor=south east,axisblue] at (-1.56,-1.44) {$\widehat{x}_1=(-1.5,-1.5)$};
+  \node[anchor=west,ink] at (-.91,-2.05) {$x_1=(-1,-2)$};
+  \node[anchor=north west] at (.04,-.03) {$M$};
+\end{tikzpicture}
+\end{document}

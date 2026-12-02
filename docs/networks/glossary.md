@@ -148,7 +148,7 @@
 | 脉冲编码调制 | Pulse Code Modulation，PCM | 从采样、量化到编码，数据率等于每秒样本乘每样本位数。 |
 | 采样 | sampling | 按指定时间间隔取模拟信号的样本。 |
 | 量化 | quantization | 把样本幅度对应到有限的量化等级。 |
-| 曼彻斯特码 | Manchester code | 每位中点必跳，A 班课程低→高代表 0。 另见 [4](ch04-mac.md)。 |
+| 曼彻斯特码 | Manchester code | 每位中点必跳，A 班课程低→高代表 0。另见 [4](ch04-mac.md)。 |
 | 差分曼彻斯特码 | Differential Manchester code | 中点必跳供定时，位开始跳变表示 0。 |
 | 传号交替反转码 | Alternate Mark Inversion，AMI | 0 为零电平，1 的脉冲正负交替。 |
 | 双极性八零替换 | Bipolar with Eight-Zero Substitution，B8ZS | 用含违例的规定模式替换八个连续零。 |

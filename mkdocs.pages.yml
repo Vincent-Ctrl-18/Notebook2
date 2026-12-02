@@ -1,0 +1,9 @@
+INHERIT: mkdocs.yml
+
+plugins:
+  - search
+  - offline:
+      enabled: false
+
+extra:
+  polyfills: []

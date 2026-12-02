@@ -1,0 +1,147 @@
+% Build with xelatex -no-pdf, then dvisvgm --no-fonts --exact.
+\def\pgfsysdriver{pgfsys-dvisvgm.def}
+\documentclass[tikz,multi=tikzpicture,border=8pt]{standalone}
+\usepackage{xeCJK}
+\setCJKmainfont{Microsoft YaHei}
+\setCJKsansfont{Microsoft YaHei}
+\usetikzlibrary{arrows.meta,backgrounds,calc}
+\definecolor{blueink}{HTML}{194B8F}
+\definecolor{greenink}{HTML}{176C5F}
+\definecolor{amberink}{HTML}{935019}
+\tikzset{
+  every picture/.style={font=\sffamily\small,show background rectangle,
+    background rectangle/.style={fill=white},>=Latex},
+  flow/.style={-Latex,thick,blueink},
+  next/.style={-Latex,thick,greenink},
+  callout/.style={font=\sffamily\footnotesize,align=center}
+}
+\begin{document}
+
+% os05-round-robin.svg: example 5.2, five dispatch intervals.
+\begin{tikzpicture}[x=1.12cm,y=1cm]
+  \node[anchor=east] at (-.15,.69) {CPU};
+  \foreach \starttime/\endtime/\job/\ink in {
+    0/2/A/blueink,2/4/B/greenink,4/5/C/amberink,5/7/A/blueink,7/8/A/blueink} {
+    \draw[thick,draw=\ink,fill=\ink!12] (\starttime,.34) rectangle (\endtime,1);
+    \node[text=\ink,font=\sffamily\bfseries] at ({(\starttime+\endtime)/2},.67) {\job};
+  }
+  \foreach \time in {0,1,2,3,4,5,6,7,8} {
+    \draw[black!40] (\time,.28) -- (\time,.13);
+    \node[below] at (\time,.13) {\time};
+  }
+  \draw[flow] (1,1.58) -- (1,1.04);
+  \node[callout,above,blueink] at (1,1.58) {B 到达};
+  \draw[flow] (2,2.15) -- (2,1.04);
+  \node[callout,above,blueink] at (2,2.15) {C 到达\\A 回到队尾};
+  \draw[next] (7,1.58) -- (7,1.04);
+  \node[callout,above,greenink] at (7,1.58) {再次选中 A};
+  \draw[<->,thick,blueink] (2,-.58) -- (5,-.58)
+    node[midway,below,callout] {A 等待 3 个时间单位};
+\end{tikzpicture}
+
+% os09-two-level-walk.svg: highest field locates the table, middle field locates the entry.
+\begin{tikzpicture}
+  \tikzset{field/.style={draw,thick,minimum height=8mm,minimum width=2.9cm,align=center},
+    entry/.style={draw=blueink,rounded corners=2pt,fill=blueink!8,minimum width=2.55cm,
+      minimum height=8mm,align=center}}
+  \node[anchor=east] at (-.15,1.5) {虚拟地址};
+  \node[field,draw=blueink,fill=blueink!10,anchor=west] (l1) at (0,1.5) {$p_1=3$};
+  \node[field,draw=blueink,fill=blueink!10,anchor=west] (l2) at (l1.east) {$p_2=5$};
+  \node[field,draw=greenink,fill=greenink!12,anchor=west] (off) at (l2.east) {$d=\mathtt{0x07B}$};
+  \node[above] at (l1.north) {第 31--22 位};
+  \node[above] at (l2.north) {第 21--12 位};
+  \node[above] at (off.north) {第 11--0 位};
+  \coordinate (tables) at (0,.13);
+  \coordinate (physical) at (0,-1.18);
+  \node[entry] (dir) at (l1 |- tables) {页目录第 3 项};
+  \node[entry] (pte) at (l2 |- tables) {二级表第 5 项};
+  \node[entry] (frame) at (l2 |- physical) {物理页框 9};
+  \node[field,draw=greenink,fill=greenink!12] (out) at (off |- physical) {保留偏移};
+  \draw[flow] (l1) -- (dir);
+  \draw[flow] (l2) -- (pte);
+  \draw[flow] (dir) -- (pte);
+  \draw[flow] (pte) -- (frame);
+  \draw[next] (off) -- (out);
+  \node[below] at ($(frame.south)!.5!(out.south)$) {物理地址 \texttt{0x907B}};
+\end{tikzpicture}
+
+% os10-replacement-order.svg: identical residency, different selection order at step 10.
+\begin{tikzpicture}[x=1.57cm,y=1cm]
+  \tikzset{pagebox/.style={thick,draw=blueink,fill=blueink!8,minimum width=1.37cm,
+    minimum height=9mm,align=center},target/.style={draw=amberink,fill=amberink!16}}
+  \node[anchor=east,font=\sffamily\bfseries] at (-.62,1) {FIFO};
+  \node[anchor=east,font=\sffamily\bfseries] at (-.62,-.23) {LRU};
+  \node[pagebox,target] at (0,1) {页 1};
+  \node[pagebox] at (1,1) {页 2};
+  \node[pagebox] at (2,1) {页 5};
+  \node[pagebox,target] at (0,-.23) {页 5};
+  \node[pagebox] at (1,-.23) {页 1};
+  \node[pagebox] at (2,-.23) {页 2};
+  \draw[flow] (-.45,1.55) -- (2.44,1.55) node[midway,above,callout] {调入顺序，由早到晚};
+  \draw[flow] (-.45,-.76) -- (2.44,-.76) node[midway,below,callout] {最后一次访问，由早到晚};
+  \node[anchor=west,callout,text=amberink] at (2.57,1) {淘汰页 1};
+  \node[anchor=west,callout,text=amberink] at (2.57,-.23) {淘汰页 5};
+\end{tikzpicture}
+
+% os10-clock-hand.svg: circle before and after one Clock replacement.
+\begin{tikzpicture}
+  \tikzset{frame/.style={thick,draw=blueink,fill=blueink!8,rounded corners=2pt,
+     minimum width=1.48cm,minimum height=8mm,align=center},
+     replaced/.style={draw=greenink,fill=greenink!13}}
+  \foreach \x/\label/\abit/\bbit/\cbit in {0/替换前/1/1/0,5.7/替换后/0/0/1} {
+    \begin{scope}[xshift=\x cm]
+      \node[font=\sffamily\bfseries] at (0,2.13) {\label};
+      \node[frame] (a) at (0,.95) {A: \abit};
+      \node[frame] (b) at (1.51,-.41) {B: \bbit};
+      \ifnum\cbit=0
+        \node[frame] (c) at (-1.51,-.41) {C: \cbit};
+      \else
+        \node[frame,replaced] (c) at (-1.51,-.41) {C: \cbit\\[-2pt]\scriptsize 新页};
+      \fi
+      \draw[flow] (a.east) to[out=0,in=90] (b.north);
+      \draw[flow] (b.south) to[out=-108,in=-72,looseness=.72] (c.south);
+      \draw[flow] (c.north) to[out=90,in=180] (a.west);
+      \draw[next] (0,1.81) -- (a.north) node[pos=.1,right,callout] {指针};
+    \end{scope}
+  }
+  \draw[next] (2.25,.05) -- (3.43,.05)
+    node[midway,above,callout] {置换};
+\end{tikzpicture}
+
+% os12-io-timing.svg: three scenarios from example 12.1 on a shared scale.
+\begin{tikzpicture}[x=.032cm,y=1cm]
+  \tikzset{cpu/.style={draw=blueink,fill=blueink!13},
+    waiting/.style={draw=black!28,fill=black!6},
+    engine/.style={draw=greenink,fill=greenink!12},
+    segment/.style={line width=.55pt}}
+  \foreach \t in {0,60,120,180,240,300} {
+    \draw[black!18] (\t,.06) -- (\t,2.81);
+    \node[below,callout] at (\t,.03) {\t};
+  }
+  \node[below,callout,anchor=north west] at (310,.03) {$\mu$s};
+  \foreach \y/\method/\total in {2.13/轮询/304,1.2/中断/307,.27/DMA/248} {
+    \node[anchor=east,font=\sffamily\bfseries] at (-7,\y+.29) {\method};
+    \node[anchor=west] at (317,\y+.29) {\total\ $\mu$s};
+  }
+  \node[anchor=west,callout,text=black!70] at (317,2.98) {请求结束};
+  \draw[segment,cpu] (0,2.13) rectangle (240,2.71);
+  \draw[segment,cpu] (240,2.13) rectangle (304,2.71);
+  \node[blueink] at (120,2.42) {CPU 检查设备状态};
+  \node[callout,blueink] at (272,2.42) {CPU 搬运};
+  \draw[segment,waiting] (0,1.2) rectangle (240,1.78);
+  \draw[segment,cpu] (240,1.2) rectangle (307,1.78);
+  \fill[blueink] (240,1.2) rectangle (243,1.78);
+  \node at (120,1.49) {CPU 可处理其他工作};
+  \node[callout,blueink] at (274,1.49) {中断与搬运};
+  \draw[segment,cpu] (0,.27) rectangle (5,.85);
+  \draw[segment,engine] (5,.27) rectangle (245,.85);
+  \draw[segment,cpu] (245,.27) rectangle (248,.85);
+  \node[greenink] at (125,.56) {设备准备与直接传输};
+  \draw[segment,cpu] (0,-.81) rectangle (10,-.61);
+  \node[anchor=west,callout] at (14,-.71) {这次请求占用 CPU};
+  \draw[segment,waiting] (110,-.81) rectangle (120,-.61);
+  \node[anchor=west,callout] at (124,-.71) {等待设备通知};
+  \draw[segment,engine] (210,-.81) rectangle (220,-.61);
+  \node[anchor=west,callout] at (224,-.71) {DMA 路径};
+\end{tikzpicture}
+\end{document}

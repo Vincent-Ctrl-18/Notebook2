@@ -177,6 +177,91 @@ def verify_isa_examples():
     assert partials == [(5, 19), (6, 22), (15, 43), (18, 50)]
 
 
+def verify_c_system_exercises():
+    # Examples 2.1 and 2.2: two updates and an external call.
+    count = 20
+    reads = [count, count]
+    for read in reads:
+        count = read + 1
+    assert count == 21
+
+    count, reservations = 20, {"A", "B"}
+    assert "A" in reservations
+    count = reads[0] + 1
+    reservations.clear()
+    assert count == 21 and "B" not in reservations
+    reads[1] = count
+    reservations.add("B")
+    assert "B" in reservations
+    count = reads[1] + 1
+    assert count == 22
+
+    instruction_pc, target = 0x20000, 0x25ABC
+    offset = target - instruction_pc
+    upper, remainder = divmod(offset + 2048, 4096)
+    signed_low = remainder - 2048
+    assert (offset, upper, signed_low) == (0x5ABC, 6, -1348)
+    assert (instruction_pc + 4096 * upper + signed_low) & ~1 == target
+    assert instruction_pc + 2 * 4 == 0x20008
+
+    # Q3–Q5: sorting, pointer iteration, and JVM stack.
+    final, swaps = run_sort([4, 1, 3])
+    assert final == (1, 3, 4)
+    assert swaps == [(1, 1, (1, 4, 3)), (2, 2, (1, 3, 4))]
+
+    pointer, reads = 0x3000, []
+    for _ in range(3):
+        reads.append(pointer)
+        pointer += 4
+    assert (reads, pointer) == ([0x3000, 0x3004, 0x3008], 0x300C)
+
+    stack = [[9, 5, 7], 2]
+    index, reference = stack.pop(), stack.pop()
+    stack.append(reference[index])
+    assert stack == [7]
+    stack.append(3)
+    right, left = stack.pop(), stack.pop()
+    stack.append(left + right)
+    assert stack == [10]
+
+
+def verify_isa_comparison_exercises():
+    # Examples 2.1 and 2.2: x86 operand and row-major matrix addresses.
+    opcode, modrm, sib, displacement = bytes.fromhex("8B 44 B7 FC")
+    assert (opcode, modrm >> 6, (modrm >> 3) & 7, modrm & 7) == (0x8B, 1, 0, 4)
+    scale, index, base = 1 << (sib >> 6), (sib >> 3) & 7, sib & 7
+    assert (scale, index, base) == (4, 6, 7)
+    signed_displacement = int.from_bytes(bytes([displacement]), "little", signed=True)
+    assert signed_displacement == -4
+    assert 0x2000 + 5 * scale + signed_displacement == 0x2010
+
+    left = [0x1000 + 8 * (1 * 2 + k) for k in range(2)]
+    right_columns = [[0x2000 + 8 * (2 * k + j) for k in range(2)] for j in range(2)]
+    assert left == [0x1010, 0x1018]
+    assert right_columns == [[0x2000, 0x2010], [0x2008, 0x2018]]
+
+    # Q1–Q3 and Q5: comparison, addressing, extension, and CAS.
+    negative_pattern = bytes.fromhex("FF FF FF FD")
+    signed = int.from_bytes(negative_pattern, "big", signed=True)
+    unsigned = int.from_bytes(negative_pattern, "big")
+    assert (signed, unsigned) == (-3, 4294967293)
+    assert (int(signed < 2), int(unsigned < 2)) == (1, 0)
+    assert 0x5000 + (7 << 2) == 0x501C
+
+    word = bytes.fromhex("80 00 00 01")
+    zero_extended = int.from_bytes(word, "big")
+    sign_extended = int.from_bytes(word, "big", signed=True) & MASK64
+    assert (zero_extended, sign_extended) == (0x0000000080000001, 0xFFFFFFFF80000001)
+
+    value = 8
+    initial_expected, replacement = 9, 10
+    value = replacement if value == initial_expected else value
+    assert value == 8
+    retry_expected = value
+    value = retry_expected + 1 if value == retry_expected else value
+    assert value == 9
+
+
 def verify_string_bytes():
     assert b"120" == bytes.fromhex("31 32 30")
     assert (120).to_bytes(1, "little") == bytes.fromhex("78")
@@ -196,4 +281,6 @@ if __name__ == "__main__":
     verify_atomic_and_java_traces()
     verify_isa_examples()
     verify_string_bytes()
+    verify_c_system_exercises()
+    verify_isa_comparison_exercises()
     print("第 2 章教材专题｜排序汇编、地址、原子轨迹、字节码、指令字段和矩阵推演通过")

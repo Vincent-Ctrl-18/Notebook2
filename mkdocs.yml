@@ -40,7 +40,6 @@ hooks:
 extra:
   polyfills:
     - assets/vendor/iframe-worker/shim.js
-    - assets/vendor/mermaid/mermaid.min.js
 
 markdown_extensions:
   - admonition
@@ -69,7 +68,6 @@ extra_css:
 extra_javascript:
   - assets/vendor/katex/katex.min.js
   - assets/js/notes.js
-  - assets/js/cache-lab.js
 
 nav:
   - 首页: index.md
@@ -191,7 +189,6 @@ nav:
           - 多核、集群与性能扩展: architecture/book06-cluster-and-scaling.md
       - 中英术语表: architecture/glossary.md
       - 原理速查: architecture/cheatsheet.md
-      - Cache 动手实验: architecture/practice.md
   - 离线工具:
       - "IPv4 子网与 CIDR": tools/ipv4-subnets.md
       - "CRC 模 2 除法": tools/crc.md
@@ -199,3 +196,4 @@ nav:
       - "FIRST／FOLLOW／LL(1)": tools/ll1.md
       - "属性闭包、候选码与最小依赖集": tools/functional-dependencies.md
       - "决策树划分": tools/tree-split.md
+      - Cache 动手实验: architecture/practice.md

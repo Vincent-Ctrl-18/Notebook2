@@ -25,6 +25,8 @@
   <div class="cache-lab-trace" data-cache-trace></div>
 </form>
 
+<script src="../assets/js/cache-lab.js" defer></script>
+
 ## 两轮对比
 
 1. 先用默认的 8 B、4 B 块和一路开始。前四次访问的两个块一直争同一个组，第五次使用另一个组。五次都缺失。

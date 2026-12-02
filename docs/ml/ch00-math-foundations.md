@@ -119,13 +119,13 @@ $$
 
 !!! example "例题 0.3"
 
-    对 本例的实对称矩阵 $A=\begin{pmatrix}3&2&4\\2&0&2\\4&2&3\end{pmatrix}$，求特征值和各空间的一组基，并写出正交对角化的列。
+    对实对称矩阵 $A=\begin{pmatrix}3&2&4\\2&0&2\\4&2&3\end{pmatrix}$，求特征值和各空间的一组基，并写出正交对角化的列。
 
     ??? success "解答"
 
         **表旁批注。** 第 4 步在求的是使 $Ax=-x$ 成立的向量。三行方程都能约成 $2x_1+x_2+2x_3=0$，所以可以先定 $x_1,x_3$，再由 $x_2=-2x_1-2x_3$ 算剩下一项。选 $(x_1,x_3)=(1,-1)$ 和 $(1,0)$，依次得到 $\alpha_2$ 和 $\alpha_3$。
 
-        **推导批注。**  先找 $\lambda=-1$ 下方的两个列向量，再看 正交化那行减掉的系数。第 5 步要减掉 $\alpha_3$ 沿 $\alpha_2$ 的分量，系数是 $(\alpha_2^\top\alpha_3)/(\alpha_2^\top\alpha_2)=1/2$。这里先做垂直，再除以各自长度，三个单位向量才可以作为 $Q$ 的列。
+        **推导批注。** 先找 $\lambda=-1$ 下方的两个列向量，再看正交化那行减掉的系数。第 5 步要减掉 $\alpha_3$ 沿 $\alpha_2$ 的分量，系数是 $(\alpha_2^\top\alpha_3)/(\alpha_2^\top\alpha_2)=1/2$。这里先做垂直，再除以各自长度，三个单位向量才可以作为 $Q$ 的列。
 
         | 步骤 | 操作 | 结果 |
         | --- | --- | --- |
@@ -136,7 +136,7 @@ $$
         | 5 | 对重根空间作正交化 | $\alpha_3-\tfrac12\alpha_2=(1/2,-2,1/2)^\top$ |
         | 6 | 单位化三列 | $q_1=\alpha_1/3$，$q_2=\alpha_2/\sqrt2$，$q_3=(1,-4,1)^\top/(3\sqrt2)$ |
 
-        取 $Q=(q_1,q_2,q_3)$，则 $Q^\top AQ=\operatorname{diag}(8,-1,-1)$。同一特征值对应的基有多种，本例的第二个 $\alpha_2$ 是重复下标，这里依 记 $\alpha_3$。
+        取 $Q=(q_1,q_2,q_3)$，则 $Q^\top AQ=\operatorname{diag}(8,-1,-1)$。同一特征值对应的空间可以选择不同的基，这里将两条对应特征值 $-1$ 的基向量分别记为 $\alpha_2,\alpha_3$。
 
 二次型（Quadratic Form）是二次齐次式。将 $a_{ii}$ 放在对角，交叉项 $c_{ij}x_ix_j$ 的系数平分为 $a_{ij}=a_{ji}=c_{ij}/2$，得到 $f(x)=x^\top Ax$，其中 $A=A^\top$。这是因为展开时 $x_ix_j$ 会出现两次。对所有非零实 $x$ 有 $x^\top Ax>0$ 称正定（Positive Definite），恒小于零称负定（Negative Definite）。二次型的秩等于该对称矩阵的秩。
 
@@ -157,17 +157,17 @@ $$
 | $p$ 范数 | $\lVert x\rVert_p=(\sum_i\lvert x_i\rvert^p)^{1/p}$，$1\le p<\infty$ | 先幂再加，再开相应根 |
 | 无穷范数 | $\lVert x\rVert_\infty=\max_i\lvert x_i\rvert$ | 最大分量绝对值 |
 
- 用 Hölder 不等式（Hölder's Inequality）证明 $p>1$ 的三角不等式。取 $1/p+1/q=1$。对 $S=\sum_i\lvert x_i+y_i\rvert^p>0$，用 $\lvert x_i+y_i\rvert^{p-1}$ 分别乘 $\lvert x_i\rvert$ 和 $\lvert y_i\rvert$，Hölder 给出 $S\le S^{1/q}(\lVert x\rVert_p+\lVert y\rVert_p)$；除掉公因子即得结论。$S=0$ 直接成立，1 和无穷范数可按分量三角不等式说明。
+用 Hölder 不等式（Hölder's Inequality）证明 $p>1$ 的三角不等式。取 $1/p+1/q=1$。对 $S=\sum_i\lvert x_i+y_i\rvert^p>0$，用 $\lvert x_i+y_i\rvert^{p-1}$ 分别乘 $\lvert x_i\rvert$ 和 $\lvert y_i\rvert$，Hölder 给出 $S\le S^{1/q}(\lVert x\rVert_p+\lVert y\rVert_p)$；除掉公因子即得结论。$S=0$ 直接成立，1 和无穷范数可按分量三角不等式说明。
 
- 在任意有限维空间先选基、取坐标的 $p$ 范数；对连续函数可把坐标求和换成 $\int_a^b\lvert f(t)\rvert^p\,dt$ 后开 $p$ 次根，或取区间最大绝对值。实对称正定 $A$ 还能定义加权范数（Weighted Norm）$\lVert x\rVert_A=\sqrt{x^\top Ax}$。由正交对角化可写 $A=B^\top B$，所以 $\lVert x\rVert_A=\lVert Bx\rVert_2$，正定让 $Bx$ 只在 $x=0$ 时为零。
+在任意有限维空间先选基、取坐标的 $p$ 范数；对连续函数可把坐标求和换成 $\int_a^b\lvert f(t)\rvert^p\,dt$ 后开 $p$ 次根，或取区间最大绝对值。实对称正定 $A$ 还能定义加权范数（Weighted Norm）$\lVert x\rVert_A=\sqrt{x^\top Ax}$。由正交对角化可写 $A=B^\top B$，所以 $\lVert x\rVert_A=\lVert Bx\rVert_2$，正定让 $Bx$ 只在 $x=0$ 时为零。
 
-有限维范数等价（Equivalence of Norms）指存在固定常数 $0<c_1\le c_2$ 夹住两范数的比值。 直接从分量得到 $\lVert x\rVert_\infty\le\lVert x\rVert_1\le n\lVert x\rVert_\infty$ 和 $\lVert x\rVert_\infty\le\lVert x\rVert_2\le\sqrt n\lVert x\rVert_\infty$。一般证明用单位球面上连续函数的正最小值与最大值。等价使“误差范数趋于零”的结论不依赖选哪个有限维范数，大小的具体数值仍可不同。
+有限维范数等价（Equivalence of Norms）指存在固定常数 $0<c_1\le c_2$ 夹住两范数的比值。直接从分量得到 $\lVert x\rVert_\infty\le\lVert x\rVert_1\le n\lVert x\rVert_\infty$ 和 $\lVert x\rVert_\infty\le\lVert x\rVert_2\le\sqrt n\lVert x\rVert_\infty$。一般证明用单位球面上连续函数的正最小值与最大值。等价使“误差范数趋于零”的结论不依赖选哪个有限维范数，大小的具体数值仍可不同。
 
 ### 矩阵范数、从属范数与应用
 
 矩阵范数（Matrix Norm）除非负、齐次、三角条件外，这里进一步要求乘法相容 $\lVert AB\rVert\le\lVert A\rVert\lVert B\rVert$。与向量范数相容又指 $\lVert Ax\rVert_V\le\lVert A\rVert_M\lVert x\rVert_V$。这是两条不同的不等式。
 
-- 本例的 $\lVert A\rVert_{m1}=\sum_{ij}\lvert a_{ij}\rvert$ 与向量 1 范数相容。按列看 $AB=(Ab_1,\ldots,Ab_k)$，把每列界相加得到乘法相容性。
+- 这里的 $\lVert A\rVert_{m1}=\sum_{ij}\lvert a_{ij}\rvert$ 与向量 1 范数相容。按列看 $AB=(Ab_1,\ldots,Ab_k)$，把每列界相加得到乘法相容性。
 - 本例的 Frobenius 范数 $\lVert A\rVert_{m2}=\lVert A\rVert_F=\sqrt{\sum_{ij}\lvert a_{ij}\rvert^2}=\sqrt{\operatorname{tr}(A^HA)}$。对 $AB$ 中每个行列内积用柯西–施瓦茨，再求和，得 $\lVert AB\rVert_F\le\lVert A\rVert_F\lVert B\rVert_F$；取 $B=x$ 即得与 2 范数相容。
 - 从属范数（Induced Norm）用一个向量范数定义矩阵最大放大率
 
@@ -176,7 +176,7 @@ $$
     $$
 
     由定义 $\lVert I\rVert=1$。一般矩阵范数只需 $\lVert I\rVert\ge1$。例如 $\lVert I_n\rVert_F=\sqrt n$。
-- 本例的三个从属范数分别是最大绝对列和 $\lVert A\rVert_1$、最大奇异值即谱范数（Spectral Norm）$\lVert A\rVert_2$、最大绝对行和 $\lVert A\rVert_\infty$。元素平方和根式是 Frobenius 范数，不能当作谱范数。
+- 这些常用的从属范数分别是最大绝对列和 $\lVert A\rVert_1$、最大奇异值即谱范数（Spectral Norm）$\lVert A\rVert_2$、最大绝对行和 $\lVert A\rVert_\infty$。元素平方和根式是 Frobenius 范数，不能当作谱范数。
 
 !!! example "例题 0.4"
 
@@ -193,9 +193,9 @@ $$
         | 5 | 算 $A^\top A=\begin{pmatrix}10&-10\\-10&20\end{pmatrix}$ 的最大特征值，再开根 | $\lVert A\rVert_2=\sqrt{15+5\sqrt5}$ |
         | 6 | 先求 $x^\top Dx=4\cdot9+16$ | $\lVert x\rVert_D=\sqrt{52}$ |
 
-本例的扰动界说明变化小的矩阵在一定条件下仍可逆。若 $\lVert A\rVert<1$，$I-A$ 可逆，且 $\lVert(I-A)^{-1}\rVert\le\lVert I\rVert/(1-\lVert A\rVert)$，$\lVert I-(I-A)^{-1}\rVert\le\lVert A\rVert/(1-\lVert A\rVert)$。可用 $I+A+A^2+\cdots$ 的几何级数理解界限。若原方阵 $A$ 可逆、$E=A^{-1}B$ 且 $\lVert E\rVert<1$，由 $A+B=A(I+E)$ 知 $A+B$ 仍可逆；相对逆误差 $\lVert(A+B)^{-1}-A^{-1}\rVert/\lVert A^{-1}\rVert\le\lVert E\rVert/(1-\lVert E\rVert)$。这里用 $I+E$，套 $I-E$ 型定理时使用 $-E$。条件数（Condition Number）$\operatorname{cond}(A)=\lVert A\rVert\lVert A^{-1}\rVert$，谱半径（Spectral Radius）$\rho(A)=\max_i|\lambda_i(A)|$ 不超过矩阵范数。
+扰动界说明变化小的矩阵在一定条件下仍可逆。若 $\lVert A\rVert<1$，$I-A$ 可逆，且 $\lVert(I-A)^{-1}\rVert\le\lVert I\rVert/(1-\lVert A\rVert)$，$\lVert I-(I-A)^{-1}\rVert\le\lVert A\rVert/(1-\lVert A\rVert)$。可用 $I+A+A^2+\cdots$ 的几何级数理解界限。若原方阵 $A$ 可逆、$E=A^{-1}B$ 且 $\lVert E\rVert<1$，由 $A+B=A(I+E)$ 知 $A+B$ 仍可逆；相对逆误差 $\lVert(A+B)^{-1}-A^{-1}\rVert/\lVert A^{-1}\rVert\le\lVert E\rVert/(1-\lVert E\rVert)$。这里用 $I+E$，套 $I-E$ 型定理时使用 $-E$。条件数（Condition Number）$\operatorname{cond}(A)=\lVert A\rVert\lVert A^{-1}\rVert$，谱半径（Spectral Radius）$\rho(A)=\max_i|\lambda_i(A)|$ 不超过矩阵范数。
 
- 给出构造例，满列秩 $S$ 可把向量范数换为 $\lVert Sx\rVert$；固定非零 $y_0$ 可用矩阵范数 $\lVert xy_0^\top\rVert_M$ 定义向量范数；向量范数可生成从属矩阵范数；可逆 $S$ 也可用 $\lVert S^{-1}AS\rVert_M$ 构造新矩阵范数。
+给出构造例，满列秩 $S$ 可把向量范数换为 $\lVert Sx\rVert$；固定非零 $y_0$ 可用矩阵范数 $\lVert xy_0^\top\rVert_M$ 定义向量范数；向量范数可生成从属矩阵范数；可逆 $S$ 也可用 $\lVert S^{-1}AS\rVert_M$ 构造新矩阵范数。
 
 !!! tip "考点（推断）"
 
@@ -219,7 +219,7 @@ $$
 
 !!! note "本节记号辨析"
 
-     第 3 条印为 $\operatorname{tr}(XAX^\top)$ 却给出左乘 $(A+A^\top)X$，与同页所列 $X(m\times n)$、$A(m\times m)$ 不配套。保留这个维度时应写 $\operatorname{tr}(X^\top AX)$，对 $X$ 求导得到 $(A+A^\top)X$。若 $A$ 是 $n\times n$ 而函数确为 $\operatorname{tr}(XAX^\top)$，其梯度应为右乘 $X(A+A^\top)$。 在偏导展开处先写行，但最后 $2Ax$ 是列，这里统一为列。
+    一种容易抄错的写法是 $\operatorname{tr}(XAX^\top)$ 却给出左乘 $(A+A^\top)X$，与给定的 $X(m\times n)$、$A(m\times m)$ 不配套。保留这个维度时应写 $\operatorname{tr}(X^\top AX)$，对 $X$ 求导得到 $(A+A^\top)X$。若 $A$ 是 $n\times n$ 而函数确为 $\operatorname{tr}(XAX^\top)$，其梯度应为右乘 $X(A+A^\top)$。在偏导展开处先写行，但最后 $2Ax$ 是列，这里统一为列。
 
 ### 最小二乘与正规方程
 
@@ -246,7 +246,7 @@ $$
 
 ### 向量函数的雅可比矩阵
 
-对 $F=(f_1,\ldots,f_m)^\top$ 与 $x=(x_1,\ldots,x_n)^\top$，采用 Jacobian 的常用输出行、输入列排列 $J_{ij}=\partial f_i/\partial x_j$。本节记作 $dF/dx^\top$，本例的 $dF^\top/dx$ 是它的转置。 例 15 将各个分量的偏导排列成矩阵，例 16 取 $F=Ax$ 故 $J=A$。链式法则依形状相乘，例如 $J_{G\circ F}(x)=J_G(F(x))J_F(x)$，常数矩阵左乘输出时也左乘雅可比矩阵。
+对 $F=(f_1,\ldots,f_m)^\top$ 与 $x=(x_1,\ldots,x_n)^\top$，把每个输出分量的各项偏导写成一行，得到 $J_{ij}=\partial f_i/\partial x_j$，记为 $dF/dx^\top$。如果改用输入作行、输出作列，记为 $dF^\top/dx$，所得矩阵是前者的转置。例如 $F=Ax$ 时，按输出作行恰有 $J=A$。链式法则依形状相乘，例如 $J_{G\circ F}(x)=J_G(F(x))J_F(x)$，常数矩阵左乘输出时也左乘雅可比矩阵。
 
 !!! example "例题 0.6"
 
@@ -271,7 +271,7 @@ $$
 
 ### QR：把列拆成方向与坐标
 
-QR 分解（QR Factorization）写作 $A=QR$。将 $A$ 的列按顺序规范正交化，得到列正交的 $Q$。第 $j$ 个原列只用 $q_1,\ldots,q_j$ 表示，因此坐标系数排成上三角（Upper Triangular）矩阵 $R$。对列满秩 $A\in\mathbb C^{m\times n}$，薄 QR 的 $Q$ 为 $m\times n$、$Q^HQ=I_n$，$R$ 是可逆的 $n\times n$ 上三角。方阵可逆是 本例的特例。本节先以未单位化的 $b_j$ 表示，再把它们的长度转入 $R$。
+QR 分解（QR Factorization）写作 $A=QR$。将 $A$ 的列按顺序规范正交化，得到列正交的 $Q$。第 $j$ 个原列只用 $q_1,\ldots,q_j$ 表示，因此坐标系数排成上三角（Upper Triangular）矩阵 $R$。对列满秩 $A\in\mathbb C^{m\times n}$，薄 QR 的 $Q$ 为 $m\times n$、$Q^HQ=I_n$，$R$ 是可逆的 $n\times n$ 上三角。可逆方阵是列满秩的一个特例。本节先以未单位化的 $b_j$ 表示，再把它们的长度转入 $R$。
 
 !!! example "例题 0.7"
 
@@ -302,7 +302,7 @@ QR 分解（QR Factorization）写作 $A=QR$。将 $A$ 的列按顺序规范正�
 
 方阵可逆时所有奇异值正。$U,V$ 的基选择一般不唯一，但奇异值固定。特征分解用 $\lambda$ 描述方阵相似，在 SVD 中输入和输出可用不同基，描述的是非负伸缩。
 
- 对 $Ax=b$ 比较三种思路。若有 LU 分解（LU Factorization）$A=LU$，先解 $Ly=b$，再解 $Ux=y$。若方阵 $A=QR$，解 $Rx=Q^Hb$。对一般 $A=UDV^H$，左乘 $U^H$、令 $y=V^Hx$，得到 $Dy=c$，其中 $c=U^Hb$。有解需 $c_{r+1},\ldots,c_m$ 都为零。前 $r$ 项 $y_i=c_i/\sigma_i$，其余自由。最后 $x=Vy$，即一个特解加零空间通解。
+对 $Ax=b$ 比较三种思路。若有 LU 分解（LU Factorization）$A=LU$，先解 $Ly=b$，再解 $Ux=y$。若方阵 $A=QR$，解 $Rx=Q^Hb$。对一般 $A=UDV^H$，左乘 $U^H$、令 $y=V^Hx$，得到 $Dy=c$，其中 $c=U^Hb$。有解需 $c_{r+1},\ldots,c_m$ 都为零。前 $r$ 项 $y_i=c_i/\sigma_i$，其余自由。最后 $x=Vy$，即一个特解加零空间通解。
 
 !!! example "例题 0.8"
 
@@ -354,7 +354,7 @@ $$
 
         **公式旁批注。** 斜投影先定残差方向 $(0,1)^\top$。把 $(a,a)+(0,b)=(2,0)$ 按坐标拆开，第一坐标给 $a=2$，第二坐标给 $a+b=0$。正交投影先让残差垂直于 $(1,1)^\top$。此时 $x-y=(2-a,-a)$，内积 $2-a-a=0$，得 $a=1$。两种投影落在同一条线上，决定落点的是不同的残差条件。
 
-        **推导批注。** 在 先找分解式 $x=y+z$，确认其中 $y$ 属于 $L$、$z$ 属于 $M$。再对照 正交投影公式中的 $X^\top X$。本题 $X$ 只有一列，$X^\top X$ 等于这个方向向量的长度平方 $2$。
+        **推导批注。** 先写分解式 $x=y+z$，确认其中 $y$ 属于 $L$、$z$ 属于 $M$。再对照正交投影公式中的 $X^\top X$。本题 $X$ 只有一列，$X^\top X$ 等于这个方向向量的长度平方 $2$。
 
         | 步骤 | 计算 | 结果 |
         | --- | --- | --- |
@@ -373,15 +373,15 @@ $$
 AXA=A,\qquad XAX=X,\qquad (AX)^H=AX,\qquad (XA)^H=XA.
 $$
 
-满列秩可用 $(A^HA)^{-1}A^H$，满行秩可用 $A^H(AA^H)^{-1}$。方阵可逆则回到 $A^{-1}$，零矩阵的伪逆也是相反尺寸的零矩阵。 对满秩分解 $A=FG$，$F$ 满列秩、$G$ 满行秩，构造 $A^+=G^+F^+$。由 $F^+F=I,GG^+=I$ 可代回四式。SVD 基下同样直接，四式要求只反转非零伸缩，所以有
+满列秩可用 $(A^HA)^{-1}A^H$，满行秩可用 $A^H(AA^H)^{-1}$。方阵可逆则回到 $A^{-1}$，零矩阵的伪逆也是相反尺寸的零矩阵。对满秩分解 $A=FG$，$F$ 满列秩、$G$ 满行秩，构造 $A^+=G^+F^+$。由 $F^+F=I,GG^+=I$ 可代回四式。SVD 基下同样直接，四式要求只反转非零伸缩，所以有
 
 $$
 A^+=V_r\Sigma_r^{-1}U_r^H.
 $$
 
-取倒数后要交换左右位置，零奇异值保留零贡献。本例的修订指向“前 $r$ 列”，漏掉前 $r$ 保留的维度会使公式不成立。 若 $B=\begin{pmatrix}A\\A\end{pmatrix}$，$B^+=\tfrac12(A^+\mid A^+)$，两份数据等权汇总。$A^+b$ 即最小二乘中的最小范数解，即便 $b$ 含不在列空间里的分量也可使用。
+取倒数后要交换左右位置，零奇异值保留零贡献。秩为 $r$ 时，可用对应非零奇异值的前 $r$ 列计算，其余列的贡献为零。若 $B=\begin{pmatrix}A\\A\end{pmatrix}$，$B^+=\tfrac12(A^+\mid A^+)$，两份数据等权汇总。$A^+b$ 即最小二乘中的最小范数解，即便 $b$ 含不在列空间里的分量也可使用。
 
-本例的性质包括：$\operatorname{rank}(A^+)=\operatorname{rank}(A)$、$(A^+)^+=A$，共轭转置或转置与伪逆可交换。$(A^HA)^+=A^+(A^H)^+$、$(AA^H)^+=(A^H)^+A^+$；$A^+=(A^HA)^+A^H=A^H(AA^H)^+$。$A^+$ 与 $A^H$ 有同一列空间及零空间。
+伪逆的性质包括：$\operatorname{rank}(A^+)=\operatorname{rank}(A)$、$(A^+)^+=A$，共轭转置或转置与伪逆可交换。$(A^HA)^+=A^+(A^H)^+$、$(AA^H)^+=(A^H)^+A^+$；$A^+=(A^HA)^+A^H=A^H(AA^H)^+$。$A^+$ 与 $A^H$ 有同一列空间及零空间。
 
 !!! example "例题 0.10"
 
@@ -404,9 +404,9 @@ $$
 
 !!! note "正定与半正定判据辨析"
 
-    本例的正定顺序主子式**严格为正**判据成立。半正定要看**全部**主子式非负，或直接看特征值非负。反例 $\operatorname{diag}(0,-1)$ 两个顺序主子式都是零，却有负特征值。该页所列 $\operatorname{tr}A>\lambda_i(A)$ 也不能反推正定，如 $\operatorname{diag}(2,2,-1)$ 的迹为 3，却有负特征值。
+    正定矩阵的顺序主子式**严格为正**判据成立。半正定要看**全部**主子式非负，或直接看特征值非负。反例 $\operatorname{diag}(0,-1)$ 两个顺序主子式都是零，却有负特征值。条件 $\operatorname{tr}A>\lambda_i(A)$ 也不能反推正定，如 $\operatorname{diag}(2,2,-1)$ 的迹为 3，却有负特征值。
 
-    本例的 $I-AA^+$ 是正交投影，因此总是**半正定**；存在非零列空间时它在该空间取零。$B^H(I-AA^+)B$ 同样半正定，只有 $(I-AA^+)B$ 列满秩时才正定。
+    这里的 $I-AA^+$ 是正交投影，因此总是**半正定**；存在非零列空间时它在该空间取零。$B^H(I-AA^+)B$ 同样半正定，只有 $(I-AA^+)B$ 列满秩时才正定。
 
 !!! tip "考点（推断）"
 
