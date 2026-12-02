@@ -20,25 +20,7 @@
 }
 \begin{document}
 
-% os09-page-address.svg: 13-bit virtual and 14-bit physical example address.
-\begin{tikzpicture}
-  \node[anchor=east] at (-.2,1.35) {虚拟地址};
-  \node[anchor=east] at (-.2,-1.45) {物理地址};
-  \node[field,draw=blueink,fill=blueink!10,minimum width=2.7cm] (vpn) at (1.35,1.35) {VPN $=\mathtt{010}_2$};
-  \node[field,draw=blueink,fill=blueink!10,minimum width=2.7cm] (pfn) at (1.35,-1.45) {PFN $=\mathtt{1000}_2$};
-  \node[field,draw=greenink,fill=greenink!12,minimum width=4.15cm,anchor=west] (off1)
-    at (vpn.east) {偏移 $=\mathtt{0111000100}_2$};
-  \node[field,draw=greenink,fill=greenink!12,minimum width=4.15cm,anchor=west] (off2)
-    at (pfn.east) {偏移 $=\mathtt{0111000100}_2$};
-  \node[box,minimum width=2.48cm] (map) at (1.35,-.05) {页表\quad $2\mapsto8$};
-  \draw[addr] (vpn) -- (map);
-  \draw[addr] (map) -- (pfn);
-  \draw[value] (off1) -- (off2) node[midway,right] {低 10 位原样保留};
-  \node[above] at (vpn.north) {第 12--10 位};
-  \node[above] at (off1.north) {第 9--0 位};
-  \node[below] at (pfn.south) {第 13--10 位};
-  \node[below] at (off2.south) {第 9--0 位};
-\end{tikzpicture}
+% os09-page-address.svg is generated from os-page-tables.tex.
 
 % os09-tlb-paths.svg: both lookup paths converge on one resident data access.
 \begin{tikzpicture}

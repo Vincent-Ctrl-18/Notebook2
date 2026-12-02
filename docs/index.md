@@ -34,6 +34,8 @@
 
 ## 阅读与自测
 
+想先看一个机制怎样变化，可以直接打开[线路编码波形](networks/ch02-physical-layer.md#manchester-waveform)、[TCP 滑动窗口](networks/ch06-transport-layer.md#tcp-window-scale)、[流水线前递](architecture/ch04b-pipeline.md#pipeline-hazard)、[两级页表](os/ch09-main-memory.md#two-level-address)、[LL(1) 演算](compilers/ch05-top-down-parsing.md#ll1-walkthrough)或[PCA 投影轴](ml/ch08-dimensionality-reduction.md#pca-axis)。
+
 1. 双击构建后的 `site/index.html`，保留整个 `site` 目录。浏览器可以离线搜索、看公式和图、切换深浅色。
 2. 从课程路线选章节。桌面端可用页眉按钮分别收起或展开课程目录和本页目录。章首可展开例题解答或前往自测。
 3. 完成课程后，用术语表查概念、用速查页默写公式。做模拟卷时按页首分值计分。

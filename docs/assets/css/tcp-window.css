@@ -1,0 +1,113 @@
+.tcp-window-demo[hidden],
+.tcp-window-fallback[hidden] {
+  display: none;
+}
+
+.md-typeset .tcp-window-demo:not([hidden]) {
+  --tcp-ink: #184067;
+  --tcp-teal: #176a5a;
+  --tcp-amber: #8c4c16;
+  display: grid;
+  gap: .8rem;
+  color: var(--tcp-ink);
+  background: #fff;
+  padding: .85rem;
+}
+
+.tcp-window-steps,
+.tcp-window-scale {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+
+.tcp-window-steps {
+  gap: .35rem;
+}
+
+.md-typeset .tcp-window-steps button {
+  padding: .35rem .2rem;
+  border: 1px solid #a4b6c7;
+  border-radius: .25rem;
+  background: #f1f5f8;
+  color: var(--tcp-ink);
+  font: inherit;
+  font-size: .67rem;
+  font-weight: 650;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.md-typeset .tcp-window-steps button[aria-pressed="true"] {
+  border-color: var(--tcp-ink);
+  background: var(--tcp-ink);
+  color: #fff;
+}
+
+.md-typeset .tcp-window-steps button:focus-visible {
+  outline: 2px solid var(--tcp-teal);
+  outline-offset: 2px;
+}
+
+.tcp-window-scale {
+  overflow-x: auto;
+  grid-auto-columns: minmax(3rem, 1fr);
+}
+
+.tcp-window-range,
+.tcp-window-cell {
+  display: grid;
+  align-content: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.tcp-window-range {
+  min-height: 1.27rem;
+  font-size: .64rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tcp-window-cell {
+  min-height: 2.25rem;
+  padding: .1rem;
+  border: 2px solid transparent;
+  background: #f4f6f8;
+  box-shadow: inset -1px 0 #c5d1da;
+  font-size: .65rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.tcp-window-cell[data-kind="acked"] {
+  background: #e2eaf0;
+}
+
+.tcp-window-cell[data-kind="sent"] {
+  background: #f2dfca;
+  color: var(--tcp-amber);
+}
+
+.tcp-window-cell[data-kind="available"] {
+  background: #d7ede6;
+  color: var(--tcp-teal);
+}
+
+.tcp-window-cell[data-window] {
+  border-block-color: var(--tcp-ink);
+}
+
+.tcp-window-cell[data-window-start] {
+  border-inline-start-color: var(--tcp-ink);
+}
+
+.tcp-window-cell[data-window-end] {
+  border-inline-end-color: var(--tcp-ink);
+  box-shadow: none;
+}
+
+.md-typeset .tcp-window-status {
+  margin: 0;
+  font-size: .69rem;
+  font-weight: 650;
+}

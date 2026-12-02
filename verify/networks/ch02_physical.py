@@ -174,6 +174,10 @@ def check_wired_codes():
     assert differential_nrz(bits, "0") == "HLLLHH"
     assert manchester(bits) == ("LH", "LH", "HL", "HL", "LH", "HL")
     assert manchester(bits, 1) == ("LH", "LH", "HL", "LH", "LH", "HL")
+    # The figures in the prose use independent inputs.
+    assert manchester("1001") == ("HL", "LH", "LH", "HL")
+    assert manchester("1001", 1) == ("HL", "HL", "HL", "LH")
+    assert sign_text(mlt3("10101101", 0)) == "++00-00+"
 
     # 例题 2.9–2.10，含连续两组 HDB3 替换和 p.87 原波形。
     long_zero = "1" + "0" * 8 + "1" + "0" * 4

@@ -108,7 +108,15 @@ flowchart LR
 
 分页（paging）把虚拟地址空间切成等长的**页（page）**，把物理内存切成同样大小的**页框（frame）**。同一个进程的相邻页可以落在不相邻的页框。操作系统在**页表（page table）**里写下“虚拟页号 → 物理页框号”，并同时记录读写等权限。同一个物理帧也可以由多个进程的页表共同指向，例如把同一份只读程序代码映射给多个进程，避免在 RAM 中保存多份。在这个固定页大小模型中，进程的普通页面可分散使用空闲页框，因此避免了为整个进程寻找一个大连续区所造成的外部碎片。最后一页没用完的一截仍占着页框，属于内部碎片。
 
-设页大小为 $S$，虚拟地址为 $v$，页号 $p=\lfloor v/S\rfloor$，页内偏移 $d=v\bmod S$。由进程页表找出页框号 $f$，再算物理地址 $fS+d$。$S=2^k$ 时，偏移正好对应地址的低 $k$ 位。翻译换掉页号部分，低 $k$ 位原样保留。
+设页大小为 $S$，把虚拟地址 $v$ 除以 $S$，商 $p=\lfloor v/S\rfloor$ 是虚拟页号，余数 $d=v\bmod S$ 是页内偏移。当 $S=2^k$ 时，余数正好是地址的低 $k$ 位。用高位页号查页表，得到物理页框号 $f$ 后，再把原偏移接到它后面，算出物理地址 $fS+d$。
+
+<figure id="page-offset-bits" class="lesson-visual study-jump-target" markdown="1">
+
+![页与页框都为 1024 B。虚拟地址 2500 拆成虚拟页号 2 和低十位偏移 452。页表把页号 2 映射到页框 8，偏移不变，拼为物理地址 8644](../assets/figs/os09-page-address.svg)
+
+<figcaption>沿蓝线查页表，把虚拟页 2 换成物理页框 8。沿绿线保留低 10 位的 452 B 偏移。图中两行共用同一条位宽刻度。</figcaption>
+
+</figure>
 
 !!! example "例题 9.3｜用页号和帧号翻译 2500"
 
@@ -122,11 +130,7 @@ flowchart LR
         | 2 | 检查 $2<5$，再检查该项读权限 | 可以访问，页号 2 → 帧 8 |
         | 3 | $8\times1024+452$ | 物理地址 8644 |
 
-        **推导批注。** 页号 2 用来查页表，得到帧号 8。先走到第 8 帧的开头，即 `8 × 1024`，再走本页内的 452 B。两个步骤衔接的正是虚拟地址可重定位的部分和固定不变的部分。
-
-        ![虚拟地址 2500 的高 3 位页号用来查出 8 号页框，低 10 位偏移原样复制到物理地址](../assets/figs/os09-page-address.svg){ #page-offset-bits .study-jump-target }
-
-        **位域怎么读。** 本图用 13 位虚拟地址和 14 位物理地址画出本题。页大小为 1024 B，所以两种地址的第 9–0 位都表示 452 B 的偏移。图中左右字段的宽度为示意，位编号给出了实际宽度。
+        第 8 帧从 8192 开始。再往后走 452 B，就到达对应的物理字节。上方位域图用 13 位虚拟地址和 14 位物理地址展示这一次转换，两行的低 10 位完全相同。
 
 快表（Translation Lookaside Buffer，TLB）缓存的是**地址翻译**。命中后可省去一次页表查询，未命中则沿页表查找（page-table walk），得到有效翻译后可回填 TLB。两个进程都可能用页号 2，所以支持地址空间标识（Address Space Identifier，ASID）的硬件会结合该标识区分映射，或在适当的切换点清理不能沿用的缓存项。内核撤销映射和降低权限时，也要使相关旧翻译失效。
 
@@ -172,9 +176,37 @@ TLB 命中仍要满足访问权限。比如此条 TLB 内容曾允许写，操�
 
 一个进程可能只使用少量地址，例如低处的程序代码和高处的栈。32 位虚拟地址按 4 KiB 分页时，低 12 位是页内偏移，高 20 位是页号。若建成单级页表，就得为所有 $2^{20}$ 个页号预留表项，即便多数页没有映射，也会为每项 4 B 的表占用 4 MiB。**分级页表（multilevel page table）**把页号拆成两次索引。先用最高 10 位找到对应区域的二级表，再用中间 10 位查该表的一项。没有用到的区域可以省去整张二级表。
 
-以虚拟地址 `0x00C0507B` 为例。页目录第 3 项指向一张二级表，只有在找到这张表后，“第 5 项”才有明确含义。假设该项给出页框 9，且页面在内存中并允许读取。把这条查询路线和下面四步对应起来。
+以虚拟地址 `0x00C0507B` 为例。高 10 位选中页目录第 3 项，从中得到要访问的二级表位置。中间 10 位再选择这张表里的第 5 项。假设该项对应物理页框 9，页面已驻留且允许读。图中两段蓝色索引分别进入两张表，绿色偏移一路保留到末尾。
 
-![32 位虚拟地址分为目录索引 3、二级表索引 5、页内偏移 0x07B，查得页框 9 后拼为 0x907B](../assets/figs/os09-two-level-walk.svg){ #two-level-address .study-jump-target }
+<link rel="stylesheet" href="../assets/css/os-page-walk.css">
+
+<figure id="two-level-address" class="lesson-visual study-jump-target page-walk" markdown="1">
+
+<fieldset class="page-walk-controls">
+  <legend>逐步读图</legend>
+  <label><input type="radio" name="os-page-walk" value="all" checked><span>全图</span></label>
+  <label><input type="radio" name="os-page-walk" value="split" aria-describedby="os-walk-split"><span>1 拆地址</span></label>
+  <label><input type="radio" name="os-page-walk" value="directory" aria-describedby="os-walk-directory"><span>2 查页目录</span></label>
+  <label><input type="radio" name="os-page-walk" value="table" aria-describedby="os-walk-table"><span>3 查二级表</span></label>
+  <label><input type="radio" name="os-page-walk" value="join" aria-describedby="os-walk-join"><span>4 拼物理地址</span></label>
+</fieldset>
+
+<div class="page-walk-detail" data-walk-detail="split" id="os-walk-split">从高到低依次切成 10、10、12 位，得到下标 3、下标 5 和偏移 0x07B。</div>
+<div class="page-walk-detail" data-walk-detail="directory" id="os-walk-directory">用下标 3 读取当前进程的页目录，取出二级表的位置。</div>
+<div class="page-walk-detail" data-walk-detail="table" id="os-walk-table">到选中的二级表读取第 5 项，确认允许读，并取出其中的页框号 9。</div>
+<div class="page-walk-detail" data-walk-detail="join" id="os-walk-join">页框号 9 左移 12 位，再接上原偏移 0x07B，得到物理地址 0x907B。</div>
+
+<div class="page-walk-canvas" markdown="1">
+
+![32 位地址分成高 10 位目录索引 3、中间 10 位二级索引 5、低 12 位偏移 0x07B。页目录第 3 项选出二级表，二级表第 5 项给出物理页框 9，接回偏移后得 0x907B](../assets/figs/os09-two-level-walk.svg)
+
+<div class="page-walk-ink" aria-hidden="true"></div>
+
+</div>
+
+<figcaption>先用下标 3 找到二级表，再用下标 5 找到表项。表项给出的页框号 9 和原地址的低 12 位拼成物理地址。</figcaption>
+
+</figure>
 
 | 步骤 | 如何找 | 得到什么 |
 | --- | --- | --- |
@@ -183,7 +215,7 @@ TLB 命中仍要满足访问权限。比如此条 TLB 内容曾允许写，操�
 | 3. 查二级 | 在这张二级表取第 5 项，确认表项的驻留与读权限 | 页框 9 |
 | 4. 合地址 | 用 $9\times4096+123$ | 物理地址 36987（`0x907B`） |
 
-**用图检查索引的角色。** $p_1=3$ 选表，$p_2=5$ 选该表中的一项，表项里读出的 9 才是物理页框号。绿色路径只保留原来的 12 位偏移，`0x07B` 在两次查表中都不当下标。
+查表用的两个下标只负责定位表项。最后合成物理地址时，高位取自表项中的页框号 9，低位仍是原地址中的 `0x07B`。
 
 哈希页表用虚拟页号哈希缩小查找范围。反向页表以物理页框为表项索引，记录拥有它的标识与页号，查找时常借助哈希。
 

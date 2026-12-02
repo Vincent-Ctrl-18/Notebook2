@@ -7,6 +7,7 @@
 - **掌握（推断）**　计算类内、类间散布，独立完成 K-L、PCA 和 MDS，理解 KPCA 与 Isomap 的输入、矩阵和低维输出。
 - **理解（推断）**　区分特征选择与提取、数据方差与类别可分性、全局测地距离与局部重构。**了解（推断）**　线性自编码器与带星的 LLE。
 - **前置知识**　[第0讲的特征分解、正交投影](ch00-math-foundations.md)、[第3讲的 LDA](ch03-linear-models.md)、[第5讲的核函数](ch05-support-vector-machines.md)。本讲矩阵样本放在**列**。
+- **读图**　[转动 PCA 的投影轴](#pca-axis)
 
 ```mermaid
 flowchart TB
@@ -127,6 +128,57 @@ $$
 ### PCA 用中心化协方差
 
 如果一团二维样本沿左下到右上的斜方向散开，分别只留横坐标或只留纵坐标，都会丢掉一部分共同变化。主成分分析（Principal Component Analysis，PCA）可以先换一条新的轴，沿样本最分散的方向量每个点的位置。只允许保留一个数时，就保留这条轴上的坐标；需要重构二维样本时，再走回这条轴上对应的位置。
+
+<figure class="lesson-visual pca-axis-study study-jump-target" id="pca-axis" data-pca-axis data-samples="-2,-1 -1,-2 1,2 2,1">
+  <figcaption><strong>转动一条轴，看哪些差异会留下。</strong> 四个样本的坐标是 (−2, −1)、(−1, −2)、(1, 2)、(2, 1)，均值在原点。橙色虚线垂直于绿色投影轴，表示重构时丢掉的部分。</figcaption>
+  <div class="pca-axis-layout">
+    <svg class="pca-axis-plot" viewBox="0 0 380 330" role="img" aria-labelledby="pca-axis-title pca-axis-description">
+      <title id="pca-axis-title">四个样本的正交投影</title>
+      <desc id="pca-axis-description">四点分布在左下与右上。绿色直线是保留的轴，实心点是样本，空心点是投影，橙色虚线是残差。</desc>
+      <defs><pattern id="pca-axis-grid" x="43" y="21" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" /></pattern></defs>
+      <rect x="43" y="21" width="288" height="288" fill="url(#pca-axis-grid)" />
+      <path class="pca-coordinate-axis" d="M43 165H337 M187 313V17" />
+      <g class="pca-axis-ticks" aria-hidden="true">
+        <text x="91" y="183">−2</text><text x="139" y="183">−1</text><text x="235" y="183">1</text><text x="283" y="183">2</text>
+        <text x="176" y="74">2</text><text x="176" y="122">1</text><text x="176" y="218">−1</text><text x="176" y="266">−2</text>
+        <text x="348" y="170">x₁</text><text x="175" y="19">x₂</text>
+      </g>
+      <line class="pca-selected-axis" data-pca-line x1="53" y1="299" x2="321" y2="31" />
+      <g class="pca-residuals">
+        <line x1="91" y1="213" x2="115" y2="237" /><line x1="139" y1="261" x2="115" y2="237" />
+        <line x1="235" y1="69" x2="259" y2="93" /><line x1="283" y1="117" x2="259" y2="93" />
+      </g>
+      <g class="pca-projections">
+        <circle cx="115" cy="237" r="5.5" /><circle cx="115" cy="237" r="5.5" />
+        <circle cx="259" cy="93" r="5.5" /><circle cx="259" cy="93" r="5.5" />
+      </g>
+      <g class="pca-samples">
+        <circle cx="91" cy="213" r="5" /><circle cx="139" cy="261" r="5" />
+        <circle cx="235" cy="69" r="5" /><circle cx="283" cy="117" r="5" />
+      </g>
+    </svg>
+    <div class="pca-axis-reader">
+      <div class="pca-axis-controls" hidden>
+        <label for="pca-angle">轴与水平线的夹角 <output for="pca-angle">45°</output></label>
+        <input id="pca-angle" type="range" min="-90" max="90" step="1" value="45">
+        <div class="pca-axis-presets" role="group" aria-label="投影轴预设">
+          <button type="button" data-angle="0">水平轴</button>
+          <button type="button" data-angle="45">第一主轴</button>
+          <button type="button" data-angle="-45">垂直于主轴</button>
+        </div>
+      </div>
+      <dl class="pca-axis-metrics" aria-live="polite">
+        <div><dt>保留的方差</dt><dd data-pca-retained>4.50</dd></div>
+        <div><dt>平均平方重构误差</dt><dd data-pca-error>0.50</dd></div>
+      </dl>
+      <ul class="pca-axis-legend"><li>实心点是原样本</li><li>空心点是轴上投影</li><li>虚线是重构残差</li></ul>
+    </div>
+  </div>
+</figure>
+
+<script src="../assets/js/pca-axis.js" defer></script>
+
+先比较水平轴和 45° 的第一主轴。45° 时投影沿新轴分得更开，橙色残差也更短。再选垂直于主轴的方向，观察方差和误差怎样一增一减。这里使用 $1/m$ 计算协方差，所以两项之和总是 5。
 
 先减去样本均值 $M$，把坐标原点移到点云中心。按样本居列写 $X_c=[x_1-M,\ldots,x_m-M]$，协方差为 $C=X_cX_c^T/m$。设 $W$ 的每一列是一条单位轴，各轴正交，那么 $Z=W^TX_c$ 的每行是沿一条轴的投影坐标。新坐标的协方差为 $W^TCW$，选取 $C$ 的特征向量作轴会使它变成对角矩阵，选最大的特征值就保留最多总方差。无偏估计也可采用分母 $m-1$，在同一批数据上只会同比缩放特征值。
 

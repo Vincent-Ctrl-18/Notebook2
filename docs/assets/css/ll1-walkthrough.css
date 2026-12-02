@@ -1,0 +1,62 @@
+.ll1-walkthrough {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: .35rem;
+  margin: 0 0 1rem;
+  padding: .7rem .85rem;
+}
+
+.ll1-walkthrough-controls {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem .65rem;
+}
+
+.ll1-walkthrough-controls button {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: .22rem;
+  cursor: pointer;
+  padding: .22rem .45rem;
+}
+
+.ll1-walkthrough-controls button:disabled {
+  color: var(--md-default-fg-color--light);
+  cursor: default;
+}
+
+.ll1-walkthrough-controls input {
+  accent-color: var(--md-accent-fg-color);
+  flex: 1 1 5rem;
+  min-width: 4rem;
+}
+
+.ll1-walkthrough-state {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem 2rem;
+  margin: .75rem 0 .35rem;
+}
+
+.ll1-walkthrough-state dt {
+  color: var(--md-default-fg-color--light);
+  font-size: .68rem;
+}
+
+.ll1-walkthrough-state dd {
+  font-family: var(--md-code-font-family);
+  font-size: 1.1rem;
+  margin: .28rem 0 0;
+}
+
+.ll1-walkthrough-state dd strong {
+  background: var(--md-code-bg-color);
+  border-radius: .16rem;
+  color: var(--md-typeset-a-color);
+  padding: .04rem .18rem;
+}
+
+.ll1-walkthrough [data-ll1-status] {
+  color: var(--md-default-fg-color--light);
+  font-size: .7rem;
+  margin: .45rem 0 0;
+}

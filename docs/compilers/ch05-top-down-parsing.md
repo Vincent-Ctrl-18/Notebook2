@@ -469,17 +469,32 @@ FIRST 有交集时，可能是两个候选有相同的开头。提取公共左�
 
 栈顶为待展开的非终结符 `U` 时，把它当作分析表（parsing table）`M` 的行号，再用当前输入符号 `a` 定列。读出 `M[U,a]` 的规则后，只改变符号栈。等栈顶变成终结符并且与输入吻合，才同时移去栈顶和输入的第一个字符。
 
-~~~mermaid
-flowchart TD
-    P["取栈顶 X 和当前输入 a"] --> D{"X 是什么"}
-    D -->|非终结符| M["查 M，展开产生式或报错"]
-    D -->|终结符| T["同符号则弹栈并前移输入，否则报错"]
-    D -->|栈底 #| A["输入也为 # 才接受"]
-    M -->|展开成功| P
-    T -->|匹配成功| P
-~~~
+看一眼下面的两条序列。表达式 `i*i` 展开到第一个因子后，栈顶和输入最左侧都正好是 `i`，这一步才会读掉它。
 
-沿图走一遍例题 5.9 的收尾。输入已到 `#` 时，栈顶 `T′` 仍是非终结符，先走「查 M」，用 `T′→ε` 弹出它并返回图顶。再对 `E′` 做同样的事，栈只剩 `#`，才走「接受」分支。这对应本节先用第 (4) 条处理两个待展开符号，再用第 (1) 条检查两个 `#`。
+<figure class="lesson-visual" markdown="1">
+![匹配前，符号栈和剩余输入的左端都是 i。匹配后，栈由 T′ 开头，剩余输入由乘号开头](../assets/figs/cmp05-ll1-synchronized.svg)
+<figcaption markdown="span">两侧都从左端处理。展开只替换栈顶，匹配才同时移去栈顶和输入的当前符号。图中匹配第一个 `i` 后，下一步会用 `T′` 和乘号查表。</figcaption>
+</figure>
+
+<link rel="stylesheet" href="../assets/css/ll1-walkthrough.css">
+<div class="ll1-walkthrough study-jump-target" id="ll1-walkthrough" data-ll1-walkthrough hidden>
+  <div class="ll1-walkthrough-controls">
+    <strong>逐步分析 i*i</strong>
+    <button type="button" data-ll1-previous>上一步</button>
+    <button type="button" data-ll1-next>下一步</button>
+    <input type="range" min="1" max="11" value="1" aria-label="选择分析步骤">
+    <span data-ll1-step></span>
+  </div>
+  <dl class="ll1-walkthrough-state">
+    <div><dt>符号栈（左为栈顶）</dt><dd data-ll1-stack></dd></div>
+    <div><dt>剩余输入</dt><dd data-ll1-input></dd></div>
+    <div><dt>本步动作</dt><dd data-ll1-action></dd></div>
+  </dl>
+  <p data-ll1-status role="status" aria-live="polite"></p>
+</div>
+<script src="../assets/js/ll1-walkthrough.js" defer></script>
+
+输入见到 `#` 时还要看看栈顶。若栈顶仍有 `T′` 和 `E′`，就依次查表让它们展开为空串。等两边最左侧都是 `#` 才接受。
 
 !!! note "算法：用 M 表驱动分析"
 
@@ -518,9 +533,9 @@ flowchart TD
 
         跟着第一个 `i` 把栈推到第 5 行。起初查 `M[E,i]`，把 `E` 换成 `TE′`。这时 `i` 还没被匹配，下一轮仍查同一列，只是行名变成了 `T`，得到 `T→FT′`。同样沿 `i` 列找 `F→i`，栈顶终于也是 `i`。直到第 4 行执行匹配，余串的开头才变成乘号。
 
-        ![表的前五步中，前三步只展开栈顶，第四步匹配 i 后，下一行的剩余输入才从乘号开始](../assets/figs/cmp05-ll1-synchronized.svg){ width="590" }
-
         **输入 `i*i#`。** 每行状态是在执行本行动作之前。
+
+        <div class="ll1-trace-source" markdown="1">
 
         | 步骤 | 符号栈（左为栈顶） | 剩余输入 | 动作 |
         | --- | --- | --- | --- |
@@ -535,6 +550,8 @@ flowchart TD
         | 9 | `T′E′#` | `#` | `T′→ε` |
         | 10 | `E′#` | `#` | `E′→ε` |
         | 11 | `#` | `#` | 接受 |
+
+        </div>
 
         **输入 `i*)#`。**
 

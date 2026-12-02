@@ -35,6 +35,29 @@ def check_reading_chart(traces):
     assert rows[3][stall - 1] == "空出 EX" and sum(bool(cell) for cell in rows[3]) == 1
 
 
+def check_pipeline_board():
+    chapter = Path(__file__).resolve().parents[2] / "docs/architecture/ch04b-pipeline.md"
+    source = chapter.read_text(encoding="utf-8")
+    names = ("LD x5", "LD x8", "ADD", "BEQ", "SD")
+    traces = stage_times([
+        ([6], 5, True), ([6], 8, True), ([5, 8], 7, False),
+        ([7, 10], None, False), ([6, 7], None, False),
+    ])
+    for cycle, row in re.findall(r'<tr data-pipeline-cycle="(\d+)"[^>]*>(.*?)</tr>', source, re.S):
+        current = int(cycle)
+        slots = [""] * 5
+        for name, trace in zip(names, traces):
+            if current in trace:
+                slots[trace.index(current)] = name
+        if current == 4:
+            slots[0] = "BEQ"  # fetched speculatively, then not latched
+        if current == 5:
+            slots[1:3] = ["ADD", "气泡"]
+        figure_slots = re.findall(r'<td(?: data-instruction="([^"]+)")?[^>]*>', row)
+        assert figure_slots == slots, (current, figure_slots, slots)
+    assert re.findall(r'data-pipeline-cycle="(\d+)"', source) == ["4", "5", "6"]
+
+
 def check_pipeline_registers():
     # At the end of successive cycles, shift each instruction's own record one slot.
     code = [
@@ -227,6 +250,7 @@ def main():
     occurs = stage_times([([6], 5, True), ([5, 8], 7, False), ([7, 10], 9, False)])
     assert [t[2] for t in occurs] == [3, 5, 6] and occurs[-1][-1] == 8
     check_reading_chart(occurs)
+    check_pipeline_board()
     writes = [(5, 5 + 8), (5, 12 - 2)]
     assert dict(writes)[5] & 6 == 2
     assert 10000 * (1 + Fraction(20, 100) * Fraction(10, 100) * 2 + Fraction(5, 100)) == 10900

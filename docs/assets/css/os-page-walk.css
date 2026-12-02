@@ -1,0 +1,120 @@
+.md-typeset .page-walk-controls,
+.md-typeset .page-walk-detail,
+.page-walk-ink {
+  display: none;
+}
+
+@media (min-width: 60em) {
+  @supports selector(figure:has(input:checked)) {
+    .md-typeset .page-walk-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.34rem;
+      min-inline-size: 0;
+      margin: 0 0 0.5rem;
+      padding: 0;
+      border: 0;
+    }
+
+    .md-typeset .page-walk-controls legend {
+      margin-block-end: 0.22rem;
+      padding: 0;
+      font-size: 0.75rem;
+      font-weight: 650;
+    }
+
+    .page-walk-controls input {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      clip-path: inset(50%);
+    }
+
+    .page-walk-controls label span {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 1.9rem;
+      padding-inline: 0.55rem;
+      border: 1px solid var(--study-line);
+      border-radius: 0.3rem;
+      color: var(--study-ink);
+      font-size: 0.7rem;
+      line-height: 1.3;
+      cursor: pointer;
+    }
+
+    .page-walk-controls label:hover span,
+    .page-walk-controls input:checked + span {
+      border-color: var(--study-accent);
+      background: var(--study-note);
+    }
+
+    .page-walk-controls input:checked + span {
+      font-weight: 700;
+    }
+
+    .page-walk-controls input:focus-visible + span {
+      outline: 2px solid var(--study-accent);
+      outline-offset: 2px;
+    }
+
+    .md-typeset .page-walk:has(input[value="split"]:checked) [data-walk-detail="split"],
+    .md-typeset .page-walk:has(input[value="directory"]:checked) [data-walk-detail="directory"],
+    .md-typeset .page-walk:has(input[value="table"]:checked) [data-walk-detail="table"],
+    .md-typeset .page-walk:has(input[value="join"]:checked) [data-walk-detail="join"] {
+      display: block;
+      margin-block-end: 0.5rem;
+      color: var(--study-ink);
+      font-size: 0.76rem;
+    }
+
+    .page-walk-canvas {
+      position: relative;
+    }
+
+    .md-typeset .page-walk-canvas > p {
+      margin: 0;
+    }
+
+    .md-typeset .page-walk-canvas img {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+    }
+
+    /* This layer matches the viewBox of os09-two-level-walk.svg. */
+    .page-walk:has(input:not([value="all"]):checked) .page-walk-ink {
+      display: block;
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      inline-size: 100%;
+      aspect-ratio: 372.419 / 192.662;
+      pointer-events: none;
+    }
+
+    .page-walk-ink::after {
+      position: absolute;
+      inset: var(--page-walk-region);
+      border: 2px solid #8c4c16;
+      border-radius: 0.2rem;
+      content: "";
+    }
+
+    .page-walk:has(input[value="split"]:checked) {
+      --page-walk-region: 19% 0.5% 60% 0.5%;
+    }
+
+    .page-walk:has(input[value="directory"]:checked) {
+      --page-walk-region: 43% 70.5% 29% 0.7%;
+    }
+
+    .page-walk:has(input[value="table"]:checked) {
+      --page-walk-region: 43% 36.9% 29% 33.8%;
+    }
+
+    .page-walk:has(input[value="join"]:checked) {
+      --page-walk-region: 77% 0.5% 0.5%;
+    }
+  }
+}

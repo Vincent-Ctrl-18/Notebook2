@@ -376,6 +376,23 @@ $$
 
 把所有字节按序号从左到右排开。若最近收到 `ack=n, rwnd=w`，ACK 告诉发送方窗口从 $n$ 开始，$w$ 告诉它往右允许覆盖多少字节。因此 $w>0$ 时右端是 $n+w-1$，而窗口内已发、未确认的字节要先占去一部分位置。累计 ACK 前进后，已经确认的字节从窗口左侧退出，新的窗口右端则由这次通告的 $w$ 一起决定。
 
+<figure id="tcp-window-scale" class="lesson-visual study-jump-target" markdown="1">
+
+<div class="tcp-window-demo" data-tcp-window-demo hidden></div>
+
+<div class="tcp-window-fallback" markdown="1">
+
+![同一字节序号刻度上的四个 TCP 发送窗口](../assets/figs/net06-tcp-window.svg)
+
+</div>
+
+<figcaption><strong>先定位窗口，再数绿色。</strong>从 ACK 开始圈出通告的字节范围。橙色仍占着窗口，绿色才是还能新发的字节。切换到下一步时，沿同一条刻度看左端确认到哪、右端允许发到哪。零窗口只留下下一期待序号。</figcaption>
+
+</figure>
+
+<link rel="stylesheet" href="../assets/css/tcp-window.css">
+<script src="../assets/js/tcp-window.js" defer></script>
+
 当 $w=0$ 时，发送方暂停发送常规新数据，并由持续计时器（Persist Timer）安排窗口探测（Window Probe）。即使后续非零窗口通告丢了，探测也能让接收端重新通告。接收端暂存的乱序字节同样占缓冲空间，遇到乱序例时，按题目给定的窗口通告来画。
 
 !!! example "例题 6.8"
@@ -399,10 +416,6 @@ $$
         | 10 | 收到 ACK 601，窗口 0 | 空 | 0 B |
 
         第 4 步的 300 B 中已有丢失的 100 B 占用。第 7 步允许补发旧字节，因为它们已纳入先前的窗口。第 8 步说明接收端已有可连续交付的 1–500。
-
-        ![发送方窗口的四个时刻。A 覆盖 1–400，B 覆盖 201–500，C 只覆盖 501–600，D 收到 ACK 601 且窗口为零](../assets/figs/net06-tcp-window.svg){ #tcp-window-scale .study-jump-target }
-
-        **先读粗框的两端，再数框里的颜色。** A、B、C、D 对应第 3、4、8、10 步。A 的窗口从字节 1 到 400，其中前三格已发未确认，绿色只剩 100 B。收到 ACK 201 后看 B，窗口从 201 开始，右端到 500。虽然总窗口缩到 300 B，橙色却只占第一格，所以还能新发 200 B。到 D 时，接收方通告零窗口，图上只标出 ACK 601 的位置。
 
 若接收应用一次只读走 1 B、发送端马上把这 1 B 单独发走，首部开销会超过数据很多。这叫糊涂窗口综合症（Silly Window Syndrome，SWS）。接收端可以等可用窗口到 $\min(\tfrac12 \text{RcvBuffer},\text{MSS})$ 后再通告扩大。发送侧可用 Nagle 算法（Nagle's Algorithm）。无未确认数据时允许发送一小段。已有未确认数据时，缓存后续小量数据，等累计到 1 MSS 或收到先前 ACK 再发送。例题按协议说明比较两端策略，接收侧决定通告时机，发送侧决定何时把应用小写入合并。
 

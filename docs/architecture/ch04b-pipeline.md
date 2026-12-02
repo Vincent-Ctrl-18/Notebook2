@@ -5,7 +5,7 @@
 ## 本章导航
 
 - **前置知识**　[上篇怎样执行一条指令](ch04-processor.md)，尤其是 LOAD 算完地址后还要去内存取数。
-- **读图**　[三条指令怎样重叠执行](#ideal-pipeline) · [逐拍看停顿、气泡和前递](#load-use-timing)
+- **读图**　[三条指令怎样重叠执行](#ideal-pipeline) · [跟着 9 走过停顿和前递](#pipeline-hazard) · [练习用的逐拍时序表](#load-use-timing)
 
 还是上篇的求和。第一条指令刚取回来，取指电路就空出来了。下一拍能不能把第二条也读进来？能，但前面的指令进展到哪里、用了哪些值，都得分别留个记录。
 
@@ -43,9 +43,13 @@ flowchart LR
 
 流水空着时，第一条要等五拍才能写回。如果后面有源源不断、无需等待的指令，第六拍就会交第二条，第七拍交第三条。首条的**延迟（Latency）**是走完五格花的时间，**吞吐量（Throughput）**是稳定以后多久能交一条。因此五级理想流水里，$N$ 条指令从空线跑到最后一条完成要 $5+(N-1)$ 拍。后面的停顿和清空会在这个基础上增加拍数。
 
+<figure class="lesson-visual" markdown="1">
+
 ![三条独立指令的理想五级流水时序，第三拍 A 执行、B 译码、C 取指](../assets/figs/co04-pipeline-timing.svg){ #ideal-pipeline .study-jump-target }
 
-**按列看同一拍。** 第 3 拍中三条指令分别使用 EX、ID、IF。按行读时，A 在第 5 拍完成，而晚两拍进入的 C 在第 7 拍完成。
+<figcaption><strong>同一拍，三条指令做三件事。</strong> 顺着第 3 列看，A 在 EX，B 在 ID，C 在 IF。沿 A 的一行往右看，A 在第 5 拍完成，晚两拍进入的 C 在第 7 拍完成。</figcaption>
+
+</figure>
 
 | 阶段 | 一次加载 `ld x8,8(x6)` 做什么 | 普通 `add` 经过该阶段时 |
 | --- | --- | --- |
@@ -83,9 +87,15 @@ flowchart LR
 | EX/MEM | ALU 结果、欲存的数据、目标编号，必要时还携带原 PC 或链接值 | MemRead、MemWrite、RegWrite、ResultSrc、valid | 载入时以 ALU 结果作地址，存数时还要知道写什么 |
 | MEM/WB | 内存数据和 ALU 结果，或已选好的写回值，目标编号 | RegWrite、必要的 ResultSrc、valid | 在写口送入本条指令的 `rd` 与数据 |
 
+<figure class="lesson-visual" markdown="1">
+
 ![第二条加载指令依次经过五级，访存时读出 9，目标 x8 从译码开始经级间寄存器传到写回](../assets/figs/co04-pipeline-load.svg)
 
-**读图批注。** 沿绿色实线跟同一条 LOAD，EX/MEM 里的 0x208 是地址，MEM/WB 才出现内存读的 9。虚线表示目的编号随指令经过每个级间寄存器。STORE 的路径会多带一份 `rs2` 的值去 MEM，JAL 则要把自己的 $PC+4$ 传给写口。
+<figcaption><strong>地址、数据和目的寄存器在哪一级出现。</strong> 沿实线走，EX/MEM 得到的是地址 0x208，读出的 9 到 MEM/WB 才出现。沿虚线走，目的编号 x8 从译码后一直传到写回。</figcaption>
+
+</figure>
+
+STORE 会多带一份 `rs2` 的值去 MEM，JAL 则要把自己的 $PC+4$ 传给写口。
 
 控制位也这样传。简化电路把控制在 ID 一次算好，到了某一级才用该级的那一组。以 LOAD 为例，EX 用 `ALUOp`、`ALUSrc` 算地址，MEM 用 `MemRead` 读数据，WB 用 `MemtoReg` 选数据来源、用 `RegWrite` 开写口。`ALUSrc` 到 MEM 就不用再传，`RegWrite` 却要一直留到 WB。分支若改在不同级决定，分支控制位也要传到相应的级。4.8 会把三种时序放在一张表里比较。
 
@@ -130,13 +140,55 @@ flowchart LR
 
 ## 4.7 在表上找结构冲突和数据依赖
 
-前面那段求和程序读出 7 和 9，再用 ADD 把它们相加。到第 4 拍末，第一条 LOAD 已经读到 7，第二条 LOAD 的手里只有地址 0x208。假如下拍让 ADD 照常进入 EX，它一开拍就要用第二个数，内存却到拍末才交出 9。先把这两个时刻标在表里，就能看出哪里需要停顿。
+前面那段求和程序读出 7 和 9，再用 ADD 把它们相加。到第 4 拍末，第一条 LOAD 已经读到 7，第二条手里只有地址 0x208。假如下拍让 ADD 照常进入 EX，它一开拍就要用第二个数，内存却到拍末才交出 9。沿着图里的第 4、5、6 拍看，先找第二条 LOAD 在哪里拿到 9，再找 ADD 在哪里用上它。
 
-| 拍 | 第二条 LOAD 手中有什么 | ADD 现在能做什么 |
-| ---: | --- | --- |
-| 4 | EX 结束，得到地址 0x208 | ID 译码，下一拍本来应该去 EX |
-| 5 | MEM 结束，才拿到 9 | 留在 ID，EX 这一拍空着，LOAD 照常访存 |
-| 6 | MEM/WB 里的 9 已经可用 | 两次 LOAD 的值凑齐，EX 算出 16 |
+<figure class="lesson-visual pipeline-board study-jump-target" id="pipeline-hazard" data-pipeline-board>
+  <figcaption><strong>第二条 LOAD 拿到 9，ADD 才能继续</strong></figcaption>
+  <div class="pipeline-board-actions" role="group" aria-label="选择求和程序的一个时钟拍" hidden>
+    <button type="button" data-select-cycle="4">第 4 拍 · 发现依赖</button>
+    <button type="button" data-select-cycle="5">第 5 拍 · 停顿</button>
+    <button type="button" data-select-cycle="6">第 6 拍 · 前递</button>
+  </div>
+  <div class="pipeline-board-grid">
+    <table class="pipeline-board-lanes" aria-label="两个 LOAD 和一个 ADD 的五级流水时序">
+      <thead>
+        <tr><th scope="col">时钟</th><th scope="col"><strong>IF</strong>取指</th><th scope="col"><strong>ID</strong>译码</th><th scope="col"><strong>EX</strong>执行</th><th scope="col"><strong>MEM</strong>访存</th><th scope="col"><strong>WB</strong>写回</th></tr>
+      </thead>
+      <tbody>
+        <tr data-pipeline-cycle="4" data-note="ADD 下一拍进入 EX 时就会用 x8。LD x8 这一拍只算出地址，下一拍末才会取到 9。">
+          <th scope="row">第 4 拍</th>
+          <td data-instruction="BEQ"><strong>BEQ</strong><span>未锁存</span></td>
+          <td data-instruction="ADD" class="pipeline-board-wait"><strong>ADD</strong><span>下一拍需要 x8</span></td>
+          <td data-instruction="LD x8" class="pipeline-board-address"><strong>LD x8</strong><span>算出地址 <code>0x208</code></span></td>
+          <td data-instruction="LD x5"><strong>LD x5</strong><span>拍末读出 7</span></td>
+          <td aria-label="空闲">—</td>
+        </tr>
+        <tr data-pipeline-cycle="5" data-note="前端保留 ADD，EX 腾出一拍。LD x8 仍在 MEM 正常读取，拍末才把 9 放进 MEM/WB。">
+          <th scope="row">第 5 拍</th>
+          <td data-instruction="BEQ"><strong>BEQ</strong><span>同一地址重取</span></td>
+          <td data-instruction="ADD" class="pipeline-board-wait"><strong>ADD 留在 ID</strong><span>同拍读到 7</span></td>
+          <td data-instruction="气泡" class="pipeline-board-wait"><strong>气泡</strong><span>本拍 EX 空出</span></td>
+          <td data-instruction="LD x8" class="pipeline-board-value"><strong>LD x8</strong><span>拍末读出 9</span></td>
+          <td data-instruction="LD x5"><strong>LD x5</strong><span>写入 x5 = 7</span></td>
+        </tr>
+        <tr data-pipeline-cycle="6" data-note="从 MEM/WB 把上一拍读出的 9 送回 EX，ADD 用 7 和 9 算出 16。这条捷径就是前递。">
+          <th scope="row">第 6 拍</th>
+          <td data-instruction="SD"><strong>SD</strong><span>继续顺序取指</span></td>
+          <td data-instruction="BEQ"><strong>BEQ</strong><span>准备比较</span></td>
+          <td data-instruction="ADD" class="pipeline-board-value"><strong>ADD</strong><span>前递 9，算出 16</span></td>
+          <td aria-label="无有效指令">—</td>
+          <td data-instruction="LD x8" class="pipeline-board-value"><strong>LD x8</strong><span>MEM/WB 中有 9</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pipeline-board-path" aria-label="第 6 拍从 MEM/WB 向左前递 9 到 EX">
+    <strong>第 6 拍 · EX 接收 9</strong>
+    <svg viewBox="0 0 120 16" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M119 8H1 M5 3L1 8l4 5" /></svg>
+    <strong>MEM/WB 提供 9</strong>
+  </div>
+  <p class="pipeline-board-note" role="status" hidden></p>
+</figure>
 
 ADD 需要读取前面指令将写入的值，这叫**写后读依赖（Read After Write，RAW）**。只有数据赶不上消费者用它的时刻时，这条依赖才造成需要处理的**数据冒险（Data Hazard）**。第 5 拍留出一个执行空槽后，9 已经在 MEM/WB 里，于是第 6 拍可以直接从级间寄存器把它送进 EX。这条绕过寄存器写回的路径叫**前递（Forwarding）**。另一个数 7 在第 5 拍写回。按本章的同拍先写后读约定，留在 ID 的 ADD 可以在这一拍把 7 读到手。
 

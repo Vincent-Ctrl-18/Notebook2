@@ -1,4 +1,7 @@
 """NumPy recomputation of the numeric examples and self-tests in lecture 8."""
+from pathlib import Path
+import re
+
 import numpy as np
 from numpy.testing import assert_allclose
 
@@ -13,6 +16,21 @@ def pca(x):
     centered = x - mean
     values, vectors = axes(centered @ centered.T / x.shape[1])
     return mean, centered, values, vectors
+
+
+chapter = Path(__file__).resolve().parents[2] / "docs/ml/ch08-dimensionality-reduction.md"
+sample_text = re.search(r'data-pca-axis data-samples="([^"]+)"', chapter.read_text(encoding="utf-8"))[1]
+preview_samples = np.array([list(map(int, pair.split(","))) for pair in sample_text.split()]).T
+preview_mean, preview_centered, preview_values, _ = pca(preview_samples)
+assert_allclose(preview_mean, 0)
+assert_allclose(preview_values, [4.5, .5])
+for angle, expected in ((-45, (.5, 4.5)), (0, (2.5, 2.5)), (45, (4.5, .5))):
+    radians = np.deg2rad(angle)
+    axis = np.array([np.cos(radians), np.sin(radians)])
+    coefficients = axis @ preview_centered
+    residual = preview_centered - np.outer(axis, coefficients)
+    measured = (np.mean(coefficients ** 2), np.mean(np.sum(residual ** 2, axis=0)))
+    assert_allclose(measured, expected)
 
 
 def shortest_paths(adjacency):

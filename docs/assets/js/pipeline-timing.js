@@ -79,7 +79,34 @@ function setupPipelineTiming(marker) {
   show(3, false);
 }
 
+function setupPipelineBoard(board) {
+  const actions = board.querySelector(".pipeline-board-actions");
+  const rows = [...board.querySelectorAll("[data-pipeline-cycle]")];
+  const buttons = [...actions.querySelectorAll("button")];
+  const note = board.querySelector(".pipeline-board-note");
+
+  function show(cycle) {
+    for (const row of rows) {
+      const active = row.dataset.pipelineCycle === cycle;
+      row.toggleAttribute("data-current", active);
+      if (active) note.textContent = row.dataset.note;
+    }
+    for (const button of buttons) {
+      button.setAttribute("aria-pressed", String(button.dataset.selectCycle === cycle));
+    }
+  }
+
+  for (const button of buttons) {
+    button.addEventListener("click", () => show(button.dataset.selectCycle));
+  }
+  show("5");
+  actions.hidden = false;
+  note.hidden = false;
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const marker = document.querySelector("[data-pipeline-study]");
   if (marker) setupPipelineTiming(marker);
+  const board = document.querySelector("[data-pipeline-board]");
+  if (board) setupPipelineBoard(board);
 });

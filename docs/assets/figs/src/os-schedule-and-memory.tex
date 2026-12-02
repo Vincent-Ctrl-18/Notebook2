@@ -39,31 +39,7 @@
     node[midway,below,callout] {A 等待 3 个时间单位};
 \end{tikzpicture}
 
-% os09-two-level-walk.svg: highest field locates the table, middle field locates the entry.
-\begin{tikzpicture}
-  \tikzset{field/.style={draw,thick,minimum height=8mm,minimum width=2.9cm,align=center},
-    entry/.style={draw=blueink,rounded corners=2pt,fill=blueink!8,minimum width=2.55cm,
-      minimum height=8mm,align=center}}
-  \node[anchor=east] at (-.15,1.5) {虚拟地址};
-  \node[field,draw=blueink,fill=blueink!10,anchor=west] (l1) at (0,1.5) {$p_1=3$};
-  \node[field,draw=blueink,fill=blueink!10,anchor=west] (l2) at (l1.east) {$p_2=5$};
-  \node[field,draw=greenink,fill=greenink!12,anchor=west] (off) at (l2.east) {$d=\mathtt{0x07B}$};
-  \node[above] at (l1.north) {第 31--22 位};
-  \node[above] at (l2.north) {第 21--12 位};
-  \node[above] at (off.north) {第 11--0 位};
-  \coordinate (tables) at (0,.13);
-  \coordinate (physical) at (0,-1.18);
-  \node[entry] (dir) at (l1 |- tables) {页目录第 3 项};
-  \node[entry] (pte) at (l2 |- tables) {二级表第 5 项};
-  \node[entry] (frame) at (l2 |- physical) {物理页框 9};
-  \node[field,draw=greenink,fill=greenink!12] (out) at (off |- physical) {保留偏移};
-  \draw[flow] (l1) -- (dir);
-  \draw[flow] (l2) -- (pte);
-  \draw[flow] (dir) -- (pte);
-  \draw[flow] (pte) -- (frame);
-  \draw[next] (off) -- (out);
-  \node[below] at ($(frame.south)!.5!(out.south)$) {物理地址 \texttt{0x907B}};
-\end{tikzpicture}
+% os09-two-level-walk.svg is generated from os-page-tables.tex.
 
 % os10-replacement-order.svg: identical residency, different selection order at step 10.
 \begin{tikzpicture}[x=1.57cm,y=1cm]

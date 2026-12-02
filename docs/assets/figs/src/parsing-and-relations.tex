@@ -1,98 +1,120 @@
+% Generate with xelatex -no-pdf, then dvisvgm --no-fonts.
+\def\pgfsysdriver{pgfsys-dvisvgm.def}
+\PassOptionsToPackage{dvisvgm}{xcolor}
 \documentclass[tikz,multi=tikzpicture,border=7pt]{standalone}
 \usepackage{amsmath}
+\usepackage{xeCJK}
+\setCJKmainfont{FandolHei-Regular.otf}
+\setCJKsansfont{FandolHei-Regular.otf}
+\setCJKmonofont{FandolHei-Regular.otf}
 \usetikzlibrary{arrows.meta,backgrounds,calc}
-\definecolor{blueink}{HTML}{194B8F}
-\definecolor{greenink}{HTML}{176C5F}
-\definecolor{amberink}{HTML}{935019}
+\definecolor{blueink}{HTML}{184067}
+\definecolor{greenink}{HTML}{176A5A}
+\definecolor{amberink}{HTML}{8C4C16}
+\definecolor{gridink}{HTML}{C8D5DF}
 \tikzset{
-  every picture/.style={font=\sffamily\small,show background rectangle,
+  every picture/.style={font=\sffamily,show background rectangle,
     background rectangle/.style={fill=white},>=Latex},
-  tile/.style={draw=black!42,rounded corners=2pt,minimum height=7mm,align=center},
-  active/.style={tile,draw=blueink,fill=blueink!9,text=blueink},
-  result/.style={tile,draw=greenink,fill=greenink!10,text=greenink},
-  action/.style={-Latex,thick,blueink},
-  added/.style={-Latex,thick,greenink},
-  pending/.style={-Latex,thick,dashed,amberink},
+  tile/.style={draw=gridink,rounded corners=2pt,minimum height=7mm,align=center},
+  active/.style={tile,draw=blueink,fill=blueink!8,text=blueink},
+  result/.style={tile,draw=greenink,fill=greenink!9,text=greenink},
+  pending/.style={tile,draw=amberink,fill=amberink!8,text=amberink},
+  muted/.style={tile,fill=blueink!3,text=blueink!82},
+  arrow/.style={-Latex,line width=.8pt,blueink},
+  teal/.style={-Latex,line width=.8pt,greenink},
+  amber/.style={-Latex,line width=.8pt,amberink},
   labeltext/.style={font=\sffamily\footnotesize}
 }
 \begin{document}
 
 % cmp03-subset-transition.svg: the b-column of I0 in example 3.5.
 \begin{tikzpicture}
-  \node[anchor=west,text=blueink] at (0,1.03) {1.\ Current DFA state};
-  \node[anchor=west,text=blueink] at (3.3,1.03) {2.\ Read \texttt{b} once};
-  \node[anchor=west,text=greenink] at (6.6,1.03) {3.\ Follow $\varepsilon$};
-  \node[active,minimum width=2.7cm] (initial) at (1.35,.35) {$I_0=\{S,A,B,C\}$};
-  \node[active,minimum width=2.45cm] (direct) at (4.55,.35) {$\{C,Z\}$};
-  \node[result,minimum width=3.15cm] (next) at (8.18,.35) {$I_b=\{A,B,C,Z\}$};
-  \draw[action] (initial) -- (direct);
-  \draw[added] (direct) -- (next);
-  \node[labeltext,align=center] at (4.55,-.44) {$B\mathbin{\xrightarrow{b}} Z$,\quad
-    $C\mathbin{\xrightarrow{b}} C$};
-  \node[labeltext,align=center] at (8.18,-.44) {$C\to A\to B$\\ $Z$ stays in the set};
-\end{tikzpicture}
-
-% cmp05-ll1-synchronized.svg: rows 1--5 of example 5.9.
-\begin{tikzpicture}
-  \node[anchor=west,text=blueink] at (0,.66) {Stack (top on the left)};
-  \node[anchor=west,text=blueink] at (3.85,.66) {Unread input};
-  \node[anchor=west,text=blueink] at (6.65,.66) {Action for this row};
-  \foreach \y/\step/\top/\tail/\look/\rest/\act in {
-      0/1/E/{\#}/i/{*i\#}/{\(E\to TE'\)},
-      -.66/2/T/{\(E'\)\#}/i/{*i\#}/{\(T\to FT'\)},
-      -1.32/3/F/{\(T'E'\)\#}/i/{*i\#}/{\(F\to i\)},
-      -1.98/4/i/{\(T'E'\)\#}/i/{*i\#}/{Match \texttt{i}},
-      -2.64/5/{\(T'\)}/{\(E'\)\#}/*/{i\#}/{\(T'\to *FT'\)}
-  } {
-    \node[labeltext,anchor=east] at (-.1,\y) {\step};
-    \node[active,minimum width=.66cm,minimum height=5.3mm] at (.39,\y) {\top};
-    \node[anchor=west] at (.84,\y) {\tail};
-    \node[active,minimum width=.66cm,minimum height=5.3mm] at (4.25,\y) {\texttt{\look}};
-    \node[anchor=west] at (4.73,\y) {\texttt{\rest}};
-    \node[anchor=west] at (6.65,\y) {\act};
+  \node[text=blueink] at (.65,3.27) {当前位置};
+  \node[text=blueink] at (3.27,3.27) {读一次 \texttt{b}};
+  \node[text=greenink] at (5.92,3.27) {沿空弧补齐};
+  \node[text=greenink] at (8.95,3.27) {填入 DFA};
+  \draw[gridink] (-.16,2.95) -- (10.3,2.95);
+  \foreach \x/\y/\state in {.25/2.43/S,1.05/2.43/A} {
+    \node[muted,minimum width=.65cm] at (\x,\y) {$\state$};
   }
-  \draw[added] (3.7,-2.1) -- (3.7,-2.55);
-  \node[labeltext,anchor=east,text=greenink,align=right] at (3.55,-2.35) {input moves};
-  \draw[draw=black!24] (-.05,.36) -- (9,.36);
+  \node[active,minimum width=.65cm] (b) at (.65,1.5) {$B$};
+  \node[active,minimum width=.65cm] (c) at (.65,.61) {$C$};
+  \node[active,minimum width=.7cm] (z1) at (3.27,1.5) {$Z$};
+  \node[active,minimum width=.7cm] (c1) at (3.27,.61) {$C$};
+  \node[result,minimum width=.74cm] (a) at (4.75,.61) {$A$};
+  \node[result,minimum width=.74cm] (b2) at (6.12,.61) {$B$};
+  \draw[arrow] (b) -- node[above, labeltext] {\texttt{b}} (z1);
+  \draw[arrow] (c) -- node[above, labeltext] {\texttt{b}} (c1);
+  \draw[teal] (c1) -- node[above, labeltext] {$\varepsilon$} (a);
+  \draw[teal] (a) -- node[above, labeltext] {$\varepsilon$} (b2);
+  \node[result,minimum width=2.72cm,minimum height=1.03cm] (next) at (8.95,1.28)
+    {$\{A,B,C,Z\}$\\同一个新状态};
+  \draw[arrow] (z1.east) -- ++(3.05,0) -- (7.31,1.5) -- (next.west |- z1.east);
+  \draw[teal] (b2.east) -- (7.05,.61) -- (7.35,.99) -- ($(next.west)+(0,-.29)$);
 \end{tikzpicture}
 
-% db02-natural-join.svg: unmatched b4/b5 and the two matches on b3.
+% cmp05-ll1-synchronized.svg: rows 4 and 5 of example 5.9.
 \begin{tikzpicture}
-  \node[anchor=west,text=blueink] at (0,.63) {$R(A,B,C)$};
-  \node[anchor=west,text=blueink] at (3.15,.63) {$S(B,E)$};
-  \node[anchor=west,text=greenink] at (6.05,.63) {$R\bowtie S$};
-  \node[active,minimum width=2.18cm] (r3) at (1.09,0) {\texttt{a2, b3, 8}};
-  \node[tile,minimum width=2.18cm] at (1.09,-1.64) {\texttt{a2, b4, 12}};
-  \node[active,minimum width=1.75cm] (s1) at (4.13,0) {\texttt{b3, 10}};
-  \node[active,minimum width=1.75cm] (s2) at (4.13,-.82) {\texttt{b3, 2}};
-  \node[tile,minimum width=1.75cm] at (4.13,-1.64) {\texttt{b5, 2}};
-  \node[result,minimum width=2.8cm] (o1) at (7.45,0) {\texttt{a2, b3, 8, 10}};
-  \node[result,minimum width=2.8cm] (o2) at (7.45,-.82) {\texttt{a2, b3, 8, 2}};
-  \draw[action] (r3.east) -- (s1.west);
-  \draw[action] (r3.east) -- (s2.west);
-  \draw[added] (s1.east) -- (o1.west);
-  \draw[added] (s2.east) -- (o2.west);
-  \node[labeltext,anchor=west,text=black!70] at (6.09,-1.64) {No pair for \texttt{b4} or \texttt{b5}};
+  \node[anchor=west,text=blueink] at (.55,2.95) {匹配前};
+  \node[anchor=west,text=greenink] at (7.1,2.95) {匹配后};
+  \node[anchor=west,labeltext,text=blueink] at (.55,2.46) {符号栈};
+  \node[anchor=west,labeltext,text=blueink] at (.55,.05) {剩余输入};
+  \foreach \x/\tok in {1.7/$T'$,2.49/$E'$,3.28/{\#}} {
+    \node[active,minimum width=.69cm] at (\x,1.94) {\tok};
+  }
+  \foreach \x/\tok in {1.7/{\texttt{*}},2.49/{\texttt{i}},3.28/{\#}} {
+    \node[active,minimum width=.69cm] at (\x,.64) {\tok};
+  }
+  \node[pending,minimum width=.69cm] (s) at (.91,1.94) {\texttt{i}};
+  \node[pending,minimum width=.69cm] (r) at (.91,.64) {\texttt{i}};
+  \draw[amber,Latex-Latex] (s) -- (r) node[midway,right,labeltext] {相同};
+  \draw[arrow] (3.92,1.3) -- (5.47,1.3) node[midway,above,labeltext] {匹配一步};
+  \foreach \x/\tok in {7.44/$T'$,8.23/$E'$,9.02/{\#}} {
+    \node[result,minimum width=.69cm] at (\x,1.94) {\tok};
+  }
+  \foreach \x/\tok in {7.44/{\texttt{*}},8.23/{\texttt{i}},9.02/{\#}} {
+    \node[result,minimum width=.69cm] at (\x,.64) {\tok};
+  }
+  \node[anchor=west,labeltext,text=greenink] at (7.1,1.35) {弹出栈顶 \texttt{i}};
+  \node[anchor=west,labeltext,text=greenink] at (7.1,.05) {读过输入的 \texttt{i}};
+\end{tikzpicture}
+
+% db02-natural-join.svg: unmatched b4/b5 and two matches on b3.
+\begin{tikzpicture}
+  \node[text=blueink] at (1.17,.67) {左表 $R(A,B,C)$};
+  \node[text=blueink] at (4.14,.67) {右表 $S(B,E)$};
+  \node[text=greenink] at (7.7,.67) {结果 $(A,B,C,E)$};
+  \node[active,minimum width=2.24cm] (r3) at (1.17,0) {\texttt{a2, }\textbf{\texttt{b3}}\texttt{, 8}};
+  \node[muted,minimum width=2.24cm] at (1.17,-1.76) {\texttt{a2, b4, 12}};
+  \node[active,minimum width=1.75cm] (s1) at (4.14,0) {\textbf{\texttt{b3}}\texttt{, 10}};
+  \node[active,minimum width=1.75cm] (s2) at (4.14,-.88) {\textbf{\texttt{b3}}\texttt{, 2}};
+  \node[muted,minimum width=1.75cm] at (4.14,-1.76) {\texttt{b5, 2}};
+  \node[result,minimum width=3.0cm] (o1) at (7.7,0) {\texttt{a2, b3, 8, 10}};
+  \node[result,minimum width=3.0cm] (o2) at (7.7,-.88) {\texttt{a2, b3, 8, 2}};
+  \draw[arrow] (r3.east) -- (s1.west);
+  \draw[arrow] (r3.east) -- (s2.west);
+  \draw[teal] (s1.east) -- (o1.west);
+  \draw[teal] (s2.east) -- (o2.west);
+  \node[labeltext,text=blueink] at (7.7,-1.76) {\texttt{b4}、\texttt{b5} 均无匹配};
 \end{tikzpicture}
 
 % db08-wal-timeline.svg: on-disk states in steps 4--7 of example 8.4.
 \begin{tikzpicture}
-  \draw[-Latex,line width=.55pt,draw=black!65] (-.2,.5) -- (10.25,.5) node[right] {time};
-  \foreach \x/\step in {0/4,2.6/5,5.2/6,7.8/7} {
-    \draw[black!65] (\x,.44) -- (\x,.59) node[above,labeltext] {Step \step};
+  \draw[-Latex,line width=.6pt,draw=blueink] (-.05,2.65) -- (10.9,2.65) node[right,labeltext] {时间};
+  \foreach \x/\step in {0/4,2.64/5,5.28/6,7.92/7} {
+    \draw[blueink] (\x,2.57) -- (\x,2.75) node[above,labeltext] {第 \step 步};
   }
-  \node[active,anchor=north west,minimum width=2.4cm] at (0,.13) {FLUSH LOG};
-  \node[tile,anchor=north west,minimum width=2.4cm] at (2.6,.13) {OUTPUT(A)};
-  \node[tile,anchor=north west,minimum width=2.4cm] at (5.2,.13) {OUTPUT(B)};
-  \node[result,anchor=north west,minimum width=2.4cm] at (7.8,.13) {COMMIT durable};
-  \node[labeltext,anchor=east] at (-.1,-.98) {Disk A, B};
-  \node[labeltext] at (1.2,-.98) {\texttt{20000, 13000}};
-  \node[labeltext] at (3.8,-.98) {\texttt{19000, 13000}};
-  \node[labeltext] at (6.4,-.98) {\texttt{19000, 14000}};
-  \node[labeltext] at (9,-.98) {\texttt{19000, 14000}};
-  \draw[pending] (0,-1.5) -- (7.47,-1.5) node[midway,below,labeltext]
-    {Update records durable, commit record not durable};
-  \draw[added] (7.8,-1.5) -- (10.2,-1.5) node[midway,below,labeltext] {Committed};
+  \node[active,anchor=north west,minimum width=2.4cm] at (0,2.28) {刷更新日志};
+  \node[tile,anchor=north west,minimum width=2.4cm] at (2.64,2.28) {写 A 页};
+  \node[tile,anchor=north west,minimum width=2.4cm] at (5.28,2.28) {写 B 页};
+  \node[result,anchor=north west,minimum width=2.4cm] at (7.92,2.28) {提交记录落盘};
+  \node[anchor=east,text=blueink] at (-.28,1) {磁盘余额 A、B};
+  \node[text=blueink] at (1.2,1) {\texttt{20000, 13000}};
+  \node[text=blueink] at (3.84,1) {\texttt{19000, 13000}};
+  \node[text=blueink] at (6.48,1) {\texttt{19000, 14000}};
+  \node[text=greenink] at (9.12,1) {\texttt{19000, 14000}};
+  \node[pending,minimum width=7.62cm] at (3.81,.0) {更新日志已落盘，提交记录尚未落盘};
+  \node[result,minimum width=2.4cm] at (9.12,.0) {事务已提交};
 \end{tikzpicture}
 
 \end{document}

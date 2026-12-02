@@ -181,6 +181,14 @@ def main():
     ]
     assert cumulative_acks(201, [301, 401, 201, 501], 100) == [201, 201, 501, 601]
 
+    # The interactive example starts its display at 1001, not sequence offset 1.
+    demo_events = [("new", 200, None), ("ack", 101, 500), ("new", 300, None),
+                   ("ack", 501, 100), ("new", 100, None), ("ack", 601, 0)]
+    demo_states = track_receive_window(demo_events)
+    assert [demo_states[index] for index in (1, 2, 4, 6)] == [
+        (1, 400, 200), (101, 600, 400), (501, 600, 100), (601, None, 0),
+    ]
+
     # Ex 6.9: each side has its own sequence space.
     handshake = [("A", 0, "SYN"), ("B", 0, "SYN"), ("A", 0, "")]
     transfer = [("A", 40, ""), ("B", 10, ""), ("A", 0, "")]
