@@ -6,7 +6,10 @@
 | 微架构（Microarchitecture） | 实现同一 ISA 的内部组织，如流水线、缓存和执行单元。 |
 | RV64I | 64 位整数基础指令集。M 扩展提供乘除法等指令。 |
 | 寄存器（Register） | CPU 中直接保存少量操作数或状态的位置。 |
+| 主存（Main Memory） | 容纳运行中程序使用的指令和数据，处理器按地址读写，通常由 DRAM 实现。 |
+| 字节编址（Byte Addressing） | 每个地址对应一个字节。占用 8 字节的连续数组元素，其起始地址相差 8。 |
 | 程序计数器（Program Counter，PC） | 指明取指位置的架构状态。 |
+| 体系结构状态（Architectural State） | 指令集规定、程序能够观察的状态，包括 PC、寄存器以及可访问的内存。 |
 | 立即数（Immediate） | 指令编码中直接携带的数。用途决定如何扩展和使用。 |
 | 接口 ABI（Application Binary Interface） | 规定已编译程序怎样传参、返回、使用堆栈和与其他程序协作。 |
 | 调用者保存 / 被调用者保存（Caller-saved / Callee-saved） | 前者由需要保留旧值的调用者保存。后者由要改它的被调函数恢复。 |
@@ -17,8 +20,10 @@
 | ULP（Unit in the Last Place） | 所讨论范围内，相邻浮点表示的间距。 |
 | 时钟周期（Clock Period） | 一拍所用时间。频率是周期的倒数。 |
 | CPI（Cycles Per Instruction） | 每条完成指令平均需要的周期数。 |
+| 动态指令（Dynamic Instruction） | 一条指令在某次运行中的一次实际执行。循环指令每执行一次就计一次。 |
 | IPC（Instructions Per Cycle） | 每拍平均完成多少条指令。 |
 | 延迟 / 吞吐量（Latency / Throughput） | 单项任务完成需多久 / 单位时间内共完成多少项。 |
+| 瓶颈（Bottleneck） | 供给能力限制整体速度的环节。改善它之后，瓶颈可能转到另一环节。 |
 | 数据通路（Datapath） | 负责传递、计算及存储指令数据的硬件。 |
 | 控制信号（Control Signal） | 选择数据路径、ALU 操作及能否写入状态的信号。 |
 | ALU（Arithmetic Logic Unit） | 执行算术和逻辑运算的部件。 |
@@ -44,6 +49,9 @@
 
 | 术语 | 一句话 |
 | --- | --- |
+| 部分积（Partial Product） | 竖式乘法中，一个乘数位贡献的、按该位权重对齐的一行。 |
+| 规格化（Normalization） | 把浮点有效数字移回规定范围，同时反向调整指数来保持数值。 |
+| 对阶（Exponent Alignment） | 浮点加减前，将两个有效数字写到相同的指数下。 |
 | U 格式（U-type） | RISC-V 的一种指令编码格式，指令中携带构造高位值所需的 20 位字段。 |
 | 移位量（Shift Amount，shamt） | 指示指令把位模式移动多少位。字段宽度取决于指令和操作位宽。 |
 | 字运算（Word Operations） | RV64 中部分操作只计算低 32 位，再把 32 位结果按规定符号扩展为 64 位。 |
