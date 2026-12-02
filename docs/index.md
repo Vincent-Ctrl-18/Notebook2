@@ -129,15 +129,15 @@
 | [14 文件系统实现](os/ch14-file-implementation.md) | 5 h |
 | [15 文件系统内部](os/ch15-file-internals.md) | 3.5 h |
 
-### 计算机组成原理（课外自学，46 h）
+### 计算机组成原理（课外自学，78 h）
 
 | 章节 | 建议学时 |
 |---|---:|
-| [1 抽象与性能](architecture/ch01-abstraction-performance.md) | 5 h |
-| [2 RISC-V 指令和编码](architecture/ch02-riscv-isa.md) | 5 h |
-| [2 汇编程序、调用与栈](architecture/ch02b-assembly-programs.md) | 5 h |
-| [3 计算机中的算术](architecture/ch03-arithmetic.md) | 6 h |
-| [4 单周期处理器](architecture/ch04-processor.md) | 6 h |
-| [4 流水线与冒险](architecture/ch04b-pipeline.md) | 7 h |
-| [5 存储层次与 Cache](architecture/ch05-memory-hierarchy.md) | 7 h |
-| [6 并行处理器](architecture/ch06-parallel.md) | 5 h |
+| [1 抽象与性能](architecture/ch01-abstraction-performance.md) | 8 h |
+| [2 RISC-V 指令和编码](architecture/ch02-riscv-isa.md) | 10 h |
+| [2 汇编程序、调用与栈](architecture/ch02b-assembly-programs.md) | 8 h |
+| [3 计算机中的算术](architecture/ch03-arithmetic.md) | 9 h |
+| [4 单周期处理器](architecture/ch04-processor.md) | 10 h |
+| [4 流水线与冒险](architecture/ch04b-pipeline.md) | 11 h |
+| [5 存储层次与 Cache](architecture/ch05-memory-hierarchy.md) | 12 h |
+| [6 并行处理器](architecture/ch06-parallel.md) | 10 h |
