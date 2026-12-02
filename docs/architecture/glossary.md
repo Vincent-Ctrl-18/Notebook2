@@ -11,8 +11,10 @@
 | 程序计数器（Program Counter，PC） | 指明取指位置的架构状态。 |
 | 体系结构状态（Architectural State） | 指令集规定、程序能够观察的状态，包括 PC、寄存器以及可访问的内存。 |
 | 立即数（Immediate） | 指令编码中直接携带的数。用途决定如何扩展和使用。 |
+| 指令译码器（Instruction Decoder） | 读取机器字的字段，认出指令要做的操作及其操作数来源。 |
 | 接口 ABI（Application Binary Interface） | 规定已编译程序怎样传参、返回、使用堆栈和与其他程序协作。 |
 | 调用者保存 / 被调用者保存（Caller-saved / Callee-saved） | 前者由需要保留旧值的调用者保存。后者由要改它的被调函数恢复。 |
+| 延迟绑定（Lazy Binding） | 动态链接时将符号的最终地址留到第一次调用再解析。 |
 | 二进制补码（Two's Complement） | 用固定字长表示有符号整数，使加减可共用二进制加法器。 |
 | 符号扩展（Sign Extension） | 给补码整数增加位数时，用原符号位填高位。 |
 | IEEE 754 | 定义浮点格式、舍入、特殊值与运算行为的一组标准。 |
@@ -20,6 +22,7 @@
 | ULP（Unit in the Last Place） | 所讨论范围内，相邻浮点表示的间距。 |
 | 时钟周期（Clock Period） | 一拍所用时间。频率是周期的倒数。 |
 | CPI（Cycles Per Instruction） | 每条完成指令平均需要的周期数。 |
+| 功耗墙（Power Wall） | 电压和散热的限制，使继续提高频率的代价过高。 |
 | 动态指令（Dynamic Instruction） | 一条指令在某次运行中的一次实际执行。循环指令每执行一次就计一次。 |
 | IPC（Instructions Per Cycle） | 每拍平均完成多少条指令。 |
 | 延迟 / 吞吐量（Latency / Throughput） | 单项任务完成需多久 / 单位时间内共完成多少项。 |
@@ -50,6 +53,8 @@
 | 术语 | 一句话 |
 | --- | --- |
 | 部分积（Partial Product） | 竖式乘法中，一个乘数位贡献的、按该位权重对齐的一行。 |
+| 子字并行（Subword Parallelism） | 把一个宽操作数分成较窄的通道，让每个通道独立计算。 |
+| 饱和运算（Saturating Arithmetic） | 结果超出范围时取相应边界值，例如无符号 8 位亮度超过 255 时取 255。 |
 | 规格化（Normalization） | 把浮点有效数字移回规定范围，同时反向调整指数来保持数值。 |
 | 对阶（Exponent Alignment） | 浮点加减前，将两个有效数字写到相同的指数下。 |
 | U 格式（U-type） | RISC-V 的一种指令编码格式，指令中携带构造高位值所需的 20 位字段。 |
@@ -92,12 +97,14 @@
 | 饱和计数器（Saturating Counter） | 加减碰到最大或最小值时停在边界，用于在连续观察后改变分支预测。 |
 | 读后写与写后写（Write After Read / Write After Write，WAR / WAW） | 两条指令复用同一个寄存器名字时可能产生的次序约束，可用重命名解除。 |
 | 寄存器映射表（Register Alias Table，RAT） | 在重命名阶段记录架构寄存器当前指向的物理寄存器。 |
+| 发射包（Issue Packet） | 在静态多发射设计中，可以在同一拍发射的一组指令。各槽位有操作和依赖限制。 |
 
 ## 内存与并行
 
 | 术语 | 一句话 |
 | --- | --- |
 | MSI（Modified / Shared / Invalid） | 用三种状态描述写失效一致性中的本地副本及权限。 |
+| 内存一致性模型（Memory Consistency Model） | 规定不同线程可以以什么顺序观察内存读写。 |
 | 写回缓冲（Write-back Buffer） | 暂存要写回下一层的旧行，让某些缓存操作可继续。 |
 | 缺失状态记录（MSHR） | 记住未完成的缓存行请求、要唤醒的访问及相关状态。 |
 | 影子缓存（Shadow Cache） | 分析时同时模拟的参考缓存。比较实际和它的命中，可区分不同来源的缺失。 |
@@ -107,6 +114,10 @@
 | SECDED | 单错纠正、双错检测。扩展汉明码常用全字校验位区分单错与双错。 |
 | 预充电（Precharge） | DRAM 关闭当前活动行并准备好再次激活的操作。 |
 | 同时多线程（Simultaneous Multithreading，SMT） | 一个物理核心从多条逻辑线程选择指令，共享执行资源。 |
+| SISD（Single Instruction, Single Data） | 单一指令流逐项处理数据的模型。 |
+| 流式多处理器（Streaming Multiprocessor，SM） | GPU 上调度线程束、共享本地执行和存储资源的一组硬件。 |
+| 线程束（Warp） | GPU 将一批逻辑线程一起调度的单位。 |
+| 双精度矩阵乘法（DGEMM） | 双精度通用矩阵乘法。常见库接口对乘积和已有输出矩阵分别缩放后相加。 |
 | 分支分歧（Branch Divergence） | 一组线程遇到分支走向不同路径，需要分别处理各路径的活跃通道。 |
 | 合并访存（Coalesced Access） | 将多个线程落在相同传输段的请求合并，减少下层事务。 |
 | 二分带宽（Bisection Bandwidth） | 把互连划为节点数相同的两半，所有这类切割里最小的跨边带宽。 |

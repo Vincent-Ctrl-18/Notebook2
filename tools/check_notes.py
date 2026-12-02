@@ -16,7 +16,10 @@ REQUIRED_SECTIONS = ("本章导航", "本章小结", "自测题")
 CHAPTER_FILE = re.compile(r"ch\d{2}(?:[a-z]|-\d{2})?-.+\.md")
 BODY_SECTION = re.compile(r"^\d+[a-z]?\.\d+(?:\s|$)")
 SOURCE_MARKER = re.compile(r'<p class="src">📄 课件 ch(\d+)(?:[a-z])? p\.([1-9]\d*)(?:–([1-9]\d*))?</p>')
-BOOK_MARKER = re.compile(r'<p class="src">📘 教材 ch(\d+) §(\d+\.\d+)(?:–(\d+\.\d+))?</p>')
+BOOK_MARKER = re.compile(
+    r'<p class="src">📘 教材 ch(\d+) §(\d+\.\d+)(?:–(\d+\.\d+))?'
+    r'(?: · (?:印刷 p\.|电子附页 )[1-9]\d*[^<>\n]*)?</p>'
+)
 FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
 MARKER = re.compile(r"^( *)(!!!|\?\?\?)(.*)$")
 BLOCK = re.compile(r'^\s+(\w+) "([^"]+)"\s*$')
@@ -147,7 +150,7 @@ def check_chapter(path: Path, lines: list[str], parsed: NotesHTML) -> list[str]:
         references = [match for match in references if match]
         book_references = [match for line in lines[start + 1:end] if (match := BOOK_MARKER.fullmatch(line.strip()))]
         if not references and not book_references:
-            errors.append(f"第 {start + 1} 行「{title}」缺少规范的课件页码")
+            errors.append(f"第 {start + 1} 行「{title}」缺少规范的课件或教材出处")
         for chapter, first, last in (match.groups() for match in book_references):
             split = lambda number: tuple(map(int, number.split(".")))
             if split(first)[0] != int(chapter) or last and (split(last)[0] != int(chapter) or split(last) < split(first)):

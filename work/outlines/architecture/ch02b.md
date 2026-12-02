@@ -7,5 +7,6 @@
 | 整数 ABI、caller/callee saved、叶/非叶、栈参数、递归的保存和恢复 | 幻灯片 62–85、87–119；教材 §2.8；RISC-V psABI 整数调用约定 | 2b.2 例 2b.6–2b.8 |
 | 低段符号、高段调整、LUI/AUIPC、A 扩展 LR/SC 重试 | 幻灯片 129–154；教材 §2.10–2.11；RISC-V psABI PC 相对重定位 | 2b.3 例 2b.9–2b.11 |
 | 目标文件、相对和绝对重定位、ELF 节与可加载段、补零 | 幻灯片 155–160；教材 §2.12；RISC-V psABI ELF 规格 | 2b.4 例 2b.12–2b.13 |
+| 下标与指针生成地址、48 字节对齐栈帧、共享库延迟绑定 | 教材 §2.8、2.12、2.14；讲义 p.166、171 | 2b.1、2b.2、2b.4 正文 |
 
 复算：verify/architecture/ch02b_assembly_programs.py

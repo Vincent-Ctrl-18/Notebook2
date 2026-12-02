@@ -213,6 +213,15 @@ def main():
     rounded = binary32_value(binary32_bits(big + 1))
     assert rounded == big and rounded - big == 0 and (big - big) + 1 == 1
     assert binary32_value(0x3F800001) - binary32_value(0x3F800000) == 2.0**-23
+
+    # 3.6: compare whole-word carry, independent lanes, and unsigned saturation.
+    pixels, adjustments = bytes((0, 250)), bytes((0, 10))
+    packed = int.from_bytes(pixels, "big") + int.from_bytes(adjustments, "big")
+    lane_sums = [pixel + adjustment for pixel, adjustment in zip(pixels, adjustments)]
+    assert packed.to_bytes(2, "big") == bytes((1, 4))
+    assert bytes(value & 255 for value in lane_sums) == bytes((0, 4))
+    assert bytes(min(value, 255) for value in lane_sums) == bytes((0, 255))
+
     check_expansion()
     print("architecture ch03: integer traces, binary32 layout and rounding verified")
 
