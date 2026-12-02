@@ -8,7 +8,7 @@
 | 属性字 | 第4章的 token 类别与自身值，第9章记录运行时数据属性的单元 |
 | 分析树、AST | 分析树保留产生式结构，AST 保留语义相关的节点 |
 | Display、DISPLAY | 第9章找运行时外层活动记录，第10章找编译时各层符号表 |
-| 传结果、值–结果 | 课件的传结果先复制初值，退出时再写回 |
+| 传结果、值–结果 | 本节的传结果先复制初值，退出时再写回 |
 
 ## 1 引论
 
@@ -62,28 +62,28 @@
 | 语法图 | Syntax diagram / Syntax graph | 用可走路径表示一种语法结构可读到哪些符号。 |
 | 巴科斯范式／扩展巴科斯范式 | Backus–Naur form（BNF）/ Extended BNF（EBNF） | BNF 写候选式，EBNF还能简写可选与重复。 |
 | 文法／产生式／候选式 | Grammar / Production / Alternative | 文法给开始符号、符号集和规则。共同左部可以列若干可选右部。 |
-| 开始符号 | Start symbol | 生成句型的起点，课件写 G[S]。 |
+| 开始符号 | Start symbol | 生成句型的起点，本节写 G[S]。 |
 | 终结符／非终结符 | Terminal / Nonterminal | 句子的最终符号，以及推导中可展开的语法类别。 |
-| 短语结构文法 | Phrase-structure grammar（PSG） | 课件 0 型，产生式左部至少含一个非终结符。 |
-| 上下文有关文法 | Context-sensitive grammar（CSG） | 课件 1 型对产生式再加长度不缩短条件。 |
-| 上下文无关文法 | Context-free grammar（CFG） | 课件 2 型每条规则的左部为单个非终结符。 |
-| 正规文法 | Regular grammar（RG） | 对应正规语言。课件狭义形式右部为一个终结符或一个终结符后跟一个非终结符。 |
+| 短语结构文法 | Phrase-structure grammar（PSG） | 课程 0 型，产生式左部至少含一个非终结符。 |
+| 上下文有关文法 | Context-sensitive grammar（CSG） | 课程 1 型对产生式再加长度不缩短条件。 |
+| 上下文无关文法 | Context-free grammar（CFG） | 课程 2 型每条规则的左部为单个非终结符。 |
+| 正规文法 | Regular grammar（RG） | 对应正规语言。课程狭义形式右部为一个终结符或一个终结符后跟一个非终结符。 |
 | 左线性／右线性文法 | Left-linear / Right-linear grammar | 至多一个非终结符，分别固定在产生式右部的左端或右端。 |
 | 直接推导／直接归约 | Direct derivation / Direct reduction | 按一条产生式替换一次，以及将这次替换倒过来。 |
 | 句型／句子 | Sentential form / Sentence | 开始符号可推出的串是句型。其中全为终结符的句型是句子。 |
 | 生成语言／文法等价 | Generated language / Grammar equivalence | 文法生成的全部句子。两个文法生成同一语言便等价。 |
 | 最左／最右推导 | Leftmost / Rightmost derivation | 每步分别挑当前句型最左或最右的非终结符展开。 |
-| 规范推导／规范句型／规范归约 | Canonical derivation / Right-sentential form / Canonical reduction | 课件依次指最右推导、其可达句型、其逆过程。 |
+| 规范推导／规范句型／规范归约 | Canonical derivation / Right-sentential form / Canonical reduction | 课程依次指最右推导、其可达句型、其逆过程。 |
 | 直接递归／间接递归 | Direct / Indirect recursion | 一步出现自身，或通过多个规则回到自身。 |
 | 左递归／右递归 | Left / Right recursion | 再次出现的同一非终结符位于新串的左端或右端。 |
 | 分析树／语法分析树 | Parse tree, syntax tree | 内部结点对应产生式。从左至右读叶得到当前句型。 |
 | 二义性／二义文法 | Ambiguity / Ambiguous grammar | 若有一句子能用两棵不同的分析树得到，其文法有二义性。 |
 | 先天二义语言／不可判定 | Inherently ambiguous language / Undecidable | 某上下文无关语言的每个上下文无关文法都有二义性。一般 CFG 二义性没有通用判定算法。 |
-| 悬挂 else／已匹配与未匹配语句 | Dangling else / Matched and unmatched statements | 一个 else 可能有多种归属。课件改写将匹配完整与含未匹配 if 的语句分开。 |
+| 悬挂 else／已匹配与未匹配语句 | Dangling else / Matched and unmatched statements | 一个 else 可能有多种归属。课程改写将匹配完整与含未匹配 if 的语句分开。 |
 | 文法压缩／生成性／可达性 | Grammar reduction / Productivity / Reachability | 清理无法产生终结串、从开始符号无法到达及自循环的规则。 |
 | 单规则／空产生式 | Unit production / Empty production | 规则 A→B 的 B 为非终结符。空产生式右部为 ε。 |
 | 提取左公因子 | Left factoring | 把候选式共有的开头只写一次，再选择剩余部分。 |
-| 图灵机／线性有界自动机／下推自动机 | Turing machine（TM）/ Linear bounded automaton（LBA）/ Pushdown automaton（PDA） | 依课件分别与 0、1、2 型生成能力对应。3 型对应有穷自动机。 |
+| 图灵机／线性有界自动机／下推自动机 | Turing machine（TM）/ Linear bounded automaton（LBA）/ Pushdown automaton（PDA） | 依课程分别与 0、1、2 型生成能力对应。3 型对应有穷自动机。 |
 
 ## 3 有穷自动机
 
@@ -93,7 +93,7 @@
 | --- | --- | --- |
 | 有穷自动机 | Finite automaton（FA）/ Finite-state automaton（FSA） | 用有限状态和状态转换识别正规语言。 |
 | 确定的有穷自动机 | Deterministic finite automaton（DFA） | 状态和输入符号确定唯一后继。 |
-| 非确定的有穷自动机 | Nondeterministic finite automaton（NDFA、NFA） | 可选多个后继。课件常写 NDFA，并用含空移的图作转换。 |
+| 非确定的有穷自动机 | Nondeterministic finite automaton（NDFA、NFA） | 可选多个后继。课程常写 NDFA，并用含空移的图作转换。 |
 | 初态／终态、接受态 | Initial state / Final state, accepting state | 起始位置，以及读完符号串后决定接受的状态。 |
 | 状态转换图／状态转换表 | State transition diagram / Transition table | 分别用带标号弧和行列交叉格表示转移。 |
 | 空移／空移闭包 | Epsilon transition / Epsilon closure | 空移不读字符。闭包含本集合及只沿空弧可到达的状态。 |
@@ -214,7 +214,7 @@
 | 地址回填 | Backpatching | 目的地确定后，为待定转移指令写入目的地址。 |
 | 真链／假链 | True list / False list | 真假出口中目的地尚待补全的跳转编号集合。 |
 | 后继链 | Next list | 某句结束时还需跳转到后继的指令编号集合。 |
-| 标记非终结符 | Marker nonterminal | 用空产生式捕获后续片段的入口位置，课件记 M，也用 N 生成越过 else 的待定跳转。 |
+| 标记非终结符 | Marker nonterminal | 用空产生式捕获后续片段的入口位置，课程记 M，也用 N 生成越过 else 的待定跳转。 |
 
 ## 9 运行阶段存储组织与分配
 
@@ -224,7 +224,7 @@
 | --- | --- | --- |
 | 运行时环境／服务子程序 | Runtime environment / Runtime support routines | 目标程序依赖的寄存器、存储结构及协助调用、分配等动作的代码。 |
 | 静态区／动态区 | Static area / Dynamic area | 静态区放代码和固定数据，动态区包括运行栈及堆。 |
-| 静态数据／动态数据 | Static data / Dynamic data | 课件按大小能否在编译阶段确定划分。 |
+| 静态数据／动态数据 | Static data / Dynamic data | 本节按大小能否在编译阶段确定划分。 |
 | 静态存储分配 | Static allocation | 为固定布局对象预先安排单元。 |
 | 栈式存储分配 | Stack allocation | 过程活动按调用和返回次序入栈、弹栈。 |
 | 堆式存储分配 | Heap allocation | 对象在运行时向堆申请空间并于合适时刻归还。 |
@@ -243,11 +243,11 @@
 | 单块／多块存储 | Contiguous array storage / Row-by-row allocation | 数组可整块连续存放，也可让每行各占一块并用指示器表查其首址。 |
 | 形式参数／实际参数 | Formal parameter / Actual argument | 过程声明中的名字，以及调用点给出的值、变量或表达式。 |
 | 传地址／传值 | Call by reference / Call by value | 分别使用实参地址和本地副本。 |
-| 传结果 | Call by result（课件）/ Call by value-result | 课件采用先拷入实参值、返回时写回的约定，也称 copy-in/copy-out。 |
-| 传名、换名／形实替换程序 | Call by name / Thunk | 每次使用按调用环境重新求实参值或地址，课件用 thunk 指地址计算程序。 |
+| 传结果 | Call by result（课程）/ Call by value-result | 本节采用先拷入实参值、返回时写回的约定，也称 copy-in/copy-out。 |
+| 传名、换名／形实替换程序 | Call by name / Thunk | 每次使用按调用环境重新求实参值或地址，这里用 thunk 指地址计算程序。 |
 | 临时工作单元 | Temporary storage | 存放计算过程的中间值，可依据其生存区间共享。 |
 | 运行栈／入栈／出栈 | Runtime stack / Push / Pop | 按后进先出管理活动记录及其临时空间。 |
-| 程序状态字 | Program status word（PSW） | 保存体系结构相关的处理器状态。课件用恢复返回地址描述调用返回后的续执行。 |
+| 程序状态字 | Program status word（PSW） | 保存体系结构相关的处理器状态。这里用恢复返回地址描述调用返回后的续执行。 |
 | 程序计数器 | Program counter（PC） | 保存下一条指令的位置。题目单列 PC 时，将返回地址装入 PC。 |
 
 ## 10 符号表
@@ -275,7 +275,7 @@
 | 等价／有效／合算 | Equivalence / Effectiveness / Cost-effectiveness | 保留语义，实际降低代价，编译开销和收益合理。 |
 | 机器无关／机器有关优化 | Machine-independent / Machine-dependent optimization | 主要分别在中间表示与目标机约束下考察代码。 |
 | 全局优化／循环优化 | Global / Loop optimization | 前者跨基本块，后者利用循环结构改写重复执行的代码。 |
-| 寄存器优化／并行分支优化 | Register / Parallel branch optimization | 课件列举的面向目标机的优化类别。 |
+| 寄存器优化／并行分支优化 | Register / Parallel branch optimization | 本节列举的面向目标机的优化类别。 |
 | 基本块 | Basic block | 只有入口可从外部进入、离开时经过块尾的直顺指令段。 |
 | 程序流图 | Control flow graph（CFG） | 以基本块为节点，按可能的转移或顺序执行连边。 |
 | 不可达代码 | Unreachable code | 从程序入口没有可行控制流到达的代码。 |
@@ -297,16 +297,16 @@
 | 绝对指令代码／可重定位指令代码／汇编指令代码 | Absolute machine code / Relocatable object module / Assembly code | 分别可直接执行、需定位装配、需先经汇编处理。 |
 | 宏机制 | Macro mechanism | 在汇编时以一组预定义或参数化的指令展开宏调用。 |
 | 目标指令 | Target instruction | 落实中间表示动作的目标机指令。 |
-| 寄存器／累加器 | Register / Accumulator（ACC） | 存放操作数和中间值的硬件单元。课件假想机的运算结果写回 ACC。 |
+| 寄存器／累加器 | Register / Accumulator（ACC） | 存放操作数和中间值的硬件单元。课程假想机的运算结果写回 ACC。 |
 | 载入／存储 | Load（LD）/ Store（ST） | LD 将某存储单元的值读入 ACC，ST 把 ACC 值保存到存储单元。 |
 | 换号／取绝对值 | Change sign（CHS）/ Absolute value（ABS） | 分别对 ACC 中的数作取负和取绝对值操作。 |
 | 寄存器分配 | Register allocation | 安排哪些活跃值留在寄存器并安排何时保存、释放。 |
 | 直接／间接寻址 | Direct / Indirect addressing | 直接定位操作数，或经一个地址值间接查到实际操作数。 |
-| 执行代价 | Instruction execution cost | 课件的指令模型取主存访问次数加 1。 |
+| 执行代价 | Instruction execution cost | 本节的指令模型取主存访问次数加 1。 |
 | 条件码 | Condition code | 由指令设置，供后续条件判断使用的处理器状态。 |
 | 窥孔优化 | Peephole optimization | 在很短的指令窗口内改写冗余存取、转移或算术。 |
 
-## 课件符号和常见缩写
+## 本节符号和常见缩写
 
 | 符号 | 读法与用途 |
 | --- | --- |
@@ -319,9 +319,9 @@
 | offset、T.width、nextquad、M.quad | 当前布局位移、类型宽度、下一条四元式编号、标记时记录的入口号 |
 | makelist、merge、backpatch | 建单元素跳转链、合并链、写入未定转移的目的地址 |
 | truelist、falselist、nextlist | 真出口链、假出口链、语句后继链 |
-| jf、j、jumpf、jump | 课件后缀词中的假跳和无条件跳、指令表中的假跳和无条件跳。表达式中的标识符 j 按词类辨认 |
+| jf、j、jumpf、jump | 课程后缀词中的假跳和无条件跳、指令表中的假跳和无条件跳。表达式中的标识符 j 按词类辨认 |
 | lᵢ/uᵢ/dᵢ、Baseloc | 第 i 维下界、上界、长度和由数组信息向量取得的首址 |
 | Conspart、Varpart | 元素地址公式内与下界、首地址相关的固定项，以及输入下标相关的变量项 |
-| TOP、SP、Display | 课件栈图的上端和活动记录首址，以及按当前向外排列的外层活动记录地址表 |
+| TOP、SP、Display | 课程栈图的上端和活动记录首址，以及按当前向外排列的外层活动记录地址表 |
 | LEV、DX、KIND、CAT、ADR、ADD、SIZE | 符号表登记用的层次、数据位移、种属、地址与大小字段。具体列按题给表看 |
 | INACC、OPER1、OPER2、RESULT | 准备累加器操作数的过程，以及四元式的两操作数和结果栏 |

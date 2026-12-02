@@ -86,3 +86,30 @@ assert tentative_available == (2, 1, 0)
 assert not any(fits(row, tentative_available) for row in tentative_outstanding)
 assert deadlocked((0,), [(1,), (1,)], [(1,), (1,)]) == {0, 1}
 print("ch08 死锁复算通过")
+
+
+def verify_unsafe_vs_waiting_and_recovery():
+    held = [(1,), (1,)]
+    max_needed = [(2,), (2,)]
+    assert all(trace(order, (1,), held, max_needed) is None for order in permutations(range(2)))
+    assert trace([0, 1], (1,), held, [(0,), (0,)]) == [(2,), (3,)]
+    assert deadlocked((1,), held, [(0,), (0,)]) == set()
+    assert trace([0, 1], (2,), held, max_needed) == [(3,), (4,)]
+
+    held = [(1, 0), (0, 1), (0, 0)]
+    waiting = [(0, 1), (1, 0), (1, 0)]
+    assert deadlocked((0, 0), held, waiting) == {0, 1}
+    assert deadlocked(plus((0, 0), held[2]), held[:2], waiting[:2]) == {0, 1}
+    assert trace([0, 2], plus((0, 0), held[1]), held, waiting) == [(1, 1), (1, 1)]
+
+    costs = [5, 4]
+    def scores(penalty):
+        return [cost + prior * penalty for cost, prior in zip(costs, [0, 2], strict=True)]
+
+    assert scores(0) == [5, 4]
+    assert scores(2) == [5, 8]
+    assert scores(0.5) == [5, 5]
+
+
+if __name__ == "__main__":
+    verify_unsafe_vs_waiting_and_recovery()

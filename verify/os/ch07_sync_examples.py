@@ -95,3 +95,64 @@ orders = {''.join(order) for order in permutations("ABC")
           if max(order.index("A"), order.index("B")) < order.index("C")}
 assert orders == {"ABC", "BAC"}
 print("ch07 同步实例复算通过")
+
+
+def verify_ring_barber_and_dependencies():
+    from collections import deque
+
+    ring = [None] * 3
+    read_index = write_index = 2
+    occupied, states, deliveries = 0, [], []
+    for instruction in ("A", "B", "-", "C", "D", "-", "-", "-"):
+        if instruction == "-":
+            deliveries.append(ring[read_index])
+            ring[read_index] = None
+            read_index = (read_index + 1) % len(ring)
+            occupied -= 1
+        else:
+            assert ring[write_index] is None
+            ring[write_index] = instruction
+            write_index = (write_index + 1) % len(ring)
+            occupied += 1
+        states.append((read_index, write_index, occupied))
+    assert states == [(2, 0, 1), (2, 1, 2), (0, 1, 1), (0, 2, 2), (0, 0, 3),
+                      (1, 0, 2), (2, 0, 1), (0, 0, 0)]
+    assert deliveries == list("ABCD")
+    assert 4 - 1 - 1 - 1 == 1
+
+    def barber(arrivals):
+        finished, rejected, waiting, end = {}, [], deque(), 0
+
+        def start(customer, at):
+            nonlocal end
+            end = at + 4
+            finished[customer] = (at, end)
+
+        for when, name in arrivals:
+            while waiting and end <= when:
+                start(waiting.popleft(), end)
+            if end <= when:
+                start(name, when)
+            elif len(waiting) == 2:
+                rejected.append(name)
+            else:
+                waiting.append(name)
+        while waiting:
+            start(waiting.popleft(), end)
+        return finished, rejected
+
+    costs, misses = barber(zip((0, 1, 2, 3, 5), "ABCDE"))
+    assert costs == {"A": (0, 4), "B": (4, 8), "C": (8, 12), "E": (12, 16)}
+    assert misses == ["D"] and costs["C"][0] - 2 == 6
+    assert barber(zip((0, 1, 2, 4, 5), "ABCDE"))[1] == ["E"]
+
+    tasks = {"A": (2, ""), "B": (4, ""), "C": (3, "AB"), "D": (4, "A"), "E": (1, "CD")}
+    done = {}
+    for name, (duration, predecessors) in tasks.items():
+        done[name] = duration + max((done[p] for p in predecessors), default=0)
+    assert done == {"A": 2, "B": 4, "C": 7, "D": 6, "E": 8}
+    assert sum(duration for duration, _ in tasks.values()) == 14
+
+
+if __name__ == "__main__":
+    verify_ring_barber_and_dependencies()

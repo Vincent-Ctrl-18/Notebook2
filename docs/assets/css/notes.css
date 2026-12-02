@@ -178,6 +178,30 @@
   text-decoration: underline;
 }
 
+.md-typeset .source-note {
+  display: flex;
+  justify-content: flex-end;
+  margin-block: 0.5rem 0;
+}
+
+.md-typeset .source-ref a {
+  display: inline-block;
+  padding: 0.15em 0.35em;
+  color: var(--study-muted);
+  border-radius: 0.2rem;
+}
+
+.md-typeset .source-ref a:hover {
+  color: var(--study-accent);
+  background: var(--study-panel);
+  text-decoration: underline;
+}
+
+.md-typeset .source-ref--chapter {
+  margin-inline-start: 0.25em;
+  font-size: 0.76em;
+}
+
 .md-typeset .src {
   margin-block-start: 1.4em;
   color: var(--study-muted);
@@ -310,4 +334,98 @@
 .md-typeset form :is(input, select, textarea):focus-visible {
   outline: 2px solid var(--md-accent-fg-color);
   outline-offset: 2px;
+}
+
+.md-typeset .archived-source {
+  overflow-wrap: anywhere;
+  color: var(--study-muted);
+  background: var(--study-panel);
+  border: 1px solid var(--study-line);
+}
+
+.md-typeset .cache-lab {
+  margin-block: 1.1rem 1.6rem;
+  padding: clamp(0.65rem, 3vw, 1rem);
+  border: 1px solid var(--study-line);
+  border-radius: 0.35rem;
+  background: var(--study-panel);
+}
+
+.md-typeset .cache-lab-inputs,
+.md-typeset .cache-lab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.55rem;
+  margin-block-end: 0.65rem;
+}
+
+.md-typeset .cache-lab label {
+  display: block;
+  font-weight: 650;
+}
+
+.md-typeset .cache-lab select,
+.md-typeset .cache-lab input {
+  display: block;
+  margin-block-start: 0.15rem;
+}
+
+.md-typeset .cache-lab input {
+  inline-size: 100%;
+  margin-block-end: 0.65rem;
+}
+
+.md-typeset .cache-lab .md-button {
+  padding: 0.38em 0.65em;
+}
+
+.md-typeset .cache-lab .md-button:disabled {
+  color: var(--study-muted);
+  border-color: var(--study-line);
+  background: var(--study-panel);
+  cursor: default;
+}
+
+.md-typeset .cache-lab-trace {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.md-typeset .cache-lab-table {
+  inline-size: 100%;
+  min-inline-size: 27rem;
+  border-collapse: collapse;
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+.md-typeset .cache-lab .md-button {
+  color: var(--study-accent);
+}
+
+.md-typeset .cache-lab .md-button--primary {
+  color: var(--md-default-bg-color);
+  background: var(--study-accent);
+  border-color: var(--study-accent);
+}
+
+.md-typeset .cache-lab .md-button:not(:disabled):hover {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.md-typeset .cache-lab-trace th {
+  text-align: start;
+  background: var(--study-panel);
+}
+
+.md-typeset .cache-lab-trace :is(td, th) {
+  padding: 0.3rem 0.4rem;
+  border-block-end: 1px solid var(--study-line);
+}
+
+.md-typeset .cache-lab-trace tr[data-result="hit"] {
+  color: var(--study-accent);
+  background: var(--study-note);
 }

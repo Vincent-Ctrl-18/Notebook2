@@ -95,4 +95,35 @@ assert clock_replace([1, 1, 0], 0) == (2, 0, [0, 0, 1])
 assert set([2, 3, 2, 5, 3, 5][-4:]) == {2, 3, 5}
 assert sum([4, 5]) - 7 == 2
 
+# Added COW trace and policy examples.
+def private_write(contents, owners, who, index, value, spare):
+    old_frame = owners[who]
+    shared = sum(frame == old_frame for frame in owners.values()) > 1
+    if shared:
+        owners[who] = spare
+        contents[spare] = contents[old_frame].copy()
+    contents[owners[who]][index] = value
+    return int(shared)
+
+
+contents = {5: [7, 9]}
+owners = {"A": 5, "B": 5}
+assert contents[owners["A"]][0] == 7
+assert private_write(contents, owners, "B", 0, 11, 8) == 1
+assert owners == {"A": 5, "B": 8} and contents == {5: [7, 9], 8: [11, 9]}
+assert private_write(contents, owners, "A", 1, 20, 9) == 0
+assert owners == {"A": 5, "B": 8} and contents == {5: [7, 20], 8: [11, 9]}
+
+refs_a, refs_b = [1, 2, 1, 3, 1, 4], [5, 6, 5, 7, 6, 7]
+first_window = set(refs_a[-4:])
+next_window = set((refs_a + [8])[-4:])
+window_b = set(refs_b[-4:])
+assert (first_window, next_window, window_b) == ({1, 3, 4}, {1, 3, 4, 8}, {5, 6, 7})
+assert [len(group | window_b) - 5 for group in (first_window, next_window)] == [1, 2]
+assert misses(trace([0, 0, 1, 1, 2, 2, 3, 3], 2, "LRU")) == [1, 3, 5, 7]
+assert misses(trace([0, 1, 2, 3] * 2, 2, "LRU")) == list(range(1, 9))
+assert clock_replace([1, 1, 1], 0) == (0, 1, [1, 0, 0])
+p = Fraction(1, 10000)
+assert (1 - p) * 80 + p * 2 * 10**6 == Fraction(34999, 125)
+
 print("ch10 | exact replacement traces, fault cost, Clock and working sets")

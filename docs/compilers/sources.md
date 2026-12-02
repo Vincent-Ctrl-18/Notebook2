@@ -1,0 +1,243 @@
+---
+search:
+  exclude: true
+---
+
+# 编译原理参考资料
+
+正文和题目可以独立阅读。下表按章节记录可选出处。p. 指 PDF 从封面开始数的物理页，§ 指教材节号。
+
+本地编译原理章节 PDF。第 10–12 章对应同一合册，页码按合册 PDF 编号。
+
+## 第1章 引论 { #ch01-introduction }
+
+[返回本章](ch01-introduction.md) · 课件：第1章 引论.pdf（共 57 页）
+
+- <span id="ch01-introduction-r1">[1]</span> 1.1 程序的翻译 · 📄 课件 ch1 p.5–14
+- <span id="ch01-introduction-r2">[2]</span> 1.2 编译程序的工作过程 · 📄 课件 ch1 p.16–33
+- <span id="ch01-introduction-r3">[3]</span> 1.3 编译程序的结构 · 📄 课件 ch1 p.34–36
+- <span id="ch01-introduction-r4">[4]</span> 1.4 编译程序的组织形式 · 📄 课件 ch1 p.37–44
+- <span id="ch01-introduction-r5">[5]</span> 1.5 编译程序的构造 · 📄 课件 ch1 p.45–56
+
+原正文逐项定位：p.55–56、p.14、p.19、p.18、p.21–22、p.23、p.24、p.26、p.27、p.31、p.32、p.33、p.56、p.35、p.16、p.36、p.39、p.44、p.47、p.48、p.50、p.53、p.54、p.22。
+
+<details class="archived-source">
+<summary>原参考资料的图表定位与差异</summary>
+<p>**读课件 p.19。** 看 Scanner 下方的第七个属性字 `&lt;number,4&gt;`，沿第二个字段 `4` 回查右侧符号表，才得到原来的 `60`。第二个属性字对应源串中相邻的冒号和等号，它们已被合成一个 `:=` 单词。语法分析器收到的是这七个单词，随后才把乘法放进加法的右分支。</p>
+<p>**读课件 p.53。** 先看第二组图左边上下相接处。上方源码的下格 `L` 接着下方工具的左上格 `L`，说明工具能读这份源码。再看下方工具右上格 `B`，它给出产物的机器指令，因此右边产物的下格填 `B`。产物的左上 `L` 和右上 `B` 仍由上方源码所实现的功能决定。</p>
+</details>
+
+
+## 第2章 形式语言概论 { #ch02-formal-languages }
+
+[返回本章](ch02-formal-languages.md) · 课件：<code>第2章 形式语言概论.pdf</code>（共 84 页）
+
+- <span id="ch02-formal-languages-r1">[1]</span> 2.1 字母表与符号串 · 📄 课件 ch2 p.4–16
+- <span id="ch02-formal-languages-r2">[2]</span> 2.2 文法及其分类 · 📄 课件 ch2 p.17–31
+- <span id="ch02-formal-languages-r3">[3]</span> 2.3 语言和语法树 · 📄 课件 ch2 p.32–58
+- <span id="ch02-formal-languages-r4">[4]</span> 2.4 文法的实用限制 · 📄 课件 ch2 p.59–77
+- <span id="ch02-formal-languages-r5">[5]</span> 2.5 分析方法简介 · 📄 课件 ch2 p.78–82
+
+原正文逐项定位：p.3、p.83、p.18、p.24、p.25–31、p.29、p.26、p.30、p.31、p.27–30、p.27、p.28、p.34、p.36、p.38、p.40、p.41、p.43、p.45、82、p.45、p.49、p.50、p.51、p.53、p.54、p.57、p.55、p.58、p.60–62、p.62、p.63、p.68、p.70、p.72、p.74、p.74–75、p.76–77、p.78、p.80、p.81、p.82。
+
+
+## 第3章 有穷自动机 { #ch03-finite-automata }
+
+[返回本章](ch03-finite-automata.md) · 课件：<code>第3章 有穷自动机.pdf</code>（共 80 页）
+
+- <span id="ch03-finite-automata-r1">[1]</span> 3.1 有穷自动机的形式定义 · 📄 课件 ch3 p.4–17
+- <span id="ch03-finite-automata-r2">[2]</span> 3.2 NDFA 到 DFA 的转换 · 📄 课件 ch3 p.18–49
+- <span id="ch03-finite-automata-r3">[3]</span> 3.3 正规文法与 FA · 📄 课件 ch3 p.50–56
+- <span id="ch03-finite-automata-r4">[4]</span> 3.4 正规表达式与 FA · 📄 课件 ch3 p.57–69
+- <span id="ch03-finite-automata-r5">[5]</span> 3.5 正规文法与正规表达式的互转 · 📄 课件 ch3 p.70–79
+
+原正文逐项定位：p.3、p.79、p.6、p.8、p.9、p.9、11、p.13、p.16、p.15、17、p.23、p.26、p.27、p.31–32、p.34、p.40、p.39–40、p.39、p.46、p.47、p.48–49、p.53、p.54、p.55、p.56、p.59、p.60、p.61、p.65、p.66、67、p.66、p.67、p.69、p.72、p.74、p.76、p.77–79。
+
+<details class="archived-source">
+<summary>原参考资料的图表定位与差异</summary>
+<p>**读课件 p.39–40。** p.40 状态图中，填 p.39 造表步骤所说的 \(I_b\) 时，先找 \(I_0\) 内标 `b` 的边。\(B\to Z\) 与 \(C\to C\) 各贡献一个目标，得到直接集合 \(\{C,Z\}\)。接着只沿空弧，从 \(C\) 补 \(A\)，再从 \(A\) 补 \(B\)，而 \(A\to C\) 回到已经在集合里的点。填入第一行 `b` 列的是 \(\{A,B,C,Z\}\)。课件把含原终态的子集标成终态，下图的双圈 \(I_2\) 就来自其中的 \(Z\)。</p>
+<p>**读课件 p.47。** 在未化简的图上跟踪 `0`，\(F\) 走到非终态 \(G\)，\(G\) 走到终态 \(I\)。两者走一步就有不同的接受结果，所以第一轮的第一项分别记 \(N,T\)。同理，从 \(G,H\) 读 `0` 分别到 \(I,G\)，两者也要拆开。检查 \(I,J\) 则看分组结果，两点读 `0` 都到 \(I\)，读 `1` 都到 \(J\)，于是各给出 \((T,T)\)，可用一个 \(K\) 代表。</p>
+</details>
+
+
+## 第4章 词法分析 { #ch04-lexical-analysis }
+
+[返回本章](ch04-lexical-analysis.md) · 课件：<code>第4章 词法分析.pdf</code>（共 29 页）
+
+- <span id="ch04-lexical-analysis-r1">[1]</span> 4.1 词法分析器与单词符号 · 📄 课件 ch4 p.2–13
+- <span id="ch04-lexical-analysis-r2">[2]</span> 4.2 词法分析程序的设计 · 📄 课件 ch4 p.14–22
+- <span id="ch04-lexical-analysis-r3">[3]</span> 4.3 词法分析程序自动生成 · 📄 课件 ch4 p.23–29
+
+原正文逐项定位：p.4、p.28、p.29、p.5、p.12、p.13、p.5、p.11–12、p.7–10、p.16、p.17、p.18、p.19、p.20、p.25、p.21、p.22、p.16–20、p.24、p.27、p.26–27。
+
+<details class="archived-source">
+<summary>原参考资料的图表定位与差异</summary>
+<p>**读课件 p.16。** 看“超前搜索”下的 `&lt;&gt;`、`&lt;=`、`&lt;` 三项。以 `x&lt;y` 为例，返回 `x` 时留下第 2 位 `&lt;`，第二轮读到它就可暂记接受位置为第 2 位。探到第 3 位 `y` 后无法扩成双字符运算符，第二轮输出 `&lt;`，第三轮仍从第 3 位 `y` 开始。换成 `x&lt;=y` 时，第 3 位 `=` 扩展成功，暂记位置推进一位，所以第三轮改从第 4 位 `y` 开始。</p>
+</details>
+
+
+## 第5章 自上而下语法分析 { #ch05-top-down-parsing }
+
+[返回本章](ch05-top-down-parsing.md) · 课件：第5章 自上而下语法分析.pdf（共 53 页）
+
+- <span id="ch05-top-down-parsing-r1">[1]</span> 5.0 语法分析的功能及基本思想 · 📄 课件 ch5 p.2–12
+- <span id="ch05-top-down-parsing-r2">[2]</span> 5.1 消除左递归的方法 · 📄 课件 ch5 p.13–18
+- <span id="ch05-top-down-parsing-r3">[3]</span> 5.2 LL(1) 文法 · 📄 课件 ch5 p.19–28
+- <span id="ch05-top-down-parsing-r4">[4]</span> 5.3 确定的 LL(1) 分析器 · 📄 课件 ch5 p.29–38
+- <span id="ch05-top-down-parsing-r5">[5]</span> 5.4 递归子程序法 · 📄 课件 ch5 p.39–48
+- <span id="ch05-top-down-parsing-r6">[6]</span> 5.5 自上而下分析法归纳 · 📄 课件 ch5 p.49–52
+
+原正文逐项定位：p.6、p.52、p.3–5、p.9、p.11、p.15、p.18、p.21–23、p.24、p.25–27、p.25、p.27、p.30、p.31、p.32、p.35、p.36、p.34、38、p.37、p.38、p.47、p.42、p.43、p.48、p.51。
+
+<details class="archived-source">
+<summary>原参考资料的图表定位与差异</summary>
+<p>**读课件 p.27。** 顺着右边找下一个输入。对照虚线框的规则 (2)、(3)，在下方 `E→TE′` 中把目标 `T` 圈起来，右侧余下的 `β` 就是 `E′`。`E′` 取 `+TE′` 时，`T` 后面接 `+`，用规则 (2)。`E′` 取 `ε` 时，`T` 到了 `E` 的末尾，用规则 (3)，沿着 `FOLLOW(E) → FOLLOW(T)` 传下去。单独读 `E` 到结尾会遇到 `#`，而 `F→(E)` 里的 `E` 读完会遇到 `)`，所以这两个符号都传给 `T`。</p>
+</details>
+
+
+## 第6章 自下而上语法分析 { #ch06-bottom-up-parsing }
+
+[返回本章](ch06-bottom-up-parsing.md) · 课件：<code>第6章 自下而上语法分析.pdf</code>（共 23 页）
+
+- <span id="ch06-bottom-up-parsing-r1">[1]</span> 6.1 自下而上语法分析 · 📄 课件 ch6 p.2–8
+- <span id="ch06-bottom-up-parsing-r2">[2]</span> 6.2 短语和句柄 · 📄 课件 ch6 p.9–12
+- <span id="ch06-bottom-up-parsing-r3">[3]</span> 6.4 课件所列 6.4–6.9 自学内容 · 📄 课件 ch6 p.13–20
+
+原正文逐项定位：p.13、p.22、p.8、p.10、12、p.10、p.14、p.15、p.16、p.18、p.17、p.19、p.20、p.21。
+
+<details class="archived-source">
+<summary>原参考资料的图表定位与差异</summary>
+<p>**读课件 p.8。** 两个问题可以用相邻的两次栈变化区分。第 2 步可操作的是栈尾的第一个 `b`，按 `A→b` 换成 `A`，余串还是 `bcde#`。第 3 步才把第二个 `b` 从余串移到栈，栈变成 `#aAb`。现在逆看 `aAcde⇒aAbcde` 这一步，确定要把位置紧邻的 `Ab` 整段换成 `A`，余串仍是 `cde#`。移进只移动栈与输入的分界，归约才改变“当前句型”一列。</p>
+</details>
+
+
+## 第7章 自下而上 LR(k) 分析方法（上） { #ch07-lr-parsing }
+
+[返回本章](ch07-lr-parsing.md) · 课件：<code>第7章 自下而上LR(k)分析方法.pdf</code>（共 108 页）
+
+- <span id="ch07-lr-parsing-r1">[1]</span> 7.1 LR 分析法和 LR 分析程序 · 📄 课件 ch7 p.2–16
+- <span id="ch07-lr-parsing-r2">[2]</span> 7.2 LR(0) 分析表的构造 · 📄 课件 ch7 p.17–41
+- <span id="ch07-lr-parsing-r3">[3]</span> 7.3 SLR(1) 分析表的构造 · 📄 课件 ch7 p.42–51
+
+原正文逐项定位：p.3、p.14、p.11、p.16、p.22、p.41、p.26、p.31、p.34、p.37、p.38、p.39–40、p.45、p.51。
+
+
+## 第7章 自下而上 LR(k) 分析方法（下） { #ch07b-lr1-lalr }
+
+[返回本章](ch07b-lr1-lalr.md) · 课件：<code>第7章 自下而上LR(k)分析方法.pdf</code>（共 108 页）
+
+- <span id="ch07b-lr1-lalr-r1">[1]</span> 7.4 LR(1) 分析表的构造 · 📄 课件 ch7 p.52–71
+- <span id="ch07b-lr1-lalr-r2">[2]</span> 7.5 LALR(1) 分析表的构造 · 📄 课件 ch7 p.72–81
+- <span id="ch07b-lr1-lalr-r3">[3]</span> 7.6 几个结论 · 📄 课件 ch7 p.82–99
+- <span id="ch07b-lr1-lalr-r4">[4]</span> 7.7 二义文法的 LR 分析 · 📄 课件 ch7 p.100–107
+
+原正文逐项定位：p.54、p.59、p.61–67、p.62、p.67、p.71、p.78–79、p.73、p.75、p.77、p.75、p.79、p.81、p.83、p.85–90、p.91–93、p.99、p.104、p.105、p.106。
+
+<details class="archived-source">
+<summary>原参考资料的图表定位与差异</summary>
+<p>**读课件 p.62。** 沿图读两个项目。从左侧的大框 `I₀` 沿 `L` 边走到上方 `I₂`，把 `[S→.L=R,#]` 和 `[R→.L,#]` 的点都跨过 `L`。读第一项 `[S→L.=R,#]` 时，点前的 `L` 已识别，点后的 `=` 是下一步要移进的符号，所以沿 `=` 边到 `I₆`。读第二项 `[R→L.,#]` 时，点已到末尾，逗号后的 `#` 是允许把 `L` 归约为 `R` 的输入。用 p.67 的状态 2 行自查，`=` 列填 `S6`，`#` 列填 `r3`，两个动作各占一格。</p>
+</details>
+
+
+## 第8章 语法制导翻译法 { #ch08-syntax-directed-translation }
+
+[返回本章](ch08-syntax-directed-translation.md) · 课件：<code>第8章 语法制导翻译法.pdf</code>（共 68 页）
+
+- <span id="ch08-syntax-directed-translation-r1">[1]</span> 8.0 语义分析引入 · 📄 课件 ch8 p.3–10
+- <span id="ch08-syntax-directed-translation-r2">[2]</span> 8.1 语法制导翻译 · 📄 课件 ch8 p.12–24
+- <span id="ch08-syntax-directed-translation-r3">[3]</span> 8.2 目标代码结构 · 📄 课件 ch8 p.25–28
+- <span id="ch08-syntax-directed-translation-r4">[4]</span> 8.3 中间代码 · 📄 课件 ch8 p.29–42
+- <span id="ch08-syntax-directed-translation-r5">[5]</span> 8.4 语句的翻译 · 📄 课件 ch8 p.43–66
+
+原正文逐项定位：p.11、p.67、p.57–66、p.4–5、p.4、p.5、p.14、p.15、p.17、p.17–21、p.20–21、p.22–23、p.20、p.24、p.26–28、p.29–42、p.30、32、p.33、p.34、p.35、p.37、p.36–37、p.38、40、p.39、41、p.44、p.45、p.46、p.49–50、p.54–56、p.57、p.63、p.56、p.62、p.60、p.63–66。
+
+<details class="archived-source">
+<summary>原参考资料的图表定位与差异</summary>
+<p>**读课件 p.20。** 在带属性的分析树里，从最右边的 `digit.lexval=4` 向上到 `F.val=4`，再看它如何与左侧的 `T.val=3` 一起送到含乘号的父结点。父结点用 `T→T1*F`，下标 `1` 区分右部的旧 `T` 与左部的结果 `T`。得到 `12` 后，根部表达式的加法规则才同时拿到 `5` 和 `12`。</p>
+<p>**读课件 p.63。** 对照最后一列的两个 `100`，`(107)` 是内层 if 为假时的回边，`(110)` 是做完循环体后的回边。用 \(a=2,b=1,c=0,d=1,e=4,f=3\) 试走，`100` 比较失败，顺序到 `101`，跳 `102`。`102` 比较成功，跳 `104`，但 \(4&lt;3\) 为假，顺序到 `105` 再跳 `111`。同一次执行里出现了两个条件失败，要先看它们各自落到的下一行，再看那一行填了哪个目标。</p>
+</details>
+
+
+## 第9章 运行阶段存储组织与分配 { #ch09-runtime-storage }
+
+[返回本章](ch09-runtime-storage.md) · 课件：<code>第9章 运行阶段存储组织与分配.pdf</code>（共 42 页）
+
+- <span id="ch09-runtime-storage-r1">[1]</span> 9.1 概述 · 📄 课件 ch9 p.3–14
+- <span id="ch09-runtime-storage-r2">[2]</span> 9.2 基本知识 · 📄 课件 ch9 p.15–20
+- <span id="ch09-runtime-storage-r3">[3]</span> 9.3 需解决的问题 · 📄 课件 ch9 p.21–32
+- <span id="ch09-runtime-storage-r4">[4]</span> 9.4 栈式存储分配 · 📄 课件 ch9 p.33–39
+- <span id="ch09-runtime-storage-r5">[5]</span> 9.5 堆式存储分配 · 📄 课件 ch9 p.40–41
+
+原正文逐项定位：p.3、p.41、p.11、p.13、p.17、p.20、p.22、p.23、p.24、p.26、29、p.27–29、p.30、p.31、p.32、p.33、p.34、p.37、p.36、p.35、38、p.38、p.38–39、p.40。
+
+<details class="archived-source">
+<summary>原参考资料的图表定位与差异</summary>
+<p>**读课件 p.24。** 多块存储方式所说的“指示器表”记录每行的开始位置。先用行下标 `2` 取得 900，再把列 `1` 换成距列下界 `-1` 的两个元素。单块方式从 600 开始，要先整行跳过四个元素，再在第二行跨两个。两种办法最后才乘元素大小 4，把元素个数换成字节位移。</p>
+</details>
+
+
+## 第10章 符号表 { #ch10-symbol-tables }
+
+[返回本章](ch10-symbol-tables.md) · 课件：第10.11.12章 符号表 优化 目标代码生成.pdf（共 70 页，本章 p.1–23）
+
+- <span id="ch10-symbol-tables-r1">[1]</span> 10.1 符号表的作用 · 📄 课件 ch10 p.2–5
+- <span id="ch10-symbol-tables-r2">[2]</span> 10.2 符号表的内容 · 📄 课件 ch10 p.6–9
+- <span id="ch10-symbol-tables-r3">[3]</span> 10.3 符号表的结构与组织 · 📄 课件 ch10 p.10–17
+- <span id="ch10-symbol-tables-r4">[4]</span> 10.4 栈式符号表 · 📄 课件 ch10 p.18–23
+
+原正文逐项定位：p.4、p.9、p.10、p.11、p.12、p.15、p.20、p.21、p.10–13、p.17。
+
+<details class="archived-source">
+<summary>原参考资料的图表定位与差异</summary>
+<p>**读课件 p.15。** 在合订本左侧找到 `Name2` 行，沿 `ADD` 的箭头到右侧蓝表。数组带两个下标时先核对 `n` 是否为 2，再按第一、第二行检查各下标是否落在 \(l_i\) 到 \(u_i\) 之间。\(d_i=u_i-l_i+1\) 包含两个端点，可用来核对维长，末行的 `type` 和 `Baseloc` 则提供元素类型和数组基位置。图中的两个地址分别用于定位描述和定位数据。</p>
+</details>
+
+
+## 第11章 代码优化 { #ch11-code-optimization }
+
+[返回本章](ch11-code-optimization.md) · 课件：第10.11.12章 符号表 优化 目标代码生成.pdf（共 70 页，本章 p.24–48）
+
+- <span id="ch11-code-optimization-r1">[1]</span> 11.1 概述 · 📄 课件 ch11 p.25–30
+- <span id="ch11-code-optimization-r2">[2]</span> 11.2 优化的种类 · 📄 课件 ch11 p.31
+- <span id="ch11-code-optimization-r3">[3]</span> 11.3 基本块优化 · 📄 课件 ch11 p.32–40
+- <span id="ch11-code-optimization-r4">[4]</span> 11.4 循环优化 · 📄 课件 ch11 p.41–48
+
+原正文逐项定位：p.28、p.47、p.26、p.34、p.35、p.37、p.40、p.42–46。
+
+<details class="archived-source">
+<summary>原参考资料的图表定位与差异</summary>
+<p>**读课件 p.35。** 合订本的基本块图把 `(5)` 的 `T` 边连向 `(6)`，`F` 边连向 `(9)`。按 `jumpf` 的定义，条件假才走写在指令里的目标 `(9)`，真则落到下一号。再检查 `(6)–(7)` 的末项 `jump (4)`，它只有回 `(4)` 的一条出边，所以图里没有从 `(7)` 到 `(8)` 的边。</p>
+</details>
+
+
+## 第12章 目标代码生成 { #ch12-code-generation }
+
+[返回本章](ch12-code-generation.md) · 课件：第10.11.12章 符号表 优化 目标代码生成.pdf（共 70 页，本章 p.49–70）
+
+- <span id="ch12-code-generation-r1">[1]</span> 12.1 目标代码生成过程 · 📄 课件 ch12 p.50–53
+- <span id="ch12-code-generation-r2">[2]</span> 12.2 目标代码的形式 · 📄 课件 ch12 p.54–57
+- <span id="ch12-code-generation-r3">[3]</span> 12.3 目标代码的生成 · 📄 课件 ch12 p.58–64
+- <span id="ch12-code-generation-r4">[4]</span> 12.4 寄存器分配 · 📄 课件 ch12 p.65–66
+- <span id="ch12-code-generation-r5">[5]</span> 12.5 目标代码的优化 · 📄 课件 ch12 p.67–70
+
+原正文逐项定位：p.52、p.53、p.59–64、p.60、p.65、p.61、p.64、p.59–63、p.59、p.66、p.67–69、p.70。
+
+<details class="archived-source">
+<summary>原参考资料的图表定位与差异</summary>
+<p>**读课件 p.64。** 合订本中 `(−,T2,T3,T4)` 对应代码栏连续三行。开始时只有累加器持有刚算出的 `T3=4`，第一行 `ST T3` 把它送到内存。第二行 `LD T2` 把早已保存的 10 装回累加器。第三行 `SUB T3` 再从内存取 4，原地算 \(10-4=6\)，于是右端的 `ACC 内容` 才标为 `T4`。</p>
+</details>
+
+## 速查与术语的资料定位
+
+- cheatsheet：p.44–54。
+- cheatsheet：p.29。
+- cheatsheet：p.25–77。
+- cheatsheet：p.25–75。
+- cheatsheet：p.12、23–29。
+- cheatsheet：p.11–52。
+- cheatsheet：p.6–20。
+- cheatsheet：p.12–66。
+- cheatsheet：p.10–40。
+- cheatsheet：p.2–23。
+- cheatsheet：p.30–48。
+- cheatsheet：p.50–70。

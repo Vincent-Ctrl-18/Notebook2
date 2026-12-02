@@ -162,7 +162,7 @@
 | 全局融合、局部选择、多级组合 | Fusion, Selection, Multistage Combination | 同时汇总、按输入选择，或分阶段传递预测。 |
 | 提升、自适应提升、重赋权、重采样 | Boosting, Adaptive Boosting (AdaBoost), Re-weighting, Resampling | 顺序训练，依据错分调整样本权重，或按新权重重新抽样。 |
 | 提升树、梯度提升树、伪残差 | Boosting Tree, Gradient Boosting Decision Tree (GBDT), Pseudo-residual | 新树拟合当前损失的负梯度，平方损失时就是普通残差。 |
-| 轻量梯度提升机 | Light Gradient Boosting Machine (LightGBM) | 课件介绍的高效梯度提升实现之一。 |
+| 轻量梯度提升机 | Light Gradient Boosting Machine (LightGBM) | 课程介绍的高效梯度提升实现之一。 |
 | 装袋、欠采样、随机森林 | Bagging, Undersampling, Random Forest (RF) | 装袋并行练自助样本，随机森林在树节点额外抽特征。欠采样减少多数类样本。 |
 | 绝对多数、相对多数、加权投票 | Majority, Plurality, Weighted Voting | 比较过半条件、最高票或支持权重总和。 |
 | 硬投票、软投票 | Hard Voting, Soft Voting | 前者汇总类别票，后者汇总类概率。 |
@@ -179,7 +179,7 @@
 | --- | --- | --- |
 | 降维、特征选择、特征提取 | Dimensionality Reduction, Feature Selection, Feature Extraction | 选原特征的子集，或将原坐标变换成新表示。 |
 | 可分性判据、散度、维数灾难 | Separability Criterion, Divergence, Curse of Dimensionality | 用类别统计差异判断特征，高维数据可能稀疏且难以可靠估计距离。 |
-| K-L 变换、自相关矩阵 | Karhunen–Loève Transform, Autocorrelation Matrix | 按课件先对特征二阶矩做特征分解，分清是否中心化。 |
+| K-L 变换、自相关矩阵 | Karhunen–Loève Transform, Autocorrelation Matrix | 按本节的约定先对特征二阶矩做特征分解，分清是否中心化。 |
 | 主成分分析、主成分、方差贡献率 | Principal Component Analysis (PCA), Principal Component, Explained Variance Ratio | 中心化后选最大特征值方向，贡献率是相应方差占比。 |
 | 最近重构准则、线性自编码器 | Minimum Reconstruction Error, Linear Autoencoder | 保留低维表示后尽量恢复原向量，线性平方损失与主子空间相关。 |
 | 因子负荷、特征谱 | Factor Loading, Eigenvalue Spectrum | 描述原变量与主成分的联系，可用特征值谱选择保留维度。 |
@@ -200,7 +200,7 @@
 | 杰卡德系数、福尔克斯–马洛斯指数、兰德指数 | Jaccard Coefficient (JC), Fowlkes–Mallows Index (FMI), Rand Index (RI) | 根据预测、参照两份划分的样本对同簇表计算。 |
 | 簇内平均距离、簇直径、簇间最小距离、中心距离 | Average Intracluster Distance, Cluster Diameter, Minimum Intercluster Distance, Centroid Distance | 区分簇内平均、簇内最远、跨簇最近和均值之间的距离。 |
 | DB 指数、邓恩指数 | Davies–Bouldin Index (DBI), Dunn Index (DI) | DBI 求各簇最差对手的平均代价，DI 用最小跨簇距离除以最大簇直径。 |
-| 距离度量、非负性、同一性、对称性、三角不等式 | Distance Metric, Nonnegativity, Identity of Indiscernibles, Symmetry, Triangle Inequality | 比较距离函数是否为度量的四项条件，课件把三角不等式称直递性。 |
+| 距离度量、非负性、同一性、对称性、三角不等式 | Distance Metric, Nonnegativity, Identity of Indiscernibles, Symmetry, Triangle Inequality | 比较距离函数是否为度量的四项条件，这里把三角不等式称直递性。 |
 | 闵可夫斯基、曼哈顿、欧氏距离 | Minkowski, Manhattan, Euclidean Distance | 分别用 p 阶范数、绝对值和与平方和开方，亦见第2讲。 |
 | 连续、离散、有序、无序 | Continuous, Discrete, Ordinal, Nominal | 可取值的稀密程度与是否有自然次序属于两项性质。 |
 | 值差度量、混合属性距离、加权距离 | Value Difference Metric (VDM), MinkovDM, Weighted Distance | 用簇比例差比较无序值，也可与加权数值距离组合。 |
@@ -239,7 +239,7 @@
 | 完全观测、部分观测 | Fully Observed, Partially Observed | 智能体能直接看到足够状态信息，或只看到不完全的观测。 |
 | 价值型、策略型、演员–评论员 | Value-based, Policy-based, Actor–critic | 直接估价值、参数化策略或用二者配合。 |
 | 监督微调、基于人类反馈的强化学习、奖励模型 | Supervised Fine-tuning (SFT), Reinforcement Learning from Human Feedback (RLHF), Reward Model | 先用示范拟合，再把人偏好映射为优化信号。 |
-| 有帮助、真实、无害 | Helpfulness, Honesty, Harmlessness | 课件列出的偏好评估取向。 |
+| 有帮助、真实、无害 | Helpfulness, Honesty, Harmlessness | 本节列出的偏好评估取向。 |
 | 近端策略优化、广义优势估计、KL 散度 | Proximal Policy Optimization (PPO), Generalized Advantage Estimation (GAE), Kullback–Leibler Divergence | 限制策略步幅，估动作相对基准的增益，度量分布偏离。 |
 
 ## 11 神经网络
@@ -248,7 +248,7 @@
 
 | 中文 | 英文或缩写 | 闭卷识别要点 |
 | --- | --- | --- |
-| 树突、细胞体、轴突、突触 | Dendrite, Cell Body, Axon, Synapse | 课件用生物神经元的输入、整合、输出及连接作类比。 |
+| 树突、细胞体、轴突、突触 | Dendrite, Cell Body, Axon, Synapse | 这里用生物神经元的输入、整合、输出及连接作类比。 |
 | 人工神经元、连接权重、净输入 | Artificial Neuron, Weight, Net Input | 对输入线性组合并加偏置后，交给激活函数。 |
 | 激活函数、Sigmoid、双曲正切 | Activation Function, Logistic Sigmoid, Hyperbolic Tangent (Tanh) | 激活带来非线性，Sigmoid 输出 0 至 1，Tanh 输出 −1 至 1。 |
 | 线性整流、漏线性整流、最大输出单元 | Rectified Linear Unit (ReLU), Leaky ReLU, Maxout | 负区输出零或小斜率，Maxout 取多个仿射量的最大值。 |

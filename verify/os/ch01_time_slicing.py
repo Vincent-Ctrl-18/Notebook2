@@ -26,3 +26,23 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def verify_i_o_overlap():
+    before, device, after = 2, 5, 1
+    finish_a = before + device + after
+
+    def compare(burst_b):
+        finish_b = before + burst_b
+        idle_with_overlap = max(0, before + device - finish_b)
+        total_with_overlap = max(finish_b, before + device) + after
+        return finish_b, idle_with_overlap, total_with_overlap
+
+    assert compare(4) == (6, 1, 8)
+    assert finish_a + 4 == 12
+    assert before + after + 4 == 7
+    assert compare(2) == (4, 3, 8)
+
+
+if __name__ == "__main__":
+    verify_i_o_overlap()

@@ -1,8 +1,9 @@
-site_name: 大三上课程笔记
-site_description: 计算机网络、编译原理、数据库系统、机器学习和操作系统离线自学笔记
+site_name: 课程自学笔记
+site_description: 六门课的离线自学笔记：计算机网络、编译原理、数据库系统、机器学习、操作系统和计算机组成原理
 use_directory_urls: false
 not_in_nav: |
   /_style-guide.md
+  /**/sources.md
 
 theme:
   name: material
@@ -34,6 +35,7 @@ plugins:
 
 hooks:
   - tools/localize_material.py
+  - tools/source_notes.py
 
 extra:
   polyfills:
@@ -67,6 +69,7 @@ extra_css:
 extra_javascript:
   - assets/vendor/katex/katex.min.js
   - assets/js/notes.js
+  - assets/js/cache-lab.js
 
 nav:
   - 首页: index.md
@@ -159,6 +162,19 @@ nav:
       - 中英术语表: os/glossary.md
       - 机制速查: os/cheatsheet.md
       - 动手练习: os/practice.md
+  - 计算机组成原理:
+      - architecture/index.md
+      - "1 抽象与性能": architecture/ch01-abstraction-performance.md
+      - "2 RISC-V 指令和编码": architecture/ch02-riscv-isa.md
+      - "2 汇编程序、调用与栈": architecture/ch02b-assembly-programs.md
+      - "3 计算机中的算术": architecture/ch03-arithmetic.md
+      - "4 单周期处理器": architecture/ch04-processor.md
+      - "4 流水线与冒险": architecture/ch04b-pipeline.md
+      - "5 存储层次与 Cache": architecture/ch05-memory-hierarchy.md
+      - "6 并行处理器": architecture/ch06-parallel.md
+      - 中英术语表: architecture/glossary.md
+      - 原理速查: architecture/cheatsheet.md
+      - Cache 动手实验: architecture/practice.md
   - 离线工具:
       - "IPv4 子网与 CIDR": tools/ipv4-subnets.md
       - "CRC 模 2 除法": tools/crc.md

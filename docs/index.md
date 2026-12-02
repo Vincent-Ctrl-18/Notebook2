@@ -1,6 +1,6 @@
-# 大三上课程笔记
+# 课程自学笔记
 
-<p class="study-intro">按课件顺序从基础学起。每章都有逐步例题、随题批注和可折叠的自测答案。</p>
+<p class="study-intro">六门课都从基础讲起。每章都有知识图、逐步例题和可折叠的自测答案。</p>
 
 ## 选一门课
 
@@ -26,6 +26,10 @@
 
     跟着一次程序启动，学进程、线程、内存和文件怎么工作。
 
+- **[计算机组成原理](architecture/index.md)** <span class="study-course-meta">课外自学 · 6 章</span>
+
+    跟着一条 RISC-V 指令，走过运算、流水线、缓存和多核。
+
 </div>
 
 ## 阅读与自测
@@ -33,11 +37,12 @@
 1. 双击构建后的 `site/index.html`，保留整个 `site` 目录。浏览器可以离线搜索、看公式和图、切换深浅色。
 2. 从课程路线选章节。章首可展开例题解答或直接前往自测。跟一遍表旁批注，合上答案用纸重做，再展开核对。
 3. 完成课程后，用术语表查概念、用速查页默写公式。做模拟卷时按页首分值计分。
-4. 计算机网络的真题数据按来源和证据分组。编译原理、数据库系统和机器学习的训练题型与重要度来自课件推断。操作系统有独立的课外自学路线。
+4. 计算机网络的真题按来源与证据分组。编译、数据库和机器学习的训练重点是对课程材料的推断。操作系统与计组按课外自学组织。
+5. 正文含完整图表和练习数据，需要追查出处时再点小节角标。
 
 ## 全部章节建议学时
 
-上、下篇分列。四门课内课程 **199.5 h**，另有操作系统课外自学 **46.5 h**。
+上、下篇分列。四门课内课程 **199.5 h**，另有两门课外自学。
 
 ### 计算机网络（50 h）
 
@@ -104,22 +109,35 @@
 | [10 强化学习](ml/ch10-reinforcement-learning.md) | 5.5 h |
 | [11 神经网络](ml/ch11-neural-networks.md) | 8 h |
 
-### 操作系统（课外自学，46.5 h）
+### 操作系统（课外自学，73 h）
 
 | 章节 | 建议学时 |
 |---|---:|
-| [1 导论](os/ch01-introduction.md) | 2 h |
-| [2 操作系统结构](os/ch02-os-structure.md) | 2.5 h |
-| [3 进程](os/ch03-processes.md) | 4 h |
-| [4 线程](os/ch04-threads.md) | 3 h |
-| [5 CPU 调度](os/ch05-cpu-scheduling.md) | 4 h |
-| [6 同步工具](os/ch06-sync-tools.md) | 4 h |
-| [7 同步实例](os/ch07-sync-examples.md) | 3 h |
-| [8 死锁](os/ch08-deadlocks.md) | 3 h |
-| [9 主存管理](os/ch09-main-memory.md) | 4 h |
-| [10 虚拟内存](os/ch10-virtual-memory.md) | 4 h |
-| [11 大容量存储](os/ch11-mass-storage.md) | 2.5 h |
-| [12 I/O 系统](os/ch12-io-systems.md) | 3 h |
-| [13 文件系统接口](os/ch13-file-interface.md) | 2.5 h |
-| [14 文件系统实现](os/ch14-file-implementation.md) | 3 h |
-| [15 文件系统内部](os/ch15-file-internals.md) | 2 h |
+| [1 导论](os/ch01-introduction.md) | 3.5 h |
+| [2 操作系统结构](os/ch02-os-structure.md) | 4 h |
+| [3 进程](os/ch03-processes.md) | 5.5 h |
+| [4 线程](os/ch04-threads.md) | 4.5 h |
+| [5 CPU 调度](os/ch05-cpu-scheduling.md) | 6 h |
+| [6 同步工具](os/ch06-sync-tools.md) | 6 h |
+| [7 同步实例](os/ch07-sync-examples.md) | 5 h |
+| [8 死锁](os/ch08-deadlocks.md) | 5 h |
+| [9 主存管理](os/ch09-main-memory.md) | 6 h |
+| [10 虚拟内存](os/ch10-virtual-memory.md) | 6 h |
+| [11 大容量存储](os/ch11-mass-storage.md) | 4 h |
+| [12 I/O 系统](os/ch12-io-systems.md) | 4.5 h |
+| [13 文件系统接口](os/ch13-file-interface.md) | 4.5 h |
+| [14 文件系统实现](os/ch14-file-implementation.md) | 5 h |
+| [15 文件系统内部](os/ch15-file-internals.md) | 3.5 h |
+
+### 计算机组成原理（课外自学，46 h）
+
+| 章节 | 建议学时 |
+|---|---:|
+| [1 抽象与性能](architecture/ch01-abstraction-performance.md) | 5 h |
+| [2 RISC-V 指令和编码](architecture/ch02-riscv-isa.md) | 5 h |
+| [2 汇编程序、调用与栈](architecture/ch02b-assembly-programs.md) | 5 h |
+| [3 计算机中的算术](architecture/ch03-arithmetic.md) | 6 h |
+| [4 单周期处理器](architecture/ch04-processor.md) | 6 h |
+| [4 流水线与冒险](architecture/ch04b-pipeline.md) | 7 h |
+| [5 存储层次与 Cache](architecture/ch05-memory-hierarchy.md) | 7 h |
+| [6 并行处理器](architecture/ch06-parallel.md) | 5 h |

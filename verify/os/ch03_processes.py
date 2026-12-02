@@ -44,3 +44,37 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def verify_branch_wait_and_offsets():
+    from tempfile import TemporaryDirectory
+    from pathlib import Path
+
+    def markers(who_forks_again):
+        visits = [("A", "parent"), ("B", "child")]
+        for actor, branch in visits[:]:
+            if branch == who_forks_again:
+                visits.append((actor + "_child", "second"))
+        return tuple(actor for actor, _ in visits)
+
+    assert markers("child") == ("A", "B", "B_child")
+    assert markers("parent") == ("A", "B", "A_child")
+    assert blocked_and_ready(2, 5, 7) == (3, 2)
+    assert max(0, 5 - 6) == 0
+    with TemporaryDirectory() as temp:
+        path = Path(temp, "data")
+        path.write_bytes(b"ABCDE")
+        with open(path, "rb", buffering=0) as parent:
+            with os.fdopen(os.dup(parent.fileno()), "rb", buffering=0) as inherited:
+                assert parent.read(2) == b"AB"
+                assert inherited.read(1) == b"C" and parent.tell() == 3
+                with open(path, "rb", buffering=0) as independent:
+                    assert independent.read(1) == b"A" and independent.tell() == 1
+                assert parent.tell() == 3
+        with open(path, "rb", buffering=0) as a, open(path, "rb", buffering=0) as b:
+            assert a.read(2) == b"AB" and b.read(1) == b"A"
+            assert (a.tell(), b.tell()) == (2, 1)
+
+
+if __name__ == "__main__":
+    verify_branch_wait_and_offsets()

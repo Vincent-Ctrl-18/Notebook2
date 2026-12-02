@@ -58,8 +58,8 @@
 | 时序／时空／流数据 | Time-series / Spatiotemporal / Streaming Data | 强调时间序列、位置与时间、持续到达的数据。 |
 | 持久化内存 | Persistent Memory | 兼顾直接访问与断电保持的存储方向。 |
 | 联机事务处理／联机分析处理／混合事务与分析处理 | OLTP / OLAP / HTAP | 分别侧重日常读写、汇总分析、二者兼顾。 |
-| 管理信息系统／办公自动化／地理信息系统 | MIS / OA / GIS | 课件列出的典型数据管理应用。 |
-| 计算机辅助设计与制造／计算机集成制造系统 | CAD/CAM / CIMS | 课件列出的工程制造应用。 |
+| 管理信息系统／办公自动化／地理信息系统 | MIS / OA / GIS | 本节列出的典型数据管理应用。 |
+| 计算机辅助设计与制造／计算机集成制造系统 | CAD/CAM / CIMS | 本节列出的工程制造应用。 |
 | 客户关系管理／企业资源计划 | Customer Relationship Management，CRM / Enterprise Resource Planning，ERP | 管理信息系统的常见业务类型。 |
 
 ## 2 关系模型
@@ -132,10 +132,10 @@
 | --- | --- | --- |
 | 数据保护／计算机系统安全 | Data Protection / Computer System Security | 保护硬件、软件与数据，数据库中包括安全、完整性、并发和恢复。 |
 | 数据库安全性 | Database Security | 防止未经授权的访问、更改、披露和破坏。 |
-| 可信计算机系统评价准则／可信数据库解释 | TCSEC / TDI | 课件历史评价框架，从策略、责任、保证、文档判断保护等级。 |
+| 可信计算机系统评价准则／可信数据库解释 | TCSEC / TDI | 课程历史评价框架，从策略、责任、保证、文档判断保护等级。 |
 | 最小保护／自主安全保护／受控存取保护 | Minimal / Discretionary / Controlled Access Protection | TCSEC 的 D、C1、C2。 |
 | 标记安全保护／结构化保护／安全域／验证设计 | Labeled / Structural Protection / Security Domains / Verified Design | TCSEC 的 B1、B2、B3、A1。 |
-| 欧洲评价准则／加拿大评价准则／美国联邦准则 | ITSEC / CTCPEC / FC | 课件列出的历史安全评价框架。 |
+| 欧洲评价准则／加拿大评价准则／美国联邦准则 | ITSEC / CTCPEC / FC | 本节列出的历史安全评价框架。 |
 | 安全通用准则／评估保证级 | Common Criteria，CC / Evaluation Assurance Level，EAL | 区分功能与保证要求，EAL 表示评估保证程度。 |
 | 保护轮廓／安全目标 | Protection Profile，PP / Security Target，ST | 一类产品的安全需求，与具体评价目标的安全要求。 |
 | 安全功能／保证要求 | Security Functional / Assurance Requirements | 前者要求安全措施，后者要求证明其有效的过程与证据。 |
@@ -174,7 +174,7 @@
 | 命名约束 | Named Constraint | `CONSTRAINT` 后给约束名称，便于明确修改或删除。 |
 | 域约束 | Domain Constraint | 在值域层声明范围，可供多个列使用。 |
 | 断言 | Assertion | 系统范围内须维持的声明式谓词，可涉及多表或分组。 |
-| 触发器 | Trigger | 指定数据库事件自动触发动作，课件用于维护、计算与审计。 |
+| 触发器 | Trigger | 指定数据库事件自动触发动作，这里用于维护、计算与审计。 |
 | 事件—条件—动作 | Event–Condition–Action，ECA | 描述触发原因、是否执行的判断与实际操作。 |
 | 前／后／替代触发 | BEFORE / AFTER / INSTEAD OF | 在动作之前、之后或代替它执行。 |
 | 行级／语句级触发 | Row-level / Statement-level Trigger | 按受影响的每行执行，或按修改语句触发一次。 |
@@ -193,7 +193,7 @@
 | 平凡依赖 | Trivial Dependency | `X→Y` 中 Y 是 X 的子集。 |
 | 完全／部分函数依赖 | Full / Partial Functional Dependency | Y 是否必须由整个 X 决定；能删去 X 的部分仍决定 Y 时是部分依赖。 |
 | 传递函数依赖 | Transitive Functional Dependency | 经中间属性集间接决定其它属性，判范式时按所给非平凡与码条件使用。 |
-| 多值依赖 | Multivalued Dependency，MVD | 给定 X 时两组属性值可独立组合，课件联系更高范式。 |
+| 多值依赖 | Multivalued Dependency，MVD | 给定 X 时两组属性值可独立组合，课程联系更高范式。 |
 | 规范化／范式 | Normalization / Normal Form | 按依赖改进模式，降低冗余和更新异常。 |
 | 第一范式／第二范式 | 1NF / 2NF | 首先分量原子，再要求非主属性完全依赖各候选码。 |
 | 第三范式 | Third Normal Form，3NF | 每条非平凡 FD 的左部是超码，或右部单属性是主属性。 |
@@ -218,7 +218,7 @@
 | 中文 | 英文或缩写 | 含义 |
 | --- | --- | --- |
 | 数据库设计／结构设计／行为设计 | Database Design / Data Design / Process Design | 从业务需求设计数据库和处理功能，分别关注数据及其加工。 |
-| 干件 | Humanware | 课件用来表示技术与管理的协作界面。 |
+| 干件 | Humanware | 这里用来表示技术与管理的协作界面。 |
 | 需求分析／结构化分析 | Requirements Analysis / Structured Analysis，SA | 确认数据、操作和边界；逐层分解以厘清需求。 |
 | 数据流图 | Data Flow Diagram，DFD | 用外部对象、处理、存储和数据箭头表示业务的数据传递。 |
 | 应用数据字典／系统目录 | Data Dictionary，DD / System Catalog | 描述应用业务项与处理、流转；或由 DBMS 记录其管理对象与元数据。 |
@@ -279,7 +279,7 @@
 | 共享锁／排它锁（排他锁） | Shared Lock，S / Exclusive Lock，X | S 允许具有共享资格的并发读，X 为写者独占。 |
 | 锁相容性 | Lock Compatibility | 根据已持有和新请求的锁种类判断能否同时获得。 |
 | 一级／二级／三级封锁协议 | Level 1 / 2 / 3 Locking Protocol | 依次要求写锁到事务结束、再加入读锁、再要求读锁也到结束。 |
-| 活锁／饥饿 | Livelock / Starvation | 课件叫活锁的现象是事务长时间不能取锁，公平排队可缓解。 |
+| 活锁／饥饿 | Livelock / Starvation | 课程叫活锁的现象是事务长时间不能取锁，公平排队可缓解。 |
 | 死锁／等待图 | Deadlock / Wait-for Graph | 相互等待导致无法推进，用“等待者→持有者”的图找环。 |
 | 一次加锁／顺序封锁 | Conservative Lock Acquisition / Ordered Locking | 开始时集中获得所需锁，或约定资源顺序来预防死锁。 |
 | 超时检测／牺牲者 | Timeout Detection / Victim | 等待超时可触发判断；回滚选中的事务释放资源。 |

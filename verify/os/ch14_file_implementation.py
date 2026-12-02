@@ -108,6 +108,37 @@ def main():
     assert 4096 * (4096 // 4) == 4 * (1024 ** 2)
     assert allocate("10110001", 2) == ([4, 5], "10111101")
 
+    # Extents, allocator trace and redo with/without persistent home state.
+    extents = [(0, 300, 2), (4, 900, 3)]
+    def locate_extent(byte_offset):
+        index, within = divmod(byte_offset, 4096)
+        for file_start, volume_start, length in extents:
+            if 0 <= index - file_start < length:
+                volume_block = volume_start + index - file_start
+                return index, within, volume_block, 2048 + 8 * volume_block
+        return index, within, None, None
+
+
+    assert locate_extent(24677) == (6, 101, 902, 9264)
+    assert locate_extent(12345) == (3, 57, None, None)
+    blocks, bitmap = allocate("110011001000", 3)
+    assert (blocks, bitmap) == ([9, 10, 11], "110011001111")
+    bitmap = bitmap[:4] + "00" + bitmap[6:]
+    assert bitmap == "110000001111"
+    assert allocate(bitmap, 4) == ([2, 3, 4, 5], "111111001111")
+    assert "111111001111".count("0") * 4 == 8
+
+    updates = [(True, 20), (False, 30)]
+    for home in (10, 20):
+        for committed, value in updates:
+            if committed:
+                home = value
+        assert home == 20
+    assert 0 <= 7 - 5 < 4 and 100 + 7 - 5 == 102 and not 0 <= 9 - 5 < 4
+    assert 16384 // 8 == 2048 and 16384 * 2 // 1024 == 32
+    assert indirect_indices(515, 4, 4096 // 8) == (1, (511,))
+    assert indirect_indices(516, 4, 4096 // 8)[0] == 2
+
 
 if __name__ == "__main__":
     main()

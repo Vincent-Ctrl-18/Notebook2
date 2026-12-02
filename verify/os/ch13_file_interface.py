@@ -62,6 +62,31 @@ def main():
         file.seek(0)
         assert file.read() == b"abcd"
 
+    # Further interface examples use a fresh stream and byte slice.
+    first_open, second_open = [io.BytesIO(b"ABCDEFGHIJ") for _ in range(2)]
+    assert (first_open.read(2), first_open.tell()) == (b"AB", 2)
+    assert (second_open.getvalue()[7:9], second_open.tell()) == (b"HI", 0)
+    assert first_open.seek(1, io.SEEK_CUR) == 3
+    assert (first_open.read(2), first_open.tell(), second_open.tell()) == (b"DE", 5, 0)
+    assert (second_open.read(1), second_open.tell()) == (b"A", 1)
+    assert divmod(4096 + 5000, 4096) == (2, 904)
+    assert 0 <= 5000 < 8192 and not 0 <= 8192 < 8192
+    assert 4096 + 5000 == 9096
+    def permissions(directory, file):
+        search = directory & 1
+        return (
+            bool(directory & 4),
+            bool(search and file & 4),
+            bool(search and file & 2),
+            bool(search and directory & 2),
+        )
+
+    assert permissions(0o705 & 7, 0o644 & 7) == (True, True, False, False)
+    assert permissions(0o704 & 7, 0o644 & 7) == (True, False, False, False)
+    assert (64 + 9 * 96, 64 + 10 * 96) == (928, 1024)
+    assert posixpath.normpath(posixpath.join("/home/lin", "../archive/v2", "x")) == "/home/archive/v2/x"
+    assert 16384 + 12 == 16396
+
 
 if __name__ == "__main__":
     main()

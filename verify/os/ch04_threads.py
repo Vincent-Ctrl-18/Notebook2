@@ -33,3 +33,45 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def verify_thread_ownership_and_pool():
+    from fractions import Fraction
+    from threading import Lock, local
+
+    tls, lock = local(), Lock()
+    total, reports = [10], {}
+
+    def add_step(key, value):
+        tls.amount = getattr(tls, "amount", 0) + value
+        with lock:
+            total[0] += value
+            reports[key] = tls.amount
+
+    for key, value in (("A", 2), ("B", 3)):
+        worker = Thread(target=add_step, args=(key, value))
+        worker.start()
+        worker.join()
+    assert reports == {"A": 2, "B": 3} and total == [15]
+
+    def timeline(lengths):
+        workers = [(0, 1), (0, 2)]
+        heapify(workers)
+        rows = []
+        for length in lengths:
+            start, worker = workers[0]
+            finish = start + length
+            heapreplace(workers, (finish, worker))
+            rows.append((start, finish))
+        return rows
+
+    assert timeline([5, 2, 4, 1]) == [(0, 5), (0, 2), (2, 6), (5, 6)]
+    assert max(finish for _, finish in timeline([5, 2, 4])) == 6
+    for cores, time in [(2, 30), (4, 21), (8, Fraction(33, 2))]:
+        cost = 12 + Fraction(36, cores)
+        assert cost == time
+    assert 48 / 30 == 1.6 and 48 // 12 == 4
+
+
+if __name__ == "__main__":
+    verify_thread_ownership_and_pool()

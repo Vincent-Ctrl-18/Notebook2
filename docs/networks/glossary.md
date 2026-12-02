@@ -46,7 +46,7 @@
 | 报文段 | Segment | TCP 的传输单位。序号标其中数据首字节。 |
 | 解封装 | De-encapsulation | 接收方按层去除相应控制信息再向上交付。 |
 | 数据链路层 | Data Link Layer，DLL | 用链路服务管理相邻节点之间的帧传送。 |
-| 网络层 | Network Layer | 提供跨网络的分组传送，课件在第 5 章区分路由计算和逐包转发。 |
+| 网络层 | Network Layer | 提供跨网络的分组传送，课程在第 5 章区分路由计算和逐包转发。 |
 | 传输层 | Transport Layer | 为两端的应用进程提供逻辑通信。 另见 [6](ch06-transport-layer.md)。 |
 | 应用层 | Application Layer | 规定应用进程之间能交换什么消息和怎样交互。 另见 [9](ch09-modern-networks.md)。 |
 | 传输控制协议 | Transmission Control Protocol，TCP | 可靠、有序的字节流，需维护连接、流量和拥塞状态。 另见 [6](ch06-transport-layer.md)。 |
@@ -148,7 +148,7 @@
 | 脉冲编码调制 | Pulse Code Modulation，PCM | 从采样、量化到编码，数据率等于每秒样本乘每样本位数。 |
 | 采样 | sampling | 按指定时间间隔取模拟信号的样本。 |
 | 量化 | quantization | 把样本幅度对应到有限的量化等级。 |
-| 曼彻斯特码 | Manchester code | 每位中点必跳，A 班课件低→高代表 0。 另见 [4](ch04-mac.md)。 |
+| 曼彻斯特码 | Manchester code | 每位中点必跳，A 班课程低→高代表 0。 另见 [4](ch04-mac.md)。 |
 | 差分曼彻斯特码 | Differential Manchester code | 中点必跳供定时，位开始跳变表示 0。 |
 | 传号交替反转码 | Alternate Mark Inversion，AMI | 0 为零电平，1 的脉冲正负交替。 |
 | 双极性八零替换 | Bipolar with Eight-Zero Substitution，B8ZS | 用含违例的规定模式替换八个连续零。 |
@@ -169,13 +169,13 @@
 | 正交频分复用 | Orthogonal Frequency Division Multiplexing，OFDM | 用正交子载波并行传输，子载波频谱可部分重叠。 另见 [4](ch04-mac.md)。 |
 | 空分复用 | Space Division Multiplexing，SDM | 同一频带在不同空间或波束上复用。 |
 | 奈魁斯特上限（奈氏准则） | Nyquist Limit | 理想无噪低通信道的 2W log₂V。与采样定理区分。 |
-| 采样定理 | Sampling Theorem | 课件用 2F 表最高频率 F 的限带信号所需理想采样频率。 |
+| 采样定理 | Sampling Theorem | 这里用 2F 表最高频率 F 的限带信号所需理想采样频率。 |
 | 比特率 | Bit Rate | 每秒传送的比特数，等于波特率乘每码元位数。 |
 | 数/模转换 | Digital-to-Analog Conversion，D/A | 由数字表示恢复或产生模拟信号。 |
 | 传号差分码 | NRZ-Mark，NRZ(M) | 遇 1 起点翻转，遇 0 保持。 |
 | 空号差分码 | NRZ-Space，NRZ(S) | 遇 0 起点翻转，遇 1 保持。 |
 | 分组线路编码 | nBmB Block Coding | 将 n 位数据映射成 m 位码组，效率 n/m，如 4B/5B。 |
-| 双极性六零替换 | Bipolar with Six-Zero Substitution，B6ZS | 课件三元码图中的另一零替换示意。 |
+| 双极性六零替换 | Bipolar with Six-Zero Substitution，B6ZS | 课程三元码图中的另一零替换示意。 |
 | E1 数字载波 | E1 | 每帧 32 槽、每槽 8 bit、每秒 8000 帧，线路率 2.048 Mb/s。 |
 | T1 数字载波 | T1 | 每帧含 24 路和帧同步，共 193 bit，1.544 Mb/s。 |
 | 同步传送信号 | Synchronous Transport Signal，STS | SONET 的电信号级别。STS-1 对应 51.84 Mb/s。 |
@@ -308,18 +308,18 @@
 | 回退 N 帧 | Go-Back-N，GBN | 接收端按序，超时通常重传从最早未确认帧起的一段。 另见 [6](ch06-transport-layer.md)。 |
 | 选择重传 | Selective Repeat，SR | 缓存可接受的失序帧，选择性重传缺失项。 另见 [6](ch06-transport-layer.md)。 |
 | 累计确认 | Cumulative Acknowledgement | 一次确认覆盖此前一段连续数据。ACK 号含义按协议题设判断。 另见 [6](ch06-transport-layer.md)。 |
-| 高级数据链路控制 | High-Level Data Link Control，HDLC | 课件的同步位导向链路协议，帧标志可配合比特填充。 |
+| 高级数据链路控制 | High-Level Data Link Control，HDLC | 本节的同步位导向链路协议，帧标志可配合比特填充。 |
 | 点对点协议 | Point-to-Point Protocol，PPP | 在点到点链路封装网络层分组，配合 LCP 和 NCP。 |
 | 最大传输单元 | Maximum Transmission Unit，MTU | 链路层能承载的最大上层数据单元。IP 分片题应扣除每片首部。 另见 [5](ch05-network-layer.md)、[5 下](ch05b-routing-ipv6.md)。 |
 | 封装 | Encapsulation | 本层把上层数据放入本层数据单元并增加控制信息。 另见 [1](ch01-introduction.md)、[5 下](ch05b-routing-ipv6.md)。 |
 | 链路控制协议 | Link Control Protocol，LCP | PPP 用来建立、配置、维持或结束数据链路。 |
-| 挑战握手认证协议 | Challenge Handshake Authentication Protocol，CHAP | 由挑战与响应核验身份。课件与 PAP 对比。 |
+| 挑战握手认证协议 | Challenge Handshake Authentication Protocol，CHAP | 由挑战与响应核验身份。课程与 PAP 对比。 |
 | 以太网上的 PPP | PPP over Ethernet，PPPoE | 先发现，后建立带会话标识的 PPP 传输。 |
 | PPPoE 发现与终止消息 | PADI / PADO / PADR / PADS / PADT | 依次辨认启动、提供、请求、会话确认与终止。 |
 | 窗口利用率 | Window Utilization | 按连续可发送部分和传播、等待、确认时间计算忙碌比例。 |
 | 否定确认 | Negative Acknowledgment，NAK | 通知未正确收到或需要重传，具体行为按协议。 |
 | 差错检出与纠正 | Error Detection and Correction | 区分只发现差错、直接定位纠正以及依靠重传。 |
-| 点到点协议鉴别 | PPP Authentication | 课件将 PAP 的凭证交换与 CHAP 的挑战应答对比。 |
+| 点到点协议鉴别 | PPP Authentication | 这里将 PAP 的凭证交换与 CHAP 的挑战应答对比。 |
 
 ### 中英检索
 
@@ -407,7 +407,7 @@
 | 广播域 | Broadcast Domain | 一份二层广播可扩散到的接口集合，VLAN 可划分广播域。 |
 | 以太网计时槽 | Ethernet Slot Time | 经典半双工覆盖最坏的来回传播。最短帧传送时间应足够长。 |
 | 纯 ALOHA 与分隙 ALOHA | Pure ALOHA ／  Slotted ALOHA | 归一化易碰撞区分别为 2 和 1 个帧时，吞吐峰值不同。 |
-| 分布式协调功能 | Distributed Coordination Function，DCF | 课件无线竞争接入中的基本分布式组织方式。 |
+| 分布式协调功能 | Distributed Coordination Function，DCF | 课程无线竞争接入中的基本分布式组织方式。 |
 | 点协调功能 | Point Coordination Function，PCF | 无线接入由中心协调者轮询等方式调度。 |
 | 短、点协调和分布式帧间间隔 | SIFS / PIFS / DIFS | 间隔用于表达优先次序。ACK 等立即响应等待的时间较短。 |
 | 多用户多输入多输出 | Multi-User Multiple-Input Multiple-Output，MU-MIMO | 可借多个空间流同时服务多用户。 |
@@ -623,7 +623,7 @@
 | 指定路由器与备份指定路由器 | Designated Router，DR ／  Backup Designated Router，BDR | OSPF 某些共享网段以 DR/BDR 减少邻接交换。 |
 | OSPF 数据库描述、请求、更新、确认 | DD / LSR / LSU / LSAck | 先换摘要，再请求缺少通告，经更新与确认同步。 |
 | 自治系统路径 | AS_PATH | BGP 的路径属性，收到含本 AS 的路径时可据此识别环路。 |
-| 本地偏好 | Local Preference，LOCAL_PREF | 课件 BGP 比较中优先按策略选择，数值高的在该步骤优先。 |
+| 本地偏好 | Local Preference，LOCAL_PREF | 课程 BGP 比较中优先按策略选择，数值高的在该步骤优先。 |
 | MPLS 标签栈 | MPLS Label Stack | 可有多层标签，每层 4 B，压入、交换、弹出分开。 |
 | 差错控制消息 | ICMP for IPv6，ICMPv6 | IPv6 诊断及邻居发现的消息承载，Packet Too Big 用于反馈 MTU 不足。 |
 | 重复地址检测 | Duplicate Address Detection，DAD | IPv6 地址投入使用前验证同链路无其他节点使用。 |
@@ -708,7 +708,7 @@
 | 慢启动门限 | Slow Start Threshold，ssthresh | 划分快速增长和线性增长的门限。丢失事件触发重设。 |
 | 快速恢复 | Fast Recovery | Reno 在三次重复 ACK 后短时膨胀，收到推进 ACK 后回到门限。 |
 | TCP Tahoe 与 Reno | TCP Tahoe ／  TCP Reno | 主要分辨三次重复 ACK 后回慢启动还是先快速恢复。 |
-| 重传超时 | Retransmission Timeout，RTO | 课件 E+4D。在重传导致采样不明时结合退避。 |
+| 重传超时 | Retransmission Timeout，RTO | 课程 E+4D。在重传导致采样不明时结合退避。 |
 | 往返时间样本、估计量及偏差 | SampleRTT / EstimatedRTT / DevRTT | 分别为一次测量、平滑平均与平滑偏差。 |
 | 等待状态 | TIME_WAIT | 最终 ACK 发出一方通常保留状态 2MSL，处理延迟旧段及重复 FIN。 |
 | 三次握手监听和收尾状态 | LISTEN / SYN_SENT / SYN_RCVD / ESTABLISHED / FIN_WAIT / CLOSE_WAIT / LAST_ACK / CLOSED | 用谁刚发出或收到哪类报文定位当前状态。 |
@@ -891,7 +891,7 @@
 | 可认证性 | Authenticity | 可核实实体身份或消息来源。 |
 | 不可抵赖性 | Nonrepudiation | 有证据支持事后追溯行为的责任方。 |
 | 安全机制经济性 | Economy of Mechanism | 安全机制保持简洁便于核验。 |
-| 默认拒绝（课件作「默认不安全」） | Fail-Safe Defaults | 权限由明确的允许规则授予，未获批准时拒绝。 |
+| 默认拒绝（课程作「默认不安全」） | Fail-Safe Defaults | 权限由明确的允许规则授予，未获批准时拒绝。 |
 | 完备检查 | Complete Mediation | 在每次访问的实际边界执行必要检查。 |
 | 可接受性 | Psychological Acceptability | 安全流程应让用户能够持续正确使用。 |
 | 最小公度 | Least Common Mechanism | 尽量减少不同用户共享的机制，降低相互影响。 |
@@ -969,11 +969,11 @@
 | 成对主密钥、成对临时密钥 | Pairwise Master Key，PMK ／  Pairwise Transient Key，PTK | 分别为无线认证密钥材料及从相关材料派生的会话密钥。 |
 | 有线等效保密、Wi-Fi 保护接入 | WEP / WPA / WPA2 / WPA3 | 按代际、认证方式和数据保护机制区分。WEP 为历史方案。 |
 | 临时密钥完整性协议 | Temporal Key Integrity Protocol，TKIP | WPA 时代的过渡保护机制。 |
-| 计数器模式与消息认证码协议 | Counter Mode with CBC-MAC Protocol，CCMP | 课件以 AES-CCMP 说明 WPA2 的数据保护。 |
+| 计数器模式与消息认证码协议 | Counter Mode with CBC-MAC Protocol，CCMP | 本节以 AES-CCMP 说明 WPA2 的数据保护。 |
 | 临时随机量 | Nonce | 提供新鲜性，帮助把验证绑定到本次会话。 |
 | TLS 早期数据 | TLS Early Data，0-RTT | 已满足条件的恢复连接可提交早期数据，应用需考虑重放风险。 |
 | 量子分发的基筛选 | BB84 Basis Sifting | 对照双方选基并保留一致位置，后续还要检测和处理误差。 |
-| 无线接入认证 | IEEE 802.1X | 课件区分终端、接入点和认证服务器的职责。 |
+| 无线接入认证 | IEEE 802.1X | 本节区分终端、接入点和认证服务器的职责。 |
 | 防火墙处理框架 | Netfilter / iptables | 区分内核处理框架和配置界面，按本机输入与转发选检查点。 |
 
 ### 中英检索

@@ -1,5 +1,6 @@
 """Chapter 15 mount namespace examples and independent-open offset checks."""
 
+import io
 import os
 from pathlib import Path, PurePosixPath
 import tempfile
@@ -68,6 +69,55 @@ def main():
                 assert (right.tell(), os.lseek(duplicate, 0, os.SEEK_CUR)) == (0, 5)
             finally:
                 os.close(duplicate)
+
+    # Nested mount visibility, separate opens, and inherited offsets.
+    layers = {
+        "root": {PurePosixPath("opt/data/local.txt"): 1},
+        "a": {PurePosixPath("note.txt"): 2, PurePosixPath("archive/r.txt"): 3},
+        "b": {PurePosixPath("r.txt"): 4},
+    }
+    nested = {
+        PurePosixPath("/"): "root",
+        PurePosixPath("/opt/data"): "a",
+        PurePosixPath("/opt/data/archive"): "b",
+    }
+    assert lookup("/opt/data/note.txt", nested, layers) == ("a", 2)
+    assert lookup("/opt/data/archive/r.txt", nested, layers) == ("b", 4)
+    assert lookup("/opt/data/local.txt", nested, layers) is None
+    del nested[PurePosixPath("/opt/data/archive")]
+    assert lookup("/opt/data/archive/r.txt", nested, layers) == ("a", 3)
+
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "x"
+        path.write_bytes(b"abcdef")
+        with path.open("rb", buffering=0) as parent, path.open("rb", buffering=0) as fresh:
+            assert parent.read(2) == b"ab"
+            inherited = os.dup(parent.fileno())
+            try:
+                parent.close()
+                assert (os.read(inherited, 1), os.lseek(inherited, 0, os.SEEK_CUR)) == (b"c", 3)
+                assert (fresh.read(2), fresh.tell()) == (b"ab", 2)
+            finally:
+                os.close(inherited)
+
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "q11"
+        path.write_bytes(b"abcdefghijkl")
+        with path.open("rb", buffering=0) as original:
+            assert original.read(2) == b"ab"
+            inherited = os.dup(original.fileno())
+            try:
+                assert os.read(inherited, 3) == b"cde"
+                assert original.read(1) == b"f"
+                assert (os.lseek(inherited, 0, os.SEEK_CUR), original.tell()) == (6, 6)
+            finally:
+                os.close(inherited)
+
+
+    cached_file = io.BytesIO(b"wxyz")
+    device_file = io.BytesIO(b"abcd")
+    for regular_file in (cached_file, device_file):
+        assert (len(regular_file.read(4)), regular_file.tell()) == (4, 4)
 
 
 if __name__ == "__main__":

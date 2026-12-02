@@ -85,4 +85,20 @@ assert sum(moves(scan_up(50, requests, 0, 99, look=True))) == 120
 assert [(4 - parity_disks) * 2 for parity_disks in (0, 1, 2)] == [8, 6, 4]
 assert parity(0b1110, 0b0110, 0b0011) == 0b1011
 
+# Added SSD writes, parity update, and rotating parity layout.
+assert Fraction((1 + 2) * 4, 4) == 3
+old_blocks = [0b1010, 0b0011, 0b0101]
+old_parity = parity(*old_blocks)
+new_block = 0b0111
+assert (old_parity, old_parity ^ old_blocks[1]) == (0b1100, 0b1111)
+assert parity(old_parity, old_blocks[1], new_block) == parity(0b1010, new_block, 0b0101) == 0b1000
+stripes = [
+    {0: 1, 1: 3, 2: 5, 3: parity(1, 3, 5)},
+    {0: 2, 1: 4, 2: parity(2, 4, 7), 3: 7},
+]
+assert [parity(*(value for disk, value in stripe.items() if disk != 1)) for stripe in stripes] == [3, 4]
+assert Fraction(16 + 48, 16) == 4
+assert sum(moves(scan_up(50, [10, 70, 90], 0, 99, round_trip=True))) == 158
+assert parity(0b1110, 0b0010, 0b0110) == 0b1010
+
 print("ch11 | seek traces, RAID capacity and XOR recovery")

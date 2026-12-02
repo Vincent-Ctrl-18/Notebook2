@@ -126,3 +126,9 @@
 
 - 目录为 `docs/os`，本地课件为 `D:\大学\大三上\OperateSystem\PPT\*.pdf`。这是课外自学课程，按理解顺序组织，可参考 Operating System Concepts 第 10 版与 Operating Systems: Three Easy Pieces。课件是章节导航和页码出处，允许教材补充以及用更清楚的英文术语。
 - 沿用站点、校验、章节模板、例题、自测和截图要求。正文按自学目标组织，覆盖清单核对本课程采纳的主题。课程主页提供路线、术语表、机制速查与动手练习。
+
+## 10. 拓展课程：计算机组成原理与独立阅读
+
+- 计组目录为 `docs/architecture`。本地资料位于 `D:\大学\课程\大二上\计组`，参考 Patterson 与 Hennessy 的 Computer Organization and Design RISC-V Edition 第 2 版。这是课外自学，采用 RV64I 主线，并分开标注 M 等可选扩展。
+- 六门课的定义、图、公式、题面和解题过程在正文里给全。每个小节保留原有来源标记，构建时显示成链接到本课程 `sources.md` 的小角标。教材来源可用 `<p class="src">📘 教材 ch5 §5.1–5.2</p>`。
+- 参考资料页允许记录版本、页码、原图方位和勘误。正文可以说明所用模型与其他模型的差别，读者不用打开课件即可完成练习。

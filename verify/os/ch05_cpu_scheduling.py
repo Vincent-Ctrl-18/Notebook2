@@ -102,3 +102,51 @@ assert (first_run-arrival) + (8-6) == 4
 ratios = [1 + Fraction(wait, burst) for wait, burst in [(4, 4), (2, 1)]]
 assert ratios == [2, 3]
 print("ch05 CPU 调度复算通过")
+
+
+def verify_switch_priority_and_migration():
+    switch = Fraction(1, 5)
+    for quantum, pieces, response, elapsed in (
+        (1, 8, Fraction(6, 5), Fraction(47, 5)),
+        (2, 4, Fraction(11, 5), Fraction(43, 5)),
+        (4, 2, Fraction(21, 5), Fraction(41, 5)),
+    ):
+        trace, selections = round_robin({"A": (0, 4), "B": (0, 4)}, quantum)
+        boundaries = sum(old != new for old, new in zip(trace, trace[1:]))
+        assert boundaries == pieces - 1 and len(selections) == pieces
+        assert trace.index("B") + switch == response
+        actual_elapsed = len(trace) + boundaries * switch
+        assert actual_elapsed == elapsed
+        if quantum in (1, 2):
+            assert round(100 * 8 / actual_elapsed, 1) == {(1): Fraction(851, 10), (2): 93}[quantum]
+
+    def highest_ratio(jobs, time):
+        return max(
+            (job for job in jobs if jobs[job][0] <= time),
+            key=lambda job: 1 + Fraction(time - jobs[job][0], jobs[job][1]),
+        )
+
+    jobs = {"L": (0, 6), "S": (5, 2), "M": (8, 4)}
+    assert highest_ratio({**jobs, "M": (6, 4)}, 6) == "L"
+    waits = []
+    time = 6
+    while jobs:
+        job = highest_ratio(jobs, time)
+        arrival, burst = jobs.pop(job)
+        waits.append((job, time - arrival))
+        time += burst
+    assert waits == [("L", 6), ("S", 7), ("M", 6)] and time == 18
+    assert Fraction(sum(wait for _, wait in waits), 3) == Fraction(19, 3)
+
+    segments = {"ready": [1, 3], "running": [2, 1], "blocked": [5]}
+    assert (sum(segments["ready"]), sum(map(sum, segments.values()))) == (4, 12)
+    def finish_times(ready_on_local, migration_cost, cpu_burst):
+        return ready_on_local + cpu_burst, migration_cost + cpu_burst
+
+    assert finish_times(4, 2, 3) == (7, 5)
+    assert finish_times(4, 5, 3) == (7, 8)
+    assert finish_times(4, 4, 3) == (7, 7)
+
+
+if __name__ == "__main__":
+    verify_switch_priority_and_migration()

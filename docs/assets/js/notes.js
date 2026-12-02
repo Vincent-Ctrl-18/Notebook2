@@ -5,7 +5,7 @@ function styleAnnotations(article) {
 
     const label = lead.textContent.trim();
     const source = /^(读课件|对照课件)/u.test(label);
-    const explanation = /^(读图|图旁|表旁|公式旁|公式|解题)批注/u.test(label);
+    const explanation = /^(读图|图旁|表旁|公式旁|公式|解题|推导)批注/u.test(label);
     if (source || explanation) paragraph.classList.add("study-annotation");
     if (source) paragraph.classList.add("study-annotation--source");
   }

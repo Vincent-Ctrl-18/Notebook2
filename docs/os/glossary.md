@@ -65,6 +65,8 @@
 | 页表与页表项（Page Table / Page Table Entry，PTE） | 保存虚拟页到物理页框的映射与权限信息。 |
 | TLB（Translation Lookaside Buffer） | 缓存近期地址转译。TLB miss 后还可从页表取得仍有效的映射。 |
 | 按需分页（Demand Paging） | 等实际访问有需要时再让对应页进入可用状态。 |
+| PTE（Page Table Entry） | 一条页表记录，可存放页框号、权限、有效与访问状态。 |
+| PFF（Page Fault Frequency） | 按时间窗口观测缺页频率，用于决定是否调整帧数。 |
 | 缺页异常（Page Fault） | 当前地址访问无法按页表直接完成时进入内核的异常。处理可能需要建立映射、读入页面或拒绝访问。 |
 | 脏页（Dirty Page） | 内容已改动；针对有后备存储的页，回收前可能需要写回。 |
 | 工作集（Working Set） | 在近期窗口中实际访问的一组页。 |
@@ -75,6 +77,7 @@
 | 术语 | 一句话解释 |
 | --- | --- |
 | 轮询（Polling） | CPU 或软件主动检查设备状态。 |
+| 中断合并（Interrupt Coalescing） | 将多个设备完成事件合批通知，减少中断次数。 |
 | DMA（Direct Memory Access） | 设备控制器在配置后按规则传输数据，减少 CPU 逐字节搬运工作。 |
 | FTL（Flash Translation Layer） | SSD 内将逻辑地址映射到闪存物理位置的机制。 |
 | RAID（Redundant Array of Independent Disks） | 将多个盘组合，通过条带、镜像或校验等技术获得性能或容错。 |
@@ -93,6 +96,9 @@
 | Page Cache（页缓存） | 在主存里保存文件数据，避免每次访问都直接碰设备。 |
 | Journal / Commit（日志 / 提交） | 文件系统把计划落盘的修改记录到日志，提交规定崩溃后哪些事务可重放。 |
 | 分区 / 卷 / 挂载点（Partition / Volume / Mount Point） | 依次用于描述设备地址范围、可作为存储对象使用的逻辑单位、命名空间里的接合位置。 |
+| 稀疏文件（Sparse File） | 一些逻辑区间没有实际分配数据块，读取这些空洞通常得到零。 |
+| 挂载命名空间（Mount Namespace） | 定义一组进程所见的挂载拓扑。 |
+| RAID 写洞（Write Hole） | 数据与校验更新因中断落盘而不同步，破坏冗余一致性。 |
 | VFS（Virtual File System） | 用统一机制衔接路径操作和不同文件系统实现。 |
 | 超级块（Superblock） | 文件系统级别的关键描述，例如布局、特性和根对象信息。 |
 

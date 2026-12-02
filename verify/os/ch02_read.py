@@ -19,3 +19,22 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def verify_chunk_overhead():
+    from fractions import Fraction
+    from itertools import repeat
+
+    def read_plan(total, chunk):
+        full, remainder = divmod(total, chunk)
+        requests = list(repeat(chunk, full)) + ([remainder] if remainder else [])
+        fixed = 2 * len(requests)
+        return len(requests), requests[-1], fixed, fixed + sum(requests) * Fraction(1, 10)
+
+    assert read_plan(1000, 1) == (1000, 1, 2000, 2100)
+    assert read_plan(1000, 128) == (8, 104, 16, 116)
+    assert read_plan(1000, 256) == (4, 232, 8, 108)
+
+
+if __name__ == "__main__":
+    verify_chunk_overhead()

@@ -80,3 +80,28 @@ ok, state = cas(state, 4, 5)
 assert not ok and state == 5
 assert cas(state, 5, 6) == (True, 6)
 print("ch06 同步工具复算通过")
+
+
+def verify_cas_predicate_and_inheritance():
+    for first, second in ((2, 5), (5, 2)):
+        _, state = cas(12, 12, 12 + first)
+        ok, untouched = cas(state, 12, 12 + second)
+        assert not ok and untouched == state
+        assert cas(untouched, untouched, untouched + second) == (True, 19)
+
+    product = deque(["item"])
+    consumed = product.popleft() if product else None
+    b_can_proceed = bool(product)
+    assert consumed == "item" and not b_can_proceed
+
+    def lock_wait(middle, inherited):
+        release = 1 + 2 + (0 if inherited else middle)
+        return release, release - 1
+
+    assert lock_wait(3, False) == (6, 5)
+    assert lock_wait(3, True) == (3, 2)
+    assert lock_wait(6, False)[1] == 8 and lock_wait(6, True)[1] == 2
+
+
+if __name__ == "__main__":
+    verify_cas_predicate_and_inheritance()
