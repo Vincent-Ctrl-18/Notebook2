@@ -122,3 +122,29 @@
 | 合并访存（Coalesced Access） | 将多个线程落在相同传输段的请求合并，减少下层事务。 |
 | 二分带宽（Bisection Bandwidth） | 把互连划为节点数相同的两半，所有这类切割里最小的跨边带宽。 |
 | All-reduce | 多个参与者先归约各自的值，每个参与者都收到归约结果。 |
+
+## 随教材补读时常见的词
+
+| 术语 | 一句话 |
+| --- | --- |
+| 帧缓冲区（Frame Buffer） | 保存一幅可供显示系统读取的像素数据。 |
+| 片上系统（System on a Chip，SoC） | 把处理器和其它系统部件集成在一颗芯片上。 |
+| ASCII / UTF-8 | ASCII 给常见英文字符编号；UTF-8 把 Unicode 码点编码成一个或多个字节，并保留 ASCII 的单字节形式。 |
+| 原子比较交换（Compare and Swap，CAS） | 值仍等于预期值时才替换，并使比较与替换作为不可分割的操作。 |
+| 获取／释放（Acquire / Release） | 交接共享数据时两侧的内存顺序约束，分别约束获取之后与释放之前的访问。 |
+| 即时编译（Just-in-Time Compilation，JIT） | 在程序运行期间把常用代码编成机器代码。 |
+| 进位保存（Carry Save） | 多个部分积先压成和与进位两组，最后才做需要跨位传播的加法。 |
+| 不恢复除法（Nonrestoring Division） | 允许暂时保留负的部分余数，并在下一轮用加或减补偿。 |
+| 保留站（Reservation Station） | 记录还在等操作数或执行资源的指令。 |
+| 指令级并行（Instruction-Level Parallelism，ILP） | 同一指令流内，独立指令可以重叠推进的程度。 |
+| 微指令（Microinstruction） | 描述控制器一步需要送出的内部信号及后续控制路线。 |
+| 虚拟索引、物理标记（Virtually Indexed, Physically Tagged，VIPT） | 地址翻译与组索引可并行，命中最终用物理标记确认。 |
+| 地址空间标识（Address Space Identifier，ASID） | 给不同地址空间里的翻译条目分配标识，避免把相同虚拟页号混用。 |
+| MTTF / MTTR | 平均故障前时间 / 平均恢复时间。简单交替模型可据此估算可用性。 |
+| 影子页表（Shadow Page Table） | 由虚拟机管理程序维护，合并客户机地址翻译和宿主机实际映射。 |
+| RAID | 多块磁盘组成一套存储，按所用级别提供分条、冗余或两者。 |
+| 伪共享（False Sharing） | 两个核心修改同一缓存行中的不同变量，也可能引起缓存行反复转移。 |
+| 非均匀内存访问（Non-Uniform Memory Access，NUMA） | 多颗处理器可共享地址空间，但本地和远端内存的代价不同。 |
+| 流式内核（Kernel） | 主机启动的一段设备计算函数，通常由一组线程执行。 |
+| 压缩稀疏行（Compressed Sparse Row，CSR） | 用行偏移、列号和值保存矩阵中的非零元素。 |
+| 强扩展／弱扩展（Strong Scaling / Weak Scaling） | 分别固定总工作量、固定每个处理器的工作量来衡量加机器后的性能。 |

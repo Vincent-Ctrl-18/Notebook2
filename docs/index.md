@@ -129,15 +129,27 @@
 | [14 文件系统实现](os/ch14-file-implementation.md) | 5 h |
 | [15 文件系统内部](os/ch15-file-internals.md) | 3.5 h |
 
-### 计算机组成原理（课外自学，78 h）
+### 计算机组成原理（课外自学，141 h）
+
+[教材逐节对照](architecture/book-guide.md)按 RISC-V 第 2 版列出每一节的正文入口。
 
 | 章节 | 建议学时 |
 |---|---:|
 | [1 抽象与性能](architecture/ch01-abstraction-performance.md) | 8 h |
+| [1 整台机器、制造与实测](architecture/book01-machine-cost.md) | 5 h |
 | [2 RISC-V 指令和编码](architecture/ch02-riscv-isa.md) | 10 h |
 | [2 汇编程序、调用与栈](architecture/ch02b-assembly-programs.md) | 8 h |
+| [2 同步、链接与完整程序](architecture/book02-c-system.md) | 7 h |
+| [2 指令集比较和 C 矩阵乘法](architecture/book02-isa-comparison.md) | 6 h |
 | [3 计算机中的算术](architecture/ch03-arithmetic.md) | 9 h |
+| [3 乘除器、浮点通路与向量](architecture/book03-arithmetic-hardware.md) | 6 h |
 | [4 单周期处理器](architecture/ch04-processor.md) | 10 h |
 | [4 流水线与冒险](architecture/ch04b-pipeline.md) | 11 h |
+| [4 多周期、异常与指令级并行](architecture/book04-control-and-ilp.md) | 7 h |
+| [附录 A、C 逻辑门、ALU 与控制](architecture/book04-logic-appendix.md) | 6 h |
 | [5 存储层次与 Cache](architecture/ch05-memory-hierarchy.md) | 12 h |
+| [5 缓存控制、性能与复用](architecture/book05-cache-performance.md) | 7 h |
+| [5 虚拟机、虚拟内存与可靠存储](architecture/book05-virtual-and-reliable.md) | 7 h |
 | [6 并行处理器](architecture/ch06-parallel.md) | 10 h |
+| [6 GPU 的线程、存储与数据流](architecture/book06-gpu-dataflow.md) | 6 h |
+| [6 多核、集群与性能扩展](architecture/book06-cluster-and-scaling.md) | 6 h |

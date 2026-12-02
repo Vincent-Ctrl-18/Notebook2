@@ -9,6 +9,7 @@ from urllib.parse import unquote, urlsplit
 import markdown
 
 from pdf_inputs import ROOT
+from source_notes import BOOK_READING
 
 DOCS = ROOT / "docs"
 COURSES = {"networks", "compilers", "databases", "ml", "os", "architecture"}
@@ -19,6 +20,10 @@ SOURCE_MARKER = re.compile(r'<p class="src">📄 课件 ch(\d+)(?:[a-z])? p\.([1
 BOOK_MARKER = re.compile(
     r'<p class="src">📘 教材 ch(\d+) §(\d+\.\d+)(?:–(\d+\.\d+))?'
     r'(?: · (?:印刷 p\.|电子附页 )[1-9]\d*[^<>\n]*)?</p>'
+)
+APPENDIX_MARKER = re.compile(
+    r'<p class="src">📘 教材附录 ([A-D]) §([A-D]\.\d+)(?:–([A-D]\.\d+))?'
+    r' · 印刷 p\.[A-D]-[1-9]\d*[^<>\n]*</p>'
 )
 FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
 MARKER = re.compile(r"^( *)(!!!|\?\?\?)(.*)$")
@@ -173,6 +178,22 @@ def check_chapter(path: Path, lines: list[str], parsed: NotesHTML) -> list[str]:
     return errors
 
 
+def check_book_reading(lines: list[str]) -> list[str]:
+    """Require an actual source after each major section in a textbook reading."""
+    sections = [index for index, line in enumerate(lines) if line.startswith("## ")]
+    if not sections:
+        return ["教材专题缺少正文二级标题"]
+    errors = []
+    for start, end in zip(sections, [*sections[1:], len(lines)]):
+        markers = [line.strip() for line in lines[start + 1:end]]
+        if not any(
+            BOOK_MARKER.fullmatch(line) or APPENDIX_MARKER.fullmatch(line)
+            for line in markers
+        ):
+            errors.append(f"第 {start + 1} 行「{lines[start][3:]}」缺少教材出处")
+    return errors
+
+
 def check_admonitions(lines: list[str], parsed: NotesHTML) -> list[str]:
     errors = []
     valid_markers = 0
@@ -245,6 +266,8 @@ def main() -> int:
         if path.parent.name in COURSES and CHAPTER_FILE.fullmatch(path.name):
             chapters += 1
             errors.extend(check_chapter(path, lines, parsed))
+        elif path.parent.name == "architecture" and BOOK_READING.fullmatch(path.name):
+            errors.extend(check_book_reading(lines))
         for error in errors:
             print(f"{path.relative_to(ROOT).as_posix()}｜{error}")
         failures += len(errors)

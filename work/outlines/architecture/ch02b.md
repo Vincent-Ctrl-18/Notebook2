@@ -10,3 +10,5 @@
 | 下标与指针生成地址、48 字节对齐栈帧、共享库延迟绑定 | 教材 §2.8、2.12、2.14；讲义 p.166、171 | 2b.1、2b.2、2b.4 正文 |
 
 复算：verify/architecture/ch02b_assembly_programs.py
+
+教材补读覆盖：同步、完整排序、装载、JVM、ISA 对比及 C 矩阵乘法。依据 教材 §2.11–2.23，正文见 book02-c-system.md、book02-isa-comparison.md。

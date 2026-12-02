@@ -8,6 +8,8 @@
 
 需要时可回看[访存指令和有效地址](ch02-riscv-isa.md)、[流水线中的 MEM 阶段](ch04b-pipeline.md)。
 
+沿教材读这一章，可以把本页当成地址拆分和练题索引。想顺着一笔访问看缓存怎样等待下层、怎样评估真正的性能，接着看[缓存、主存与数据复用](book05-cache-performance.md)。虚拟机的两阶段翻译、页故障和 RAID 的恢复过程放在[虚拟内存、虚拟机与存储可靠性](book05-virtual-and-reliable.md)。
+
 ~~~mermaid
 flowchart TD
     C["CPU 寄存器<br/>完整指令直接使用"] --> L1["L1 Cache<br/>小、近、快"]

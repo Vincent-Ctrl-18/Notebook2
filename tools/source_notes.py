@@ -6,13 +6,15 @@ import re
 
 
 CHAPTER = re.compile(r"ch\d{2}(?:[a-z]|-\d{2})?-.+\.md")
+BOOK_READING = re.compile(r"book\d{2}-.+\.md")
 META = re.compile(r'(<div class="chapter-meta">)(.*?)(</div>)')
 REFERENCE = re.compile(r'<p class="src">([^<\n]+)</p>')
 
 
 def on_page_content(html, page, **_):
     chapter = PurePosixPath(page.file.src_uri)
-    if not CHAPTER.fullmatch(chapter.name):
+    reading = chapter.parent.name == "architecture" and BOOK_READING.fullmatch(chapter.name)
+    if not CHAPTER.fullmatch(chapter.name) and not reading:
         return html
 
     html = html.replace(">拓展（非课件）<", ">拓展阅读<")
@@ -30,7 +32,7 @@ def on_page_content(html, page, **_):
 
     return REFERENCE.sub(footnote, META.sub(
         rf'\1\2 <sup class="source-ref source-ref--chapter">'
-        rf'<a href="{prefix}" aria-label="本章参考资料">[资料]</a></sup>\3',
+        rf'<a href="{prefix}" aria-label="本页参考资料">[资料]</a></sup>\3',
         html,
         count=1,
     ))
