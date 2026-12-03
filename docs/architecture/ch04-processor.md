@@ -132,6 +132,8 @@ $$
 
 <p class="src">📄 课件 ch4 p.4–12</p>
 
+<div id="datapath" class="study-jump-target"></div>
+
 ## 4.2 给数据一条路，给控制器一个开关
 
 0x108 处的 ADD 含三个寄存器编号。读口拿到编号 5 和 8，读出来的值才是 7 和 9。编号 7 另送到写口，告诉电路最后把和写在哪里。
@@ -162,9 +164,15 @@ $$
         | 4 选择写回 | 选 ALU 结果，允许写寄存器 | x7 的待写值是 21 |
         | 5 到时钟沿 | 顺序地址与寄存器待写值都稳定 | PC=0x104、x7=21，数据存储器不变 |
 
-        ![ADD 的单周期数据通路，从 PC 取指、读出操作数、计算 21、经选择器写回 x7，另一条线计算下个 PC](../assets/figs/co04-single-cycle-add.svg)
-
         **沿两条回线读图。** 下方的绿线把 21 送回寄存器写端，上方的蓝线把 0x104 送回 PC。虚线上的目标寄存器编号和绿线上的结果分别到达写地址和写数据端口。图中只高亮这条 ADD 使用的路径。
+
+<figure id="single-cycle-add" class="lesson-visual study-jump-target" markdown="1">
+
+![ADD 的单周期数据通路，从 PC 取指、读出操作数、计算 21、经选择器写回 x7，另一条线计算下个 PC](../assets/figs/co04-single-cycle-add.svg)
+
+<figcaption><strong>两条回线分别准备什么？</strong> 上面的蓝线为 PC 准备 0x104。下面的绿线把 21 送回写数据端，虚线把 x7 送到写地址端。到拍末，两处状态一起更新。</figcaption>
+
+</figure>
 
 ### 先画部件的接口，再画它们之间的线
 
@@ -496,6 +504,8 @@ flowchart LR
 
         **表旁批注。** 建立时间加在终点。一拍中有多个状态更新时，要让它们全部及时，包括指令本身没写寄存器但总要给出的下一 PC。这里只比较给定的三条。要签核整台 CPU，还要检查所有支持的指令路径，以及最短路径的保持条件。
 
+<div id="multi-cycle" class="study-jump-target"></div>
+
 ### 多周期需要记得上一步把值放在哪
 
 取指结束后，PC 已经加了 4，正在执行的指令仍留在**指令寄存器（Instruction Register，IR）**。原 PC 也要另存起来，后面算分支或跳转目标会用到。读出的操作数放在 A、B，算出的地址 0x208 放在 ALUOut，读出的 9 放在**存储器数据寄存器（Memory Data Register，MDR）**。这些暂存值给后续拍使用。
@@ -550,6 +560,8 @@ flowchart LR
 - 数据通路负责搬运或计算。控制器看指令选操作和通路，并决定哪些状态能写。
 - ALU 在加载和存储中算地址。加载写回的是读出的数据，存储写到内存。分支在顺序地址和目标地址之间选择。
 - 单周期按最长路径定周期，多周期按指令所需拍数走。下一页研究[这些步骤怎样重叠](ch04b-pipeline.md)。
+
+<div id="self-test" class="study-jump-target"></div>
 
 ## 自测题
 

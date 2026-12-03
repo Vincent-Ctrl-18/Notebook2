@@ -69,6 +69,11 @@ def verify():
     assert transmission * 1000 == 2
     assert propagation * 1000 == Fraction(12, 10)
     assert total * 1000 == 4
+    # Time zero in the link figure is the instant transmission starts.
+    for rate, km, expected in [(6, 240, (1.2, 2, 3.2)), (12, 240, (1.2, 1, 2.2)),
+                               (6, 120, (.6, 2, 2.6)), (12, 120, (.6, 1, 1.6))]:
+        send, travel, finish = one_hop_delays(12_000, rate * 1_000_000, km * 1000, 200_000_000)
+        assert tuple(float(t * 1000) for t in (travel, send, finish)) == expected
 
     # Example 1.6. Course slide p.99 uses one-way propagation.
     in_flight_bits = Fraction(20, 1000) * 10_000_000
@@ -102,4 +107,4 @@ def verify():
 
 if __name__ == "__main__":
     verify()
-    print("NET-01 examples, exercises and exam computations passed (23 assertions).")
+    print("NET-01 examples, exercises, link diagram and exam computations passed.")

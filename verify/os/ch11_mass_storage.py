@@ -3,6 +3,8 @@
 from fractions import Fraction
 from functools import reduce
 from itertools import pairwise
+from pathlib import Path
+import re
 from operator import xor
 
 
@@ -58,6 +60,15 @@ look = scan_up(53, requests, 0, 199, look=True)
 clook = scan_up(53, requests, 0, 199, round_trip=True, look=True)
 assert moves(fcfs) == [45, 85, 146, 85, 108]
 assert moves(nearest) == [16, 23, 84, 24, 61]
+# The static SVG and the browser's stepper read these same ordered markers.
+chapter = Path(__file__).resolve().parents[2] / "docs/os/ch11-mass-storage.md"
+panels = dict(re.findall(r'<section class="disk-board" data-head-route="([^"]+)".*?>(.*?)</section>',
+                         chapter.read_text(encoding="utf-8"), re.S))
+for name, route in (("SCAN", scan), ("C-SCAN", cscan)):
+    stops = re.findall(r'<g data-track="(\d+)" data-action="([^"]+)">', panels[name])
+    assert [int(track) for track, _ in stops] == route
+    assert [int(track) for track, action in stops if action == "service"] == [i for i in route if i in requests]
+    assert sum(action == "wrap" for _, action in stops) == int(name == "C-SCAN")
 assert moves(scan) == [45, 24, 61, 16, 162, 23]
 assert moves(cscan) == [45, 24, 61, 16, 199, 14, 23]
 assert [sum(moves(path)) for path in (fcfs, nearest, scan, cscan, look, clook)] == [

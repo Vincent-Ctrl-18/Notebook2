@@ -3,6 +3,8 @@
 from fractions import Fraction
 from itertools import product
 from operator import add, mul, sub
+from pathlib import Path
+import re
 
 
 ARITHMETIC = {"+": add, "*": mul, "-": sub}
@@ -130,7 +132,14 @@ def main():
         1: ("inttoreal", 60, "_", "t1"), 2: ("*", "id3", "t1", "t2"),
         3: ("+", "id2", "t2", "t3"), 4: (":=", "t3", "_", "id1"),
     }
-    assert run(exp_conversion, {"id2": 1.5, "id3": 2.5}, 1)[1]["id1"] == 151.5
+    chapter = (Path(__file__).resolve().parents[2] / "docs/compilers/ch08-syntax-directed-translation.md").read_text(encoding="utf-8")
+    figure = chapter.split('id="typed-expression-tree"', 1)[1].split("</figure>", 1)[0]
+    shown = re.findall(r"<strong>第 (\d) 条</strong> <code>\(([^)]+)\)</code>", figure)
+    assert [(int(step), terms.split(", ")) for step, terms in shown] == [
+        (step, list(map(str, quad))) for step, quad in exp_conversion.items()
+    ]
+    computed = run(exp_conversion, {"id2": 1.5, "id3": 2.5}, 1)[1]
+    assert [computed[value] for value in ("t1", "t2", "t3", "id1")] == [60.0, 150.0, 151.5, 151.5]
     assert postfix(("+", 12, ("*", "a", "b"))) == [12, "a", "b", "*", "+"]
     assert postfix(("+", ("*", "a", "b"), "c")) == ["a", "b", "*", "c", "+"]
     assert eval_postfix(postfix(("+", 5, ("*", 3, 4))))[-2:] == [(5, 12), (17,)]

@@ -1,0 +1,101 @@
+/* Diagram ink is shared across courses; labels, line styles and geometry retain their meaning in print. */
+.course-graph {
+  --cg-paper: #fbfdfc;
+  --cg-node: #fff;
+  --cg-outline: #839c96;
+  --cg-edge: #526e69;
+  --cg-root: #21584f;
+  --cg-root-ink: #fff;
+  --cg-leaf: #eaf4f1;
+  --cg-choice: #fcf1d9;
+  --cg-choice-line: #967137;
+  --cg-hot: #a94b1c;
+  --cg-label: #294741;
+}
+[data-md-color-scheme="slate"] .course-graph {
+  --cg-paper: #1f2c2a;
+  --cg-node: #293b38;
+  --cg-outline: #81a59a;
+  --cg-edge: #9cbcb2;
+  --cg-root: #a1d9c7;
+  --cg-root-ink: #19332c;
+  --cg-leaf: #324b44;
+  --cg-choice: #463e2d;
+  --cg-choice-line: #ddba77;
+  --cg-hot: #ffc383;
+  --cg-label: #dfece5;
+}
+.md-typeset .course-graph {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 1em 0 1.25em;
+  color: var(--cg-label);
+  border: 1px solid var(--study-line);
+  background: var(--cg-paper);
+  border-radius: .35rem;
+  text-align: start;
+  break-inside: avoid;
+}
+.cg-scroll { overflow: auto; scrollbar-width: thin; overscroll-behavior-inline: contain; }
+.md-typeset .cg-drawing {
+  display: block;
+  /* Overflow wide figures instead of scaling complex Chinese labels down to a few pixels. */
+  width: min(100%, var(--cg-width));
+  min-width: min(var(--cg-width), max(100%, calc(var(--cg-width) * .80)));
+  height: auto;
+  max-width: none;
+  margin: 0 auto;
+  color: var(--cg-label);
+  font: 500 16px/1.4 var(--md-text-font-family);
+}
+.cg-shape { fill: var(--cg-node); stroke: var(--cg-outline); stroke-width: 1.35; }
+.cg-inner { fill: none; stroke: var(--cg-outline); stroke-width: 1.3; }
+.cg-node text, .cg-link-label text { fill: currentColor; pointer-events: none; }
+.cg-node.cg-origin { color: var(--cg-root-ink); }
+.cg-origin .cg-shape { fill: var(--cg-root); stroke: var(--cg-root); }
+.cg-origin .cg-inner { stroke: var(--cg-root-ink); }
+.cg-end .cg-shape { fill: var(--cg-leaf); }
+.cg-decision .cg-shape { fill: var(--cg-choice); stroke: var(--cg-choice-line); }
+.cg-line { fill: none; stroke: var(--cg-edge); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.cg-dotted { stroke-dasharray: 5 4; }
+.cg-thick { stroke-width: 3.2; }
+.cg-link-label { font-size: 14px; }
+.cg-link-label rect { fill: var(--cg-paper); }
+.cg-node[role="button"] { cursor: pointer; }
+.cg-node[role="button"]:hover .cg-shape { stroke: var(--cg-hot); stroke-width: 2.2; }
+.cg-node:focus { outline: none; }
+.cg-node:focus-visible .cg-shape, .cg-node[aria-pressed="true"] .cg-shape {
+  stroke: var(--cg-hot); stroke-width: 3;
+}
+.cg-filtered .cg-node:not(.cg-related), .cg-filtered .cg-edge:not(.cg-related) { opacity: .22; }
+.cg-edge.cg-related .cg-line { stroke: var(--cg-hot); stroke-width: 2.8; }
+.cg-edge.cg-related .cg-link-label { color: var(--cg-hot); }
+.cg-node.cg-related:not([aria-pressed="true"]) .cg-shape { stroke: var(--cg-edge); stroke-width: 2; }
+.cg-toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: .7rem;
+  padding: .32rem .6rem; border-top: 1px solid var(--study-line);
+  color: var(--study-muted); background: var(--md-default-bg-color);
+  border-radius: 0 0 .35rem .35rem; font-size: .67rem; line-height: 1.55;
+}
+.cg-toolbar button { flex: none; color: var(--study-accent); cursor: pointer; font: inherit; font-weight: 650; }
+.cg-toolbar button:hover { text-decoration: underline; }
+.cg-toolbar [role="status"] { white-space: pre-line; }
+.cg-dialog {
+  padding: 0; width: min(94vw, 78rem); max-width: 96vw; max-height: 90vh;
+  color: var(--cg-label); background: var(--cg-paper); border: 1px solid var(--study-line);
+  border-radius: .4rem; overflow: auto; overscroll-behavior: contain;
+}
+.cg-dialog::backdrop { background: rgb(15 29 26 / 65%); }
+.cg-dialog .cg-scroll { max-height: 76vh; }
+.cg-dialog .cg-drawing {
+  width: min(100%, calc(var(--cg-width) * 1.45));
+  min-width: var(--cg-width);
+}
+.cg-toolbar button:focus-visible { outline: 2px solid var(--study-accent); outline-offset: 3px; }
+@media print {
+  .cg-toolbar { display: none; }
+  .cg-scroll { overflow: visible; }
+  .md-typeset .cg-drawing { min-width: 0; max-width: 100%; }
+  .course-graph .cg-filtered :is(.cg-node,.cg-edge) { opacity: 1; }
+}

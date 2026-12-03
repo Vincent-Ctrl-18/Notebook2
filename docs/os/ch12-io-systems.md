@@ -71,8 +71,6 @@ flowchart LR
 
     ??? success "解答"
 
-        ![三条 I/O 路线沿同一微秒刻度对照。忙轮询的 CPU 工作覆盖整段，中断后 CPU 才开始处理与搬运，DMA 路线只有设置和完成两端需要 CPU](../assets/figs/os12-io-timing.svg)
-
         | 路线 | 时刻与动作 | CPU 为本请求忙碌 | 请求结束 |
         |---|---|---:|---:|
         | 忙轮询、CPU 搬运 | 0–240 检查状态，240–304 搬数据 | $240+64=304$ µs | 304 µs |
@@ -80,6 +78,14 @@ flowchart LR
         | DMA、完成中断 | 0–5 设置，5–245 DMA 搬数据，245–248 CPU 处理完成 | $5+3=8$ µs | 248 µs |
 
         **先分别量两种长度。** 若问这次 I/O 让 CPU 忙多久，只加图中的蓝色区间。若问调用何时能拿到数据，则从时刻 0 一直量到这一行的最右端。中断省去了 240 µs 的轮询，同时增加了 3 µs 的处理时间，所以 CPU 忙碌的时间缩短，请求却晚 3 µs 完成。DMA 行中间的大段传输时间同样要算入请求延迟，两端很窄的蓝色块才是 CPU 的工作。
+
+<figure id="io-cpu-time" class="lesson-visual study-jump-target" markdown="1">
+
+![三条 I/O 路线沿同一微秒刻度对照。忙轮询的 CPU 工作覆盖整段，中断后 CPU 才开始处理与搬运，DMA 路线只有设置和完成两端需要 CPU](../assets/figs/os12-io-timing.svg)
+
+<figcaption><strong>CPU 忙多久，请求又要等多久？</strong> 从每行的零点量到最右端是总延迟；只累计蓝色区间才是这次请求占用 CPU 的时间。三种路线的假设见例 12.1。</figcaption>
+
+</figure>
 
 ### DMA 地址为什么不等于程序指针
 

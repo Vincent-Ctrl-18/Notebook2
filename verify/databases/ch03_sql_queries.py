@@ -144,7 +144,7 @@ def check_main_queries(database, sql):
     assert rows(database, "SELECT sname FROM Student WHERE sname LIKE '欧阳%' ORDER BY sno") == [
         ("欧阳明",), ("欧阳小明",)
     ]
-    database.execute("INSERT INTO Course VALUES ('TEST','数据_库原理',NULL,1)")
+    database.execute(sql.pop("literal_course"))
     assert rows(database, r"SELECT cname FROM Course WHERE cname LIKE '数据\_%原_' ESCAPE '\'") == [("数据_库原理",)]
     database.execute("DELETE FROM Course WHERE cno='TEST'")
     assert rows(database, "SELECT sname FROM Student WHERE sex='男' ORDER BY age ASC,sno DESC") == [

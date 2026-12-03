@@ -36,6 +36,8 @@ plugins:
 hooks:
   - tools/localize_material.py
   - tools/source_notes.py
+  - tools/course_diagrams.py
+  - tools/course_sequences.py
 
 extra:
   polyfills:
@@ -64,10 +66,14 @@ markdown_extensions:
 extra_css:
   - assets/vendor/katex/katex.min.css
   - assets/css/notes.css
+  - assets/css/course-diagrams.css
+  - assets/css/course-sequences.css
 
 extra_javascript:
   - assets/vendor/katex/katex.min.js
   - assets/js/notes.js
+  - assets/js/course-diagrams.js
+  - assets/js/course-sequences.js
 
 nav:
   - 首页: index.md

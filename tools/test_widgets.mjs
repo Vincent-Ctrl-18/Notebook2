@@ -310,6 +310,10 @@ import cacheLab from "../docs/assets/js/cache-lab.js";
 {
   const addresses = cacheLab.parseAddresses("0x00, 0x08，0x00 0x08, 0x04");
   assert.deepEqual(addresses, [0, 8, 0, 8, 4]);
+  const loop = cacheLab.parseAddresses("0x1000、0x1008、0x1010、0x1018");
+  assert.deepEqual(loop, [4096, 4104, 4112, 4120]);
+  const misses = [16, 8].map(block => cacheLab.simulate(loop, block, 32 / block, 1).filter(row => !row.hit).length);
+  assert.deepEqual(misses, [2, 4]);
   assert.throws(() => cacheLab.parseAddresses("0x100000000"), /地址须在/);
   const direct = cacheLab.simulate(addresses, 4, 2, 1);
   assert.deepEqual(direct.map(({ index, hit, evicted }) => [index, hit, evicted]),

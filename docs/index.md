@@ -34,7 +34,14 @@
 
 ## 阅读与自测
 
-想先看一个机制怎样变化，可以直接打开[线路编码波形](networks/ch02-physical-layer.md#manchester-waveform)、[TCP 滑动窗口](networks/ch06-transport-layer.md#tcp-window-scale)、[流水线前递](architecture/ch04b-pipeline.md#pipeline-hazard)、[两级页表](os/ch09-main-memory.md#two-level-address)、[LL(1) 演算](compilers/ch05-top-down-parsing.md#ll1-walkthrough)或[PCA 投影轴](ml/ch08-dimensionality-reduction.md#pca-axis)。
+| 课程 | 可以动手读的图 |
+| --- | --- |
+| 计算机网络 | [逐步选最短路](networks/ch05-network-layer.md#dijkstra-route) · [分开发送和传播时延](networks/ch01-introduction.md#link-delay) · [滑动 TCP 窗口](networks/ch06-transport-layer.md#tcp-window-scale) · [对照线路编码波形](networks/ch02-physical-layer.md#manchester-waveform) |
+| 编译原理 | [看表达式树生成四元式](compilers/ch08-syntax-directed-translation.md#typed-expression-tree) · [逐步操作 LL(1) 分析栈](compilers/ch05-top-down-parsing.md#ll1-walkthrough) |
+| 数据库系统 | [逐格追赶，判断分解是否无损](databases/ch06-relational-design-theory.md#chase-tableau) · [撤销事务，观察等待环](databases/ch09-concurrency.md#wait-cycle) |
+| 机器学习 | [移动切线读聚类](ml/ch09-clustering.md#dendrogram-cut) · [旋转 PCA 投影轴](ml/ch08-dimensionality-reduction.md#pca-axis) |
+| 操作系统 | [比较两条磁头路径](os/ch11-mass-storage.md#disk-head-scan) · [逐级查页表](os/ch09-main-memory.md#two-level-address) |
+| 计算机组成原理 | [逐拍跟踪流水线前递](architecture/ch04b-pipeline.md#pipeline-hazard) · [改变块长，比较 Cache 缺失](architecture/practice.md#cache-controls) |
 
 1. 双击构建后的 `site/index.html`，保留整个 `site` 目录。浏览器可以离线搜索、看公式和图、切换深浅色。
 2. 从课程路线选章节。桌面端可用页眉按钮分别收起或展开课程目录和本页目录。章首可展开例题解答或前往自测。

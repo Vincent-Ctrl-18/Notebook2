@@ -22,7 +22,7 @@
 
 % os09-page-address.svg is generated from os-page-tables.tex.
 
-% os09-tlb-paths.svg: both lookup paths converge on one resident data access.
+% Original layout for os09-tlb-paths.svg. The published plate is rebuilt by system_plates.py.
 \begin{tikzpicture}
   \node[box] (req) at (0,0) {ASID, VPN};
   \node[box,fill=blueink!8] (tlb) at (2.4,0) {查快表};
@@ -37,7 +37,7 @@
   \draw[control] (walk.south) -- ++(0,-.67) node[below,align=center] {页面不可用或权限不符时报告异常};
 \end{tikzpicture}
 
-% co04-single-cycle-add.svg: active data and next-PC paths of the ADD example.
+% Original layout for co04-single-cycle-add.svg. The published plate is rebuilt by system_plates.py.
 \begin{tikzpicture}
   \node[box] (pc) at (0,0) {PC\\\texttt{0x100}};
   \node[box] (rom) at (2.25,0) {指令\\存储器};
@@ -59,7 +59,7 @@
     node[pos=.38,below] {\texttt{rd = x7}} ([xshift=-6pt]rf.south);
 \end{tikzpicture}
 
-% co04-pipeline-load.svg: the second load's destination and value travel together.
+% Original layout for co04-pipeline-load.svg. The published plate is rebuilt by system_plates.py.
 \begin{tikzpicture}
   \foreach \x/\stage/\signal in {0/IF/\texttt{PC=0x104},2.5/ID/\texttt{x6, imm=8},5/EX/\texttt{0x208},7.5/MEM/\texttt{RAM[0x208]=9},10/WB/\texttt{x8 = 9}} {
     \node[box,minimum width=1.67cm] (s\stage) at (\x,0) {\textbf{\stage}\\[-1pt]\signal};
@@ -73,7 +73,7 @@
     node[pos=.5,below] {目标 \texttt{rd=x8} 随级间寄存器传递} (sWB.south);
 \end{tikzpicture}
 
-% co04-pipeline-timing.svg: ideal pipeline, independent instructions.
+% Original layout for co04-pipeline-timing.svg. The published plate is rebuilt by system_plates.py.
 \begin{tikzpicture}[x=1.45cm,y=.7cm]
   \node at (0,1) {时钟拍};
   \foreach \clock in {1,...,7} {

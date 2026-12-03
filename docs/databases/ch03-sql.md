@@ -204,7 +204,13 @@ ALTER TABLE Student DROP COLUMN addr;
 
 !!! example "例题 3.4"
 
-    按上表的通配规则找三字欧阳、第二字为阳的名字、带字面下划线的课程。再对男生按年龄升序、学号降序。
+    这道题临时增加下面这门课。请分别找出姓欧阳且全名为三个字的学生、姓名第二字为“阳”的学生，以及匹配模式 `数据\_%原_`（转义符为反斜杠）的课名。最后把男生按年龄升序排列，同龄时按学号降序。
+
+    ```sql
+    -- check: literal_course
+    INSERT INTO Course (cno, cname, pcno, credit)
+    VALUES ('TEST', '数据_库原理', NULL, 1);
+    ```
 
     ??? success "解答"
 
@@ -212,7 +218,7 @@ ALTER TABLE Student DROP COLUMN addr;
         |---|---|
         | `sname LIKE '欧阳_'` | 欧阳明 |
         | `sname LIKE '_阳%'` | 欧阳明、欧阳小明 |
-        | `cname LIKE '数据\_%原_' ESCAPE '\'` | 匹配练习临时加入的课程名「数据_库原理」 |
+        | `cname LIKE '数据\_%原_' ESCAPE '\'` | 数据_库原理。转义后的下划线匹配课名中的下划线，末尾的下划线匹配“理” |
         | `sex='男' ORDER BY age ASC,sno DESC` | 王萧虎、欧阳明、张宁 |
 
         三字约束来自末尾唯一的 `_`，不是 `%`。在多个排序键中，第二键只在第一键相同才比较。

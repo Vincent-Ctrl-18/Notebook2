@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="296" viewBox="0 0 720 296" role="img" aria-labelledby="title desc">
+  <title id="title">对等实体和实际的数据传递方向</title><desc id="desc">上层把数据交给本机下层，经介质到对端后再逐层上交。同层协议是对等实体的约定。</desc>
+  <style>
+    text{font-family:system-ui,"Microsoft YaHei",sans-serif;fill:#233b36}
+    .heading{font-size:19px;font-weight:680}.body{font-size:15px}.small{font-size:14px;fill:#435d55}
+    .mono{font:15px Consolas,monospace}.wire{fill:none;stroke:#4a6b62;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+    .station{fill:#fff;stroke:#246456;stroke-width:2.3}.dot{fill:#246456}
+  </style>
+  <rect width="720" height="296" rx="8" fill="#f8fbf9"/>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L8 5L1 9" fill="none" stroke="#246456" stroke-width="1.8"/></marker></defs>
+  <g class="heading" text-anchor="middle"><text x="120" y="38">发送主机 A</text><text x="600" y="38">接收主机 B</text></g>
+  <g fill="#e1efe9" stroke="#7ba394"><rect x="38" y="54" width="164" height="36" rx="5"/><rect x="518" y="54" width="164" height="36" rx="5"/><rect x="38" y="143" width="164" height="36" rx="5"/><rect x="518" y="143" width="164" height="36" rx="5"/></g>
+  <g class="body" text-anchor="middle"><text x="120" y="78">N+1 层实体</text><text x="600" y="78">N+1 层实体</text><text x="120" y="167">N 层实体</text><text x="600" y="167">N 层实体</text></g>
+  <g stroke="#7d8e88" fill="none" stroke-width="1.6" stroke-dasharray="5 5"><path d="M209 72H511M209 161H511"/></g>
+  <g fill="#f8fbf9"><rect x="284" y="58" width="154" height="26"/><rect x="289" y="148" width="142" height="26"/></g>
+  <g class="small" text-anchor="middle"><text x="360" y="77">N+1 层协议约定</text><text x="360" y="166">N 层协议约定</text></g>
+  <g fill="none" stroke="#246456" stroke-width="2.6" marker-end="url(#arrow)"><path d="M120 94v44"/><path d="M600 138V95"/><path d="M120 183v41h480v-40"/></g>
+  <g class="small"><text x="138" y="122">本机接口</text><text x="618" y="122">本机接口</text></g>
+  <rect x="248" y="211" width="224" height="25" fill="#f8fbf9"/><text class="body" text-anchor="middle" x="360" y="230">经更低层和物理媒介传送</text>
+  <text x="36" y="271" class="small">从 A 发往 B 时，沿实线读数据的实际路径。虚线连接同层的对等实体。</text>
+</svg>

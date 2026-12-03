@@ -8,6 +8,7 @@
 - **理解（推断）**　理解 \(C\) 如何平衡松弛量和间隔，核带宽、阶数如何改变边界。
 - **了解（推断）**　读 sklearn 实验中的标准化、分割、训练、分类报告和边界绘制。
 - **前置知识**　[范数、向量和半正定](ch00-math-foundations.md)、[线性决策面](ch03-linear-models.md)、[验证与模型选择](ch02-model-evaluation.md)。
+- **读图**　对照[硬间隔的两条支持面](#hard-margin-geometry)、[软间隔中的错分类距离](#slack-distance)和[平方特征映射](#squared-features)。
 
 ~~~mermaid
 flowchart LR
@@ -150,11 +151,11 @@ flowchart LR
 
         **表旁批注。** 把第 $1$ 点 $x_1=(-1,0)$ 代进 $y_1(w^\top x_1+b)\ge1$，得到 $(-1)(-w_1+b)\ge1$，即 $w_1-b\ge1$。把第 $2$ 点代入得到 $w_1+b\ge1$。两条同时成立，就要 $w_1$ 至少等于 $1-b$ 与 $1+b$ 中较大的一个，所以是 $1+|b|$。选 $w=(1,0)^\top,b=0$ 后，还要逐点验第三、第四个约束。
 
-        **推导批注。** 先在 KKT 条件里找乘积 $\alpha_i[y_i(w^\top x_i+b)-1]=0$。第 3、4 点的括号都为 $3-1=2$，所以只能有 $\alpha_3=\alpha_4=0$。再在下图找这些离中线较远的点，和落在两条支持面上的近点对照。
+        **推导批注。** 先在 KKT 条件里找乘积 $\alpha_i[y_i(w^\top x_i+b)-1]=0$。第 3、4 点的括号都为 $3-1=2$，所以只能有 $\alpha_3=\alpha_4=0$。再到[硬间隔图](#hard-margin-geometry)找这两个远点，与落在两条支持面上的近点对照。
 
         | 步 | 处理 | 结果 |
         |---:|---|---|
-        | 1 | 最近两点约束 \(w_1-b\ge1,w_1+b\ge1\) | \(w_1\ge1+|b|\) |
+        | 1 | 最近两点约束 \(w_1-b\ge1,w_1+b\ge1\) | \(w_1\ge1+\lvert b\rvert\) |
         | 2 | 使 \(w_1^2+w_2^2\) 尽小 | \(w=(1,0)^\top,b=0\)，四点函数间隔 \(1,1,3,3\) 可行 |
         | 3 | 两外点间隔大于 1 | KKT 给 \(\alpha_3=\alpha_4=0\) |
         | 4 | \(\alpha_1y_1+\alpha_2y_2=0\) | 两者都等于 \(a\)，于是 \(w=(2a,0)^\top\) |
@@ -162,9 +163,11 @@ flowchart LR
         | 6 | 用 \(x_2\) 回算 | \(b=1-(1,0)^\top(1,0)=0\)，原值和对偶极大值同为 \(1/2\) |
         | 7 | 得分 | \(m(z)=-2\)，判负类，半宽 1、全宽 2 |
 
-        ![红蓝样本、x1 等于零的决策面以及左右支持面](../assets/figs/ml05-svm-1.svg)
 
-        *按本例重绘最大间隔与支持面。*
+<figure class="lesson-visual study-jump-target" id="hard-margin-geometry">
+  <img src="../assets/figs/ml05-svm-1.svg" alt="中线为决策面，两侧虚线穿过两个带圈的支持向量，底部标出全宽">
+  <figcaption>从中线走到任一侧虚线，距离是 1。两侧虚线之间的全宽是 2，带圈的两个样本恰好限定了这个宽度。</figcaption>
+</figure>
 
 !!! warning "易错点"
 
@@ -236,9 +239,11 @@ flowchart LR
 
         四点均为支持向量，两个内点分错。两个自由支持样本确定支持面位置 \(x=\pm2\)，全宽 4。原目标 \(.5(.5)^2+.5(2.5)=1.375\)，与 \(-W\) 一致。
 
-        ![四个样本及两条支持面，内侧两点都位于对方的判别侧](../assets/figs/ml05-svm-2.svg)
 
-        *按本例重绘。图中从错误侧红点到其本类支持面的距离为 \(\xi_2/\|w\|_2\)。*
+<figure class="lesson-visual study-jump-target" id="slack-distance">
+  <img src="../assets/figs/ml05-svm-2.svg" alt="正类点 −0.5 落在判别线左边，从该点到正类支持面 x=2 的横向跨度为 2.5">
+  <figcaption>从错分的红点 −0.5 向右量到本类支持面 +2，要走 2.5 个长度单位。本题乘回法向量长度 0.5，得到松弛量 1.25。</figcaption>
+</figure>
 
 !!! example "例题 5.5 减小 C 改变什么"
 
@@ -282,11 +287,13 @@ flowchart LR
         | 2 | \(x=(1,.5)\) | \((1,.25)\)，左侧值 \(.5<1\)，内侧 |
         | 3 | \(z=(1,1)\) | \((1,1)\)，左侧值 \(1.25>1\)，外侧 |
 
-        ![原空间的椭圆映到平方特征空间的直线，同两点在分隔线两侧](../assets/figs/ml05-svm-3.svg)
-
-        *按本例重绘。*
 
         一维情形也可以用同样的思路。用点 \(-2,0,2\)，两端标正、中间标负；添加 \(x^2\) 后，分数 \(x^2-1\) 分别为 \(3,-1,3\)。
+
+<figure class="lesson-visual study-jump-target" id="squared-features">
+  <img src="../assets/figs/ml05-svm-3.svg" alt="同一对样本经坐标逐项平方，原来的椭圆边界在新坐标中成为一条直线">
+  <figcaption>只看 A、B 各自相对于蓝色边界的位置：A 在阴影区域内，B 在外。映射改变坐标和边界的形状，两点的内外关系保留。</figcaption>
+</figure>
 
 !!! abstract "定义：核函数（kernel function）和 Gram 矩阵"
 

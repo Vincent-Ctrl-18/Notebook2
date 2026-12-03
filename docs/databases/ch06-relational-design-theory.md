@@ -7,6 +7,7 @@
 - **掌握**　解释关系模式中的四类异常，判断 1NF、2NF、3NF、BCNF，运用 Armstrong 公理、属性闭包与极小依赖集，检验和执行模式分解。
 - **理解**　函数依赖为何由业务语义确定，以及不同分解保证的性质。了解多值依赖和函数依赖是不同约束。本章计算围绕函数依赖展开。
 - **前置知识**　[关系、码与自然连接](ch02-relational-model.md)。
+- **读图练习**　用[五行追赶表](#chase-tableau)观察一次替换怎样同时改动多行。
 
 ~~~mermaid
 flowchart LR
@@ -445,7 +446,7 @@ flowchart LR
 
         **表旁批注。** 看第二行 \(\{SD,SM\}\)。两张子表共有 \(S\)，把 \(S\) 放进闭包后，\(S\to D\) 加入 \(D\)，接着 \(D\to M\) 加入 \(M\)。于是 \(S^+=SDM\)，当然能覆盖 \(SD\) 和 \(SM\)。再检查能否只靠子表约束推出 \(D\to M\)。两张子表能分别检查 \(S\to D\) 和 \(S\to M\)。从 \(D\) 出发一步也触发不了，所以 \(D^+=D\)。把这两个闭包分开写，两个问题的结论就清楚了。
 
-        **推导批注。** 对照「分解二」下面的「丢失 SD→MN」，这里丢失的是在子表上独立检查该约束的能力，按学号重连仍可还原。对照另一个例子，若用 \(A\to B,A\to C\) 拆出 \(AB,AC\)，共同的 \(A\) 同时决定两侧的取值，两项检验都通过。
+        第二种拆法把系和系主任放进不同子表。若要核对“一个系只能有一位系主任”，得先把两表按学号接回去。再试一组依赖 \(A\to B,A\to C\)：拆成 \(AB,AC\) 后，共有的 \(A\) 能决定两边，每条依赖也都能在一张子表里检查，因此两项检验都通过。
 
 !!! note "算法：6.3 追赶表检验无损连接"
 
@@ -455,21 +456,36 @@ flowchart LR
 
     **公式旁批注。** 假设自然连接拼出了一条候选行，\(a_j\) 就是这条候选行第 \(j\) 列的取值。追赶表的每一行代表一条原记录，它在对应子表保留的列上与候选行一致。其余列的原值暂时未知，所以用 \(b_{ij}\) 占位。依赖 \(X\to Y\) 允许把已知在 \(X\) 上相同的原记录，在 \(Y\) 上也标成同一个值。某行变成全 \(a\)，就找到了与候选结果逐列相同的原记录。
 
-!!! example "例题 6.13 本节的五子模式追赶表"
+<link rel="stylesheet" href="../assets/css/chase-tableau.css">
+<figure class="lesson-visual study-jump-target chase-board" id="chase-tableau" aria-labelledby="chase-title">
+  <figcaption><strong id="chase-title">哪一行能恢复完整记录？</strong> 五行分别代表五个子模式。先看第三行 BE，只有 B 和 E 两列已经取得目标行的值。</figcaption>
+  <div class="chase-actions" hidden>
+    <label for="chase-step">选一步</label>
+    <select id="chase-step"><option>初始表</option><option>A → C</option><option>B → C</option><option>C → D</option><option>DE → C</option><option>CE → A</option></select>
+    <button type="button" data-chase-prev>上一步</button><button type="button" data-chase-next>下一步</button>
+  </div>
+  <table class="chase-matrix" aria-label="例题 6.13 的追赶表">
+    <thead><tr><th scope="col">行 / 子模式</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">D</th><th scope="col">E</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1 ／ AD</th><td>a₁</td><td>b₁₂</td><td>b₁₃</td><td>a₄</td><td>b₁₅</td></tr>
+      <tr><th scope="row">2 ／ AB</th><td>a₁</td><td>a₂</td><td>b₂₃</td><td>b₂₄</td><td>b₂₅</td></tr>
+      <tr><th scope="row">3 ／ BE</th><td>b₃₁</td><td>a₂</td><td>b₃₃</td><td>b₃₄</td><td>a₅</td></tr>
+      <tr><th scope="row">4 ／ CDE</th><td>b₄₁</td><td>b₄₂</td><td>a₃</td><td>a₄</td><td>a₅</td></tr>
+      <tr><th scope="row">5 ／ AE</th><td>a₁</td><td>b₅₂</td><td>b₅₃</td><td>b₅₄</td><td>a₅</td></tr>
+    </tbody>
+  </table>
+  <div class="chase-key" hidden><span>决定列相同</span><span>本步替换</span></div>
+  <p class="chase-status" aria-live="polite"><strong>初始表</strong>　每列共用一个 a 符号，每个未知位置先取自己的 b 符号。下面的解答列出五次替换及其依据。</p>
+</figure>
+<script src="../assets/js/chase-tableau.js" defer></script>
+
+!!! example "例题 6.13 五个子模式的无损检验"
 
      用 \(U=ABCDE\)，\(F=\{A\to C,B\to C,C\to D,DE\to C,CE\to A\}\)，按 \(AD,AB,BE,CDE,AE\) 的次序写五行。
 
     ??? success "解答"
 
         **先填一行。** 第 3 个子模式 \(BE\) 只保留 \(B,E\)，第二列写 \(a_2\)，第五列写 \(a_5\)。其余三格还不知道原值，按「第 3 行、第几列」写成 \(b_{31},b_{33},b_{34}\)。下标中的两个数字分别表示行号和列号。
-
-        | 行 / 子模式 | A | B | C | D | E |
-        |---|---|---|---|---|---|
-        | 1 / AD | \(a_1\) | \(b_{12}\) | \(b_{13}\) | \(a_4\) | \(b_{15}\) |
-        | 2 / AB | \(a_1\) | \(a_2\) | \(b_{23}\) | \(b_{24}\) | \(b_{25}\) |
-        | 3 / BE | \(b_{31}\) | \(a_2\) | \(b_{33}\) | \(b_{34}\) | \(a_5\) |
-        | 4 / CDE | \(b_{41}\) | \(b_{42}\) | \(a_3\) | \(a_4\) | \(a_5\) |
-        | 5 / AE | \(a_1\) | \(b_{52}\) | \(b_{53}\) | \(b_{54}\) | \(a_5\) |
 
         | 步骤 | 依赖 | 当前决定因素相同的行 | 实际变化 |
         |---:|---|---|---|
@@ -483,7 +499,7 @@ flowchart LR
 
         最后只盯第 3 行。第 4 步结束时它是 \((b_{31},a_2,a_3,a_4,a_5)\)，只差第 1 列。第 5 步用 \(CE\to A\) 找到第 3、4、5 行的 \(C,E\) 都相同，再用第 5 行的 \(a_1\) 填到第 3 行。第 3 行成为 \((a_1,a_2,a_3,a_4,a_5)\)，无损。
 
-        **推导批注。** 在上面的逐步表中跟踪 \(BE\) 那行 \(C\) 格的两根箭头上方的 2 和 4，看 \(b_{33}\to b_{13}\to a_3\)。再沿同一行找到 \(A\) 列上标 5 的箭头 \(b_{31}\to a_1\)。第 4 步由第 3、5 行触发。逐步表也同步更新该列其余相同的 \(b_{13}\)。
+        回看[追赶表](#chase-tableau)，先只跟踪 BE 行的 C 格。第 2 步它从 \(b_{33}\) 变成 \(b_{13}\)，第 4 步又变成 \(a_3\)。再看同一行的 A 格，直到第 5 步它才从 \(b_{31}\) 变成 \(a_1\)。这一格补齐后，候选记录的五列就都能在同一条原记录中找到。
 
 !!! note "性质：定理 6.11 的二项分解"
 

@@ -100,7 +100,17 @@ flowchart LR
 
 请求到达时先向上取到允许的最小级别。例如 10 KiB 在该模型里需要 16 KiB。若没有空闲的 16 KiB，就取更大的空闲块分成两半，留下一个半块继续细分，把另一半挂回对应大小的链表。这与普通可变长分区的“按所需长度直接切”不同，大小受到约束，寻找伙伴因而更快。
 
-释放大小为 $2^k$ 的块时，在相对管理区起点的地址上翻转 $2^k$ 位即可找到伙伴。记作 `buddy = relative_start XOR block_size`。以起点不一定为 0 的真实区为例，先减去区起点再异或，最后把区起点加回来。两块即使相邻，也要同阶并来自同一次对半分解才可合并。例题 9.5 把完整过程算一遍。
+按同一单位表示块长和起点。大小为 $2^k$ 的块与伙伴只在相对地址的**第 $k$ 位**不同，最低位编号为 0。用块长作掩码，计算 <code>relative_start XOR block_size</code>，就翻转了位权为 $2^k$ 的那一位。例如按 KiB 编址，16 KiB 块的掩码是二进制 010000，异或只改第 4 位。管理区起点不是 0 时，先减去区起点，找到伙伴的相对位置后再加回来。
+
+<figure id="buddy-address-bit" class="lesson-visual study-jump-target" markdown="1">
+
+![64 KiB 区从低地址向高地址分给 A 16 KiB、B 16 KiB，其余 32 KiB 空闲。A 的起点 000000 翻转第 4 位变成 B 的 010000。](../assets/figs/os09-buddy-bit.svg)
+
+<figcaption><strong>把地址位对回实际的块。</strong> A 与 B 都长 16 KiB，而且来自同一块 32 KiB 空间。异或给出伙伴的位置，空闲链表再告诉分配器能否把两块合并。</figcaption>
+
+</figure>
+
+例题 9.5 会沿着同一组地址，把分配和释放各走一次。
 
 <p class="src">📄 课件 ch9 p.23–43</p>
 
@@ -134,9 +144,13 @@ flowchart LR
 
 快表（Translation Lookaside Buffer，TLB）缓存的是**地址翻译**。命中后可省去一次页表查询，未命中则沿页表查找（page-table walk），得到有效翻译后可回填 TLB。两个进程都可能用页号 2，所以支持地址空间标识（Address Space Identifier，ASID）的硬件会结合该标识区分映射，或在适当的切换点清理不能沿用的缓存项。内核撤销映射和降低权限时，也要使相关旧翻译失效。
 
-![查快表命中且权限允许时直接拼出物理地址，未命中时先沿页表查找，再进行同一次数据访问](../assets/figs/os09-tlb-paths.svg)
+<figure id="tlb-time-paths" class="lesson-visual study-jump-target" markdown="1">
 
-**先找两条路径在哪汇合。** 无论帧号从快表还是页表取得，权限检查通过后都要保留原偏移，再访问那处数据。页表项没有可用映射或者权限不符时，则按硬件规则报告异常。
+![TLB 耗时 10 ns，访问 RAM 耗时 100 ns。命中时只取一次数据，110 ns 完成；未命中且页驻留时先读页表，同一份数据到 210 ns 才取到。](../assets/figs/os09-tlb-paths.svg)
+
+<figcaption><strong>多出来的是一次页表读取。</strong> 命中和未命中都要保留页内偏移，再读目标数据。如果缺少可用映射或权限不足，硬件会报告异常，不能沿图中两条正常路径继续。</figcaption>
+
+</figure>
 
 !!! example "例题 9.4｜算一次平均访存时间"
 

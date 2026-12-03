@@ -102,6 +102,58 @@ sequenceDiagram
 
         **推导批注。** 在表的第 4 步，两种扫描都已经从 183 走到 199。下一步 SCAN 向小号回扫并在 37 服务，C-SCAN 则径直回到 0 才向大号服务。端点移动要算入实际距离，但它们本身没有新增请求。
 
+<link rel="stylesheet" href="../assets/css/system-figures.css">
+
+<figure class="system-trace study-jump-target" id="disk-head-scan">
+<figcaption><strong>磁头到达 199 后，下一步去哪里？</strong><span>横向是磁道位置，从上往下每行是一次移动。实心圆表示起点或请求，空心方块表示经过端点、此次没有服务请求。</span></figcaption>
+<section class="disk-board" data-head-route="SCAN" aria-label="SCAN 磁头路线">
+<header><strong>SCAN</strong><span data-head-total>共移动 331 格 · 服务 5 项请求</span></header>
+<svg viewBox="0 0 710 160" role="img" aria-label="SCAN 按移动先后，从上到下依次经过磁道 53 → 98 → 122 → 183 → 199 → 37 → 14。">
+<line class="disk-grid" x1="26.0" y1="24" x2="26.0" y2="153"/><text x="26.0" y="17" text-anchor="middle">0</text>
+<line class="disk-grid" x1="72.06" y1="24" x2="72.06" y2="153"/><text x="72.06" y="17" text-anchor="middle">14</text>
+<line class="disk-grid" x1="147.73" y1="24" x2="147.73" y2="153"/><text x="147.73" y="17" text-anchor="middle">37</text>
+<line class="disk-grid" x1="200.37" y1="24" x2="200.37" y2="153"/><text x="200.37" y="17" text-anchor="middle">53</text>
+<line class="disk-grid" x1="348.42" y1="24" x2="348.42" y2="153"/><text x="348.42" y="17" text-anchor="middle">98</text>
+<line class="disk-grid" x1="427.38" y1="24" x2="427.38" y2="153"/><text x="427.38" y="17" text-anchor="middle">122</text>
+<line class="disk-grid" x1="628.07" y1="24" x2="628.07" y2="153"/><text x="628.07" y="17" text-anchor="middle">183</text>
+<line class="disk-grid" x1="680.71" y1="24" x2="680.71" y2="153"/><text x="680.71" y="17" text-anchor="middle">199</text>
+<g data-track="53" data-action="start"><circle class="disk-stop" cx="200.37" cy="43" r="4.5"/><circle class="head-halo" cx="200.37" cy="43" r="8.5"/></g>
+<g data-track="98" data-action="service"><line class="disk-leg" x1="200.37" y1="43" x2="348.42" y2="58"/><circle class="disk-stop" cx="348.42" cy="58" r="4.5"/><circle class="head-halo" cx="348.42" cy="58" r="8.5"/></g>
+<g data-track="122" data-action="service"><line class="disk-leg" x1="348.42" y1="58" x2="427.38" y2="73"/><circle class="disk-stop" cx="427.38" cy="73" r="4.5"/><circle class="head-halo" cx="427.38" cy="73" r="8.5"/></g>
+<g data-track="183" data-action="service"><line class="disk-leg" x1="427.38" y1="73" x2="628.07" y2="88"/><circle class="disk-stop" cx="628.07" cy="88" r="4.5"/><circle class="head-halo" cx="628.07" cy="88" r="8.5"/></g>
+<g data-track="199" data-action="end"><line class="disk-leg" x1="628.07" y1="88" x2="680.71" y2="103"/><rect class="disk-empty" x="676.71" y="99" width="8" height="8"/><circle class="head-halo" cx="680.71" cy="103" r="8.5"/></g>
+<g data-track="37" data-action="service"><line class="disk-leg" x1="680.71" y1="103" x2="147.73" y2="118"/><circle class="disk-stop" cx="147.73" cy="118" r="4.5"/><circle class="head-halo" cx="147.73" cy="118" r="8.5"/></g>
+<g data-track="14" data-action="service"><line class="disk-leg" x1="147.73" y1="118" x2="72.06" y2="133"/><circle class="disk-stop" cx="72.06" cy="133" r="4.5"/><circle class="head-halo" cx="72.06" cy="133" r="8.5"/></g>
+</svg>
+<div data-head-detail>磁道顺序　53 → 98 → 122 → 183 → 199 → 37 → 14</div>
+</section>
+<section class="disk-board" data-head-route="C-SCAN" aria-label="C-SCAN 磁头路线">
+<header><strong>C-SCAN</strong><span data-head-total>共移动 382 格 · 服务 5 项请求</span></header>
+<svg viewBox="0 0 710 160" role="img" aria-label="C-SCAN 按移动先后，从上到下依次经过磁道 53 → 98 → 122 → 183 → 199 → 0 → 14 → 37。">
+<line class="disk-grid" x1="26.0" y1="24" x2="26.0" y2="153"/><text x="26.0" y="17" text-anchor="middle">0</text>
+<line class="disk-grid" x1="72.06" y1="24" x2="72.06" y2="153"/><text x="72.06" y="17" text-anchor="middle">14</text>
+<line class="disk-grid" x1="147.73" y1="24" x2="147.73" y2="153"/><text x="147.73" y="17" text-anchor="middle">37</text>
+<line class="disk-grid" x1="200.37" y1="24" x2="200.37" y2="153"/><text x="200.37" y="17" text-anchor="middle">53</text>
+<line class="disk-grid" x1="348.42" y1="24" x2="348.42" y2="153"/><text x="348.42" y="17" text-anchor="middle">98</text>
+<line class="disk-grid" x1="427.38" y1="24" x2="427.38" y2="153"/><text x="427.38" y="17" text-anchor="middle">122</text>
+<line class="disk-grid" x1="628.07" y1="24" x2="628.07" y2="153"/><text x="628.07" y="17" text-anchor="middle">183</text>
+<line class="disk-grid" x1="680.71" y1="24" x2="680.71" y2="153"/><text x="680.71" y="17" text-anchor="middle">199</text>
+<g data-track="53" data-action="start"><circle class="disk-stop" cx="200.37" cy="43" r="4.5"/><circle class="head-halo" cx="200.37" cy="43" r="8.5"/></g>
+<g data-track="98" data-action="service"><line class="disk-leg" x1="200.37" y1="43" x2="348.42" y2="58"/><circle class="disk-stop" cx="348.42" cy="58" r="4.5"/><circle class="head-halo" cx="348.42" cy="58" r="8.5"/></g>
+<g data-track="122" data-action="service"><line class="disk-leg" x1="348.42" y1="58" x2="427.38" y2="73"/><circle class="disk-stop" cx="427.38" cy="73" r="4.5"/><circle class="head-halo" cx="427.38" cy="73" r="8.5"/></g>
+<g data-track="183" data-action="service"><line class="disk-leg" x1="427.38" y1="73" x2="628.07" y2="88"/><circle class="disk-stop" cx="628.07" cy="88" r="4.5"/><circle class="head-halo" cx="628.07" cy="88" r="8.5"/></g>
+<g data-track="199" data-action="end"><line class="disk-leg" x1="628.07" y1="88" x2="680.71" y2="103"/><rect class="disk-empty" x="676.71" y="99" width="8" height="8"/><circle class="head-halo" cx="680.71" cy="103" r="8.5"/></g>
+<g data-track="0" data-action="wrap"><line class="disk-leg" x1="680.71" y1="103" x2="26.0" y2="118"/><rect class="disk-empty" x="22" y="114" width="8" height="8"/><circle class="head-halo" cx="26.0" cy="118" r="8.5"/></g>
+<g data-track="14" data-action="service"><line class="disk-leg" x1="26.0" y1="118" x2="72.06" y2="133"/><circle class="disk-stop" cx="72.06" cy="133" r="4.5"/><circle class="head-halo" cx="72.06" cy="133" r="8.5"/></g>
+<g data-track="37" data-action="service"><line class="disk-leg" x1="72.06" y1="133" x2="147.73" y2="148"/><circle class="disk-stop" cx="147.73" cy="148" r="4.5"/><circle class="head-halo" cx="147.73" cy="148" r="8.5"/></g>
+</svg>
+<div data-head-detail>磁道顺序　53 → 98 → 122 → 183 → 199 → 0 → 14 → 37</div>
+</section>
+<div data-head-controls hidden><button type="button" data-head-prev>上一步</button><input type="range" id="head-scan-step" aria-label="磁头移动步骤" min="0" max="7" value="4"><button type="button" data-head-next>下一步</button><span data-head-step aria-live="polite"></span></div>
+</figure>
+
+<script src="../assets/js/disk-head.js" defer></script>
+
 !!! note "算法：C-SCAN 回绕后如何记距离"
 
     另一个独立小题，位置范围 0–199，磁头从 100 向大号移动。待处理请求为 18、38、39、55、58、90、150、160、184。先按上行顺序服务 150、160、184，再继续到边界 199，走了 99 格。回绕到 0 走了 199 格。回绕后的第一站是 18，距离为 $|18-0|=18$。若按 $199-18$ 得 181，就是误把上一段的起点当成本段起点。最后从 0 往大号走到 90，整段 90 格。总距离 $99+199+90=388$ 格，9 个请求平均约 43.1 格。

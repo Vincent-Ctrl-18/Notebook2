@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 688 240" role="img" aria-labelledby="title description">
+  <title id="title">同一时刻，运行栈里有两次 p 和两次 q 的活动记录</title>
+  <desc id="description">从栈底到栈顶依次是 main、t、p1、q1、p2、q2。q2 找 e 要沿实线从 q2 到 p2 再到 main；p2 返回时沿虚线回 q1。</desc>
+  <defs>
+    <marker id="outer" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#087366"/></marker>
+    <marker id="caller" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#995323"/></marker>
+  </defs>
+  <style>
+    text{font-family:system-ui,"Microsoft YaHei",sans-serif;fill:#253e3c}
+    .card{fill:white;stroke:#a5b9b5;stroke-width:1.2}
+    .used{fill:#e3f3ec;stroke:#187366;stroke-width:1.7}
+    .name{font-size:20px;font-weight:670;text-anchor:middle}
+    .addr{font-size:15px;text-anchor:middle;fill:#445d59;font-variant-numeric:tabular-nums}
+    .label{font-size:15px;font-weight:600}
+  </style>
+  <rect x=".75" y=".75" width="686.5" height="238.5" rx="10" fill="#f7faf8" stroke="#bfcfc9" stroke-width="1.5"/>
+  <g fill="none" stroke="#087366" stroke-width="2.9" marker-end="url(#outer)">
+    <path d="M639 90 V69 Q639 60 629 60 H533 Q522 60 522 70 V88"/>
+    <path d="M500 90 V43 Q500 33 490 33 H65 Q55 33 55 44 V88"/>
+  </g>
+  <g class="label"><text x="189" y="24" fill="#126456">静态链　寻找词法外层</text><text x="536" y="49" fill="#126456">先到 p₂</text></g>
+  <g class="card">
+    <rect class="used" x="14" y="91" width="85" height="62" rx="6"/><rect x="127" y="91" width="85" height="62" rx="6"/>
+    <rect x="240" y="91" width="85" height="62" rx="6"/><rect x="353" y="91" width="85" height="62" rx="6"/>
+    <rect class="used" x="466" y="91" width="85" height="62" rx="6"/><rect class="used" x="588" y="91" width="85" height="62" rx="6"/>
+  </g>
+  <g class="name"><text x="56" y="117">main</text><text x="169" y="117">t</text><text x="282" y="117">p₁</text><text x="395" y="117">q₁</text><text x="508" y="117">p₂</text><text x="630" y="117">q₂</text></g>
+  <g class="addr"><text x="56" y="140">1000</text><text x="169" y="140">1100</text><text x="282" y="140">1200</text><text x="395" y="140">1300</text><text x="508" y="140">1400</text><text x="630" y="140">1500</text></g>
+  <path d="M508 155 V176 Q508 184 498 184 H405 Q395 184 395 175 V156" stroke="#995323" stroke-width="2.9" stroke-dasharray="6 4" fill="none" marker-end="url(#caller)"/>
+  <text x="406" y="207" class="label" fill="#88471c">动态链　返回给调用者 q₁</text>
+  <path d="M28 220 H651 l-6 -4 m6 4 -6 4" fill="none" stroke="#8ba19a"/>
+  <text x="21" y="208" class="addr" style="text-anchor:start">入栈先后</text>
+</svg>

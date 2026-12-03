@@ -5,8 +5,9 @@
 ## 本章导航
 
 - **掌握（推断）**用文法产生式描述语义动作，算综合/继承属性，把表达式变为 AST、逆波兰式、四元式及三元式，按真假链和后继链翻译控制语句。
-- **理解（推断）**语义检查与中间代码之间的关系，目标代码骨架，多遍与单遍翻译的选择。层级根据本节和 综合例题。
+- **理解（推断）** 解释语义检查如何影响中间代码，能辨认目标代码的骨架，并说明何时需要多遍翻译。
 - **前置知识**[第4章](ch04-lexical-analysis.md)的单词属性、[第6章](ch06-bottom-up-parsing.md)的归约及[第7章](ch07-lr-parsing.md)的语法栈。看链时先写每条转移指令的序号和目标栏。
+- **读图练习**　从整数 60 开始，沿[类型转换树](#typed-expression-tree)逐条生成四元式。
 
 ```mermaid
 flowchart TB
@@ -21,6 +22,37 @@ flowchart TB
 
 语法树能告诉你 `x+3` 是加法形式。若 `x` 是数组或函数，这个加法是否允许还要查询声明。语义分析（Semantic Analysis）用符号表和语言规则解释结构已经识别的程序。静态语义（Static Semantics）是在翻译阶段即可作的类型、运算合法性、类型一致或相容及控制流检查。数据结构的含义回答「名字代表什么」，控制结构的含义回答「条件成立后执行哪部分」。比如赋值式右侧值允许转换为左侧类型时，可生成显式转换指令。
 
+<link rel="stylesheet" href="../assets/css/typed-expression-tree.css">
+<figure class="lesson-visual study-jump-target typed-tree" id="typed-expression-tree" aria-labelledby="typed-tree-heading">
+  <figcaption><strong id="typed-tree-heading">一棵表达式树怎样变成四条指令？</strong> 源语句是 <code>id1 := id2 + id3 * 60</code>，其中 <code>id2 = 1.5</code>、<code>id3 = 2.5</code>。树根在右上角，沿连线从操作数走向使用它的运算。</figcaption>
+  <fieldset class="typed-choices">
+    <legend>选择生成步骤</legend>
+    <label><input type="radio" name="typed-tree-stage" value="0" checked>读原式</label>
+    <label><input type="radio" name="typed-tree-stage" value="1">1 转换</label>
+    <label><input type="radio" name="typed-tree-stage" value="2">2 乘法</label>
+    <label><input type="radio" name="typed-tree-stage" value="3">3 加法</label>
+    <label><input type="radio" name="typed-tree-stage" value="4">4 赋值</label>
+  </fieldset>
+  <svg class="typed-graph" viewBox="0 0 620 197" role="img" aria-labelledby="typed-svg-title typed-svg-desc">
+    <title id="typed-svg-title">赋值语句的类型转换树</title>
+    <desc id="typed-svg-desc">整数 60 经 inttoreal 产生 t1；id3 和 t1 相乘得 t2，id2 和 t2 相加得 t3，最后把 t3 赋给 id1。</desc>
+    <g class="typed-wires" fill="none"><path data-op="1" d="M72 166 H106"/><path data-op="2" d="M208 166 H234 Q243 166 243 157 V133 Q243 124 252 124 H270 M208 105 H245 Q252 105 259 113 L270 124"/><path data-op="3" d="M324 124 H363 Q372 124 372 115 V91 Q372 82 381 82 H405 M340 62 H372 Q380 62 386 68 L405 82"/><path data-op="4" d="M455 82 H490 Q499 82 499 73 V48 Q499 39 508 39 H540 M455 24 H505 Q515 24 520 29 L540 39"/></g>
+    <g class="typed-variables" text-anchor="end"><text x="67" y="171">60</text><text x="203" y="110">id3 = 2.5</text><text x="335" y="67">id2 = 1.5</text><text x="450" y="29">id1</text></g>
+    <g class="typed-op" data-op="1"><rect x="106" y="149" width="102" height="34" rx="6"/><text x="157" y="171">inttoreal</text></g>
+    <g class="typed-op" data-op="2"><rect x="270" y="107" width="54" height="34" rx="6"/><text x="297" y="130">×</text></g>
+    <g class="typed-op" data-op="3"><rect x="405" y="65" width="50" height="34" rx="6"/><text x="430" y="88">+</text></g>
+    <g class="typed-op" data-op="4"><rect x="540" y="22" width="60" height="34" rx="6"/><text x="570" y="45">:=</text></g>
+    <g class="typed-temps"><text x="218" y="187">t1</text><text x="335" y="147">t2</text><text x="468" y="105">t3</text></g>
+  </svg>
+  <div class="typed-output">
+    <p data-op="0"><strong>从叶子读起</strong>　60 是整数，乘号的另一个输入 id3 是实数。先找到图上补进的转换节点，再想想乘号能读哪个临时值。</p>
+    <p data-op="1"><strong>第 1 条</strong> <code>(inttoreal, 60, _, t1)</code><br>把整数 60 转成实数 60.0，存进 t1。乘号会读取这个临时值。</p>
+    <p data-op="2"><strong>第 2 条</strong> <code>(*, id3, t1, t2)</code><br>乘号的两个实数输入都已就绪。用 2.5 乘 60.0，把 150.0 存进 t2。</p>
+    <p data-op="3"><strong>第 3 条</strong> <code>(+, id2, t2, t3)</code><br>右侧乘法完成后，加号才能读取 t2。此时 1.5 加 150.0，得到 t3 = 151.5。</p>
+    <p data-op="4"><strong>第 4 条</strong> <code>(:=, t3, _, id1)</code><br>赋值节点读取 t3，把 151.5 写进左侧变量 id1。这条指令的结果栏直接填目标变量。</p>
+  </div>
+</figure>
+
 !!! example "例题 8.1"
 
     给定 `id1:=id2+id3*60`，设 `id2=1.5`、`id3=2.5`，按本节的约定把整数 60 转为同右侧运算一致的实数，写四元式和最终值。
@@ -34,7 +66,7 @@ flowchart TB
         | 3 | `(+,id2,t2,t3)` | 151.5 |
         | 4 | `(:=,t3,_,id1)` | 151.5 |
 
-        本例的树在乘法的常量孩子上插入 `inttoreal`。根据这棵树先算转换和乘法，再算加法，再把结果写给左变量。
+        从[图中的转换节点](#typed-expression-tree)沿连线往上看，转换的结果是乘法的输入，乘法的结果又是加法的输入。四元式按这个先后顺序生成，根节点的赋值最后执行。
 
 中间代码（Intermediate Code）把前端已经确定的含义写成较统一的形式，供优化、移植和目标码生成。这样可以分开语义分析、优化和机器指令选择的工作。上下文有关的含义常由语法结构与符号表结合得出，语法制导翻译方案（Syntax-Directed Translation Scheme，SDTS）把处理动作放在确定的语法位置，便于实现。
 
@@ -258,7 +290,7 @@ F  → (E) | (num | i) {writecode(ch);}
 
 本例的赋值后缀形式是 `变量′ 表达式′ :=`。左侧要保留变量身份以定位写入地址，算术表达式中的变量按其值参加运算。
 
-本例的条件语句写成 `条件′ L1 jumpf 语句1′ L2 jump 语句2′`。条件为假就跳到 `L1` 执行 `else`，为真就顺序执行 `then`。随后执行无条件跳转（unconditional jump）到 `L2`，跳过 `else`。到 时，用 `jf`、`j` 表示两个跳转。
+本例的条件语句写成 `条件′ L1 jumpf 语句1′ L2 jump 语句2′`。条件为假时跳到 `L1` 执行 `else`。条件为真时先顺序执行 `then`，再无条件跳转（unconditional jump）到 `L2`，跳过 `else`。下面用 `jf` 表示条件为假时跳转，用 `j` 表示无条件跳转。
 
 !!! example "例题 8.8"
 

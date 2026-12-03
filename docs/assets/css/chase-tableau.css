@@ -1,0 +1,64 @@
+.md-typeset .chase-board {
+  padding: clamp(.65rem, 2vw, 1rem);
+  border: 1px solid var(--study-line);
+  border-radius: .45rem;
+  background: var(--md-default-bg-color);
+}
+.md-typeset .chase-board figcaption {
+  margin: 0 0 .65rem;
+  font-size: .76rem;
+}
+.chase-board figcaption strong { display: block; margin-bottom: .12rem; font-size: .96rem; }
+.chase-actions:not([hidden]), .chase-key:not([hidden]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+.chase-actions { margin-bottom: .6rem; color: var(--study-muted); font-size: .74rem; }
+.chase-actions button, .chase-actions select {
+  padding: .23rem .62rem;
+  border: 1px solid var(--study-line);
+  border-radius: .25rem;
+  color: var(--study-accent);
+  background: var(--md-default-bg-color);
+  font: inherit;
+  cursor: pointer;
+}
+.chase-actions button:disabled { opacity: .45; cursor: default; }
+.chase-actions button:not(:disabled):hover, .chase-actions select:focus-visible { background: var(--study-note); }
+.md-typeset .chase-matrix {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  color: var(--study-ink);
+  text-align: center;
+}
+.chase-matrix th, .chase-matrix td {
+  min-height: 1.9rem;
+  height: 1.96rem;
+  padding: .2rem .14rem;
+  border: 1px solid var(--study-line);
+  vertical-align: middle;
+  line-height: 1.1;
+}
+.chase-matrix th { color: var(--study-muted); background: var(--study-panel); font-size: .7rem; }
+.chase-matrix th:first-child { width: 20%; }
+.chase-matrix td { font-family: Cambria, Georgia, serif; font-size: 1.03rem; white-space: nowrap; }
+.chase-matrix td small { display: block; color: var(--study-guide-ink); font-size: .67rem; }
+.chase-matrix .chase-match, .chase-key span:first-child {
+  border-bottom: 3px solid var(--study-accent); background: var(--study-note); color: var(--study-accent);
+}
+.chase-matrix .chase-change, .chase-key span:last-child {
+  background: var(--study-guide); color: var(--study-guide-ink); font-weight: bold;
+}
+.chase-matrix .chase-complete th { border-inline-start: 4px solid var(--study-accent); color: var(--study-accent); }
+.chase-key { margin-top: .4rem; font-size: .64rem; }
+.chase-key span { padding: .04rem .32rem; }
+.md-typeset .chase-board .chase-status {
+  min-height: 3.3em;
+  margin: .5rem 0 0;
+  color: var(--study-ink);
+  font-size: .75rem;
+  line-height: 1.55;
+}

@@ -8,6 +8,7 @@
 - **理解（推断）**　说明锁粒度的代价、死锁的处理和可串行化与两段锁的充分条件。
 - **了解（推断）**　单处理机交叉并发和多处理机同时并发。也可初步了解时间戳排序与乐观并发控制。
 - **前置知识**　[事务、提交、回滚和隔离性](ch08-recovery.md)。
+- **读图练习**　在[等待图](#wait-cycle)里撤销一笔事务，判断剩下的事务能否继续。
 
 ~~~mermaid
 flowchart LR
@@ -187,6 +188,43 @@ flowchart LR
 
     等待图（wait-for graph）的节点是事务。遇到被阻塞的请求，查对象上不相容的持锁者，从请求者向每个持锁者画 \(T_i\to T_j\)。只保留此刻的真实等待。反复删除无入边节点及其出边，能删空则无环，无法删空则有环，沿箭头可定位具体闭环。解除死锁时选择处理代价较低的事务回滚并释放全部锁，然后重查等待关系。
 
+<link rel="stylesheet" href="../assets/css/wait-cycle.css">
+<figure class="lesson-visual study-jump-target wait-cycle" id="wait-cycle" aria-labelledby="wait-title">
+  <figcaption><strong id="wait-title">撤销谁，才能打断两条等待环？</strong> 箭头由等锁的一方指向持锁的一方。选择一个事务回滚，观察移除该事务及相关等待边后的瞬间。</figcaption>
+  <fieldset>
+    <legend>模拟回滚</legend>
+    <label><input name="wait-rollback" value="none" type="radio" checked>全部保留</label>
+    <label><input name="wait-rollback" value="4" type="radio">撤销 T₄</label>
+    <label><input name="wait-rollback" value="2" type="radio">撤销 T₂</label>
+    <label><input name="wait-rollback" value="3" type="radio">撤销 T₃</label>
+  </fieldset>
+  <svg viewBox="0 0 540 178" role="img" aria-labelledby="wait-graph-name wait-graph-desc">
+    <title id="wait-graph-name">四个事务的等待图</title>
+    <desc id="wait-graph-desc">四笔事务按 T1、T2、T3、T4 的顺序首尾相连。T3 还等待 T2，右侧另有一条 T2、T3 之间的互等环。</desc>
+    <defs>
+      <marker id="wait-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10Z" class="wait-arrow"/></marker>
+      <marker id="wait-back-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10Z" class="wait-back-arrow"/></marker>
+    </defs>
+    <g fill="none" class="wait-edges" marker-end="url(#wait-arrow)">
+      <path class="w1 w2" d="M137 38H331"/><path class="w2 w3" d="M368 60V116"/>
+      <path class="w3 w4" d="M331 140H139"/><path class="w4 w1" d="M103 117V62"/>
+    </g>
+    <path class="w2 w3 wait-back" d="M405 140Q463 140 463 105V73Q463 38 405 38" fill="none" marker-end="url(#wait-back-arrow)"/>
+    <g class="wait-node w1"><rect x="69" y="18" width="68" height="40" rx="13"/><text x="103" y="44">T₁</text></g>
+    <g class="wait-node w2"><rect x="334" y="18" width="68" height="40" rx="13"/><text x="368" y="44">T₂</text></g>
+    <g class="wait-node w3"><rect x="334" y="120" width="68" height="40" rx="13"/><text x="368" y="146">T₃</text></g>
+    <g class="wait-node w4"><rect x="69" y="120" width="68" height="40" rx="13"/><text x="103" y="146">T₄</text></g>
+    <text x="234" y="95" class="wait-ring w1 w2 w3 w4">四笔事务首尾相连</text>
+    <text x="414" y="95" class="wait-ring w2 w3">互等</text>
+  </svg>
+  <div class="wait-result">
+    <p data-survivors="none"><strong>两个环。</strong> 外圈是 T₁ → T₂ → T₃ → T₄ → T₁。虚线从 T₃ 绕回 T₂，因此右侧还有 T₂ → T₃ → T₂。</p>
+    <p data-survivors="4"><strong>还剩一个环。</strong> T₄ 的两条边虽已消失，T₂ 和 T₃ 仍在等对方释放锁。</p>
+    <p data-survivors="2"><strong>图中已无环。</strong> T₂ 消失后只剩 T₃ → T₄ → T₁。T₁ 没有继续等待，可以先完成。</p>
+    <p data-survivors="3"><strong>图中已无环。</strong> T₃ 消失后只剩 T₄ → T₁ → T₂。T₂ 没有继续等待，可以先完成。</p>
+  </div>
+</figure>
+
 !!! example "例题 9.7 画两种等待图并找牺牲者"
 
     两组事务分别独立考虑。第一组 \(T_1\) 等 \(T_2\)，稍后 \(T_2\) 也等待 \(T_1\)。第二组先有 \(T_1\) 等 \(T_2\)、\(T_2\) 等 \(T_3\)、\(T_3\) 等 \(T_4\)；接着 \(T_4\) 等 \(T_1\)，最后又发现 \(T_3\) 还等 \(T_2\)。按顺序画等待图，找出能消除所有环的撤销选择。
@@ -201,22 +239,7 @@ flowchart LR
         | 4 | \(T_4\) 也等 \(T_1\) | \(T_4\to T_1\) | 四节点成环 |
         | 5 | 第 4 步后再有 \(T_3\) 等 \(T_2\) | \(T_3\to T_2\) | 另有两节点小环 |
 
-        ~~~mermaid
-        flowchart LR
-            subgraph Two["两个事务"]
-                A1["T₁"] --> A2["T₂"]
-                A2 --> A1
-            end
-            subgraph Four["四个事务"]
-                B1["T₁"] --> B2["T₂"]
-                B2 --> B3["T₃"]
-                B3 --> B4["T₄"]
-                B4 --> B1
-                B3 -.-> B2
-            end
-        ~~~
-
-        **推导批注。** 顺着上图「四个事务」的箭头从 \(T_1\) 走到 \(T_4\)，再沿回边走回 \(T_1\)，说明每一方都在等下一方先释放锁。将题目最后一条等待 \(T_3	o T_2\) 记作虚线后，\(T_2\to T_3\) 和这条虚线又构成一圈。只移除 \(T_4\) 时第一圈被打断，第二圈仍闭合。
+        第一组只要画两个节点和两根方向相反的箭头。第二组可对照[等待图](#wait-cycle)，先沿外圈回到起点，再用右侧虚线找另一个环。只撤销 T₄ 时，大环被打断，T₂ 与 T₃ 仍在互等。
 
         回滚 \(T_4\) 可破坏大环，虚线存在时小环仍在。回滚 \(T_2\) 或 \(T_3\) 能同时打断两个环。实际选择要看恢复代价，并更新图确认所有等待是否已解决。
 

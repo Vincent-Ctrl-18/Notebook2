@@ -1,0 +1,114 @@
+/* Coordinate diagrams share their axes, captions and keyboard controls. */
+.md-typeset .scale-figure {
+  --plot-paper: var(--md-default-bg-color);
+  --plot-ink: var(--study-ink);
+  --plot-muted: var(--study-muted);
+  --plot-line: var(--study-line);
+  --plot-active: var(--study-accent);
+  --plot-warm: #99501b;
+  width: 100%;
+  max-width: none;
+  margin: 1.2em 0 1.6em;
+  border: 1px solid var(--plot-line);
+  border-radius: .4rem;
+  background: var(--plot-paper);
+  overflow: hidden;
+  text-align: start;
+  scroll-margin-block-start: 3.8rem;
+}
+[data-md-color-scheme="slate"] .md-typeset .scale-figure { --plot-warm: #ffb782; }
+.md-typeset .scale-figure figcaption {
+  display: block;
+  max-width: none;
+  padding: .7rem .85rem 0;
+  margin: 0;
+  color: var(--plot-ink);
+  font-size: .84rem;
+  font-weight: 650;
+  font-style: normal;
+  text-align: start;
+}
+.scale-figure .plot {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--md-text-font-family);
+}
+.scale-figure .plot text { fill: var(--plot-ink); font-size: 16px; }
+.scale-figure .plot .tick { fill: var(--plot-muted); font-size: 14px; }
+.scale-figure .plot .measured { fill: var(--plot-active); font-weight: 700; }
+.scale-figure .plot .warm { fill: var(--plot-warm); font-weight: 700; }
+.scale-figure .plot .axis { fill: none; stroke: var(--plot-muted); stroke-width: 1.4; }
+.scale-figure .plot .guide { fill: none; stroke: var(--plot-line); stroke-width: 1; stroke-dasharray: 3 5; }
+.scale-figure .plot .branch { fill: none; stroke: var(--plot-muted); stroke-width: 2.5; }
+.scale-figure .plot .branch[data-joined] { stroke: var(--plot-active); stroke-width: 4; }
+.scale-figure .plot .leaf { fill: var(--plot-paper); stroke: var(--plot-muted); stroke-width: 2; }
+.scale-figure .plot .edge line { stroke: var(--plot-muted); stroke-width: 1.7; }
+.scale-figure .plot .edge text,
+.scale-figure .plot .outlined {
+  paint-order: stroke;
+  stroke: var(--plot-paper);
+  stroke-linejoin: round;
+  stroke-width: 6px;
+  text-anchor: middle;
+  font-weight: 650;
+}
+.scale-figure .plot .edge[data-highlight] line { stroke: var(--plot-warm); stroke-width: 4; }
+.scale-figure .plot .edge[data-highlight] text { fill: var(--plot-warm); }
+.scale-figure .plot .vertex circle { fill: var(--plot-paper); stroke: var(--plot-muted); stroke-width: 2; }
+.scale-figure .plot .vertex text { text-anchor: middle; font-size: 21px; font-weight: 650; }
+.scale-figure .plot .vertex[data-fixed] circle { fill: var(--study-note); stroke: var(--plot-active); stroke-width: 3; }
+.scale-figure .plot .vertex[data-current] circle { fill: var(--plot-active); }
+.scale-figure .plot .vertex[data-current] text { fill: var(--plot-paper); }
+.scale-figure .plot .cut { stroke: var(--plot-warm); stroke-width: 2.5; stroke-dasharray: 8 5; }
+.scale-figure .plot-controls:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem .8rem;
+  padding: .5rem .85rem;
+  border-top: 1px solid var(--plot-line);
+}
+.scale-figure .plot-controls :is(label, button) { color: var(--plot-ink); font-size: .74rem; font-weight: 600; }
+.scale-figure .plot-controls label { display: inline-flex; align-items: center; gap: .4rem; }
+.scale-figure .plot-controls :is(button, select) {
+  border: 1px solid var(--plot-line);
+  border-radius: .25rem;
+  padding: .2rem .5rem;
+  background: var(--plot-paper);
+  color: var(--plot-active);
+  font: inherit;
+  cursor: pointer;
+}
+.scale-figure .plot-controls button { font-size: .72rem; }
+.scale-figure .plot-controls button:disabled { opacity: .45; cursor: default; }
+.scale-figure .plot-controls input { accent-color: var(--plot-active); width: min(11rem,30vw); }
+.scale-figure .plot-controls :focus-visible { outline: 2px solid var(--plot-active); outline-offset: 2px; }
+.md-typeset .scale-figure .plot-readout {
+  padding: .55rem .85rem;
+  margin: 0;
+  background: var(--study-panel);
+  color: var(--plot-ink);
+  font-size: .75rem;
+  line-height: 1.65;
+  font-variant-numeric: tabular-nums;
+}
+.md-typeset .scale-figure .plot-note {
+  padding: .3rem .85rem .55rem;
+  margin: 0;
+  color: var(--plot-muted);
+  font-size: .71rem;
+}
+.scale-figure .route-costs {
+  width: calc(100% - 1.7rem);
+  margin: 0 .85rem .4rem;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: .73rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.scale-figure .route-costs :is(th, td) { padding: .19rem .12rem; border-bottom: 1px solid var(--plot-line); }
+.scale-figure .route-costs th:first-child { width: 24%; text-align: start; }
+.scale-figure .route-costs td[data-changed] { color: var(--plot-warm); font-weight: 700; }
+@media print { .scale-figure .plot-controls { display: none !important; } }

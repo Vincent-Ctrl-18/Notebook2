@@ -18,6 +18,8 @@ flowchart LR
   A --> D["得到新值、数据地址或下一条指令地址"]
 ~~~
 
+<div id="register-addresses" class="study-jump-target"></div>
+
 ## 2.1 寄存器和字节地址
 
 数组从 `0x1000` 开始，每项占 8 字节。第一项自己就用掉了 `0x1000` 到 `0x1007`。所以 `a[1]` 在 `0x1008`，往前走了整整 8 个地址。每个地址对应一个字节，这叫**字节编址（Byte Addressing）**。把 0x1000 换成任意基址 $B$，第 $i$ 项就从 $B+8i$ 开始。元素只占 4 字节时，式子中的 8 也就换成 4。
@@ -200,6 +202,8 @@ flowchart TB
 <p class="src">📄 课件 ch2 p.42–52</p>
 <p class="src">📘 教材 ch2 §2.6 · 印刷 p.95–97</p>
 
+<div id="branches" class="study-jump-target"></div>
+
 ## 2.5 分支、跳转和相对地址
 
 循环每处理一项就把 x6 减一。执行 `bne x6, x0, loop` 时，如果还有元素要读，处理器就从 `loop` 重新取指，如果 x6 已经减到 0，就接着执行下一条。处理器用**程序计数器（Program Counter，PC）**保存当前指令的地址。这里用的是 4 字节指令，所以顺序地址是当前 PC 加 4。根据比较结果选择下一条地址的这类指令叫**分支（Branch）**。
@@ -269,6 +273,8 @@ JALR 同样能留下回程，区别在去程的地址来源。它用寄存器值
 <p class="src">📄 课件 ch2 p.53–60</p>
 <p class="src">📄 课件 ch2 p.137–147</p>
 <p class="src">📄 课件 ch2 p.184</p>
+
+<div id="upper-immediate" class="study-jump-target"></div>
 
 ## 2.6 长立即数、U 格式与 PC 相对地址
 
@@ -511,6 +517,8 @@ flowchart TD
 
         SH 对 x7 的高位没有动作，只从其中取两个低字节。核对内存时可用首字节检查字节序，x7 的低八位是 `01`，它应出现在第一次写入的地址 `0x3002`。
 
+<div id="byte-strings" class="study-jump-target"></div>
+
 ### 把字节看成字符时，先弄清谁规定边界
 
 整数 0、字符 `'0'` 与字符串结束用的零字节是三件事。**ASCII（American Standard Code for Information Interchange）**把字符 `'0'` 编成 `0x30`，把 `'A'` 编成 `0x41`。统计文本长度时不能把这两个字节当作它们看起来代表的整数。文本 `"120"` 依次占 `31 32 30` 三个字节，而数值 120 在一个无符号字节里就是 `78`。
@@ -567,6 +575,8 @@ copy_z:
 - 分支与 JAL 的目标相对当前 PC，JALR 用寄存器加偏移再清 bit 0。纯 RV64I 的跳转目标应四字节对齐。
 - LUI/AUIPC 写高位，低 12 位按有符号数安排。RV64 的 W 运算保留 32 位结果再做符号扩展。
 - 下一页把指令串接为循环和函数，并用栈保留调用所需的状态。
+
+<div id="self-test" class="study-jump-target"></div>
 
 ## 自测题
 

@@ -19,7 +19,9 @@ if (-not (Get-Command $Python -ErrorAction SilentlyContinue)) {
 }
 
 Push-Location $projectRoot
+$previousDiagramNode = $env:NOTEBOOK_NODE
 try {
+    $env:NOTEBOOK_NODE = $Node
     & $Python -X utf8 tools/check_notes.py
     if ($LASTEXITCODE -ne 0) { throw '笔记结构检查失败。' }
 
@@ -44,5 +46,6 @@ try {
     & $Python -X utf8 tools/check_offline.py
     if ($LASTEXITCODE -ne 0) { throw '离线资源检查失败。' }
 } finally {
+    $env:NOTEBOOK_NODE = $previousDiagramNode
     Pop-Location
 }

@@ -1,0 +1,49 @@
+.md-typeset .typed-tree {
+  padding: clamp(.65rem, 2vw, 1rem);
+  border: 1px solid var(--study-line);
+  border-radius: .45rem;
+  background: var(--md-default-bg-color);
+}
+.md-typeset .typed-tree figcaption { margin: 0 0 .5rem; font-size: .76rem; }
+.typed-tree figcaption strong { display: block; margin-bottom: .12rem; font-size: .96rem; }
+.typed-choices { display: flex; flex-wrap: wrap; gap: .3rem; margin: 0; padding: 0; border: 0; }
+.typed-choices legend { margin-bottom: .2rem; font-size: .67rem; color: var(--study-muted); }
+.typed-choices label {
+  display: inline-flex;
+  align-items: center;
+  gap: .2rem;
+  padding: .2rem .4rem;
+  border: 1px solid var(--study-line);
+  border-radius: .25rem;
+  color: var(--study-muted);
+  font-size: .7rem;
+  cursor: pointer;
+}
+.typed-choices label:has(:checked) {
+  border-color: var(--study-accent); color: var(--study-accent); background: var(--study-note); font-weight: 650;
+}
+.typed-choices label:focus-within { outline: 2px solid var(--study-accent); outline-offset: 2px; }
+.typed-choices input { accent-color: var(--study-accent); }
+.typed-tree .typed-graph { display: block; width: 100%; height: auto; margin: .4rem 0; background: var(--study-panel); border-radius: .3rem; }
+.typed-graph text { fill: var(--study-ink); font: 17px var(--md-code-font-family); }
+.typed-op text { text-anchor: middle; font-weight: 650; }
+.typed-temps text { fill: var(--study-muted); font-size: 15px; font-style: italic; }
+.typed-graph .typed-op[data-op="1"] rect { stroke-dasharray: 4 2; }
+.typed-tree:has([value="1"]:checked) .typed-graph [data-op="1"],
+.typed-tree:has([value="2"]:checked) .typed-graph [data-op="2"],
+.typed-tree:has([value="3"]:checked) .typed-graph [data-op="3"],
+.typed-tree:has([value="4"]:checked) .typed-graph [data-op="4"] {
+  --op-fill: var(--study-note);
+  --op-stroke: var(--study-accent);
+  --op-weight: 3.3;
+}
+.typed-op rect { fill: var(--op-fill,var(--md-default-bg-color)); stroke: var(--op-stroke,var(--study-muted)); stroke-width: var(--op-weight,1.2); }
+.typed-wires path { stroke: var(--op-stroke,var(--study-muted)); stroke-width: var(--op-weight,1.65); }
+.typed-output { min-height: 3.5em; color: var(--study-ink); font-size: .75rem; line-height: 1.6; }
+.md-typeset .typed-output p { display: none; margin: 0; }
+.typed-tree:has([value="0"]:checked) .typed-output [data-op="0"],
+.typed-tree:has([value="1"]:checked) .typed-output [data-op="1"],
+.typed-tree:has([value="2"]:checked) .typed-output [data-op="2"],
+.typed-tree:has([value="3"]:checked) .typed-output [data-op="3"],
+.typed-tree:has([value="4"]:checked) .typed-output [data-op="4"] { display: block; }
+.typed-output strong { color: var(--study-accent); }

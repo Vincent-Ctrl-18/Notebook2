@@ -8,6 +8,7 @@
 - **了解**计算机网络的基本概念、标准化组织和中外互联网沿革。能顺着实际访问路径辨认主机、接入和网络核心。
 - **前置知识**见[笔记首页](../index.md)。本章会用到比特、字节和毫秒。$1\ \mathrm{B}=8\ \mathrm{bit}$，$1\ \mathrm{ms}=10^{-3}\ \mathrm{s}$。网络速率的千、兆、吉按 $10^3$、$10^6$、$10^9$ 换算。
 - 建议先读 1.1–1.3，画出分组经过的设备，再读 1.4–1.6，逐层标注数据并计算时间。做完自测后再看 1.7–1.8 的背景材料。
+- **读图**　[对照首比特与末比特的到达时间](#link-delay)。
 
 ```mermaid
 flowchart LR
@@ -62,22 +63,10 @@ flowchart LR
 | 树型（Tree） | 多级分支连接，分支间无闭环 | 两支的公共上级在哪里 |
 | 网状（Mesh） | 节点间有多条连接，课件示意中每个节点至少与两个其他节点直连 | 是否存在另一条可行路径 |
 
-```mermaid
-flowchart LR
-    subgraph S["星型"]
-        SA["A"] --- SH["中心"]
-        SB["B"] --- SH
-        SC["C"] --- SH
-    end
-    subgraph B["总线型"]
-        BA["A"] --- Bus["共享干线"]
-        BB["B"] --- Bus
-        BC["C"] --- Bus
-    end
-    subgraph R["环型"]
-        RA["A"] --- RB["B"] --- RC["C"] --- RA
-    end
-```
+<figure class="lesson-visual" id="network-topologies">
+  <img src="../assets/figs/net01-topologies.svg" alt="星型、总线型、环型、树型和网状的实际布线形状，各站点用圆点表示">
+  <figcaption>先沿着一条线走。它汇到中心、接上公共干线，还是从相邻设备一路绕回起点？</figcaption>
+</figure>
 
 按**地域规模**看，耳机和手机在近处构成个域网（Personal Area Network，PAN）。一间实验室、一幢楼内的网络是局域网（Local Area Network，LAN），跨城市部分区域有城域网（Metropolitan Area Network，MAN），连接跨地区站点有广域网（Wide Area Network，WAN）。先以题面覆盖和使用场景判定类别，课件所举距离用来建立数量级。
 
@@ -227,17 +216,10 @@ flowchart LR
 - **服务**（Service）规定本机下层能为紧邻上层提供什么能力。
 - **接口**（Interface）规定本机相邻两层通过什么方式调用和交付该服务。上一层是服务使用者，下一层是服务提供者，交互经过接口或服务访问点（Service Access Point，SAP）。
 
-```mermaid
-flowchart LR
-    subgraph A["主机 A"]
-        A1["N+1 层实体"] -->|本机接口| A2["N 层实体"]
-    end
-    subgraph B["主机 B"]
-        B1["N+1 层实体"] -->|本机接口| B2["N 层实体"]
-    end
-    A1 -. N+1 层协议 .-> B1
-    A2 -. N 层协议 .-> B2
-```
+<figure class="lesson-visual" id="peer-layers">
+  <img src="../assets/figs/net01-peer-layers.svg" alt="虚线连同层协议，实线从发送端向下穿过接口，经媒介到接收端向上交付">
+  <figcaption>一封消息只有一条实际传送路径；两个层次分别约定怎样解释自己看到的数据。</figcaption>
+</figure>
 
 各层及其协议构成网络体系结构（Network Architecture）。某套系统在这些层上选用的一组协议构成协议栈（Protocol Stack）。例如本机一个程序向传输层交数据时走接口。两端传输层如何理解段首部的序号，是由传输层协议约定的。
 
@@ -377,6 +359,47 @@ flowchart LR
 
     对一跳按题意纳入处理与等待时，$d_{\mathrm{total}}=d_{\mathrm{proc}}+d_{\mathrm{queue}}+d_{\mathrm{trans}}+d_{\mathrm{prop}}$。多跳存储转发时对每跳计时。多个分组有流水时，画时序再计最后一份数据何时到达。课件式中的 $c$ 是题面给的介质传播速度，光纤和铜线可用小于真空光速的值。
 
+<link rel="stylesheet" href="../assets/css/quantitative-figures.css">
+<figure class="scale-figure" id="link-delay">
+  <figcaption>同一个分组的首比特和末比特，何时到达？</figcaption>
+  <svg class="plot" viewBox="0 0 646 216" role="img" aria-labelledby="delay-title delay-desc">
+    <title id="delay-title">两端共用一条毫秒时间轴</title>
+    <desc id="delay-desc">上行是发送端，下行是接收端。实线描首比特的行程，虚线描末比特。</desc>
+    <g text-anchor="middle">
+      <path class="guide" d="M110 39V179"/><text class="tick" x="110" y="200">0</text>
+      <path class="guide" d="M178.5 39V179"/><text class="tick" x="178.5" y="200">0.5</text>
+      <path class="guide" d="M247 39V179"/><text class="tick" x="247" y="200">1</text>
+      <path class="guide" d="M315.5 39V179"/><text class="tick" x="315.5" y="200">1.5</text>
+      <path class="guide" d="M384 39V179"/><text class="tick" x="384" y="200">2</text>
+      <path class="guide" d="M452.5 39V179"/><text class="tick" x="452.5" y="200">2.5</text>
+      <path class="guide" d="M521 39V179"/><text class="tick" x="521" y="200">3</text>
+      <path class="guide" d="M589.5 39V179"/><text class="tick" x="589.5" y="200">3.5</text>
+    </g>
+    <text class="tick" x="18" y="200">时间 / ms</text>
+    <path class="axis" d="M110 65H611 M110 151H611 M110 178H611"/>
+    <text x="18" y="71">发送端</text><text x="18" y="157">接收端</text>
+    <polygon data-band points="110,65 384,65 548.4,151 274.4,151" fill="var(--study-note)" opacity=".85"/>
+    <path data-send d="M110 65H384" stroke="var(--plot-active)" stroke-width="5"/>
+    <path data-receive d="M274.4 151H548.4" stroke="var(--plot-active)" stroke-width="5"/>
+    <path data-first d="M110 65L274.4 151" stroke="var(--plot-active)" fill="none" stroke-width="3"/>
+    <path data-last d="M384 65L548.4 151" stroke="var(--plot-warm)" fill="none" stroke-width="3" stroke-dasharray="7 4"/>
+    <circle cx="110" cy="65" r="5" fill="var(--plot-active)"/>
+    <circle data-first-end cx="274.4" cy="151" r="5" fill="var(--plot-active)"/>
+    <circle data-last-start cx="384" cy="65" r="5" fill="var(--plot-warm)"/>
+    <circle data-last-end cx="548.4" cy="151" r="5" fill="var(--plot-warm)"/>
+    <text data-send-label class="measured" x="247" y="49" text-anchor="middle">发送 2.0 ms</text>
+    <text data-head-label class="outlined measured" x="192.2" y="116">首比特</text>
+    <text data-tail-label class="outlined warm" x="466.2" y="116">末比特</text>
+  </svg>
+  <div class="plot-controls" hidden>
+    <label>端口速率 <select data-rate><option value="6">6 Mb/s</option><option value="12">12 Mb/s</option></select></label>
+    <label>链路长度 <select data-length><option value="240">240 km</option><option value="120">120 km</option></select></label>
+  </div>
+  <p class="plot-readout" role="status">首比特 1.2 ms 到达，末比特 2.0 ms 发完、3.2 ms 到达。</p>
+  <p class="plot-note">粗横段是发送或接收 12,000 bit 所用的时间。沿一条斜线读两端的时刻，两者之差就是这个比特的传播时间。时间从开始发送算起。</p>
+</figure>
+<script src="../assets/js/link-delay.js" defer></script>
+
 !!! example "例题 1.5"
 
     一跳链路长 240 km，信号传播速度 $2\times10^8\ \mathrm{m/s}$。端口以 6 Mb/s 发送 12,000 bit，处理 0.3 ms，排队 0.5 ms。末比特到达时，这一跳累计多少毫秒？
@@ -397,7 +420,7 @@ flowchart LR
 
         从第一个比特进入线路到最后一个比特离开发送端，是 2 ms 的发送时间。最后一个比特离开发送端后还要传播 1.2 ms 才到。处理和排队已经在发送前计算过。
 
-        **公式旁批注。** 取数据开始发送的瞬间为 0。首比特前沿在 1.2 ms 到达，末比特尾沿在 2.0 ms 离开发送端，到了 3.2 ms 才抵达远端。再把计时原点移到处理前，加上 $0.3+0.5=0.8$ ms，末比特的到达时刻就是 4.0 ms。本节图中 $d_{\mathrm{trans}}$ 标在左侧路由器的出端口，$d_{\mathrm{prop}}$ 标在两台路由器之间。做题先标这两段的位置，再为每段选分子和分母。
+        把[时延图](#link-delay)设为 6 Mb/s 和 240 km。发送端的粗横段从 0 延到 2.0 ms，对应 $d_{\mathrm{trans}}$。沿末比特的虚线走到接收端，时刻从 2.0 变到 3.2 ms，差出的 1.2 ms 就是 $d_{\mathrm{prop}}$。题目从开始处理计时，还要在图上时间之前加 $0.3+0.5=0.8$ ms。
 
 **往返时延**（Round-Trip Time，RTT）从发出请求开始量到收到对端响应。它包括去程、对端处理和回程，两个方向可能分别有排队。这里用 ping 发出的请求与收到的应答测 RTT。若没有收齐应答，还可统计丢失比例，具体原因要结合测量环境。
 

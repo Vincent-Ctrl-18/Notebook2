@@ -15,6 +15,8 @@ flowchart LR
   D --> F["度量：时间、吞吐和能量"]
 ~~~
 
+<div id="program-to-machine" class="study-jump-target"></div>
+
 ## 1.1 从一行加法下到机器
 
 程序里写一句 `total += sample[i]`，意思是「取第 `i` 个测量值，加到总数上」。第一次运行时，旧的和是 0，读到 7，就把新的和 7 记下来。下一轮继续用这个 7，加上 −3 得到 4。每轮除了加法，还得把位置移到下一项，并问一遍「还有数吗」。
@@ -112,6 +114,8 @@ flowchart LR
 同一份工作量下，若 A 用时 $T_A$、B 用时 $T_B$，A 相对 B 的**加速比（Speedup）**是 $T_B/T_A$。短的时间放分母。说「耗时减少 20%」意味着新时间是旧时间的 0.8，等价于加速 1.25 倍。此时性能增加 25%，两种百分数的分母不同。
 
 <p class="src">📄 课件 ch1 p.34–39</p>
+
+<div id="cpu-time" class="study-jump-target"></div>
 
 ## 1.4 频率、指令数、CPI 怎样一起算
 
@@ -459,6 +463,8 @@ $$
 <p class="src">📄 课件 ch1 p.49–52</p>
 <p class="src">📄 课件 ch1 p.60</p>
 
+<div id="summary" class="study-jump-target"></div>
+
 ## 本章小结
 
 回到那台记录器。它先用 PC 找指令，按指令给的地址拿到 7，把结果放进手边的寄存器，再继续下一项。能说清「这一步在找指令、找数据，还是记结果」，就可以进入[第 2 章](ch02-riscv-isa.md)，看看机器怎样从一串位认出自己的任务。
@@ -472,6 +478,8 @@ $$
 - 多段任务算首项延迟要沿着请求走，估长期吞吐则看最慢阶段的容量。
 
 继续读教材 §1.4–1.9　[整台机器、制造与实测](book01-machine-cost.md)。
+
+<div id="self-test" class="study-jump-target"></div>
 
 ## 自测题
 

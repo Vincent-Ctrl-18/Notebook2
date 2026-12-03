@@ -7,6 +7,7 @@ import re
 from urllib.parse import unquote, urlsplit
 
 import markdown
+from markdown.extensions.tables import TableProcessor
 
 from pdf_inputs import ROOT
 from source_notes import BOOK_READING
@@ -123,6 +124,27 @@ def markdown_lines(source: str) -> list[str]:
         else:
             lines.append(line)
     return lines
+
+
+def check_table_widths(lines: list[str]) -> list[str]:
+    """Catch cells silently discarded by Python-Markdown, including unescaped math bars."""
+    errors = []
+    processor = TableProcessor(markdown.Markdown().parser, {})
+    for index, divider in enumerate(lines[1:], 1):
+        if "|" not in divider or not re.fullmatch(r"[ |:\t-]+", divider):
+            continue
+        header = lines[index - 1].strip()
+        if not processor.test(None, header + "\n" + divider.strip()):
+            continue
+        width = len(processor.separator)
+        for pos in range(index + 1, len(lines)):
+            row = lines[pos].strip()
+            if not row or "|" not in row:
+                break
+            actual = len(processor._split_row(row))
+            if actual != width:
+                errors.append(f"第 {pos + 1} 行有 {actual} 个表格单元，表头有 {width} 个。请检查缺失的单元或公式中的竖线。")
+    return errors
 
 
 def check_chapter(path: Path, lines: list[str], parsed: NotesHTML) -> list[str]:
@@ -282,7 +304,7 @@ def main() -> int:
         parsed.feed(rendered)
         parsed.close()
 
-        errors = check_admonitions(lines, parsed) + check_links(path, parsed)
+        errors = check_admonitions(lines, parsed) + check_links(path, parsed) + check_table_widths(lines)
         if path.parent.name in COURSES and CHAPTER_FILE.fullmatch(path.name):
             chapters += 1
             errors.extend(check_chapter(path, lines, parsed))

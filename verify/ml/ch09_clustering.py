@@ -52,7 +52,41 @@ def linkage_matrix(distances, groups, link):
                      for left in groups])
 
 
+def verify_self_test():
+    assert_allclose(internal_scores([np.array([0, 4]), np.array([10, 12])]), [2/3, 1.5])
+    samples = np.array([0, 2, 7, 9])
+    centers = np.array([0, 2])
+    for expected in [[0, 6], [1, 8], [1, 8]]:
+        assignment = np.argmin(abs(samples[:, None] - centers), axis=1)
+        centers = np.array([samples[assignment == j].mean() for j in range(2)])
+        assert_allclose(centers, expected)
+
+    prototypes = np.array([1., 5.])
+    winner = np.argmin(abs(prototypes - 4))
+    assert winner == 1
+    prototypes[winner] -= .25 * (4 - prototypes[winner])
+    assert_allclose(prototypes, [1, 5.25])
+
+    data = np.array([-1., 1.])
+    responsibility = np.array([[.8, .2], [.2, .8]])
+    mass = responsibility.sum(axis=0)
+    means = data @ responsibility / mass
+    assert_allclose(mass / len(data), [.5, .5])
+    assert_allclose(means, [-.6, .6])
+    assert_allclose((responsibility * (data[:, None] - means)**2).sum(axis=0)/mass, [.64, .64])
+
+    samples = np.array([0, .5, 1, 2.5])
+    assert dbscan(samples, .55, 3) == ({1}, [{0, 1, 2}], {3})
+    assert dbscan(samples, .45, 3) == (set(), [], {0, 1, 2, 3})
+    samples = np.array([0, 1, 3])
+    distances = abs(samples[:, None] - samples)
+    assert distances[0, 1] == 1
+    assert linkage_matrix(distances, [[0, 1], [2]], np.min)[0, 1] == 2
+    assert linkage_matrix(distances, [[0, 1], [2]], np.max)[0, 1] == 3
+
+
 def main():
+    verify_self_test()
     a, b, c, d = pair_counts([1, 1, 1, 2, 2], [1, 1, 2, 2, 2])
     assert (a, b, c, d) == (2, 2, 2, 4)
     assert_allclose([a/(a+b+c), a/np.sqrt((a+b)*(a+c)), (a+d)/(a+b+c+d)],

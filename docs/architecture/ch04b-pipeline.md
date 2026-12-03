@@ -74,6 +74,8 @@ flowchart LR
 
         **公式旁批注。** $N+4$ 来自 $5+(N-1)$。开头要填满流水线，末尾要让最后一条走完。流水线加速的是连续交付的速率（吞吐量），单条反而在本例多耗 420 ps。
 
+<div id="stage-latches" class="study-jump-target"></div>
+
 ### 流水寄存器随指令携带数据、控制与目标编号
 
 第 5 拍，第一条 LOAD 要写回 7，ADD 正在 ID 等数据（为什么等一拍，下一节会说明）。假如写地址还直接接着 ID 当前的 `rd`，7 就会误写进 ADD 的 x7。正确的写地址 x5 早在第一条 LOAD 译码时就得到了，必须和它的控制位一起经过 ID/EX、EX/MEM 和 MEM/WB。写回端再把这一条 LOAD 的编号 x5 和访存带来的数据 7 配成一对。
@@ -91,7 +93,7 @@ flowchart LR
 
 ![第二条加载指令依次经过五级，访存时读出 9，目标 x8 从译码开始经级间寄存器传到写回](../assets/figs/co04-pipeline-load.svg)
 
-<figcaption><strong>地址、数据和目的寄存器在哪一级出现。</strong> 沿实线走，EX/MEM 得到的是地址 0x208，读出的 9 到 MEM/WB 才出现。沿虚线走，目的编号 x8 从译码后一直传到写回。</figcaption>
+<figcaption><strong>地址、数据和目的寄存器在哪一级出现。</strong> 横读上排，EX/MEM 保存的是地址 0x208，读出的 9 到 MEM/WB 才出现。沿虚线走，目的编号 x8 从译码后一直传到写回。</figcaption>
 
 </figure>
 
@@ -137,6 +139,8 @@ STORE 会多带一份 `rs2` 的值去 MEM，JAL 则要把自己的 $PC+4$ 传给
 <p class="src">📄 课件 ch4 p.44–50</p>
 <p class="src">📄 课件 ch4 p.75–76、83–87 · 写回编号与分级控制</p>
 <p class="src">📘 教材 ch4 §4.7 · 印刷 p.305–312，图 4.43、4.48–4.51</p>
+
+<div id="pipeline-hazards" class="study-jump-target"></div>
 
 ## 4.7 在表上找结构冲突和数据依赖
 
@@ -505,6 +509,8 @@ flowchart LR
 - 数据问题先画时间表。已经产生且来得及送往消费者则可前递。load 的数据比地址晚一拍。
 - 分支错误取消年轻的错误路径结果。异常处理需要明确架构状态边界。
 - 更宽的硬件需要足够的独立工作，真实性能还取决于时钟、冒险和内存。
+
+<div id="self-test" class="study-jump-target"></div>
 
 ## 自测题
 

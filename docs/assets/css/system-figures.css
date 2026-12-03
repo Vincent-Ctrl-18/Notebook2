@@ -1,0 +1,131 @@
+.md-typeset .system-trace {
+  margin: 1.35rem 0;
+  text-align: start;
+  color: var(--study-ink);
+}
+
+.system-trace > figcaption {
+  max-width: none;
+  margin: 0 0 .55rem;
+  color: var(--study-ink);
+  font-style: normal;
+  text-align: start;
+}
+
+.system-trace > figcaption strong {
+  display: block;
+  font-size: .95rem;
+}
+
+.system-trace > figcaption span,
+.system-trace [data-head-detail] {
+  color: var(--study-muted);
+  font-size: .75rem;
+}
+
+.system-trace .disk-board {
+  margin: .4rem 0;
+  padding: .65rem .8rem .45rem;
+  border: 1px solid var(--study-line);
+  border-radius: .35rem;
+}
+
+.disk-board header,
+.system-trace [data-head-controls]:not([hidden]) {
+  display: flex;
+  gap: .45rem .7rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.disk-board header {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+.disk-board header strong,
+.disk-board [data-head-total] {
+  font-size: .78rem;
+}
+
+.disk-board > svg {
+  width: 100%;
+  display: block;
+}
+
+.disk-board svg text {
+  fill: var(--study-muted);
+  font: 16px var(--md-text-font-family, sans-serif);
+  font-variant-numeric: tabular-nums;
+}
+
+.disk-board svg .disk-grid { stroke: var(--study-line); }
+.disk-board svg .disk-leg { stroke: var(--study-accent); stroke-width: 2.6; }
+.disk-board svg .disk-stop { fill: var(--study-accent); }
+.disk-board svg [data-action="wrap"] .disk-leg,
+.disk-board svg [data-action="end"] .disk-leg {
+  stroke: var(--study-guide-ink);
+  stroke-dasharray: 5 4;
+}
+.disk-board svg .disk-empty {
+  fill: var(--md-default-bg-color);
+  stroke: var(--study-guide-ink);
+  stroke-width: 2.2;
+}
+.disk-board svg .head-future { opacity: .24; }
+.disk-board svg .head-halo { display: none; }
+.disk-board svg .head-current .head-halo {
+  display: block;
+  fill: none;
+  stroke: var(--study-ink);
+  stroke-width: 2;
+}
+.system-trace [data-head-controls]:not([hidden]) {
+  margin: .65rem 0 0;
+  padding: .55rem .7rem;
+  background: var(--study-panel);
+  border-radius: .3rem;
+}
+.system-trace [data-head-controls] input {
+  flex: 1;
+  min-width: 5rem;
+  accent-color: var(--study-accent);
+}
+.system-trace [data-head-controls] button {
+  padding: .23rem .52rem;
+  border: 1px solid var(--study-line);
+  border-radius: .2rem;
+  color: var(--study-accent);
+  background: var(--md-default-bg-color);
+  cursor: pointer;
+}
+.system-trace [data-head-controls] button:disabled { opacity: .5; cursor: default; }
+.system-trace [data-head-step] { min-width: 4.8rem; font-size: .74rem; }
+.cache-address-field:not(:empty) { margin-block: .5rem; }
+.cache-address-field > p { margin-block: 0 .22rem; font-weight: 650; }
+.cache-address-strip {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1.4fr) repeat(2, minmax(5rem, 1fr));
+  gap: .2rem;
+  font-size: .75rem;
+}
+.cache-address-strip > div {
+  padding: .38rem .5rem;
+  background: var(--study-note);
+  border-block-start: 3px solid var(--study-accent);
+}
+.cache-address-strip > div:nth-child(2) {
+  background: var(--study-guide);
+  border-color: var(--study-guide-ink);
+}
+.cache-address-strip > div:nth-child(3) {
+  background: var(--md-default-bg-color);
+  border-color: var(--study-muted);
+}
+.cache-address-strip :is(span, small, strong) { display: block; }
+.cache-address-strip small { color: var(--study-muted); }
+.cache-address-strip strong {
+  margin-block: .1rem;
+  color: var(--study-ink);
+  font: 700 .98rem/1.3 var(--md-code-font-family, monospace);
+}

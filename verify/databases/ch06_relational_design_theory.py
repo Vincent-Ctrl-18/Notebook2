@@ -2,6 +2,8 @@
 
 from collections import defaultdict
 from itertools import combinations
+from pathlib import Path
+import re
 
 
 def subsets(attributes):
@@ -324,6 +326,14 @@ def test_decompositions():
 
     five = fds("A>C", "B>C", "C>D", "DE>C", "CE>A")
     history = chase("ABCDE", ("AD", "AB", "BE", "CDE", "AE"), five)
+    chapter = (Path(__file__).resolve().parents[2] / "docs/databases/ch06-relational-design-theory.md").read_text(encoding="utf-8")
+    figure = chapter.split('id="chase-tableau"', 1)[1].split("</figure>", 1)[0]
+    subscript = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
+    expected_cells = [(f"a{col}" if row_number == 0 else f"b{row_number}{col}").translate(subscript)
+                      for row in history[0][1] for col, row_number in enumerate(row, 1)]
+    assert re.findall(r"<td>([^<]+)</td>", figure) == expected_cells
+    ui_rules = re.findall(r"<option>([A-E]+) → ([A-E])</option>", figure)
+    assert [(frozenset(left), frozenset(right)) for left, right in ui_rules] == five
     assert [state[2] for _, state in history[:6]] == [
         (3, 0, 3, 3, 0), (3, 0, 3, 3, 0), (3, 0, 1, 3, 0),
         (3, 0, 1, 0, 0), (3, 0, 0, 0, 0), (0, 0, 0, 0, 0),

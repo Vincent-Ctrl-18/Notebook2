@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="325" viewBox="0 0 720 325" role="img" aria-labelledby="title desc">
+<title id="title">16 KiB 的块，哪一位决定伙伴？</title><desc id="desc">64 KiB 管理区的前两个 16 KiB 块起点是 0 和 16；以 KiB 作地址单位，异或 16 只改变第 4 位。</desc>
+<style>text{font-family:system-ui,"Microsoft YaHei",sans-serif}.num{font-family:Consolas,"Microsoft YaHei",monospace;font-variant-numeric:tabular-nums}</style>
+<rect x="1" y="1" width="718" height="323" rx="10" fill="#ffffff" stroke="#cfdbde"/>
+<text x="26" y="38" fill="#1a303b" font-size="22" text-anchor="start" font-weight="700">16 KiB 的块，哪一位决定伙伴？</text>
+<text x="26" y="69" fill="#4a616c" font-size="16" text-anchor="start">相对起点按 KiB 编址，位号从右边的 0 数起。</text>
+<rect x="48" y="106" width="156" height="38" rx="0" fill="#e6effa" stroke="#ffffff"/>
+<text x="126" y="132" fill="#1f5088" font-size="17" text-anchor="middle" font-weight="700">A · 16 KiB</text>
+<rect x="204" y="106" width="156" height="38" rx="0" fill="#e0f3ec" stroke="#ffffff"/>
+<text x="282" y="132" fill="#146359" font-size="17" text-anchor="middle" font-weight="700">B · 16 KiB</text>
+<rect x="360" y="106" width="312" height="38" rx="0" fill="#f1f5f5" stroke="#ffffff"/>
+<text x="516" y="132" fill="#4a616c" font-size="17" text-anchor="middle" font-weight="700">空闲 · 32 KiB</text>
+<line x1="48" y1="96" x2="48" y2="105" stroke="#4a616c" stroke-width="1"/>
+<text x="48" y="91" fill="#4a616c" font-size="14" text-anchor="middle" class="num">0</text>
+<line x1="204" y1="96" x2="204" y2="105" stroke="#4a616c" stroke-width="1"/>
+<text x="204" y="91" fill="#4a616c" font-size="14" text-anchor="middle" class="num">16</text>
+<line x1="360" y1="96" x2="360" y2="105" stroke="#4a616c" stroke-width="1"/>
+<text x="360" y="91" fill="#4a616c" font-size="14" text-anchor="middle" class="num">32</text>
+<line x1="672" y1="96" x2="672" y2="105" stroke="#4a616c" stroke-width="1"/>
+<text x="672" y="91" fill="#4a616c" font-size="14" text-anchor="middle" class="num">64</text>
+<text x="35" y="200" fill="#1a303b" font-size="18" text-anchor="start">A 的起点</text>
+<text x="35" y="256" fill="#1a303b" font-size="18" text-anchor="start">伙伴起点</text>
+<text x="189" y="172" fill="#4a616c" font-size="14" text-anchor="middle" class="num">5</text>
+<rect x="167" y="179" width="44" height="34" rx="3" fill="#f1f5f5" stroke="#cfdbde"/>
+<text x="189" y="203" fill="#1a303b" font-size="20" text-anchor="middle" font-weight="700" class="num">0</text>
+<rect x="167" y="235" width="44" height="34" rx="3" fill="#f1f5f5" stroke="#cfdbde"/>
+<text x="189" y="259" fill="#1a303b" font-size="20" text-anchor="middle" font-weight="700" class="num">0</text>
+<text x="241" y="172" fill="#4a616c" font-size="14" text-anchor="middle" class="num">4</text>
+<rect x="219" y="179" width="44" height="34" rx="3" fill="#fff0cd" stroke="#88420b"/>
+<text x="241" y="203" fill="#88420b" font-size="20" text-anchor="middle" font-weight="700" class="num">0</text>
+<rect x="219" y="235" width="44" height="34" rx="3" fill="#fff0cd" stroke="#88420b"/>
+<text x="241" y="259" fill="#88420b" font-size="20" text-anchor="middle" font-weight="700" class="num">1</text>
+<text x="293" y="172" fill="#4a616c" font-size="14" text-anchor="middle" class="num">3</text>
+<rect x="271" y="179" width="44" height="34" rx="3" fill="#f1f5f5" stroke="#cfdbde"/>
+<text x="293" y="203" fill="#1a303b" font-size="20" text-anchor="middle" font-weight="700" class="num">0</text>
+<rect x="271" y="235" width="44" height="34" rx="3" fill="#f1f5f5" stroke="#cfdbde"/>
+<text x="293" y="259" fill="#1a303b" font-size="20" text-anchor="middle" font-weight="700" class="num">0</text>
+<text x="345" y="172" fill="#4a616c" font-size="14" text-anchor="middle" class="num">2</text>
+<rect x="323" y="179" width="44" height="34" rx="3" fill="#f1f5f5" stroke="#cfdbde"/>
+<text x="345" y="203" fill="#1a303b" font-size="20" text-anchor="middle" font-weight="700" class="num">0</text>
+<rect x="323" y="235" width="44" height="34" rx="3" fill="#f1f5f5" stroke="#cfdbde"/>
+<text x="345" y="259" fill="#1a303b" font-size="20" text-anchor="middle" font-weight="700" class="num">0</text>
+<text x="397" y="172" fill="#4a616c" font-size="14" text-anchor="middle" class="num">1</text>
+<rect x="375" y="179" width="44" height="34" rx="3" fill="#f1f5f5" stroke="#cfdbde"/>
+<text x="397" y="203" fill="#1a303b" font-size="20" text-anchor="middle" font-weight="700" class="num">0</text>
+<rect x="375" y="235" width="44" height="34" rx="3" fill="#f1f5f5" stroke="#cfdbde"/>
+<text x="397" y="259" fill="#1a303b" font-size="20" text-anchor="middle" font-weight="700" class="num">0</text>
+<text x="449" y="172" fill="#4a616c" font-size="14" text-anchor="middle" class="num">0</text>
+<rect x="427" y="179" width="44" height="34" rx="3" fill="#f1f5f5" stroke="#cfdbde"/>
+<text x="449" y="203" fill="#1a303b" font-size="20" text-anchor="middle" font-weight="700" class="num">0</text>
+<rect x="427" y="235" width="44" height="34" rx="3" fill="#f1f5f5" stroke="#cfdbde"/>
+<text x="449" y="259" fill="#1a303b" font-size="20" text-anchor="middle" font-weight="700" class="num">0</text>
+<text x="503" y="202" fill="#1f5088" font-size="19" text-anchor="start" class="num">= 0 KiB</text>
+<text x="503" y="258" fill="#146359" font-size="19" text-anchor="start" class="num">= 16 KiB</text>
+<line x1="241" y1="214" x2="241" y2="234" stroke="#88420b" stroke-width="2"/>
+<text x="26" y="301" fill="#4a616c" font-size="16" text-anchor="start">掩码 010000 只选中权值为 16 的一位；再异或一次就回到 A。</text>
+</svg>

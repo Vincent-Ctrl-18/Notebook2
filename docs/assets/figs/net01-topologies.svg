@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="328" viewBox="0 0 720 328" role="img" aria-labelledby="title desc">
+  <title id="title">五种网络拓扑的连线形状</title><desc id="desc">星型各支路交到中心，总线型设备共同接入一条干线，环型首尾闭合，树型向下分支，网状有多条可选路径。</desc>
+  <style>
+    text{font-family:system-ui,"Microsoft YaHei",sans-serif;fill:#233b36}
+    .heading{font-size:19px;font-weight:680}.body{font-size:15px}.small{font-size:14px;fill:#435d55}
+    .mono{font:15px Consolas,monospace}.wire{fill:none;stroke:#4a6b62;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+    .station{fill:#fff;stroke:#246456;stroke-width:2.3}.dot{fill:#246456}
+  </style>
+  <rect width="720" height="328" rx="8" fill="#f8fbf9"/>
+  <defs><g id="terminal"><circle class="station" r="7"/></g></defs>
+  <g transform="translate(22 12)">
+    <text class="heading" x="2" y="29">星型</text><path class="wire" d="M102 76L64 55M102 76l40-23M102 76l-38 35M102 76l41 34"/>
+    <use href="#terminal" x="64" y="55"/><use href="#terminal" x="142" y="53"/><use href="#terminal" x="64" y="111"/><use href="#terminal" x="143" y="110"/>
+    <rect x="94" y="68" width="16" height="16" rx="3" class="dot"/><text x="2" y="140" class="small">每条支路都接入中心设备</text>
+  </g>
+  <g transform="translate(252 12)"><text class="heading" x="2" y="29">总线型</text>
+    <path d="M12 95h177M12 88v14M189 88v14" stroke="#246456" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path class="wire" d="M44 95V60m52 35V53m61 42V62"/><use href="#terminal" x="44" y="60"/><use href="#terminal" x="96" y="53"/><use href="#terminal" x="157" y="62"/>
+    <text class="small" x="2" y="140">各站点共享同一条干线</text></g>
+  <g transform="translate(487 12)"><text class="heading" x="2" y="29">环型</text>
+    <path class="wire" d="M58 55H143L160 104H43Z"/><use href="#terminal" x="58" y="55"/><use href="#terminal" x="143" y="55"/><use href="#terminal" x="160" y="104"/><use href="#terminal" x="43" y="104"/>
+    <text class="small" x="2" y="140">沿相邻链路能回到起点</text></g>
+  <path d="M24 172H695" stroke="#cbd9d3"/>
+  <g transform="translate(22 175)"><text class="heading" x="2" y="29">树型</text>
+    <path class="wire" d="M115 40L66 73l-36 34m36-34 29 34m20-67 51 33 34 34m-34-34-28 34"/>
+    <use href="#terminal" x="115" y="40"/><use href="#terminal" x="66" y="73"/><use href="#terminal" x="30" y="107"/><use href="#terminal" x="95" y="107"/><use href="#terminal" x="166" y="73"/><use href="#terminal" x="200" y="107"/><use href="#terminal" x="138" y="107"/>
+    <text class="small" x="2" y="138">两支可以有公共上级，路径没有环</text></g>
+  <g transform="translate(382 175)"><text class="heading" x="2" y="29">网状</text>
+    <path class="wire" d="M69 51H172L190 105H50ZM69 51l121 54"/>
+    <use href="#terminal" x="69" y="51"/><use href="#terminal" x="172" y="51"/><use href="#terminal" x="190" y="105"/><use href="#terminal" x="50" y="105"/>
+    <text class="small" x="2" y="138">两台设备之间可以有多条可行路径</text></g>
+</svg>

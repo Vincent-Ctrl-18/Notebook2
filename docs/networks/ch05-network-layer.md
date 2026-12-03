@@ -9,6 +9,7 @@
 - **了解** · 路由的层次、流量控制思想、服务质量和软件定义网络。本节把广播和选播路由列为可选。
 - **前置知识** · [第 1 章的时延和分组交换](ch01-introduction.md)、[第 3 章的差错与流量控制](ch03-data-link-layer.md)、[第 4 章的 MAC 与 VLAN](ch04-mac.md)。
 - **衔接** · [下篇](ch05b-routing-ipv6.md)讲 OSPF、RIP、BGP、MPLS、路由器和 IPv6。章重要度来自核实来源的期末卷，两个页面共用全章题次。
+- **读图** · [在六点拓扑上追踪 Dijkstra 的前驱和下一跳](#dijkstra-route)。
 
 ~~~mermaid
 flowchart TB
@@ -104,6 +105,50 @@ flowchart TB
     | 4 | 重复选点直至所有可达点确定，或题目目标点已确定 |
     | 5 | 从各终点按前继回溯，路径中源之后的第一跳写入转发表 |
 
+<link rel="stylesheet" href="../assets/css/quantitative-figures.css">
+<figure class="scale-figure" id="dijkstra-route">
+  <figcaption>从 u 出发，逐轮确定最短路</figcaption>
+  <svg class="plot" viewBox="0 0 630 249" role="img" aria-labelledby="route-title route-desc">
+    <title id="route-title">六台路由器与十条双向链路</title>
+    <desc id="route-desc">线旁数字是链路代价。实心节点为本轮确定的路由器，描粗的线给出刚使距离变小的走法。</desc>
+    <g>
+      <g class="edge" data-ends="uv" data-highlight><line x1="60" y1="123" x2="206" y2="123"/><text x="132" y="117">2</text></g>
+      <g class="edge" data-ends="uw" data-highlight><line x1="60" y1="123" x2="311" y2="40"/><text x="174" y="79">5</text></g>
+      <g class="edge" data-ends="ux" data-highlight><line x1="60" y1="123" x2="311" y2="207"/><text x="173" y="172">1</text></g>
+      <g class="edge" data-ends="vx"><line x1="206" y1="123" x2="311" y2="207"/><text x="254" y="173">2</text></g>
+      <g class="edge" data-ends="vw"><line x1="206" y1="123" x2="311" y2="40"/><text x="254" y="79">3</text></g>
+      <g class="edge" data-ends="xw"><line x1="311" y1="207" x2="311" y2="40"/><text x="311" y="129">3</text></g>
+      <g class="edge" data-ends="xy"><line x1="311" y1="207" x2="456" y2="197"/><text x="384" y="198">1</text></g>
+      <g class="edge" data-ends="yw"><line x1="456" y1="197" x2="311" y2="40"/><text x="387" y="115">1</text></g>
+      <g class="edge" data-ends="wz"><line x1="311" y1="40" x2="565" y2="89"/><text x="444" y="62">5</text></g>
+      <g class="edge" data-ends="yz"><line x1="456" y1="197" x2="565" y2="89"/><text x="516" y="150">2</text></g>
+    </g>
+    <g>
+      <g class="vertex" data-node="u" transform="translate(60 123)" data-fixed data-current><circle r="18"/><text y="7">u</text></g>
+      <g class="vertex" data-node="v" transform="translate(206 123)"><circle r="18"/><text y="7">v</text></g>
+      <g class="vertex" data-node="w" transform="translate(311 40)"><circle r="18"/><text y="7">w</text></g>
+      <g class="vertex" data-node="x" transform="translate(311 207)"><circle r="18"/><text y="7">x</text></g>
+      <g class="vertex" data-node="y" transform="translate(456 197)"><circle r="18"/><text y="7">y</text></g>
+      <g class="vertex" data-node="z" transform="translate(565 89)"><circle r="18"/><text y="7">z</text></g>
+    </g>
+  </svg>
+  <table class="route-costs" aria-label="从 u 到各节点的当前距离与前驱">
+    <thead><tr><th scope="col">目的地</th><th scope="col">v</th><th scope="col">w</th><th scope="col">x</th><th scope="col">y</th><th scope="col">z</th></tr></thead>
+    <tbody>
+      <tr data-distance><th scope="row">当前距离 D</th><td data-changed>2</td><td data-changed>5</td><td data-changed>1</td><td>∞</td><td>∞</td></tr>
+      <tr data-previous><th scope="row">前驱 p</th><td>u</td><td>u</td><td>u</td><td>—</td><td>—</td></tr>
+    </tbody>
+  </table>
+  <div class="plot-controls" hidden>
+    <button type="button" data-back>上一步</button>
+    <label>确定节点 <input type="range" min="0" max="5" step="1" value="0" aria-label="Dijkstra 演算轮次"></label>
+    <button type="button" data-next>下一步</button>
+  </div>
+  <p class="plot-readout" role="status">第 0 步 · 确定 u。直连的 v、w、x 先得到代价 2、5、1，尚未发现到 y、z 的走法。</p>
+  <p class="plot-note">实心节点是本轮新确定的节点，粗线标出使距离下降的边。末步沿整条路径回看 w 的前驱和第一跳。</p>
+</figure>
+<script src="../assets/js/route-cost.js" defer></script>
+
 !!! example "例题 5.3"
 
     用这里给出的六点图。无向边为 uv=2、uw=5、ux=1、vx=2、vw=3、xw=3、xy=1、yw=1、wz=5、yz=2。由 \(u\) 求最短路径和下一跳，同为 2 时按本节的约定先确定 y。
@@ -131,7 +176,7 @@ flowchart TB
 
         **表旁批注。** 对照表中步骤 0 到 1 的 \(D(w),p(w)\) 一列。初值 \((5,u)\) 来自直连边 u→w。确定 x 的代价为 1 后，沿图上的 x→w 边再付 3，候选 \(1+3=4\) 比 5 小，于是该格改成 \((4,x)\)。第 2 行确定 y 后又试 \(2+1=3\)，改成 \((3,y)\)。y 与 v 同为 2 时，这张课件表先选 y。最后回溯 w←y←x←u，顺过来读才知道从 u 出发的下一跳是 x。
 
-下面是一组从 A 到 D 的 Dijkstra 结果，可按同样的前驱回溯方式读。起点先确定 B（2,A）、E（4,B）、G（5,E）、F（6,E）、H（8,F）、C（9,B），再确定 D（10,H）。C 经 F 的代价同为 9，保留原前继 B 也合法。最后回溯 A→B→E→F→H→D。
+再换一张八点无向图。各边代价为 AB=2、AG=6、BE=2、BC=7、EG=1、EF=2、FC=3、FH=2、GH=4、CD=3、HD=2。以 A 为源，按“节点（距离，前驱）”依次确定 B（2，A）、E（4，B）、G（5，E）、F（6，E）、H（8，F）、C（9，B）、D（10，H）。C 若经 F 代价也是 9，平局时可保留先写下的 B。从 D 顺着前驱回到 A，再把顺序倒过来，得到 A→B→E→F→H→D。
 
 ### 距离向量与链路状态
 
@@ -429,6 +474,11 @@ IPv4 地址写成点分十进制，每段为 0–255，表示 8 位。地址通�
 
 上面把学校的几块地址合成一条 /22 通告，以便外部路由器只记一项。回到校内，如果表里同时有学校的 /22 和某个系的 /24，同一目的就可能同时命中两项。路由器需要选择更具体的那一项，这叫最长前缀匹配（Longest Prefix Match，LPM）。手算时逐行用目的地址与掩码做按位 AND，结果等于该行的网络号才算命中。比较所有命中的前缀长度，最大者胜出。默认路由 0.0.0.0/0 固定了零位，因此匹配任意目的，也排在所有更长的匹配项之后。
 
+<figure class="lesson-visual" id="prefix-ruler">
+  <img src="../assets/figs/net05-prefix-coverage.svg" alt="第三字节刻度尺，两段 /21 覆盖 16–23 和 24–31，更长的 /24 只覆盖 24">
+  <figcaption>每格固定第三字节，第四字节可以取 0–255。用指尖对齐刻度 24，同时读出覆盖这一格的两个前缀。</figcaption>
+</figure>
+
 !!! example "例题 5.10"
 
     本例的表中，200.23.16.0/21、200.23.24.0/24、200.23.24.0/21、0.0.0.0/0 分别送接口 0、1、2、3。查 200.23.22.161 和 200.23.24.170。
@@ -444,10 +494,6 @@ IPv4 地址写成点分十进制，每段为 0–255，表示 8 位。地址通�
         | 最长前缀结果 | /21 → 接口 0 | /24 → 接口 1 |
 
         再看 128.1.24.1，它同时落在 128.1.24.0/22 与 128.1.24.0/24，选 /24 的接口 1。路由表顺序不能改变这个结论。
-
-        ![第三字节 16–23 和 24–31 分别对应两个 /21。接口 1 的 /24 只覆盖第三字节 24 的格子](../assets/figs/net05-prefix-coverage.svg)
-
-        *按本例重绘。每格固定第三字节，第四字节仍可在 0–255 中任取。短橙框的 /24 完全落在右侧 /21 中。图仅画出这两段，默认路由则遍及整个 IPv4 地址空间。*
 
         200.23.24.170 落在右侧 /21 的第一格，同时落在橙框。写成二进制，第三字节是 `00011000`。/21 在前两个完整字节之外还比较 `00011` 这五位，/24 则把该字节的后面三个 `0` 也固定下来，因而选接口 1。200.23.22.161 在图左半，只有接口 0 的 /21 和默认路由命中，因而选接口 0。
 

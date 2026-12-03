@@ -31,12 +31,28 @@ def check_scoring(path):
         assert sum(map(int, re.findall(r"^    - (\d+) 分 · ", body, re.M))) == int(question[2]), question[1]
 
 
+def check_question_13_data(path, db):
+    question = path.read_text(encoding="utf-8").split("### 13.", 1)[1].split('??? success', 1)[0]
+    credit_rows = re.findall(r"^\| (\d+) \| ([\d、]+) \|$", question, re.M)
+    credits = sorted((cno, int(credit)) for credit, codes in credit_rows for cno in codes.split("、"))
+    assert credits == rows(db, "SELECT cno,credit FROM Course ORDER BY cno")
+
+    students = re.findall(r"^\| (\d{6}) \| ([^|]+?) \| ([\d、—]+) \| (\d+|NULL|—) \|$", question, re.M)
+    assert [(sno, dept) for sno, dept, _, _ in students] == rows(db, "SELECT sno,dept FROM Student ORDER BY sno")
+    for sno, _, codes, grade in students:
+        selected = [] if codes == "—" else codes.split("、")
+        assert [(cno,) for cno in sorted(selected)] == rows(db, "SELECT cno FROM SC WHERE sno=? ORDER BY cno", (sno,))
+        grade_row = [] if grade == "—" else [(None if grade == "NULL" else int(grade),)]
+        assert grade_row == rows(db, "SELECT grade FROM SC WHERE sno=? AND cno='005'", (sno,))
+
+
 def check_sql(path):
     # Use the same schema, constraints, and rows as the chapter's live examples.
     chapter_sql = read_checked_sql(ROOT / "docs/databases/ch03-sql.md")
     queries = read_checked_sql(path)
     assert set(queries) == {"dept_counts", "all_credits", "improve_grades"}
     with closing(create_fixture(chapter_sql)) as db:
+        check_question_13_data(path, db)
         assert rows(db, "SELECT COUNT(*),COUNT(grade) FROM SC WHERE cno='005'") == [(6, 5)]
         assert rows(db, """SELECT sno FROM SC WHERE cno='005'
                            EXCEPT SELECT sno FROM SC WHERE cno='006' ORDER BY sno""") == [

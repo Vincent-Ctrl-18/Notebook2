@@ -1,8 +1,10 @@
 # Cache 动手实验
 
-同样一串请求，只改相联度就可能改变命中次数。先猜 0x00 和 0x08 会不会互相挤掉，再按「下一次访问」核对。地址用十进制或 <code>0x</code> 十六进制，以逗号或空格分开。
+同样一串请求，只改相联度就可能改变命中次数。先猜 0x00 和 0x08 会不会互相挤掉，再按「下一次访问」核对。地址用十进制或 <code>0x</code> 十六进制，可用逗号、顿号或空格分开。
 
-<form class="cache-lab" data-cache-lab>
+<link rel="stylesheet" href="../assets/css/system-figures.css">
+
+<form id="cache-controls" class="cache-lab study-jump-target" data-cache-lab>
   <div class="cache-lab-inputs">
     <label>数据容量（B）
       <select name="capacity"><option value="8">8</option><option value="16">16</option><option value="32">32</option><option value="64">64</option></select>
@@ -17,11 +19,13 @@
   <label for="cache-lab-addresses">访问地址</label>
   <input id="cache-lab-addresses" name="addresses" value="0x00, 0x08, 0x00, 0x08, 0x04" spellcheck="false" maxlength="400" required>
   <div class="cache-lab-actions">
+    <button class="md-button" type="button" data-cache-loop>载入四次求和访存</button>
     <button class="md-button md-button--primary" type="submit">开始新一轮</button>
     <button class="md-button" type="button" data-cache-prev disabled>上一次访问</button>
     <button class="md-button" type="button" data-cache-next disabled>下一次访问</button>
   </div>
   <p role="status" data-cache-status>模型按组内最近最久未用（LRU）替换，只模拟读取。</p>
+  <div class="cache-address-field" data-cache-address></div>
   <div class="cache-lab-trace" data-cache-trace></div>
 </form>
 
@@ -69,4 +73,8 @@ loop:
 
     **推导批注。** 表里的 20 既碰巧是累加值，也是退休指令数，两者完全独立。要算退休指令，只数实际执行的程序路径。被取到但后来丢弃的错误路径已体现在惩罚里，别再把它们加进指令数。
 
-改一处再手算。保持数据连续，把缓存行从 16 B 改成 8 B。访问次数、退休指令数和分支错误数都没变，但数据读变成四个不同行的首次访问，所以比原模型多两次缺失，增加 12 拍。也可以用上面的 Cache 实验对照。把容量设为 32 B、路数设为 1，输入 0x1000、0x1008、0x1010、0x1018，分别用 16 B 和 8 B 的块长重跑。
+改一处再手算。保持数据连续，把缓存行从 16 B 改成 8 B。访问次数、退休指令数和分支错误数都没变，但数据读变成四个不同行的首次访问，所以比原模型多两次缺失，增加 12 拍。回到[地址输入区](#cache-controls)，点「载入四次求和访存」就会得到 32 B、一路、16 B 块的冷缓存。点四次「下一次访问」，观察第二个地址只改了块内偏移。再把块长改为 8 B，点「开始新一轮」重走四次，看看原来属于偏移的那一位现在起什么作用。也可以直接粘贴这四个地址：
+
+```text
+0x1000、0x1008、0x1010、0x1018
+```
