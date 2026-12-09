@@ -4,6 +4,8 @@
 
 在[抽象与性能](ch01-abstraction-performance.md)里，我们已经把一段求和拆到了指令。本篇换个尺度：同一颗芯片放进手机、工作站和服务器，各自要解决什么问题？把电路铺得更大，为什么单颗芯片成本会涨得比面积快？最后读一次真实的性能报告，看看几个看似矛盾的数怎样对上。
 
+**先修主线**　[裸片成本与总能量](ch01-abstraction-performance.md#cpu-energy-and-cost)。学完这一节后可接着读本篇。
+
 ## 本章导航
 
 - 读前回顾：[抽象与性能](ch01-abstraction-performance.md)中的指令数、CPI 和时钟周期。

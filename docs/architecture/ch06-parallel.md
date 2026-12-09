@@ -252,6 +252,8 @@ flowchart LR
 <p class="src">📘 教材 ch6 §6.2–6.5</p>
 <p class="src">📘 教材 ch6 §6.11</p>
 
+<div id="gpu-thread-groups" class="study-jump-target"></div>
+
 ## 6.8 GPU 要一起做什么，也要一起从哪里取数
 
 CUDA 程序员把逻辑线程编成**线程块（Thread Block）**，一个块内可以用共享存储，也可以在屏障处等齐。一次内核启动中的所有块合起来叫**网格（Grid）**。GPU 上的调度分两步：先把线程块分给流式多处理器（Streaming Multiprocessor，SM），再在各 SM 内挑选可发射的**线程束（Warp）**。线程束是一小组一起发射指令的逻辑线程。一组等内存时，调度器可以选另一组已就绪的线程。
@@ -295,6 +297,10 @@ CUDA 程序员把逻辑线程编成**线程块（Thread Block）**，一个块�
         先把每个字节地址按 32 B 对齐归段，再数不同段。对齐本身也重要。连续布局若整体错开，可能分到两个段。实际 GPU 的事务粒度和复用取决于架构和访问层次，本题只练拆地址和计段。
 
 <p class="src">📘 教材 ch6 §6.6 · 印刷 p.543–548，图 6.9、6.10</p>
+
+**专题补读**　[线程束与访存数据流](book06-gpu-dataflow.md#threads)。
+
+<div id="parallel-communication" class="study-jump-target"></div>
 
 ## 6.9 跨核心或跨机器，通信要画在图上
 
@@ -349,6 +355,8 @@ flowchart LR
         直接发送时 0 串行接收 7 条消息，耗 28 µs。树同样有 7 次传输，但有 3 轮，只耗 12 µs。再把结果沿树反向广播，另需 3 轮，总计 24 µs。这个模型适合小消息且不考虑路由冲突。对大块数据，还要看分段、链路带宽和可否流水传送。
 
 <p class="src">📘 教材 ch6 §6.8–6.11</p>
+
+**专题补读**　[多核、集群与性能扩展](book06-cluster-and-scaling.md#message-passing)。
 
 ## 6.10 加速器快，往返搬数据也得算进时间
 

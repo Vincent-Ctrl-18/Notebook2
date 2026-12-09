@@ -361,6 +361,8 @@ flowchart TD
 <p class="src">📄 课件 ch3 p.10–23</p>
 <p class="src">📘 教材 ch3 §3.5 · 印刷 p.232–233</p>
 
+<div id="floating-addition" class="study-jump-target"></div>
+
 ## 3.5 浮点加法为什么需要对阶和舍入
 
 把 1 米和 1 厘米相加时，可以先把后者写成 0.01 米，再相加得到 1.01 米。浮点数的指数也决定比例尺。把两个数写到同一个指数下，二进制小数的各列就有了相同的位权，这一步叫**对阶（Exponent Alignment）**。相加或相减之后，再移动小数点并相应调整指数，使有效数字回到格式可存的范围，这一步叫**规格化（Normalization）**。
@@ -476,6 +478,8 @@ binary32 在 $[2^{24},2^{25})$ 相邻数的间隔是 2，$2^{24}+1$ 正落在两
 
 <p class="src">📄 课件 ch3 p.24–27</p>
 <p class="src">📘 教材 ch3 §3.5</p>
+
+**专题补读**　[乘除器和浮点数据通路](book03-arithmetic-hardware.md#35)。
 
 <div id="packed-arithmetic" class="study-jump-target"></div>
 

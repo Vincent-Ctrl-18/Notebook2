@@ -14,6 +14,8 @@ flowchart LR
     A --> F
 ~~~
 
+**先修主线**　[PC 相对地址与原子指令](ch02b-assembly-programs.md#atomic-instructions)。学完这一节后可接着读本篇。
+
 ## 本章导航
 
 - 读前回顾：[调用与栈](ch02b-assembly-programs.md)中的调用者、被调用者与寄存器约定。

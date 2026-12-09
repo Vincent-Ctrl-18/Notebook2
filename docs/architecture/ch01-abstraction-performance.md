@@ -417,6 +417,8 @@ $$
 <p class="src">📄 课件 ch1 p.34–39</p>
 <p class="src">📄 课件 ch1 p.51–52</p>
 
+<div id="cpu-energy-and-cost" class="study-jump-target"></div>
+
 ## 1.10 从裸片成本到做完一项工作的总能量
 
 假设想让记录器多留些数据，打算做一颗缓存更大的芯片。工厂在同一张**晶圆（Wafer）**上重复制造芯片电路，切开后，每个小块叫**裸片（Die）**。设计变大时，每块裸片多占一部分晶圆面积，一张晶圆切出的块数会减少，每块碰上制造缺陷的概率也可能升高。通过测试的比例就是**良率（Yield）**。
@@ -458,6 +460,8 @@ $$
 <p class="src">📄 课件 ch1 p.29–33</p>
 <p class="src">📄 课件 ch1 p.49–52</p>
 <p class="src">📄 课件 ch1 p.60</p>
+
+**专题补读**　[晶圆、良率与实测](book01-machine-cost.md#die-yield)。
 
 <div id="summary" class="study-jump-target"></div>
 

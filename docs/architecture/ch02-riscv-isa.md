@@ -386,6 +386,8 @@ flowchart LR
 <p class="src">📘 教材 ch2 §2.6</p>
 <p class="src">📘 教材 ch2 §2.20</p>
 
+<div id="instruction-loop" class="study-jump-target"></div>
+
 ## 2.8 机器字怎样接成正在执行的循环
 
 回到数组里的 `[7, −3, 12]`。让 x5 指向下一项，x6 记还剩几项，x7 留着当前的和。第一轮，处理器按顺序读出 7、把和更新为 7、把地址向后挪 8 字节、把剩余数从 3 改成 2。到了分支，2 还不为零，就回到那条读内存的指令。下次遇到的是**同一条**加载指令，x5 里的地址已经变了，于是取到了 −3。读完第三次才接着取循环后面的机器字。
@@ -482,6 +484,8 @@ flowchart TD
 <p class="src">📘 教材 ch2 §2.5–2.7</p>
 <p class="src">📘 教材 ch2 §2.10</p>
 <p class="src">📘 教材 ch2 §2.12</p>
+
+**专题补读**　[其他指令集与矩阵循环](book02-isa-comparison.md#matrix-in-c)。
 
 ## 2.9 部分写入、加载宽度与汇编缩写
 

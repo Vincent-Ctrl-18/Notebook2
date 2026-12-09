@@ -30,7 +30,9 @@ flowchart LR
 
 第二拍，第一条 LOAD 在译码、读寄存器，第二条 LOAD 已经可以取指。到第三拍，这两条分别去算地址和读寄存器，取指电路还能接着读 ADD。几条指令占用不同部件，在同一拍各做一步。这就是**流水线（Pipeline）**。
 
-跟第二条 LOAD 走一遍。取指（Instruction Fetch，IF）拿到机器字，译码（Instruction Decode，ID）读到寄存器和偏移，执行（Execute，EX）算出 0x208，访存（Memory Access，MEM）读出 9，写回（Write Back，WB）把 9 写进 x8。每拍末，级间寄存器把当前数据交给下一段。横着读时序表，看到的是一条指令依次走过哪些级。竖着读同一列，看到的是这一拍有哪些指令正占用不同部件。
+跟第二条 LOAD 走一遍。取指（Instruction Fetch，IF）拿到机器字，译码（Instruction Decode，ID）读到寄存器和偏移，执行（Execute，EX）算出 0x208。
+
+接着，访存（Memory Access，MEM）读出 9，写回（Write Back，WB）把 9 写进 x8。每拍末，级间寄存器把当前数据交给下一段。横着读时序表，看到的是一条指令依次走过哪些级。竖着读同一列，看到的是这一拍有哪些指令正占用不同部件。
 
 <figure class="lesson-visual" markdown="1">
 
@@ -434,6 +436,8 @@ flowchart LR
 <p class="src">📄 课件 ch4 p.118–121 · MEM 与 ID 的分支决定</p>
 <p class="src">📘 教材 ch4 §4.9 · 印刷 p.326–329，图 4.63–4.64</p>
 
+<div id="pipeline-issue" class="study-jump-target"></div>
+
 ## 4.9 发射更宽以后，谁还在排队
 
 假设还是开头的求和，第二条 LOAD 这次到内存取 9 要等很久。ADD 没有 9 就做不了，BEQ 又等着 ADD 的 16。加一台 ALU 也不能把这条因果链切断。但如果程序附近还有一条更新另一寄存器、与求和无关的指令，它已经拿齐了数据，可以先让空闲 ALU 做。
@@ -499,6 +503,8 @@ flowchart LR
 <p class="src">📄 课件 ch4 p.148–155 · 双发射包、依赖和展开</p>
 <p class="src">📘 教材 ch4 §4.11 · 印刷 p.343–350，图 4.69–4.72</p>
 <p class="src">📘 教材 ch4 §4.12 · 印刷 p.354–362</p>
+
+**专题补读**　[异常、双发射与动态调度](book04-control-and-ilp.md#410)。
 
 ## 本章小结
 

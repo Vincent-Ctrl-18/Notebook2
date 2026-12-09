@@ -345,6 +345,8 @@ base:
 <p class="src">📄 课件 ch2 p.166</p>
 <p class="src">📘 教材 ch2 §2.8 · 印刷 p.104–113，图 2.10–2.11</p>
 
+<div id="atomic-instructions" class="study-jump-target"></div>
+
 ## 2b.3 大常数、PC 相对引用和原子协作
 
 求和程序目前由 a0 收到数组位置。假设改成直接引用程序里的一个固定表，就需要先让寄存器拿到表的地址。这里反复遇到的是同一处限制：单条 ADDI 的 12 位空间只能放一个较小的有符号整数。前一页用过“先到附近，再走最后一段”，放常量和找附近的符号都能借用这个思路。
@@ -415,6 +417,8 @@ AUIPC 同样位移 12 位，但把结果加到该 AUIPC 的 PC。随后的短立
 <p class="src">📄 课件 ch2 p.129–136</p>
 <p class="src">📄 课件 ch2 p.138–147</p>
 <p class="src">📄 课件 ch2 p.151–154</p>
+
+**专题补读**　[两个核更新同一地址](book02-c-system.md#atomic-update)。
 
 ## 2b.4 目标文件怎样变成运行的程序
 

@@ -4,21 +4,37 @@
 
 [按教材节号找笔记](book-guide.md) · [教材版本、图号与讲义对照](sources.md)
 
-## 顺着教材读
+## 核心主线（8 篇，约 78 小时）
 
-同一章有时分成几页。下表是各页的入口，按节次往下读可用[教材逐节对照](book-guide.md)。第一遍读正文和图表，理解了再做章末自测。遇到流水线或地址翻译，先对着表数一遍数据和信号，再回头看公式。段尾角标可以查纸页或电子附页。
+初学者从这八篇起步。读正文和图表后做章末自测，遇到流水线或地址翻译就先按图跟踪数据与控制信号。第 2–4 章以 RV64I 为主，涉及扩展或特定芯片的地方会注明条件。
 
-| 教材章节 | 站内阅读顺序 | 建议学时 |
-| --- | --- | ---: |
-| **1 计算机抽象与技术** | [抽象与性能](ch01-abstraction-performance.md) → [整台机器、制造与实测](book01-machine-cost.md) | 13 h |
-| **2 指令与程序** | [RISC-V 指令与编码](ch02-riscv-isa.md) → [汇编、调用与栈](ch02b-assembly-programs.md) → [同步、链接与完整排序](book02-c-system.md) → [指令集比较和 C 矩阵乘法](book02-isa-comparison.md) | 31 h |
-| **3 计算机算术** | [整数与浮点](ch03-arithmetic.md) → [乘除器、浮点数据通路和向量](book03-arithmetic-hardware.md) | 15 h |
-| **4 处理器** | [单周期](ch04-processor.md) → [流水线与冒险](ch04b-pipeline.md) → [多周期、异常与并行发射](book04-control-and-ilp.md) | 28 h |
-| **5 存储层次** | [地址与 Cache](ch05-memory-hierarchy.md) → [缓存控制、性能与复用](book05-cache-performance.md) → [虚拟机、虚拟内存与可靠存储](book05-virtual-and-reliable.md) | 26 h |
-| **6 并行处理器** | [并行基础](ch06-parallel.md) → [GPU 的线程、存储与数据流](book06-gpu-dataflow.md) → [多核、集群与性能扩展](book06-cluster-and-scaling.md) | 22 h |
-| **附录 A、C** | [从逻辑门、ALU 到有限状态机与微程序](book04-logic-appendix.md)，可在第 4 章前查阅。附录 B 的计算模型融入 GPU 篇，附录 D 的常见比较融入指令集篇。 | 6 h |
+| 章节 | 建议学时 |
+| --- | ---: |
+| [1 抽象与性能](ch01-abstraction-performance.md) | 8 h |
+| [2 RISC-V 指令和编码](ch02-riscv-isa.md) | 10 h |
+| [2 汇编程序、调用与栈](ch02b-assembly-programs.md) | 8 h |
+| [3 计算机中的算术](ch03-arithmetic.md) | 9 h |
+| [4 单周期处理器](ch04-processor.md) | 10 h |
+| [4 流水线与冒险](ch04b-pipeline.md) | 11 h |
+| [5 存储层次与 Cache](ch05-memory-hierarchy.md) | 12 h |
+| [6 并行处理器](ch06-parallel.md) | 10 h |
 
-整条路线约 **141 小时**，可按已有基础跳过熟悉的部分。第 2–4 章的机器例子以 RV64I 为主，使用扩展、其他指令集或特定芯片时会交代条件。
+## 教材专题补读（10 篇，约 63 小时）
+
+主线小节末尾给出对应补读，补读页首可以回到先修位置。附录 A、C 也可在读单周期处理器时查阅；附录 B 的计算模型在 GPU 篇，附录 D 的指令集在比较篇。
+
+| 专题 | 建议学时 |
+| --- | ---: |
+| [1 整台机器、制造与实测](book01-machine-cost.md) | 5 h |
+| [2 同步、链接与完整程序](book02-c-system.md) | 7 h |
+| [2 指令集比较和 C 矩阵乘法](book02-isa-comparison.md) | 6 h |
+| [3 乘除器、浮点通路与向量](book03-arithmetic-hardware.md) | 6 h |
+| [4 多周期、异常与指令级并行](book04-control-and-ilp.md) | 7 h |
+| [附录 A、C 逻辑门、ALU 与控制](book04-logic-appendix.md) | 6 h |
+| [5 缓存控制、性能与复用](book05-cache-performance.md) | 7 h |
+| [5 虚拟机、虚拟内存与可靠存储](book05-virtual-and-reliable.md) | 7 h |
+| [6 GPU 的线程、存储与数据流](book06-gpu-dataflow.md) | 6 h |
+| [6 多核、集群与性能扩展](book06-cluster-and-scaling.md) | 6 h |
 
 ## 同一个程序，换几个角度看
 

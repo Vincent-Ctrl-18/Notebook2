@@ -15,6 +15,8 @@ flowchart TD
     S --> T
 ~~~
 
+**先修主线**　[跟踪一段机器指令](ch02-riscv-isa.md#instruction-loop)。学完这一节后可接着读本篇。
+
 ## 本章导航
 
 - 读前回顾：[RISC-V 指令与编码](ch02-riscv-isa.md)中的分支、位宽与有效地址。
