@@ -129,7 +129,7 @@ flowchart LR
 
     以元素为单位时，$\operatorname{address}(A[i_1,\ldots,i_n])=\mathrm{Baseloc}+\Delta$。按字节编址、且每个元素占 $w$ 字节时，地址为 $\mathrm{Baseloc}+w\Delta$，其中 `Baseloc` 也用字节地址。
 
-     还把公式拆成 $\mathrm{Conspart}+\mathrm{Varpart}$。用嵌套乘加给出一个位置函数 $H$，起始 $H_1=i_1$，随后 $H_r=H_{r-1}d_r+i_r$。这样 $\Delta=H(i_1,\ldots,i_n)-H(l_1,\ldots,l_n)$。按元素为单位取 $w=1$，按字节取实际元素宽度：
+    可以把公式拆成 $\mathrm{Conspart}+\mathrm{Varpart}$。用嵌套乘加给出一个位置函数 $H$，起始 $H_1=i_1$，随后 $H_r=H_{r-1}d_r+i_r$。这样 $\Delta=H(i_1,\ldots,i_n)-H(l_1,\ldots,l_n)$。按元素为单位取 $w=1$，按字节取实际元素宽度：
 
     $$
     \begin{aligned}
@@ -138,7 +138,7 @@ flowchart LR
     \end{aligned}
     $$
 
-    本例的蓝色展开式将第二维变量写作 $l_2$，而同页上面的位移公式用 $i_2-l_2$。展开后应在变量项填 $i_2$，在常量项保留 $l_2$。固定描述字段的一次访问中，改变输入下标只改变 `Varpart`。动态数组的 `Conspart` 可能要等到首地址和下界确定后才可计算。
+    同一个数组的基址、维长和下界确定后，`Conspart` 算一次即可。循环换下标时，逐次重算的只有 `Varpart`。静态布局的常量部分有时可在编译期预先求出，动态数组则在建立数组、确定布局后计算。
 
 三维数组的地址可按下标一层层累积，也可将各维的位移分开相加。两种算法必须得到同一个字节地址。
 

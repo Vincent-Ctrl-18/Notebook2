@@ -219,10 +219,11 @@ AES 由 Rijndael 的标准化版本发展而来，记 NIST 公开征集、2001 �
 
         步骤 3 第一分量为 $(02\cdot\mathtt{D4})\oplus(03\cdot\mathtt{BF})\oplus\mathtt{5D}\oplus\mathtt{30}$。对应四项是 `B3`、`DA`、`5D`、`30`，异或得 `04`。AES-128 做一次初始轮密钥加、九轮四项操作，第十轮去掉 MixColumn。
 
-常见的分组运行模式（Block Cipher Mode）包括：ECB 独立处理每块，重复明文块模式可能暴露；CBC 用前块密文与当前明文链接；CFB 用密文反馈得到后续输入；OFB 反馈算法输出；CTR 对计数值加密形成密钥流。分组密码、模式、随机量或计数器，以及报文鉴别，分别影响完整系统的安全性。模式或密钥管理不当可能让可靠的算法也无法保证预期属性。
+分组密码一次处理固定长度的数据，长消息还需要选择**分组运行模式**（Block Cipher Mode）。如果 Alice 用 ECB 独立加密每一块，相同明文块在同一密钥下会留下相同的密文块。**密码分组链接**（Cipher Block Chaining，CBC）把前一块密文异或进当前明文，第一块以初始化向量 \(IV\) 充当 \(C_0\)。
 
+加密按 \(C_i=E_K(P_i\oplus C_{i-1})\) 进行。解密先算 \(D_K(C_i)\)，再异或同一份前一密文即可恢复 \(P_i\)。[模式和握手图](#net08-cbc-tls-overview)的上半部将两条路径并排画出。CBC 用于保密，报文完整性还需要相应的鉴别机制。
 
-若 Alice 的明文由多个分组组成，直接对每组独立加密可能让相同内容留下重复的密文模式。**密码分组链接**（Cipher Block Chaining，CBC）把前一块密文异或进当前明文，第一块以初始化向量 \(IV\) 充当 \(C_0\)。加密按 \(C_i=E_K(P_i\oplus C_{i-1})\) 进行，解密时先算 \(D_K(C_i)\)，再异或同一份前一密文。这里的链接本身只讨论保密，完整性需要独立保护。可对照[模式和握手图](#net08-cbc-tls-overview)的上半部。
+其他模式传给下一步的值各不相同。CFB 反馈密文，OFB 反馈算法输出，CTR 则对计数值加密来生成密钥流。采用哪种模式，会决定随机量、计数器和密钥使用时需要满足什么条件。
 
 ### 公钥密码和 RSA
 
@@ -607,16 +608,16 @@ IP 安全协议体系（Internet Protocol Security，IPsec）在网络层保护 
 
 ### 无线接入安全
 
-无线终端先要关联到接入点，再按网络的策略鉴别身份、派生密钥并保护后面的帧。身份未验证时，虽然终端可能已选中某个网络名称，仍不能据此确认接入者或接入点可信。
+发现接入点后，终端需要完成关联，并按网络所采用的机制建立保护。屏幕上显示连到了某个网络名称，还要看协议是否验证过通信对端的身份。开放接入可用**机会性无线加密**（Opportunistic Wireless Encryption，OWE）协商链路加密，减轻被动窃听风险。WPA3 个人模式使用**对等实体同时认证**（Simultaneous Authentication of Equals，SAE），让双方用共享口令完成认证式密钥协商。
 
-| 本例的演进 | 本节的机制与局限 |
+| 无线保护协议 | 机制与局限 |
 | --- | --- |
 | WEP（Wired Equivalent Privacy） | RC4 一类历史保护，密钥和随机参数的设计有严重局限 |
 | WPA（Wi-Fi Protected Access） | 过渡使用临时密钥完整性协议（Temporal Key Integrity Protocol，TKIP）等改进，本节以共享口令配置举例 |
 | WPA2 | 基于 802.11i，常用以 AES 为基础的计数器模式与 CBC 消息认证码协议（Counter Mode with CBC-MAC Protocol，CCMP）。配置和实现仍会影响安全 |
-| WPA3 | 个人模式用对等实体同时认证（Simultaneous Authentication of Equals，SAE），企业模式可采用不同的强度配置，课件举 192 bit 安全级别 |
+| WPA3 | 个人模式使用 SAE。企业模式可采用不同的强度配置，例如 192 bit 安全级别 |
 
-本例的机会性无线加密（Opportunistic Wireless Encryption，OWE）让无口令的开放接入也能协商链路加密，减轻被动窃听风险。要确认网络身份还需认证机制。标题写“SEA”，正文及图中的协议为对等同步认证（Simultaneous Authentication of Equals，SAE）。它用于基于共享密码进行认证式协商。这里用成对主密钥（Pairwise Master Key，PMK）和成对临时密钥（Pairwise Transient Key，PTK）说明后续密钥层次。用历代 Wi-Fi 的容量与场景对比，安全属性取决于网络选用的认证和加密配置。
+SAE 协商得到**成对主密钥**（Pairwise Master Key，PMK）。后续握手再从 PMK 派生**成对临时密钥**（Pairwise Transient Key，PTK），用于保护数据链路。下面的通用流程用独立认证服务器说明发现、认证和密钥分发的分工。
 
 | 教学阶段 | STA、AP、AS 怎么分工 |
 | --- | --- |

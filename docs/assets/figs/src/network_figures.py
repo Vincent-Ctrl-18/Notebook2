@@ -213,8 +213,9 @@ def medium_access():
             diagram.box(x - 25, y - 18, 50, 36, name, GREEN if chosen and name == "B" else PALE)
         diagram.label(200 + shift, 66, "环路：三个网段均转发" if not chosen else "B 的桥 ID 最小，当选根桥")
     for x, y, label, color in (
-        (523, 121, "DP", BLUE), (598, 121, "DP", BLUE), (482, 177, "RP", TEAL),
-        (637, 177, "RP", TEAL), (511, 212, "DP", BLUE), (616, 245, "C 的 F0/1 阻塞", RED),
+        (506, 121, "DP", BLUE), (614, 121, "DP", BLUE),
+        (464, 180, "RP", TEAL), (656, 180, "RP", TEAL),
+        (499, 250, "DP", BLUE), (649, 259, "C 的 F0/1 阻塞", RED),
     ):
         diagram.label(x, y, label, color=color, size=14)
     diagram.label(380, 278, "A 和 C 均以直连 B 的端口为根端口。A 桥 ID 较小，A–C 网段由 A 的端口指定。", size=15)
@@ -336,13 +337,14 @@ def transport_and_http():
     diagram.write()
 
 
-def sequence_panel(diagram, left, top, title, rows, *, panel_width=352):
-    diagram.rect(left, top, panel_width, 228, "#fff", radius=7)
+def sequence_panel(diagram, left, top, title, rows, *, height=228, lifeline_end=218):
+    panel_width = 352
+    diagram.rect(left, top, panel_width, height, "#fff", radius=7)
     diagram.label(left + panel_width / 2, top + 23, title, weight=700)
     x1, x2 = left + 26, left + panel_width - 26
     for x, name in ((x1, "A"), (x2, "B")):
         diagram.label(x, top + 42, name, weight=700)
-        diagram.line(x, top + 48, x, top + 218, color="#8096aa", dash=True, width=1)
+        diagram.line(x, top + 48, x, top + lifeline_end, color="#8096aa", dash=True, width=1)
     for i, (direction, label) in enumerate(rows):
         y = top + 68 + i * (144 / max(len(rows) - 1, 1))
         middle = (x1 + x2) / 2
@@ -373,7 +375,7 @@ def transport_sequences():
     diagram.label(380, 293, "纵向时间向下。扫一遍第二个箭头，再检查第三个能否确认这次的 y。", size=14)
     diagram.write()
 
-    diagram = Diagram("net06-tcp-retransmission", "累计确认如何改变 TCP 的重传时机", 537)
+    diagram = Diagram("net06-tcp-retransmission", "累计确认如何改变 TCP 的重传时机", 573)
     for left, top, title, rows in (
         (19, 46, "① ACK 丢失，重传第一个段", [
             (">", "Seq 92 · 8 B"), ("<x", "ACK 100 丢失"), ("note", "Seq 92 超时"),
@@ -384,18 +386,18 @@ def transport_sequences():
             (">", "重发 Seq 92"), ("<", "收到早先发出的 ACK 100，再收 ACK 120"),
             ("<", "若重复段到达，B 可再回 ACK 120"),
         ]),
-        (19, 285, "③ ACK 丢失，随后被累计 ACK 覆盖", [
+        (19, 303, "③ ACK 丢失，随后被累计 ACK 覆盖", [
             (">", "Seq 92 · 8 B"), ("<x", "ACK 100 丢失"), (">", "Seq 100 · 20 B"),
             ("<", "超时前收到 ACK 120"), ("note", "前两段均确认，无须重发"),
         ]),
-        (389, 285, "④ 三个重复 ACK 触发快速重传", [
+        (389, 303, "④ 三个重复 ACK 触发快速重传", [
             (">", "Seq 92 · 8 B，随后收到 ACK 100"), (">x", "Seq 100 · 20 B 丢失"),
             (">", "三个后续段到达 B"), ("<", "连续三个重复 ACK 100"),
             (">", "立即重发 Seq 100"),
         ]),
     ):
-        sequence_panel(diagram, left, top, title, rows)
-    diagram.label(380, 530, "四格独立。黑字事件按时间向下；红色虚线和 × 表示丢失。", size=14)
+        sequence_panel(diagram, left, top, title, rows, height=246, lifeline_end=234)
+    diagram.label(380, 566, "四格独立。黑字事件按时间向下；红色虚线和 × 表示丢失。", size=14)
     diagram.write()
 
 

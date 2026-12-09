@@ -1,15 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 537" role="img" aria-labelledby="diagram-title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 573" role="img" aria-labelledby="diagram-title">
   <title id="diagram-title">累计确认如何改变 TCP 的重传时机</title>
   <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#182b3d"/></marker></defs>
-  <rect width="760" height="537" rx="8" fill="#f8fbfd"/>
+  <rect width="760" height="573" rx="8" fill="#f8fbfd"/>
   <g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">
   <text x="380" y="30" text-anchor="middle" font-size="22" font-weight="700" fill="#182b3d">累计确认如何改变 TCP 的重传时机</text>
-  <rect x="19" y="46" width="352" height="228" rx="7" fill="#fff" stroke="#9caebe"/>
+  <rect x="19" y="46" width="352" height="246" rx="7" fill="#fff" stroke="#9caebe"/>
   <text x="195" y="69" text-anchor="middle" font-size="16" font-weight="700" fill="#182b3d">① ACK 丢失，重传第一个段</text>
   <text x="45" y="88" text-anchor="middle" font-size="16" font-weight="700" fill="#182b3d">A</text>
-  <line x1="45" y1="94" x2="45" y2="264" stroke="#8096aa" stroke-width="1" stroke-dasharray="6 4"/>
+  <line x1="45" y1="94" x2="45" y2="280" stroke="#8096aa" stroke-width="1" stroke-dasharray="6 4"/>
   <text x="345" y="88" text-anchor="middle" font-size="16" font-weight="700" fill="#182b3d">B</text>
-  <line x1="345" y1="94" x2="345" y2="264" stroke="#8096aa" stroke-width="1" stroke-dasharray="6 4"/>
+  <line x1="345" y1="94" x2="345" y2="280" stroke="#8096aa" stroke-width="1" stroke-dasharray="6 4"/>
   <line x1="45" y1="117" x2="345" y2="125" stroke="#2b5585" stroke-width="2" marker-end="url(#arrow)"/>
   <text x="195" y="113" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">Seq 92 · 8 B</text>
   <line x1="345" y1="153" x2="195" y2="161" stroke="#a3402f" stroke-width="2" stroke-dasharray="6 4"/>
@@ -20,12 +20,12 @@
   <text x="195" y="221" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">重发 Seq 92</text>
   <line x1="345" y1="261" x2="45" y2="269" stroke="#2b5585" stroke-width="2" marker-end="url(#arrow)"/>
   <text x="195" y="257" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">ACK 100</text>
-  <rect x="389" y="46" width="352" height="228" rx="7" fill="#fff" stroke="#9caebe"/>
+  <rect x="389" y="46" width="352" height="246" rx="7" fill="#fff" stroke="#9caebe"/>
   <text x="565" y="69" text-anchor="middle" font-size="16" font-weight="700" fill="#182b3d">② 过早超时，只重传最早段</text>
   <text x="415" y="88" text-anchor="middle" font-size="16" font-weight="700" fill="#182b3d">A</text>
-  <line x1="415" y1="94" x2="415" y2="264" stroke="#8096aa" stroke-width="1" stroke-dasharray="6 4"/>
+  <line x1="415" y1="94" x2="415" y2="280" stroke="#8096aa" stroke-width="1" stroke-dasharray="6 4"/>
   <text x="715" y="88" text-anchor="middle" font-size="16" font-weight="700" fill="#182b3d">B</text>
-  <line x1="715" y1="94" x2="715" y2="264" stroke="#8096aa" stroke-width="1" stroke-dasharray="6 4"/>
+  <line x1="715" y1="94" x2="715" y2="280" stroke="#8096aa" stroke-width="1" stroke-dasharray="6 4"/>
   <line x1="415" y1="117" x2="715" y2="125" stroke="#2b5585" stroke-width="2" marker-end="url(#arrow)"/>
   <text x="565" y="113" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">Seq 92 · 8 B；Seq 100 · 20 B</text>
   <text x="565" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="#a3402f">返回确认尚未到 A，Seq 92 超时</text>
@@ -35,39 +35,39 @@
   <text x="565" y="221" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">收到早先发出的 ACK 100，再收 ACK 120</text>
   <line x1="715" y1="261" x2="415" y2="269" stroke="#2b5585" stroke-width="2" marker-end="url(#arrow)"/>
   <text x="565" y="257" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">若重复段到达，B 可再回 ACK 120</text>
-  <rect x="19" y="285" width="352" height="228" rx="7" fill="#fff" stroke="#9caebe"/>
-  <text x="195" y="308" text-anchor="middle" font-size="16" font-weight="700" fill="#182b3d">③ ACK 丢失，随后被累计 ACK 覆盖</text>
-  <text x="45" y="327" text-anchor="middle" font-size="16" font-weight="700" fill="#182b3d">A</text>
-  <line x1="45" y1="333" x2="45" y2="503" stroke="#8096aa" stroke-width="1" stroke-dasharray="6 4"/>
-  <text x="345" y="327" text-anchor="middle" font-size="16" font-weight="700" fill="#182b3d">B</text>
-  <line x1="345" y1="333" x2="345" y2="503" stroke="#8096aa" stroke-width="1" stroke-dasharray="6 4"/>
-  <line x1="45" y1="356" x2="345" y2="364" stroke="#2b5585" stroke-width="2" marker-end="url(#arrow)"/>
-  <text x="195" y="352" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">Seq 92 · 8 B</text>
-  <line x1="345" y1="392" x2="195" y2="400" stroke="#a3402f" stroke-width="2" stroke-dasharray="6 4"/>
-  <text x="195" y="388" text-anchor="middle" font-size="13" font-weight="400" fill="#a3402f">ACK 100 丢失</text>
-  <text x="195" y="403" text-anchor="middle" font-size="15" font-weight="400" fill="#a3402f">×</text>
-  <line x1="45" y1="428" x2="345" y2="436" stroke="#2b5585" stroke-width="2" marker-end="url(#arrow)"/>
-  <text x="195" y="424" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">Seq 100 · 20 B</text>
-  <line x1="345" y1="464" x2="45" y2="472" stroke="#2b5585" stroke-width="2" marker-end="url(#arrow)"/>
-  <text x="195" y="460" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">超时前收到 ACK 120</text>
-  <text x="195" y="497" text-anchor="middle" font-size="13" font-weight="700" fill="#a3402f">前两段均确认，无须重发</text>
-  <rect x="389" y="285" width="352" height="228" rx="7" fill="#fff" stroke="#9caebe"/>
-  <text x="565" y="308" text-anchor="middle" font-size="16" font-weight="700" fill="#182b3d">④ 三个重复 ACK 触发快速重传</text>
-  <text x="415" y="327" text-anchor="middle" font-size="16" font-weight="700" fill="#182b3d">A</text>
-  <line x1="415" y1="333" x2="415" y2="503" stroke="#8096aa" stroke-width="1" stroke-dasharray="6 4"/>
-  <text x="715" y="327" text-anchor="middle" font-size="16" font-weight="700" fill="#182b3d">B</text>
-  <line x1="715" y1="333" x2="715" y2="503" stroke="#8096aa" stroke-width="1" stroke-dasharray="6 4"/>
-  <line x1="415" y1="356" x2="715" y2="364" stroke="#2b5585" stroke-width="2" marker-end="url(#arrow)"/>
-  <text x="565" y="352" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">Seq 92 · 8 B，随后收到 ACK 100</text>
-  <line x1="415" y1="392" x2="565" y2="400" stroke="#a3402f" stroke-width="2" stroke-dasharray="6 4"/>
-  <text x="565" y="388" text-anchor="middle" font-size="13" font-weight="400" fill="#a3402f">Seq 100 · 20 B 丢失</text>
-  <text x="565" y="403" text-anchor="middle" font-size="15" font-weight="400" fill="#a3402f">×</text>
-  <line x1="415" y1="428" x2="715" y2="436" stroke="#2b5585" stroke-width="2" marker-end="url(#arrow)"/>
-  <text x="565" y="424" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">三个后续段到达 B</text>
-  <line x1="715" y1="464" x2="415" y2="472" stroke="#2b5585" stroke-width="2" marker-end="url(#arrow)"/>
-  <text x="565" y="460" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">连续三个重复 ACK 100</text>
-  <line x1="415" y1="500" x2="715" y2="508" stroke="#2b5585" stroke-width="2" marker-end="url(#arrow)"/>
-  <text x="565" y="496" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">立即重发 Seq 100</text>
-  <text x="380" y="530" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">四格独立。黑字事件按时间向下；红色虚线和 × 表示丢失。</text>
+  <rect x="19" y="303" width="352" height="246" rx="7" fill="#fff" stroke="#9caebe"/>
+  <text x="195" y="326" text-anchor="middle" font-size="16" font-weight="700" fill="#182b3d">③ ACK 丢失，随后被累计 ACK 覆盖</text>
+  <text x="45" y="345" text-anchor="middle" font-size="16" font-weight="700" fill="#182b3d">A</text>
+  <line x1="45" y1="351" x2="45" y2="537" stroke="#8096aa" stroke-width="1" stroke-dasharray="6 4"/>
+  <text x="345" y="345" text-anchor="middle" font-size="16" font-weight="700" fill="#182b3d">B</text>
+  <line x1="345" y1="351" x2="345" y2="537" stroke="#8096aa" stroke-width="1" stroke-dasharray="6 4"/>
+  <line x1="45" y1="374" x2="345" y2="382" stroke="#2b5585" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="195" y="370" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">Seq 92 · 8 B</text>
+  <line x1="345" y1="410" x2="195" y2="418" stroke="#a3402f" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="195" y="406" text-anchor="middle" font-size="13" font-weight="400" fill="#a3402f">ACK 100 丢失</text>
+  <text x="195" y="421" text-anchor="middle" font-size="15" font-weight="400" fill="#a3402f">×</text>
+  <line x1="45" y1="446" x2="345" y2="454" stroke="#2b5585" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="195" y="442" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">Seq 100 · 20 B</text>
+  <line x1="345" y1="482" x2="45" y2="490" stroke="#2b5585" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="195" y="478" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">超时前收到 ACK 120</text>
+  <text x="195" y="515" text-anchor="middle" font-size="13" font-weight="700" fill="#a3402f">前两段均确认，无须重发</text>
+  <rect x="389" y="303" width="352" height="246" rx="7" fill="#fff" stroke="#9caebe"/>
+  <text x="565" y="326" text-anchor="middle" font-size="16" font-weight="700" fill="#182b3d">④ 三个重复 ACK 触发快速重传</text>
+  <text x="415" y="345" text-anchor="middle" font-size="16" font-weight="700" fill="#182b3d">A</text>
+  <line x1="415" y1="351" x2="415" y2="537" stroke="#8096aa" stroke-width="1" stroke-dasharray="6 4"/>
+  <text x="715" y="345" text-anchor="middle" font-size="16" font-weight="700" fill="#182b3d">B</text>
+  <line x1="715" y1="351" x2="715" y2="537" stroke="#8096aa" stroke-width="1" stroke-dasharray="6 4"/>
+  <line x1="415" y1="374" x2="715" y2="382" stroke="#2b5585" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="565" y="370" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">Seq 92 · 8 B，随后收到 ACK 100</text>
+  <line x1="415" y1="410" x2="565" y2="418" stroke="#a3402f" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="565" y="406" text-anchor="middle" font-size="13" font-weight="400" fill="#a3402f">Seq 100 · 20 B 丢失</text>
+  <text x="565" y="421" text-anchor="middle" font-size="15" font-weight="400" fill="#a3402f">×</text>
+  <line x1="415" y1="446" x2="715" y2="454" stroke="#2b5585" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="565" y="442" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">三个后续段到达 B</text>
+  <line x1="715" y1="482" x2="415" y2="490" stroke="#2b5585" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="565" y="478" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">连续三个重复 ACK 100</text>
+  <line x1="415" y1="518" x2="715" y2="526" stroke="#2b5585" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="565" y="514" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">立即重发 Seq 100</text>
+  <text x="380" y="566" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">四格独立。黑字事件按时间向下；红色虚线和 × 表示丢失。</text>
   </g>
 </svg>

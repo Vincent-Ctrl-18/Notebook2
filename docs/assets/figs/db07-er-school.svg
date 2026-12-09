@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="330" viewBox="0 0 760 330" role="img" aria-labelledby="title description">
 <title id="title">学校的 Chen 实体联系图</title>
-<desc id="description">系、班级、学生、课程与教研室、教员、研究生两条主线连在一起，各实体编号单独标示。</desc>
+<desc id="description">系、班级、学生、课程与教研室、教员、研究生两条主线连在一起。教员号、姓名和职称各占一个属性椭圆。</desc>
 <style>text{font-family:"Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}path,line{stroke-linejoin:round;stroke-linecap:round}</style>
 <rect x="0" y="0" width="760" height="330" rx="0" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
 <path d="M59 90 L59 226" fill="none" stroke="#233a39" stroke-width="1.6"/>
@@ -47,6 +47,8 @@
 <text x="380" y="90" fill="#233a39" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="670">归班</text>
 <path d="M553 90 L594 68 L635 90 L594 112 Z" fill="#e2f2e9" stroke="#233a39" stroke-width="1.6"/>
 <text x="594" y="90" fill="#233a39" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="670">选修</text>
+<path d="M273 226 L185 295" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<path d="M273 226 L361 295" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
 <path d="M59 226 L273 226" fill="none" stroke="#233a39" stroke-width="1.6"/>
 <text x="112.5" y="213" fill="#176754" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">1</text>
 <text x="219.5" y="213" fill="#176754" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">n</text>
@@ -75,9 +77,10 @@
 <text x="166" y="226" fill="#233a39" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="670">任职</text>
 <path d="M339 226 L380 204 L421 226 L380 248 Z" fill="#e2f2e9" stroke="#233a39" stroke-width="1.6"/>
 <text x="380" y="226" fill="#233a39" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="670">指导</text>
-<path d="M273 226 L336 276" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
-<ellipse cx="336" cy="276" rx="30" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
-<text x="336" y="276" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">职称</text>
+<ellipse cx="185" cy="295" rx="30" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="185" y="295" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">姓名</text>
+<ellipse cx="361" cy="295" rx="30" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="361" y="295" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">职称</text>
 <text x="655" y="221" fill="#235f85" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="500">指导须核对教员职称</text>
 <text x="655" y="247" fill="#4f6663" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">教授或副教授可作导师</text>
 </svg>

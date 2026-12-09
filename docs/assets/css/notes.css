@@ -801,7 +801,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-.md-typeset table:not([class]) th,
+.md-typeset table:not([class]) th {
+  min-inline-size: 4.5em;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
 .md-typeset .ipv4-address {
   white-space: nowrap;
 }

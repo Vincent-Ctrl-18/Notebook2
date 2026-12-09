@@ -30,8 +30,8 @@
     <path class="arc" d="M30 117 H59"/>
     <path class="epsilon" d="M96 114 Q127 66 168 71"/><text class="edge-label epsilon-label" x="127" y="86">ε</text>
     <path class="epsilon" d="M180 88 V136"/><text class="edge-label epsilon-label" x="166" y="115">ε</text>
-    <path class="arc" d="M192 89 V136"/><text class="edge-label" x="206" y="115">a</text>
-    <path class="epsilon" d="M168 153 Q123 157 95 124"/><text class="edge-label epsilon-label" x="127" y="159">ε</text>
+    <path class="arc" d="M198 85 Q234 113 198 140"/><text class="edge-label" x="231" y="117">a</text>
+    <path class="epsilon" d="M173 167 Q119 188 86 133"/><text class="edge-label epsilon-label" x="128" y="188">ε</text>
     <path class="arc" d="M204 71 H317"/><text class="edge-label" x="261" y="63">a</text>
     <path class="arc" d="M204 154 H317"/><text class="edge-label" x="261" y="146">b</text>
     <path class="arc" d="M330 89 V137"/><text class="edge-label" x="316" y="118">b</text>

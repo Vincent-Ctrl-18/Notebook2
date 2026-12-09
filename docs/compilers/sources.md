@@ -185,6 +185,8 @@ search:
 - <span id="ch09-runtime-storage-r4">[4]</span> 9.4 栈式存储分配 · 📄 课件 ch9 p.33–39
 - <span id="ch09-runtime-storage-r5">[5]</span> 9.5 堆式存储分配 · 📄 课件 ch9 p.40–41
 
+**勘误，课件 ch9 p.17。** 数组地址的 Varpart 展开式第二维写成了 $l_2$。按行优先位移公式，变量项应使用 $i_2$，下界 $l_2$ 只计入 Conspart。
+
 原正文逐项定位：p.3、p.41、p.11、p.13、p.17、p.20、p.22、p.23、p.24、p.26、29、p.27–29、p.30、p.31、p.32、p.33、p.34、p.37、p.36、p.35、38、p.38、p.38–39、p.40。
 
 <details class="archived-source" markdown="block">
