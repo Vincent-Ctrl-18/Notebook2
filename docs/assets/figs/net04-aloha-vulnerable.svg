@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 262" role="img" aria-labelledby="diagram-title">
+  <title id="diagram-title">危险期衡量的是其他帧的起发时刻</title>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#182b3d"/></marker></defs>
+  <rect width="760" height="262" rx="8" fill="#f8fbfd"/>
+  <g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+  <text x="380" y="30" text-anchor="middle" font-size="22" font-weight="700" fill="#182b3d">危险期衡量的是其他帧的起发时刻</text>
+  <text x="26" y="102" text-anchor="start" font-size="16" font-weight="700" fill="#182b3d">纯 ALOHA</text>
+  <rect x="244" y="85" width="328" height="30" rx="5" fill="#fbe3de" stroke="#9caebe"/>
+  <line x1="164" y1="117" x2="705" y2="117" stroke="#182b3d" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="244" y1="114" x2="244" y2="126" stroke="#182b3d" stroke-width="2"/>
+  <text x="244" y="145" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">−T</text>
+  <line x1="408" y1="114" x2="408" y2="126" stroke="#182b3d" stroke-width="2"/>
+  <text x="408" y="145" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">0</text>
+  <line x1="572" y1="114" x2="572" y2="126" stroke="#182b3d" stroke-width="2"/>
+  <text x="572" y="145" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">T</text>
+  <rect x="408" y="51" width="164" height="26" rx="5" fill="#d9eee7" stroke="#9caebe"/>
+  <text x="490" y="69" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">待考察帧</text>
+  <text x="408" y="106" text-anchor="middle" font-size="15" font-weight="400" fill="#a3402f">危险期 2T</text>
+  <text x="26" y="196" text-anchor="start" font-size="16" font-weight="700" fill="#182b3d">分隙 ALOHA</text>
+  <rect x="408" y="179" width="164" height="30" rx="5" fill="#fbe3de" stroke="#9caebe"/>
+  <line x1="164" y1="211" x2="705" y2="211" stroke="#182b3d" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="244" y1="208" x2="244" y2="220" stroke="#182b3d" stroke-width="2"/>
+  <text x="244" y="239" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">−T</text>
+  <line x1="408" y1="208" x2="408" y2="220" stroke="#182b3d" stroke-width="2"/>
+  <text x="408" y="239" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">0</text>
+  <line x1="572" y1="208" x2="572" y2="220" stroke="#182b3d" stroke-width="2"/>
+  <text x="572" y="239" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">T</text>
+  <rect x="408" y="145" width="164" height="26" rx="5" fill="#d9eee7" stroke="#9caebe"/>
+  <text x="490" y="163" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">待考察帧</text>
+  <text x="490" y="200" text-anchor="middle" font-size="15" font-weight="400" fill="#a3402f">同槽  T</text>
+  </g>
+</svg>

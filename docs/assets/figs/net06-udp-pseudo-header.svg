@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 406" role="img" aria-labelledby="diagram-title">
+  <title id="diagram-title">IPv4 UDP 校验和的求和输入</title>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#182b3d"/></marker></defs>
+  <rect width="760" height="406" rx="8" fill="#f8fbfd"/>
+  <g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+  <text x="380" y="30" text-anchor="middle" font-size="22" font-weight="700" fill="#182b3d">IPv4 UDP 校验和的求和输入</text>
+  <text x="39" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">0</text>
+  <text x="127" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">4</text>
+  <text x="215" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">8</text>
+  <text x="303" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">12</text>
+  <text x="391" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">16</text>
+  <text x="479" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">20</text>
+  <text x="567" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">24</text>
+  <text x="655" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">28</text>
+  <text x="721" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">31</text>
+  <rect x="28" y="66" width="704" height="42" rx="5" fill="#d9eee7" stroke="#9caebe"/>
+  <text x="380" y="92" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">源 IPv4 地址</text>
+  <rect x="28" y="108" width="704" height="42" rx="5" fill="#d9eee7" stroke="#9caebe"/>
+  <text x="380" y="134" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">目的 IPv4 地址</text>
+  <rect x="28" y="150" width="176" height="42" rx="5" fill="#d9eee7" stroke="#9caebe"/>
+  <text x="116" y="176" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">全 0</text>
+  <rect x="204" y="150" width="176" height="42" rx="5" fill="#d9eee7" stroke="#9caebe"/>
+  <text x="292" y="176" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">协议 = 17</text>
+  <rect x="380" y="150" width="352" height="42" rx="5" fill="#d9eee7" stroke="#9caebe"/>
+  <text x="556" y="176" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">UDP 长度</text>
+  <rect x="28" y="192" width="352" height="42" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="204" y="218" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">源端口</text>
+  <rect x="380" y="192" width="352" height="42" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="556" y="218" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">目的端口</text>
+  <rect x="28" y="234" width="352" height="42" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="204" y="260" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">UDP 长度</text>
+  <rect x="380" y="234" width="352" height="42" rx="5" fill="#fbebca" stroke="#9caebe"/>
+  <text x="556" y="260" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">校验和（计算时置 0）</text>
+  <rect x="28" y="276" width="352" height="42" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="204" y="302" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">⋯ 前面的数据字 ⋯</text>
+  <rect x="380" y="276" width="176" height="42" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="468" y="302" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">末尾数据</text>
+  <rect x="556" y="276" width="176" height="42" rx="5" fill="#fbebca" stroke="#9caebe"/>
+  <text x="644" y="302" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">补零</text>
+  <text x="28" y="339" text-anchor="start" font-size="15" font-weight="400" fill="#182b3d">绿：12 B 伪首部，只参与求和。蓝：8 B UDP 首部和数据。</text>
+  <text x="28" y="366" text-anchor="start" font-size="15" font-weight="400" fill="#182b3d">数据字节数为奇数时末尾补零，只供凑成 16 位求和字。</text>
+  </g>
+</svg>

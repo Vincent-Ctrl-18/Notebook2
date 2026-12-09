@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 303" role="img" aria-labelledby="diagram-title">
+  <title id="diagram-title">第三次握手确认的是这次新给出的序号</title>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#182b3d"/></marker></defs>
+  <rect width="760" height="303" rx="8" fill="#f8fbfd"/>
+  <g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+  <text x="380" y="30" text-anchor="middle" font-size="22" font-weight="700" fill="#182b3d">第三次握手确认的是这次新给出的序号</text>
+  <rect x="19" y="46" width="352" height="228" rx="7" fill="#fff" stroke="#9caebe"/>
+  <text x="195" y="69" text-anchor="middle" font-size="16" font-weight="700" fill="#182b3d">旧请求迟到</text>
+  <text x="45" y="88" text-anchor="middle" font-size="16" font-weight="700" fill="#182b3d">A</text>
+  <line x1="45" y1="94" x2="45" y2="264" stroke="#8096aa" stroke-width="1" stroke-dasharray="6 4"/>
+  <text x="345" y="88" text-anchor="middle" font-size="16" font-weight="700" fill="#182b3d">B</text>
+  <line x1="345" y1="94" x2="345" y2="264" stroke="#8096aa" stroke-width="1" stroke-dasharray="6 4"/>
+  <line x1="45" y1="117" x2="345" y2="125" stroke="#2b5585" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="195" y="113" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">旧 CR，Seq=x</text>
+  <line x1="345" y1="165" x2="45" y2="173" stroke="#2b5585" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="195" y="161" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">B 新提议 Seq=y，Ack=x+1</text>
+  <text x="195" y="210" text-anchor="middle" font-size="13" font-weight="700" fill="#a3402f">A 当前未发起建连</text>
+  <line x1="45" y1="261" x2="345" y2="269" stroke="#2b5585" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="195" y="257" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">拒绝或复位，B 不进入已连接</text>
+  <rect x="389" y="46" width="352" height="228" rx="7" fill="#fff" stroke="#9caebe"/>
+  <text x="565" y="69" text-anchor="middle" font-size="16" font-weight="700" fill="#182b3d">旧请求与旧数据一同迟到</text>
+  <text x="415" y="88" text-anchor="middle" font-size="16" font-weight="700" fill="#182b3d">A</text>
+  <line x1="415" y1="94" x2="415" y2="264" stroke="#8096aa" stroke-width="1" stroke-dasharray="6 4"/>
+  <text x="715" y="88" text-anchor="middle" font-size="16" font-weight="700" fill="#182b3d">B</text>
+  <line x1="715" y1="94" x2="715" y2="264" stroke="#8096aa" stroke-width="1" stroke-dasharray="6 4"/>
+  <line x1="415" y1="117" x2="715" y2="125" stroke="#2b5585" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="565" y="113" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">旧 CR，Seq=x</text>
+  <line x1="715" y1="165" x2="415" y2="173" stroke="#2b5585" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="565" y="161" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">B 新提议 Seq=y，Ack=x+1</text>
+  <line x1="415" y1="213" x2="715" y2="221" stroke="#2b5585" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="565" y="209" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">旧 ACK / 数据，Ack=y_old+1</text>
+  <text x="565" y="258" text-anchor="middle" font-size="13" font-weight="700" fill="#a3402f">y_old 与 y 不同，旧确认不能建连</text>
+  <text x="380" y="293" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">纵向时间向下。扫一遍第二个箭头，再检查第三个能否确认这次的 y。</text>
+  </g>
+</svg>

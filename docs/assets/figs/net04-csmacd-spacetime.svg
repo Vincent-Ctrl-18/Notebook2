@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 362" role="img" aria-labelledby="diagram-title">
+  <title id="diagram-title">CSMA/CD：两站检测冲突的时间可以不同</title>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#182b3d"/></marker></defs>
+  <rect width="760" height="362" rx="8" fill="#f8fbfd"/>
+  <g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+  <text x="380" y="30" text-anchor="middle" font-size="22" font-weight="700" fill="#182b3d">CSMA/CD：两站检测冲突的时间可以不同</text>
+  <text x="135" y="58" text-anchor="middle" font-size="16" font-weight="700" fill="#182b3d">甲</text>
+  <line x1="135" y1="75" x2="135" y2="320" stroke="#182b3d" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="625" y="58" text-anchor="middle" font-size="16" font-weight="700" fill="#182b3d">乙</text>
+  <line x1="625" y1="75" x2="625" y2="320" stroke="#182b3d" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="85" y="333" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">时间 / μs</text>
+  <line x1="135" y1="75" x2="625" y2="195" stroke="#14665b" stroke-width="2"/>
+  <line x1="625" y1="171" x2="135" y2="291" stroke="#2b5585" stroke-width="2"/>
+  <circle cx="576" cy="183" r="6" fill="#a3402f"/>
+  <text x="447" y="176" text-anchor="middle" font-size="16" font-weight="400" fill="#a3402f">波前在 4.5 μs 相遇</text>
+  <circle cx="135" cy="75" r="4" fill="#2b5585"/>
+  <text x="147" y="79" text-anchor="start" font-size="16" font-weight="400" fill="#182b3d">0：甲开始发</text>
+  <circle cx="625" cy="171" r="4" fill="#2b5585"/>
+  <text x="637" y="175" text-anchor="start" font-size="16" font-weight="400" fill="#182b3d">4：乙开始发</text>
+  <circle cx="625" cy="195" r="4" fill="#a3402f"/>
+  <text x="637" y="199" text-anchor="start" font-size="16" font-weight="400" fill="#182b3d">5：乙检出</text>
+  <circle cx="135" cy="291" r="4" fill="#a3402f"/>
+  <text x="147" y="295" text-anchor="start" font-size="16" font-weight="400" fill="#182b3d">9：甲检出</text>
+  <text x="380" y="347" text-anchor="middle" font-size="15" font-weight="400" fill="#182b3d">若乙几乎在 5 μs 才发，甲在接近 10 μs（2τ）时才察觉。</text>
+  </g>
+</svg>

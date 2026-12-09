@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 288" role="img" aria-labelledby="diagram-title">
+  <title id="diagram-title">虚电路标签的作用域是一条链路</title>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#182b3d"/></marker></defs>
+  <rect width="760" height="288" rx="8" fill="#f8fbfd"/>
+  <g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+  <text x="380" y="30" text-anchor="middle" font-size="22" font-weight="700" fill="#182b3d">虚电路标签的作用域是一条链路</text>
+  <rect x="49" y="78" width="62" height="42" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="80" y="104" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">A</text>
+  <rect x="197" y="78" width="62" height="42" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="228" y="104" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">R1</text>
+  <rect x="349" y="78" width="62" height="42" rx="5" fill="#d9eee7" stroke="#9caebe"/>
+  <text x="380" y="104" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">R4</text>
+  <rect x="501" y="78" width="62" height="42" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="532" y="104" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">R5</text>
+  <rect x="651" y="78" width="62" height="42" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="682" y="104" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">B</text>
+  <line x1="112" y1="99" x2="191" y2="99" stroke="#14665b" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="152" y="91" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">11</text>
+  <line x1="260" y1="99" x2="339" y2="99" stroke="#14665b" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="300" y="91" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">22</text>
+  <line x1="412" y1="99" x2="491" y2="99" stroke="#14665b" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="452" y="91" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">33</text>
+  <line x1="564" y1="99" x2="643" y2="99" stroke="#14665b" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="604" y="91" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">44</text>
+  <text x="380" y="147" text-anchor="middle" font-size="15" font-weight="400" fill="#182b3d">例 5.1：R4 将入端口 1 的 22 换为出端口 3 的 33。</text>
+  <rect x="30" y="180" width="172" height="64" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="116" y="208" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">来自两条链路</text>
+  <text x="116" y="226" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">标签都为 11</text>
+  <line x1="202" y1="212" x2="258" y2="212" stroke="#182b3d" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="258" y="172" width="249" height="80" rx="5" fill="#d9eee7" stroke="#9caebe"/>
+  <text x="382.5" y="199" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">汇聚处按入端口查表</text>
+  <text x="382.5" y="217" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">(1, 11) → (3, 31)</text>
+  <text x="382.5" y="235" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">(2, 11) → (3, 32)</text>
+  <line x1="507" y1="212" x2="559" y2="212" stroke="#182b3d" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="559" y="180" width="169" height="64" rx="5" fill="#fbebca" stroke="#9caebe"/>
+  <text x="643.5" y="208" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">同一链路分别使用</text>
+  <text x="643.5" y="226" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">标签 31 和 32</text>
+  </g>
+</svg>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 365" role="img" aria-labelledby="diagram-title">
+  <title id="diagram-title">TCP Reno 拥塞窗口随往返轮次变化</title>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#182b3d"/></marker></defs>
+  <rect width="760" height="365" rx="8" fill="#f8fbfd"/>
+  <g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+  <text x="380" y="30" text-anchor="middle" font-size="22" font-weight="700" fill="#182b3d">TCP Reno 拥塞窗口随往返轮次变化</text>
+  <line x1="64" y1="283" x2="716" y2="283" stroke="#182b3d" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="64" y1="283" x2="64" y2="56" stroke="#182b3d" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="70" y="53" text-anchor="start" font-size="14" font-weight="400" fill="#182b3d">cwnd / MSS</text>
+  <text x="709" y="311" text-anchor="end" font-size="14" font-weight="400" fill="#182b3d">RTT 轮次</text>
+  <text x="48" y="278" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">1</text>
+  <line x1="64" y1="273" x2="694" y2="273" stroke="#b3c2cc" stroke-width="1" stroke-dasharray="6 4"/>
+  <text x="48" y="248" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">4</text>
+  <line x1="64" y1="243" x2="694" y2="243" stroke="#b3c2cc" stroke-width="1" stroke-dasharray="6 4"/>
+  <text x="48" y="208" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">8</text>
+  <line x1="64" y1="203" x2="694" y2="203" stroke="#b3c2cc" stroke-width="1" stroke-dasharray="6 4"/>
+  <text x="48" y="168" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">12</text>
+  <line x1="64" y1="163" x2="694" y2="163" stroke="#b3c2cc" stroke-width="1" stroke-dasharray="6 4"/>
+  <text x="48" y="128" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">16</text>
+  <line x1="64" y1="123" x2="694" y2="123" stroke="#b3c2cc" stroke-width="1" stroke-dasharray="6 4"/>
+  <text x="48" y="88" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">20</text>
+  <line x1="64" y1="83" x2="694" y2="83" stroke="#b3c2cc" stroke-width="1" stroke-dasharray="6 4"/>
+  <line x1="65" y1="273" x2="101" y2="263" stroke="#14665b" stroke-width="3"/>
+  <line x1="101" y1="263" x2="137" y2="243" stroke="#14665b" stroke-width="3"/>
+  <line x1="137" y1="243" x2="173" y2="203" stroke="#14665b" stroke-width="3"/>
+  <line x1="173" y1="203" x2="214" y2="193" stroke="#14665b" stroke-width="3"/>
+  <line x1="214" y1="193" x2="255" y2="183" stroke="#14665b" stroke-width="3"/>
+  <line x1="255" y1="183" x2="296" y2="173" stroke="#14665b" stroke-width="3"/>
+  <line x1="296" y1="173" x2="337" y2="163" stroke="#14665b" stroke-width="3"/>
+  <line x1="337" y1="163" x2="337" y2="193" stroke="#a3402f" stroke-width="3"/>
+  <line x1="337" y1="193" x2="348" y2="223" stroke="#14665b" stroke-width="3"/>
+  <line x1="348" y1="223" x2="385" y2="213" stroke="#14665b" stroke-width="3"/>
+  <line x1="385" y1="213" x2="426" y2="203" stroke="#14665b" stroke-width="3"/>
+  <line x1="426" y1="203" x2="467" y2="193" stroke="#14665b" stroke-width="3"/>
+  <line x1="467" y1="193" x2="508" y2="183" stroke="#14665b" stroke-width="3"/>
+  <line x1="508" y1="183" x2="549" y2="173" stroke="#14665b" stroke-width="3"/>
+  <line x1="549" y1="173" x2="590" y2="163" stroke="#14665b" stroke-width="3"/>
+  <line x1="590" y1="163" x2="590" y2="273" stroke="#a3402f" stroke-width="3"/>
+  <line x1="590" y1="273" x2="625" y2="263" stroke="#14665b" stroke-width="3"/>
+  <line x1="625" y1="263" x2="660" y2="243" stroke="#14665b" stroke-width="3"/>
+  <line x1="660" y1="243" x2="696" y2="223" stroke="#14665b" stroke-width="3"/>
+  <text x="145" y="160" text-anchor="middle" font-size="16" font-weight="400" fill="#14665b">慢启动 1→2→4→8</text>
+  <text x="233" y="142" text-anchor="middle" font-size="15" font-weight="400" fill="#182b3d">每轮约 +1</text>
+  <text x="337" y="104" text-anchor="middle" font-size="16" font-weight="400" fill="#a3402f">3 个重复 ACK</text>
+  <text x="338" y="126" text-anchor="middle" font-size="15" font-weight="400" fill="#a3402f">12→9→6</text>
+  <text x="585" y="128" text-anchor="middle" font-size="15" font-weight="400" fill="#a3402f">超时 12→1</text>
+  <text x="380" y="332" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">初始门限 8。两次丢包事件都将门限更新为 6。</text>
+  <text x="380" y="352" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">快速恢复先临时增加 3 MSS，补发成功后的新 ACK 将窗口降回门限。</text>
+  </g>
+</svg>

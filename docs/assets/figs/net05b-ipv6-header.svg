@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 574" role="img" aria-labelledby="diagram-title">
+  <title id="diagram-title">IPv6 固定首部 · 40 B</title>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#182b3d"/></marker></defs>
+  <rect width="760" height="574" rx="8" fill="#f8fbfd"/>
+  <g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+  <text x="380" y="30" text-anchor="middle" font-size="22" font-weight="700" fill="#182b3d">IPv6 固定首部 · 40 B</text>
+  <text x="39" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">0</text>
+  <text x="127" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">4</text>
+  <text x="215" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">8</text>
+  <text x="303" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">12</text>
+  <text x="391" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">16</text>
+  <text x="479" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">20</text>
+  <text x="567" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">24</text>
+  <text x="655" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">28</text>
+  <text x="721" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">31</text>
+  <rect x="28" y="66" width="88" height="42" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="72" y="92" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">版本 6</text>
+  <rect x="116" y="66" width="176" height="42" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="204" y="92" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">流量类别</text>
+  <rect x="292" y="66" width="440" height="42" rx="5" fill="#d9eee7" stroke="#9caebe"/>
+  <text x="512" y="92" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">流标签</text>
+  <rect x="28" y="108" width="352" height="42" rx="5" fill="#fbebca" stroke="#9caebe"/>
+  <text x="204" y="134" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">有效载荷长度</text>
+  <rect x="380" y="108" width="176" height="42" rx="5" fill="#d9eee7" stroke="#9caebe"/>
+  <text x="468" y="134" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">下一个首部</text>
+  <rect x="556" y="108" width="176" height="42" rx="5" fill="#d9eee7" stroke="#9caebe"/>
+  <text x="644" y="134" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">跳数限制</text>
+  <rect x="28" y="150" width="704" height="42" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="380" y="176" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">源 IPv6 地址 · 128 位</text>
+  <rect x="28" y="192" width="704" height="42" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="380" y="218" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d"></text>
+  <rect x="28" y="234" width="704" height="42" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="380" y="260" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d"></text>
+  <rect x="28" y="276" width="704" height="42" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="380" y="302" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d"></text>
+  <rect x="28" y="318" width="704" height="42" rx="5" fill="#d9eee7" stroke="#9caebe"/>
+  <text x="380" y="344" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">目的 IPv6 地址 · 128 位</text>
+  <rect x="28" y="360" width="704" height="42" rx="5" fill="#d9eee7" stroke="#9caebe"/>
+  <text x="380" y="386" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d"></text>
+  <rect x="28" y="402" width="704" height="42" rx="5" fill="#d9eee7" stroke="#9caebe"/>
+  <text x="380" y="428" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d"></text>
+  <rect x="28" y="444" width="704" height="42" rx="5" fill="#d9eee7" stroke="#9caebe"/>
+  <text x="380" y="470" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d"></text>
+  <text x="28" y="507" text-anchor="start" font-size="15" font-weight="400" fill="#182b3d">有效载荷长度从 40 B 之后起算；扩展首部也计入。</text>
+  <text x="28" y="534" text-anchor="start" font-size="15" font-weight="400" fill="#182b3d">固定首部没有 IPv4 的首部校验和与分片字段。</text>
+  </g>
+</svg>

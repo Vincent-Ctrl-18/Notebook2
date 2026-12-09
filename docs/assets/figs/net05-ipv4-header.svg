@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 364" role="img" aria-labelledby="diagram-title">
+  <title id="diagram-title">IPv4 基本首部 · 20 B</title>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#182b3d"/></marker></defs>
+  <rect width="760" height="364" rx="8" fill="#f8fbfd"/>
+  <g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+  <text x="380" y="30" text-anchor="middle" font-size="22" font-weight="700" fill="#182b3d">IPv4 基本首部 · 20 B</text>
+  <text x="39" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">0</text>
+  <text x="127" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">4</text>
+  <text x="215" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">8</text>
+  <text x="303" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">12</text>
+  <text x="391" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">16</text>
+  <text x="479" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">20</text>
+  <text x="567" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">24</text>
+  <text x="655" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">28</text>
+  <text x="721" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">31</text>
+  <rect x="28" y="66" width="88" height="42" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="72" y="92" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">版本</text>
+  <rect x="116" y="66" width="88" height="42" rx="5" fill="#d9eee7" stroke="#9caebe"/>
+  <text x="160" y="92" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">首部长度</text>
+  <rect x="204" y="66" width="176" height="42" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="292" y="92" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">服务类型</text>
+  <rect x="380" y="66" width="352" height="42" rx="5" fill="#fbebca" stroke="#9caebe"/>
+  <text x="556" y="92" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">总长度（字节）</text>
+  <rect x="28" y="108" width="352" height="42" rx="5" fill="#fbebca" stroke="#9caebe"/>
+  <text x="204" y="134" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">标识</text>
+  <rect x="380" y="108" width="22" height="42" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="391" y="134" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">0</text>
+  <rect x="402" y="108" width="22" height="42" rx="5" fill="#d9eee7" stroke="#9caebe"/>
+  <text x="413" y="134" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">DF</text>
+  <rect x="424" y="108" width="22" height="42" rx="5" fill="#d9eee7" stroke="#9caebe"/>
+  <text x="435" y="134" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">MF</text>
+  <rect x="446" y="108" width="286" height="42" rx="5" fill="#fbebca" stroke="#9caebe"/>
+  <text x="589" y="134" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">片偏移（8 字节）</text>
+  <rect x="28" y="150" width="176" height="42" rx="5" fill="#d9eee7" stroke="#9caebe"/>
+  <text x="116" y="176" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">TTL</text>
+  <rect x="204" y="150" width="176" height="42" rx="5" fill="#d9eee7" stroke="#9caebe"/>
+  <text x="292" y="176" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">协议</text>
+  <rect x="380" y="150" width="352" height="42" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="556" y="176" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">首部校验和</text>
+  <rect x="28" y="192" width="704" height="42" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="380" y="218" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">源 IPv4 地址</text>
+  <rect x="28" y="234" width="704" height="42" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="380" y="260" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">目的 IPv4 地址</text>
+  <text x="28" y="297" text-anchor="start" font-size="15" font-weight="400" fill="#182b3d">首部长度每增加 1 就增加 4 B；总长度包括首部和数据。</text>
+  <text x="28" y="324" text-anchor="start" font-size="15" font-weight="400" fill="#182b3d">同一数据报的各片共用标识。片偏移从原始数据区起点计。</text>
+  </g>
+</svg>

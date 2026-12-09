@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img" aria-labelledby="diagram-title">
+  <title id="diagram-title">生成树选出根桥与转发端口</title>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#182b3d"/></marker></defs>
+  <rect width="760" height="300" rx="8" fill="#f8fbfd"/>
+  <g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+  <text x="380" y="30" text-anchor="middle" font-size="22" font-weight="700" fill="#182b3d">生成树选出根桥与转发端口</text>
+  <line x1="100" y1="219" x2="200" y2="97" stroke="#2b5585" stroke-width="2"/>
+  <line x1="200" y1="97" x2="300" y2="219" stroke="#2b5585" stroke-width="2"/>
+  <line x1="100" y1="219" x2="300" y2="219" stroke="#2b5585" stroke-width="2"/>
+  <rect x="75" y="201" width="50" height="36" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="100" y="224" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">A</text>
+  <rect x="175" y="79" width="50" height="36" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="200" y="102" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">B</text>
+  <rect x="275" y="201" width="50" height="36" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="300" y="224" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">C</text>
+  <text x="200" y="66" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">环路：三个网段均转发</text>
+  <line x1="460" y1="219" x2="560" y2="97" stroke="#14665b" stroke-width="2"/>
+  <line x1="560" y1="97" x2="660" y2="219" stroke="#14665b" stroke-width="2"/>
+  <line x1="460" y1="219" x2="660" y2="219" stroke="#14665b" stroke-width="2" stroke-dasharray="6 4"/>
+  <rect x="435" y="201" width="50" height="36" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="460" y="224" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">A</text>
+  <rect x="535" y="79" width="50" height="36" rx="5" fill="#d9eee7" stroke="#9caebe"/>
+  <text x="560" y="102" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">B</text>
+  <rect x="635" y="201" width="50" height="36" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="660" y="224" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">C</text>
+  <text x="560" y="66" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">B 的桥 ID 最小，当选根桥</text>
+  <text x="523" y="121" text-anchor="middle" font-size="14" font-weight="400" fill="#2b5585">DP</text>
+  <text x="598" y="121" text-anchor="middle" font-size="14" font-weight="400" fill="#2b5585">DP</text>
+  <text x="482" y="177" text-anchor="middle" font-size="14" font-weight="400" fill="#14665b">RP</text>
+  <text x="637" y="177" text-anchor="middle" font-size="14" font-weight="400" fill="#14665b">RP</text>
+  <text x="511" y="212" text-anchor="middle" font-size="14" font-weight="400" fill="#2b5585">DP</text>
+  <text x="616" y="245" text-anchor="middle" font-size="14" font-weight="400" fill="#a3402f">C 的 F0/1 阻塞</text>
+  <text x="380" y="278" text-anchor="middle" font-size="15" font-weight="400" fill="#182b3d">A 和 C 均以直连 B 的端口为根端口。A 桥 ID 较小，A–C 网段由 A 的端口指定。</text>
+  </g>
+</svg>

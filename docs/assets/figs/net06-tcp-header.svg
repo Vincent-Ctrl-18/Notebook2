@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 364" role="img" aria-labelledby="diagram-title">
+  <title id="diagram-title">TCP 基本首部 · 20 B</title>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#182b3d"/></marker></defs>
+  <rect width="760" height="364" rx="8" fill="#f8fbfd"/>
+  <g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+  <text x="380" y="30" text-anchor="middle" font-size="22" font-weight="700" fill="#182b3d">TCP 基本首部 · 20 B</text>
+  <text x="39" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">0</text>
+  <text x="127" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">4</text>
+  <text x="215" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">8</text>
+  <text x="303" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">12</text>
+  <text x="391" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">16</text>
+  <text x="479" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">20</text>
+  <text x="567" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">24</text>
+  <text x="655" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">28</text>
+  <text x="721" y="56" text-anchor="middle" font-size="13" font-weight="400" fill="#182b3d">31</text>
+  <rect x="28" y="66" width="352" height="42" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="204" y="92" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">源端口</text>
+  <rect x="380" y="66" width="352" height="42" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="556" y="92" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">目的端口</text>
+  <rect x="28" y="108" width="704" height="42" rx="5" fill="#d9eee7" stroke="#9caebe"/>
+  <text x="380" y="134" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">序号 Seq</text>
+  <rect x="28" y="150" width="704" height="42" rx="5" fill="#d9eee7" stroke="#9caebe"/>
+  <text x="380" y="176" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">确认号 Ack</text>
+  <rect x="28" y="192" width="88" height="42" rx="5" fill="#fbebca" stroke="#9caebe"/>
+  <text x="72" y="218" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">数据偏移</text>
+  <rect x="116" y="192" width="132" height="42" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="182" y="218" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">保留</text>
+  <rect x="248" y="192" width="132" height="42" rx="5" fill="#fbebca" stroke="#9caebe"/>
+  <text x="314" y="218" text-anchor="middle" font-size="14" font-weight="400" fill="#182b3d">六个标志</text>
+  <rect x="380" y="192" width="352" height="42" rx="5" fill="#d9eee7" stroke="#9caebe"/>
+  <text x="556" y="218" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">接收窗口</text>
+  <rect x="28" y="234" width="352" height="42" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="204" y="260" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">TCP 校验和</text>
+  <rect x="380" y="234" width="352" height="42" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="556" y="260" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">紧急指针</text>
+  <text x="28" y="297" text-anchor="start" font-size="15" font-weight="400" fill="#182b3d">课件所列六个标志从高位到低位：URG、ACK、PSH、RST、SYN、FIN。</text>
+  <text x="28" y="324" text-anchor="start" font-size="15" font-weight="400" fill="#182b3d">数据偏移的单位是 4 B。若有选项，数据从扩展后的首部之后开始。</text>
+  </g>
+</svg>
