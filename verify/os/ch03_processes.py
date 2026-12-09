@@ -33,6 +33,30 @@ def read_closed_pipe(data, count):
         os.close(reader)
 
 
+def verify_pipe_with_retained_writer():
+    """Example 3.3: duplicate the kernel reference that a child inherits."""
+    from errno import EAGAIN
+
+    reader, writer = os.pipe()
+    with (
+        os.fdopen(reader, "rb", buffering=0) as child_read,
+        os.fdopen(writer, "wb", buffering=0) as parent_write,
+    ):
+        with os.fdopen(os.dup(writer), "wb", buffering=0):
+            assert parent_write.write(b"ABC") == 3
+            parent_write.close()
+            assert os.read(child_read.fileno(), 2) == b"AB"
+            assert os.read(child_read.fileno(), 2) == b"C"
+            os.set_blocking(child_read.fileno(), False)
+            try:
+                os.read(child_read.fileno(), 2)
+            except BlockingIOError as error:
+                assert error.errno == EAGAIN
+            else:
+                raise AssertionError("An empty pipe with an open writer must report EAGAIN")
+        assert os.read(child_read.fileno(), 2) == b""
+
+
 def main():
     assert blocked_and_ready(1, 4, 5) == (3, 1)
     assert blocked_and_ready(2, 8, 10) == (6, 2)
@@ -40,6 +64,7 @@ def main():
     assert [len(stage) for stage in fork_trace(3)] == [2, 4, 8]
     assert read_closed_pipe(b"ABC", 2) == [b"AB", b"C", b""]
     assert read_closed_pipe(b"ABCDE", 3) == [b"ABC", b"DE", b""]
+    verify_pipe_with_retained_writer()
 
 
 if __name__ == "__main__":

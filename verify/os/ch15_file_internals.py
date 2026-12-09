@@ -1,9 +1,10 @@
-"""Chapter 15 mount namespace examples and independent-open offset checks."""
+"""Chapter 15 mount, open-offset, and journal crash cut checks."""
 
 import io
 import os
 from pathlib import Path, PurePosixPath
 import tempfile
+from zlib import crc32
 
 
 def lookup(absolute, mount_points, filesystems):
@@ -16,6 +17,37 @@ def lookup(absolute, mount_points, filesystems):
     fs_name = mount_points[mount_point]
     inode = filesystems[fs_name].get(path.relative_to(mount_point))
     return None if inode is None else (fs_name, inode)
+
+
+def check_journal_crash_cuts():
+    # 示例 15.7。日志与两个元数据正式位置可以独立持久化。
+    old_home = (None, False)
+    new_home = (50, True)
+    transaction = {"begin": 7, "inode": 50, "allocated": True}
+
+    def checksum(log):
+        fields = (log["begin"], log["inode"], log["allocated"])
+        return crc32(repr(fields).encode("ascii"))
+
+    def recover(home, log, *, verify_checksum=False):
+        """Replay the logged new values if recovery accepts the commit."""
+        if "end" not in log or log["end"] != log.get("begin"):
+            return home
+        if verify_checksum and log["checksum"] != checksum(log):
+            return home
+        return log["inode"], log["allocated"]
+
+    committed = {**transaction, "end": 7, "checksum": checksum(transaction)}
+    assert recover(old_home, transaction) == old_home  # 第一次刷新已完成。
+    assert recover(old_home, committed) == new_home  # Q13，尚未写回也可恢复。
+    assert recover((50, False), committed) == new_home  # 只回写了 inode。
+    assert recover(new_home, {}) == new_home  # 两项落稳后已回收日志。
+
+    stale_bitmap = {**committed, "allocated": False}
+    assert recover(old_home, stale_bitmap) == (50, False)  # 仅查首尾会误重放。
+    assert recover(old_home, stale_bitmap, verify_checksum=True) == old_home
+    assert recover(old_home, committed, verify_checksum=True) == new_home
+    assert recover(old_home, {**committed, "end": 6}, verify_checksum=True) == old_home
 
 
 def main():
@@ -122,4 +154,5 @@ def main():
 
 if __name__ == "__main__":
     main()
-    print("Chapter 15 mount path, file identity and open-offset checks passed.")
+    check_journal_crash_cuts()
+    print("Chapter 15 mount path, file identity, open offsets, and journal crash cuts passed.")

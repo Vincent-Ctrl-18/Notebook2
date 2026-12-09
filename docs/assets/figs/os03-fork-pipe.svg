@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 426" role="img" aria-labelledby="pipe-title pipe-desc">
+  <title id="pipe-title">fork 后父子共享一条管道</title>
+  <desc id="pipe-desc">父进程调用 pipe 得到读描述符 3 和写描述符 4，再调用 fork。子进程有自己的描述符表，但父子两项 3 引用同一个读端打开记录，父子两项 4 引用同一个写端打开记录。两个打开记录关联同一内核缓冲区。父进程关闭自己的 4 后，子进程的 4 仍然有效。只有写端引用都关闭并读尽缓冲数据，正长度的读取才返回零。</desc>
+  <defs>
+    <marker id="pipe-read-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#286861"/>
+    </marker>
+    <marker id="pipe-write-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#a26823"/>
+    </marker>
+  </defs>
+  <rect width="820" height="426" rx="12" fill="#f7faf9"/>
+  <g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#263d41" text-anchor="middle">
+    <text x="410" y="36" font-size="24" font-weight="700">先 pipe，再 fork：父子看见同一条管道</text>
+    <text x="176" y="69" font-size="17" font-weight="700">各自的 FD 表</text>
+    <text x="511" y="69" font-size="17" font-weight="700">系统打开文件表</text>
+    <text x="726" y="69" font-size="17" font-weight="700">内核对象</text>
+
+    <g fill="#eef4f3" stroke="#afc6c3">
+      <rect x="31" y="80" width="134" height="173" rx="8"/>
+      <rect x="188" y="80" width="134" height="173" rx="8"/>
+    </g>
+    <text x="98" y="102" font-size="17" font-weight="700">父进程</text>
+    <text x="255" y="102" font-size="17" font-weight="700">子进程</text>
+
+    <g fill="#dceee8" stroke="#88b2a9">
+      <rect x="47" y="112" width="102" height="32" rx="5"/>
+      <rect x="204" y="112" width="102" height="32" rx="5"/>
+      <rect x="424" y="114" width="174" height="51" rx="7"/>
+    </g>
+    <g fill="#f8ebd5" stroke="#caaa78">
+      <rect x="47" y="190" width="102" height="32" rx="5"/>
+      <rect x="204" y="190" width="102" height="32" rx="5"/>
+      <rect x="424" y="192" width="174" height="51" rx="7"/>
+    </g>
+    <rect x="651" y="129" width="150" height="104" rx="8" fill="#e0edf5" stroke="#89adbf"/>
+
+    <g fill="none" stroke-linejoin="round" stroke-width="1.7">
+      <g stroke="#286861" marker-end="url(#pipe-read-arrow)">
+        <path d="M98 144 V156 H421"/>
+        <path d="M306 128 H421"/>
+        <path d="M598 137 H626 V157 H648"/>
+      </g>
+      <g stroke="#a26823" marker-end="url(#pipe-write-arrow)">
+        <path d="M98 222 V234 H421"/>
+        <path d="M306 206 H421"/>
+        <path d="M598 219 H626 V205 H648"/>
+      </g>
+    </g>
+
+    <g font-size="16" font-weight="600">
+      <text x="98" y="133">FD 3 · 读</text>
+      <text x="255" y="133">FD 3 · 读</text>
+      <text x="98" y="211">FD 4 · 写</text>
+      <text x="255" y="211">FD 4 · 写</text>
+      <text x="511" y="135">读端打开记录</text>
+      <text x="511" y="213">写端打开记录</text>
+      <text x="726" y="174">管道缓冲区</text>
+    </g>
+    <g font-size="14">
+      <text x="511" y="154">父子各保留一份引用</text>
+      <text x="511" y="232">父子各保留一份引用</text>
+      <text x="726" y="196">初始为空</text>
+      <text x="410" y="272" fill="#426864">箭头表示引用关系，读和写都通向这一份缓冲区</text>
+    </g>
+
+    <rect x="31" y="287" width="770" height="122" rx="8" fill="#eaf3f0" stroke="#a2beb5"/>
+    <g text-anchor="start">
+      <text x="50" y="312" font-size="17" font-weight="700">父进程写入 ABC，再关闭自己的 FD 4</text>
+      <text x="50" y="338" font-size="16">子进程的 FD 4 依然打开。读端先交付缓冲区已有的字节。</text>
+      <text x="50" y="362" font-size="16">缓冲区读空但写端还在，阻塞读继续等，非阻塞读得到 EAGAIN。</text>
+      <text x="50" y="386" font-size="16">所有写端引用释放且缓冲区为空，read 才返回 0（EOF）。</text>
+    </g>
+  </g>
+</svg>

@@ -114,6 +114,8 @@ search:
 
 </details>
 
+**RISC-V 内核切换示例。** 第 4.1 节伪汇编采用教学用的栈上保存区。寄存器角色和 16 字节栈对齐见 [RISC-V ABI 寄存器约定](https://docs.riscv.org/reference/abi/riscv-cc-register-convention.html)、[整数调用约定](https://docs.riscv.org/reference/abi/v1.0/riscv-cc-procedure-calling-convention.html)。xv6 也通过 `ra` 恢复执行位置，并演示首次调度的启动入口。xv6 将寄存器保存在进程结构中的 `context`，还经过独立的调度器线程。[xv6 RISC-V 教材第 8 章](https://mit-pdos.github.io/xv6-riscv-book/sched.html)
+
 
 ## 第5章 CPU 调度 { #ch05-cpu-scheduling }
 
@@ -360,6 +362,9 @@ search:
 - <span id="ch15-file-internals-r1">[1]</span> 15.1 磁盘容量怎样变成目录里的文件 · 📄 课件 ch15 p.1–2
 - <span id="ch15-file-internals-r2">[2]</span> 15.2 挂载时路径接到哪里 · 📄 课件 ch15 p.3–4
 - <span id="ch15-file-internals-r3">[3]</span> 15.3 VFS 为什么能让不同文件系统共用一种调用方式 · 📄 课件 ch15 p.5–8
+- <span id="ch15-file-internals-r4">[4]</span> 15.4 日志提交为什么要等两次 · 📘 教材 ch42 §42.3 · 印刷 p.6–11，OSTEP
+
+日志写入、提交、重放和检查点的教学模型见 [OSTEP 第 42 章 §42.3](https://pages.cs.wisc.edu/~remzi/OSTEP/file-journaling.pdf#page=6)。易失写缓存、刷新及持久写的设备接口见 [Linux 块层文档](https://docs.kernel.org/block/writeback_cache_control.html)，实际提交块格式与恢复条件见 [Linux ext4 日志说明](https://docs.kernel.org/filesystems/ext4/journal.html#layout)。
 
 原正文逐项定位：p.2、p.4、p.7、p.8。
 

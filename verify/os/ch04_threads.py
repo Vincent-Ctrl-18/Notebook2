@@ -11,7 +11,33 @@ def finish_time(tasks, kernel_threads, cores, duration):
     return max(availability)
 
 
+def verify_kernel_context_switch():
+    """Trace Example 4.1a with separate stacks and all 13 saved registers."""
+    old_values = (0x80201020, *range(12))
+    new_values = (0x802040A8, *range(100, 112))
+    offsets = range(0, 8 * len(old_values), 8)
+    frame_size = (8 * len(old_values) + 15) // 16 * 16
+    sp = 0x9000
+    tcb_sp = {"B": 0x9F90}
+    stack = {tcb_sp["B"] + offset: value for offset, value in zip(offsets, new_values)}
+
+    sp -= frame_size
+    stack.update({sp + offset: value for offset, value in zip(offsets, old_values)})
+    tcb_sp["A"] = sp
+    assert tcb_sp["A"] == 0x8F90 and stack[sp] == old_values[0]
+    assert tcb_sp["A"] % 16 == tcb_sp["B"] % 16 == 0
+
+    sp = tcb_sp["B"]
+    restored = tuple(stack[sp + offset] for offset in offsets)
+    sp += frame_size
+    pc = restored[0] & ~1
+    assert restored == new_values
+    assert (sp, pc) == (0xA000, 0x802040A8)
+    assert tuple(stack[tcb_sp["A"] + offset] for offset in offsets) == old_values
+
+
 def main():
+    verify_kernel_context_switch()
     assert finish_time(4, 1, 2, 3) == 12
     assert finish_time(4, 4, 2, 3) == 6
     assert finish_time(4, 1, 8, 1) == 4
