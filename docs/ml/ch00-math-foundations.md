@@ -200,17 +200,54 @@ $$
 
 <p class="src">📄 课件 ch0 p.64–76</p>
 
-对标量 $f(x)$，本笔记把导数 $\partial f/\partial x$ 记为**列梯度**（Column Gradient），每个分量对一个 $x_i$。对行 $x^\top$ 的导数是对应的行。标量关于矩阵 $X\in\mathbb R^{m\times n}$ 的导数则同形，第 $(i,j)$ 项为 $\partial f/\partial x_{ij}$。求导时其它元素暂作常数。
+当一个函数同时依赖 $x_1$ 与 $x_2$，求 $\partial f/\partial x_1$ 时先把 $x_2$ 当常数，再交换角色求 $\partial f/\partial x_2$。把两个偏导上下排成一列，就是**列梯度**（Column Gradient）。对矩阵 $X\in\mathbb R^{m\times n}$ 的求法相同，第 $(i,j)$ 项是 $\partial f/\partial x_{ij}$，所以梯度和 $X$ 同形。
+
+### 从两个分量推出矩阵求导规则 { #component-gradients }
+
+令 $w=(w_1,w_2)^\top$，常量列向量 $a=(a_1,a_2)^\top$。先把内积写成 $a^\top w=a_1w_1+a_2w_2$。求第一项偏导时第二项是常数，求第二项偏导时第一项是常数，故
+
+$$
+\nabla_w(a^\top w)
+=\begin{pmatrix}
+\partial(a_1w_1+a_2w_2)/\partial w_1\\
+\partial(a_1w_1+a_2w_2)/\partial w_2
+\end{pmatrix}
+=\begin{pmatrix}a_1\\ a_2\end{pmatrix}=a.
+$$
+
+对二次型，先乘出矩阵和右侧向量得到两项，再乘左侧 $w^\top$。设 $A=(a_{ij})$，四个乘积分别是
+
+$$
+\begin{aligned}
+w^\top Aw
+&=w_1(a_{11}w_1+a_{12}w_2)+w_2(a_{21}w_1+a_{22}w_2)\\
+&=a_{11}w_1^2+(a_{12}+a_{21})w_1w_2+a_{22}w_2^2.
+\end{aligned}
+$$
+
+交叉项含有两个变量，所以对每个变量求导时都贡献一项。平方项只贡献给自己对应的分量。
+
+$$
+\begin{aligned}
+\frac{\partial(w^\top Aw)}{\partial w_1}&=2a_{11}w_1+(a_{12}+a_{21})w_2,\\
+\frac{\partial(w^\top Aw)}{\partial w_2}&=(a_{12}+a_{21})w_1+2a_{22}w_2,\\
+\nabla_w(w^\top Aw)
+&=\begin{pmatrix}2a_{11}&a_{12}+a_{21}\\ a_{12}+a_{21}&2a_{22}\end{pmatrix}w
+=(A+A^\top)w.
+\end{aligned}
+$$
+
+两个非对角系数在展开式中乘的是同一个 $w_1w_2$，因此最后出现在 $A+A^\top$ 中。只有 $A$ 对称时才可直接合成 $2Aw$。例如 $A=\begin{pmatrix}2&3\\-1&4\end{pmatrix}$ 给出 $2w_1^2+2w_1w_2+4w_2^2$，在 $w=(1,-1)^\top$ 的两个偏导为 $(2,-6)^\top$。
 
 | 函数（实数） | 同形或列导数 | 由来 |
 | --- | --- | --- |
 | $\operatorname{tr}(XX^\top)=\sum_{ij}x_{ij}^2$ | $2X$ | 每项平方独立 |
 | $\operatorname{tr}(BX)$，$B$ 为 $n\times m$ | $B^\top$ | 展开 $\sum_{ij}b_{ji}x_{ij}$ |
-| $k^\top x$ | $k$ | $x_j$ 的系数为 $k_j$ |
-| $x^\top Ax$ | $(A+A^\top)x$ | 每个 $x_j$ 在两侧均出现 |
-| $x^\top Ax$，$A=A^\top$ | $2Ax$ | 前式合并 |
+| $a^\top w$ | $a$ | $w_j$ 的系数为 $a_j$ |
+| $w^\top Aw$ | $(A+A^\top)w$ | 每个 $w_j$ 在两侧均出现 |
+| $w^\top Aw$，$A=A^\top$ | $2Aw$ | 前式合并 |
 
-和与标量乘积照常用求导规则，微分还可写 $df=\operatorname{tr}((\partial f/\partial X)^\top dX)$ 检查形状。
+和与标量乘积沿用单变量的求导规则。若改为对行 $x^\top$ 求导，上面的列梯度应转成行。矩阵微分也可写 $df=\operatorname{tr}((\partial f/\partial X)^\top dX)$，检查结果和 $X$ 同形。
 
 !!! note "本节记号辨析"
 

@@ -53,6 +53,10 @@ def check_distance_and_hard_margin():
     np.testing.assert_allclose(weights, [1, 0], atol=1e-8)
     assert isclose(bias, 0, abs_tol=1e-8)
     np.testing.assert_allclose(margins, [1, 1, 3, 3])
+    scale = 2 / margins.min()
+    strict_margins = labels * (points @ (scale * weights) + scale * bias)
+    np.testing.assert_allclose(strict_margins, [2, 2, 6, 6])
+    assert np.all(strict_margins - 1 > 0)
     np.testing.assert_allclose(alpha * (margins - 1), 0, atol=1e-8)
     assert isclose(0.5 * weights @ weights, dual_value)
     assert isclose(weights @ [-2, 10] + bias, -2)
@@ -93,7 +97,32 @@ def check_soft_margin():
                 assert isclose(0.5 * weight**2 + C * np.maximum(0, 1 - t).sum(), dual_value)
             for outside in (lower - .01, upper + .01):
                 assert np.any(labels * (weight * points + outside) > 1 + 1e-8)
+            # At b = 0.4 the fourth sample is on the support plane with alpha = C.
+            upper_margins = labels * (weight * points + upper)
+            upper_slack = np.maximum(0, 1 - upper_margins)
+            np.testing.assert_allclose(upper_margins, [.2, .25, -.55, 1], atol=1e-8)
+            np.testing.assert_allclose(upper_slack, [.8, .75, 1.55, 0], atol=1e-8)
+            assert isclose(upper_slack.sum(), 3.1)
+            assert isclose(alpha[-1], C, abs_tol=1e-8)
     np.testing.assert_allclose(1 - np.array([0, .3, 1, 1.6]), [1, .7, 0, -.6])
+
+    # Duplicate the positive free point. A valid optimum may assign the duplicate zero.
+    C = .5
+    duplicated_points = np.append(points, points[-1])
+    duplicated_labels = np.append(labels, labels[-1])
+    alpha = np.array([.25, .5, .5, .25, 0])
+    weight = (alpha * duplicated_labels) @ duplicated_points
+    bias = duplicated_labels[3] - weight * duplicated_points[3]
+    margins = duplicated_labels * (weight * duplicated_points + bias)
+    slack = np.maximum(0, 1 - margins)
+    assert duplicated_labels @ alpha == 0
+    assert np.all((0 <= alpha) & (alpha <= C))
+    assert isclose(weight, .5) and isclose(bias, 0, abs_tol=1e-12)
+    assert margins[-1] == 1 and slack[-1] == 0 and alpha[-1] == 0
+    np.testing.assert_allclose(alpha * (margins - 1 + slack), 0)
+    np.testing.assert_allclose((C - alpha) * slack, 0)
+    _, optimum = dual(np.outer(duplicated_points, duplicated_points), duplicated_labels, C=C)
+    assert isclose(0.5 * weight**2 + C * slack.sum(), optimum)
 
 
 def quadratic_features(points):

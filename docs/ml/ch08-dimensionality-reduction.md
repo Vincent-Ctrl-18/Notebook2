@@ -241,20 +241,96 @@ PCA 不用类别标记，即便一条轴方差最大，也可能只保留类内�
 
 <p class="src">📄 课件 ch8 p.37–76</p>
 
-
 ## 8.4 核化降维
 
 在两条弯曲的点带上，直线投影可能把原来相距很远的点叠在一起。**核主成分分析**（Kernel Principal Component Analysis，KPCA）先设想把样本映到特征空间 $\phi(x)$，再在那里面找线性投影。原空间看到的投影可以是非线性的。显式形成全部映射坐标可能很贵，核函数只计算映射后的内积。
 
-令 $\Phi$ 各列为已中心化的映射样本，$C_\phi=\Phi\Phi^T/m$。若 $C_\phi u_j=\lambda_ju_j,\lambda_j>0$，把左边展开可知 $u_j$ 落在 $\Phi$ 各列张成的空间，写成 $u_j=\Phi\alpha_j$。左乘 $\Phi^T$ 并使用 $K=\Phi^T\Phi$ 得 $K^2\alpha_j=m\lambda_jK\alpha_j$。取 Gram 矩阵的正特征空间，就求 $K\alpha_j=m\lambda_j\alpha_j$。若使用未除 $m$ 的散布，则右边直接用该 Gram 特征值。
+### 从特征空间的主轴到核矩阵
+
+**1. 先把映射样本中心化。** 和线性 PCA 一样，需要围绕样本均值计算方差，只是这里的均值在映射空间里。令 $\Phi=[\phi(x_1),\ldots,\phi(x_m)]$，$\mathbf1$ 是长度为 $m$ 的全 1 列向量。由于 $\Phi\mathbf1/m$ 是列均值，右乘 $\mathbf1^T$ 会把该均值复制到每一列。因此
+
+$$
+\begin{aligned}
+H&=I-\frac1m\mathbf1\mathbf1^T,\\
+\widetilde\Phi&=\Phi-\left(\frac{\Phi\mathbf1}{m}\right)\mathbf1^T=\Phi H.
+\end{aligned}
+$$
+
+原始核矩阵 $K_0=\Phi^T\Phi$ 的第 $(i,k)$ 个元素为 $k(x_i,x_k)=\phi(x_i)^T\phi(x_k)$。在映射空间先减均值再算内积，等价于直接在核矩阵两侧乘 $H$。因为 $H^T=H$，所以
+
+$$
+K=\widetilde\Phi^T\widetilde\Phi
+=(\Phi H)^T(\Phi H)
+=H\Phi^T\Phi H
+=HK_0H.
+$$
+
+**2. 证明每条有正方差的主轴都可以由样本组合出来。** 令 $\widetilde\phi_i$ 是 $\widetilde\Phi$ 的第 $i$ 列，协方差矩阵取 $C_\phi=\widetilde\Phi\widetilde\Phi^T/m$。若 $C_\phi u_j=\lambda_j u_j$ 且 $\lambda_j>0$，两边除以 $\lambda_j$，再按列展开矩阵乘法，就有
+
+$$
+u_j=\frac{C_\phi u_j}{\lambda_j}
+=\frac1{m\lambda_j}\sum_{i=1}^m\widetilde\phi_i(\widetilde\phi_i^T u_j)
+=\widetilde\Phi\alpha_j,
+\qquad
+\alpha_j=\frac{\widetilde\Phi^T u_j}{m\lambda_j}.
+$$
+
+上式右侧是各训练样本映射列的线性组合。只要能求出 $m$ 个组合系数，就无需直接在映射空间里算出 $u_j$ 的每个坐标。
+
+**3. 消去映射坐标，求样本核矩阵的特征对。** 先将 $u_j=\widetilde\Phi\alpha_j$ 左乘 $\widetilde\Phi^T$，得到 $\widetilde\Phi^Tu_j=K\alpha_j$。再用上一步的系数定义替换左边，
+
+$$
+K\alpha_j=m\lambda_j\alpha_j.
+$$
+
+也可以反过来求解。若 $Kv_j=\mu_jv_j$ 且 $\mu_j>0$，则
+
+$$
+C_\phi(\widetilde\Phi v_j)
+=\frac1m\widetilde\Phi Kv_j
+=\frac{\mu_j}{m}\widetilde\Phi v_j.
+$$
+
+所以核矩阵的正特征值 $\mu_j$ 对应协方差矩阵的正特征值 $\lambda_j=\mu_j/m$。若用未除 $m$ 的散布矩阵，其特征值就是 $\mu_j$。由 $H\mathbf1=0$ 可知 $K\mathbf1=0$，因此中心化的 $K$ 至少有一个零特征值。直接使用 $\mu_j>0$ 的特征对，避免把奇异的 $K$ 当作可逆矩阵约去。
+
+**4. 将映射空间中的主轴调成单位长度。** 即使求解器给出 $\|v_j\|=1$，还要计算实际主轴的长度。设 $u_j=\widetilde\Phi\alpha_j$，并令 $\alpha_j$ 与 $v_j$ 同向，由 $K\alpha_j=\mu_j\alpha_j$ 得
+
+$$
+\|u_j\|^2
+=\alpha_j^T\widetilde\Phi^T\widetilde\Phi\alpha_j
+=\alpha_j^TK\alpha_j
+=\mu_j\|\alpha_j\|^2.
+$$
+
+因此要取 $\alpha_j=v_j/\sqrt{\mu_j}$ 才有 $\|u_j\|=1$。若 $\mu_j=0$，轴的长度为零，无法按这条式子单位化。
+
+### 用训练均值投影新样本
+
+令 $k_0$ 为新样本与各训练样本的原始核列。新样本也要减去同一个训练均值 $\Phi\mathbf1/m$。将它与居中训练样本取内积，得到
+
+$$
+\begin{aligned}
+k_c
+&=\widetilde\Phi^T\left(\phi(x_{\rm new})-\frac{\Phi\mathbf1}{m}\right)\\
+&=H\left(k_0-\frac{K_0\mathbf1}{m}\right),\qquad
+z_{{\rm new},j}
+=u_j^T\left(\phi(x_{\rm new})-\frac{\Phi\mathbf1}{m}\right)
+=\alpha_j^Tk_c.
+\end{aligned}
+$$
 
 !!! note "算法：核化主轴与新样本"
 
-    先算原始核矩阵 $K_0$，用 $H=I-\mathbf1\mathbf1^T/m$ 得中心核 $K=HK_0H$。求 $Kv_j=\mu_jv_j$，$\|v_j\|=1$。令 $\alpha_j=v_j/\sqrt{\mu_j}$，才有 $\|\Phi\alpha_j\|=1$。极小和非正根不作主轴。新样本按训练均值中心化得到核列 $k_c$，投影式 $z_{\mathrm{new},j}=\sum_i\alpha_{ij}K(x_i,x_{\rm new})$ 在这里使用相应的中心核值。具体可写 $k_c=H(k_0-K_0\mathbf1/m)$。
+    | 步骤 | 运算 |
+    | --- | --- |
+    | 1. 训练核中心化 | 算原始核矩阵 $K_0$，再求 $K=HK_0H$ |
+    | 2. 分解并筛选 | 保留较大的正特征值 $\mu_j$ 和相应的单位特征向量 $v_j$ |
+    | 3. 主轴单位化 | 令 $\alpha_j=v_j/\sqrt{\mu_j}$ |
+    | 4. 投影新样本 | 用训练均值求 $k_c=H(k_0-K_0\mathbf1/m)$，第 $j$ 维为 $\alpha_j^T k_c$ |
 
 !!! example "例题 8.6｜新样本在第一核方向的投影"
 
-    两个居中训练点为 $-1,1$，用线性核 $K(a,b)=ab$。求第一核方向上新点 $2$ 的坐标。
+    两个居中训练点依次为 $-1,1$，用线性核 $k(a,b)=ab$。规定核矩阵第一单位特征向量的第二个分量为正，求第一核方向上新点 $2$ 的坐标。
 
     ??? success "解答"
 
@@ -265,7 +341,9 @@ PCA 不用类别标记，即便一条轴方差最大，也可能只保留类内�
         | 3 | 单位化映射方向 | $\alpha_1=(-1,1)^T/2$ |
         | 4 | 新点核列并取内积 | $k_c=(-2,2)^T$，$\alpha_1^Tk_c=2$ |
 
-        线性核回到了普通线性投影。展示的多项式核 $(x^Ty+1)^2$ 用常数、一次和二次特征的加权组合替代显式扩维。例如 $(1,2)$ 与 $(2,1)$ 的核值为 $(4+1)^2=25$。大样本仍需注意 $m\times m$ 核矩阵的时间与内存。
+        线性核回到了普通线性投影。若把主轴取成相反方向，投影坐标的符号也会一同翻转。
+
+换成多项式核 $(x^Ty+1)^2$，仍可直接计算内积的值。例如 $(1,2)$ 与 $(2,1)$ 的核值为 $(4+1)^2=25$。核方法省去了显式构造映射坐标，但仍需构造并分解 $m\times m$ 核矩阵，大样本时要考虑时间和内存。
 
 线性自编码器（Linear Autoencoder）可用一个比输入更窄的隐藏层来做降维，再用输出层重构输入。在平方重构损失、线性且适当约束的情形可得到 PCA 主子空间，隐藏层坐标仍可能在该子空间内使用另一组基。
 

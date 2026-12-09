@@ -16,6 +16,10 @@ def polynomial2(x):
     return np.array([a, b, a*a, b*b, a*b])
 
 
+def directional_derivative(function, point, direction, step=1e-5):
+    return (function(point + step * direction) - function(point - step * direction)) / (2 * step)
+
+
 def check_regression():
     # Example 3.1: cross-check scalar formula with matrix least squares.
     x = np.array([482, 383, 421, 364, 362])
@@ -30,6 +34,18 @@ def check_regression():
     # Example 3.2: two descent steps and the two ridge conventions, plus Q3.
     x = design([0, 2])
     y = np.array([1, 5])
+    point = np.array([1.0, 0.3])
+    prediction = x @ point
+    direction = np.array([1.0, -2.0])
+    assert_allclose(prediction.T @ y, point.T @ x.T @ y)
+    assert_allclose(prediction.T @ y, y.T @ x @ point)
+
+    def squared_error(weight):
+        return np.sum((y - x @ weight)**2)
+
+    assert_allclose(squared_error(point), y @ y - 2 * point @ x.T @ y + point @ x.T @ x @ point)
+    assert_allclose(directional_derivative(squared_error, point, direction),
+                    2 * (x.T @ (prediction - y)) @ direction)
     w = np.zeros(2)
     for gradient, loss, next_weight in [
         ([-5, -3], 6.5, [1.25, 0.75]),
@@ -145,6 +161,23 @@ def check_logistic():
     # Example 3.6 and Q10.
     x = design([0, 2])
     y = np.array([0, 1])
+    point = np.array([0.7, -0.4])
+    z = x @ point
+    probabilities = sigmoid(z)
+    assert_allclose(sigmoid(-z), 1 - probabilities)
+    assert_allclose((sigmoid(z + 1e-5) - sigmoid(z - 1e-5)) / (2e-5),
+                    probabilities * (1 - probabilities))
+
+    def log_likelihood(weight):
+        scores = x @ weight
+        return np.sum(y * np.log(sigmoid(scores)) + (1-y) * np.log(sigmoid(-scores)))
+
+    assert_allclose(-log_likelihood(point), np.sum(np.logaddexp(0, z) - y * z))
+    direction = np.array([1.0, 0.3])
+    assert_allclose(directional_derivative(log_likelihood, point, direction),
+                    (x.T @ (y - probabilities)) @ direction)
+    assert_allclose(directional_derivative(lambda w: -log_likelihood(w), point, direction),
+                    (x.T @ (probabilities - y)) @ direction)
     p = sigmoid(x @ np.zeros(2))
     g = x.T @ (p-y) / len(y)
     h = x.T @ ((p*(1-p))[:, None]*x) / len(y)

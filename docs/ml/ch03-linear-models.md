@@ -26,16 +26,40 @@ flowchart LR
 
 不知道一位学生数学成绩时，若只知道总分，可以在总分和数学分的散点中寻找大致趋势。**线性模型**（Linear Model）用特征的加权和及常数项表示评分，即 $g(x)=\sum_{j=1}^d w_jx_j+w_0$。权重表示每个特征的边际影响，**截距**（Intercept，也称偏置 Bias）表示所有特征为零时的基准。回归（Regression）预测连续量。即使特征先含 $x^2$，只要权重仍线性出现，就能沿用线性参数的求解方式。
 
-### 最小二乘的矩阵写法
+### 最小二乘的矩阵写法 { #least-squares-derivation }
 
 这里把偏置排到末尾。记参数 $w=(w_1,\ldots,w_d,w_0)^\top$ 为 $(d+1)\times1$，增广样本 $\tilde x_i=(x_{i1},\ldots,x_{id},1)^\top$。把每个 $\tilde x_i^\top$ 排作一行得到 $X:m\times(d+1)$，真实值 $y:m\times1$，预测 $\hat y=Xw$。单样本平方损失为 $(\hat y_i-y_i)^2$，**均方误差**（Mean Squared Error，MSE）为其平均。求解析解时可用**总平方误差**（Sum of Squared Errors，SSE），梯度迭代用 $\mathrm{SSE}/(2m)$。常数比例不改变极小点，但会改变同一步长的更新量。
 
 !!! note "算法：普通最小二乘的推导"
 
-    - 先展开 $L(w)=(y-Xw)^\top(y-Xw)=y^\top y-2w^\top X^\top y+w^\top X^\top Xw$。
-    - 用线性性及常量梯度为零，$a^\top w$ 的列梯度是 $a$，二次型 $w^\top A w$ 的列梯度为 $(A+A^\top)w$。内积乘积可分两项求导，复合函数用链式法则，矩阵维度按[第0讲](ch00-math-foundations.md)核对。
-    - 因 $X^\top X$ 对称，$\nabla L=2X^\top Xw-2X^\top y$。令零得到正规方程 $X^\top Xw=X^\top y$。
-    - $X$ 列满秩时，$X^\top X$ 正定可逆，唯一极小点 $w^*=(X^\top X)^{-1}X^\top y$。若 $d+1>m$，增广矩阵列多于行，必不能直接求逆。可用最小二乘数值解、伪逆或正则化。
+    **1. 展开平方，先写四项。** 设 $L(w)$ 为总平方误差。注意向量内积 $(y-Xw)^\top(y-Xw)$ 是标量：
+
+    $$
+    L(w)=y^\top y-y^\top Xw-(Xw)^\top y+w^\top X^\top Xw.
+    $$
+
+    **2. 检查交叉项是同一个数。** 转置乘积时要倒序，故 $(Xw)^\top y=w^\top X^\top y$。另一方面，
+    $(y^\top Xw)^\top=w^\top X^\top y$。$y^\top Xw$ 是 $(1\times m)(m\times(d+1))((d+1)\times1)$ 得到的一个数，转置后不变。于是
+
+    $$
+    (Xw)^\top y=w^\top X^\top y=y^\top Xw,\qquad
+    L(w)=y^\top y-2w^\top X^\top y+w^\top X^\top Xw.
+    $$
+
+    **3. 三项分别求列梯度。** $y^\top y$ 不含参数，梯度为零。混合项是线性项，以 $a=X^\top y$ 代入 $\nabla_w(w^\top a)=a$。二次项矩阵 $X^\top X$ 对称，梯度可把 $X^\top X$ 加两次。见 [第 0 讲的二维推导](ch00-math-foundations.md#component-gradients)。
+
+    $$
+    \begin{aligned}
+    \nabla_w L
+    &=0-2X^\top y+\bigl(X^\top X+(X^\top X)^\top\bigr)w\\
+    &=2X^\top Xw-2X^\top y
+    =2X^\top(Xw-y).
+    \end{aligned}
+    $$
+
+    **4. 令梯度为零。** 消去两边的系数 2，得正规方程 $X^\top Xw=X^\top y$。若 $X$ 满列秩，$X^\top X$ 正定可逆，唯一的最小二乘解为 $w^*=(X^\top X)^{-1}X^\top y$。若 $d+1>m$，矩阵列比行多，无法满列秩。可用伪逆或稳定的最小二乘数值法求解，正则化则会改变所求的目标。
+
+从最后一个式子也能读出每个样本怎样影响参数。把预测减标签得到残差 $Xw-y$，再乘 $X^\top$，就是每条残差乘自己的增广特征后求和。因平方误差是凸的，驻点给出全局最小值。正规方程还说明残差与 $X$ 的各列正交。
 
 !!! example "例题 3.1｜用总分拟合数学分"
 
@@ -258,16 +282,51 @@ $$
 
         分别对真实类概率取负对数再平均。A 的总损失约 0.2072、均值 0.0414；B 的总损失约 2.2032、均值 0.4406。A 在此组给真类的概率更高，损失更低。若以 0.5 为阈值，A 五个全对，B 第 4 个错，准确率为 80%。其余四条两者判类相同，仍可用交叉熵比较赋给真类的概率。
 
-### 梯度、Hessian 和求解
+### 交叉熵的梯度与 Hessian { #logistic-gradient }
 
-对单样本 $L_i=\ln(1+e^{z_i})-y_i z_i$，先对 $z_i$ 求导为 $p_i-y_i$，再乘 $z_i$ 对增广参数的梯度 $\tilde x_i$。因此
+二分类中，$p_i=\sigma(z_i)$ 是标签为 1 的概率。标签为 0 的概率可写成同一个函数在相反分数处的值。将两个恒等式先写清楚：
 
 $$
-\nabla L=X^\top(p-y),\qquad
-H=X^\top\operatorname{diag}(p_i(1-p_i))X.
+\begin{aligned}
+1-\sigma(z)
+&=1-\frac{1}{1+e^{-z}}
+=\frac{e^{-z}}{1+e^{-z}}
+=\frac{1}{1+e^z}
+=\sigma(-z),\\
+\sigma'(z)
+&=\frac{e^{-z}}{(1+e^{-z})^2}
+=\sigma(z)(1-\sigma(z)).
+\end{aligned}
 $$
 
-平均损失的两式各除 $m$。Hessian 为半正定，对任意方向 $v$ 二次型是 $\sum_i p_i(1-p_i)(\tilde x_i^\top v)^2\ge0$，所以交叉熵关于参数是凸的。Sigmoid 后的平方误差则可能不凸。令 $y=1,p=0.1$，平方误差关于 $z$ 的二阶导 $2[p^2(1-p)^2+(p-y)p(1-p)(1-2p)]=-0.1134$。非正则的线性可分数据上，凸并不保证存在有限极小参数。
+单样本的**负对数似然**为 $L_i=-y_i\ln\sigma(z_i)-(1-y_i)\ln\sigma(-z_i)$。先对分数 $z_i$ 求导。第二个对数的自变量是 $-z_i$，链式法则带来的负号抵消了这一项原有的负号：
+
+$$
+\begin{aligned}
+\frac{\partial L_i}{\partial z_i}
+&=-y_i\frac{\sigma'(z_i)}{\sigma(z_i)}
+  +(1-y_i)\frac{\sigma'(-z_i)}{\sigma(-z_i)}\\
+&=-y_i(1-\sigma(z_i))+(1-y_i)(1-\sigma(-z_i))\\
+&=-y_i(1-p_i)+(1-y_i)p_i\\
+&=p_i-y_i.
+\end{aligned}
+$$
+
+再由 $z_i=\tilde x_i^\top w$ 得 $\nabla_w z_i=\tilde x_i$，于是样本梯度为 $(p_i-y_i)\tilde x_i$。将每行的贡献相加，并沿用第 3.1 节的行排列方式，可写成
+
+$$
+\begin{aligned}
+\nabla_w L&=\sum_{i=1}^m(p_i-y_i)\tilde x_i=X^\top(p-y),\\
+\nabla_w\ell&=-\nabla_w L=X^\top(y-p),\\
+H=\nabla_w^2 L&=X^\top\operatorname{diag}\bigl(p_i(1-p_i)\bigr)X.
+\end{aligned}
+$$
+
+这里 $L=-\ell$，所以最小化 $L$ 时沿其负梯度走，与最大化对数似然 $\ell$ 时沿其正梯度走方向相同。Hessian 的中间对角阵来自逐个 $p_i$ 对分数求导，最右侧的 $X$ 则来自每个线性分数对参数求导。
+
+这和普通线性回归共享算法直觉。线性回归把预测数值 $\hat y_i$ 减真实数值，对率回归把预测概率 $p_i$ 减真实的 0/1 标签，然后各自乘特征。偏置所在的特征列全为 1，它的梯度便累加这些差值。若一个正例的 $p_i$ 仍明显低于 1，则 $p_i-y_i<0$，对该样本单独做下降会提高它的分数。
+
+改用平均损失时，$L$ 的梯度与 Hessian 都除以 $m$。Hessian 为半正定，对任意方向 $v$ 二次型是 $\sum_i p_i(1-p_i)(\tilde x_i^\top v)^2\ge0$，所以交叉熵关于参数是凸的。Sigmoid 后的平方误差则可能不凸。令 $y=1,p=0.1$，平方误差关于 $z$ 的二阶导 $2[p^2(1-p)^2+(p-y)p(1-p)(1-2p)]=-0.1134$。非正则的线性可分数据上，凸并不保证存在有限极小参数。
 
 梯度下降减 $\eta\nabla L$。牛顿法（Newton Method）在 Hessian 可用且可逆时，解 $H\Delta=\nabla L$，再令 $w\gets w-\Delta$。本节用星号标 Newton 法，学习时先会写一阶更新、讨论二阶矩阵形状和计算开销。
 

@@ -128,6 +128,29 @@ assert_allclose(np.outer(train, train), [[1,-1],[-1,1]])
 assert_allclose(alpha @ (2*train), 2)
 assert (np.inner([1,2],[2,1])+1)**2 == 25
 
+# Noncentered nonlinear features distinguish H @ K0 @ H from the original Gram matrix.
+training_inputs = np.array([0., 1., 3.])
+features = np.stack([training_inputs, training_inputs**2])
+training_mean = features.mean(axis=1, keepdims=True)
+features_centered = features - training_mean
+sample_count = training_inputs.size
+centering = np.eye(sample_count) - np.ones((sample_count, sample_count)) / sample_count
+gram_raw = features.T @ features
+gram_centered = centering @ gram_raw @ centering
+assert_allclose(gram_centered, features_centered.T @ features_centered)
+kernel_values, kernel_vectors = axes(gram_centered)
+positive = kernel_values > 1e-10
+coefficients = kernel_vectors[:, positive] / np.sqrt(kernel_values[positive])
+feature_axes = features_centered @ coefficients
+covariance = features_centered @ features_centered.T / sample_count
+assert_allclose(feature_axes.T @ feature_axes, np.eye(feature_axes.shape[1]), atol=1e-12)
+assert_allclose(covariance @ feature_axes, feature_axes * (kernel_values[positive] / sample_count))
+new_features = np.array([2., 4.])
+raw_kernel_column = features.T @ new_features
+centered_kernel_column = centering @ (raw_kernel_column - gram_raw.mean(axis=1))
+assert_allclose(coefficients.T @ centered_kernel_column,
+                feature_axes.T @ (new_features - training_mean[:, 0]))
+
 # 8.7–8.8: Isomap and MDS walk through to the recovered distances.
 distance = shortest_paths(np.array([[0,1,np.inf],[1,0,2],[np.inf,2,0]]))
 assert_allclose(distance, [[0,1,3],[1,0,2],[3,2,0]])

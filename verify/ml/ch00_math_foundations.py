@@ -102,6 +102,15 @@ def gradient(f, at, step=1e-5):
 
 
 def check_differentiation():
+    # The two-dimensional worked expansion in the gradient section.
+    w = np.array([1.0, -1.0])
+    coefficient = np.array([3.0, -2.0])
+    matrix = np.array([[2.0, 3.0], [-1.0, 4.0]])
+    assert_allclose(gradient(lambda v: coefficient @ v, w), coefficient)
+    assert_allclose(w @ matrix @ w, 2 * w[0]**2 + 2 * w[0] * w[1] + 4 * w[1]**2)
+    assert_allclose(gradient(lambda v: v @ matrix @ v, w), [2, -6])
+    assert_allclose((matrix + matrix.T) @ w, [2, -6])
+
     # Example 0.5 and Q7: derive normal equations, then check a separate SVD solver.
     a = np.array([[1, 0], [0, 1], [1, 1]], dtype=float)
     b = np.array([1, 2, 2], dtype=float)

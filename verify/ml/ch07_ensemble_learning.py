@@ -76,6 +76,12 @@ error, coefficient, normalizer, weights = ada_update(np.full(10, 0.1), wrong)
 assert_allclose([error, coefficient, normalizer], [0.3, 0.42364893, 0.91651514])
 assert_allclose([weights[0] * normalizer, weights[6] * normalizer], [0.06546537, 0.15275252], atol=1e-8)
 assert_allclose(weights, np.where(wrong, 1 / 6, 1 / 14))
+# The exponential objective is stationary and strictly minimized at the reported coefficient.
+correct_mass = (1 - error) * np.exp(-coefficient)
+incorrect_mass = error * np.exp(coefficient)
+assert_allclose(incorrect_mass - correct_mass, 0, atol=1e-12)
+assert correct_mass + incorrect_mass > 0
+assert_allclose([weights[~wrong].sum(), weights[wrong].sum()], [0.5, 0.5])
 
 x = np.arange(6)
 y = np.array([1, 1, -1, -1, 1, -1])

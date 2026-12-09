@@ -129,7 +129,9 @@
 | 支持向量机、支持向量、支持面 | Support Vector Machine (SVM), Support Vector, Supporting Hyperplane | 以最大间隔分隔类别，支持向量的约束影响解的位置。 |
 | 函数间隔、几何间隔、硬间隔、软间隔 | Functional Margin, Geometric Margin, Hard Margin, Soft Margin | 几何间隔消去参数尺度，硬间隔要求全部满足约束，软间隔允许违约。 |
 | 凸二次规划、原始问题、对偶问题 | Convex Quadratic Programming, Primal Problem, Dual Problem | 可在线性约束下直接求权重，也可对拉格朗日乘子求解。 |
+| 弱对偶、强对偶、Slater 条件 | Weak Duality, Strong Duality, Slater's Condition | 对最小化原问题，对偶最大值是下界。强对偶时两者最优值相等。这里的 SVM 可用凸性和严格可行点验证该条件。 |
 | KKT 条件、互补松弛、盒约束 | Karush–Kuhn–Tucker Conditions (KKT), Complementary Slackness, Box Constraints | 利用乘子与约束的乘积为零判定样本位置，软间隔乘子还有限制区间。 |
+| 自由支持向量 | Free Support Vector | 软间隔解中 \(0<\alpha_i<C\) 的样本，松弛为零且函数间隔恰为 1，可以等式回算偏置。 |
 | 松弛变量、惩罚参数 C | Slack Variable, Penalty Parameter C | 松弛表示间隔违约量，C 控制违约代价。 |
 | 核函数、核技巧、核矩阵 | Kernel Function, Kernel Trick, Kernel Matrix | 用隐式特征空间内积建立对偶与预测，无需直接写高维坐标。 |
 | 线性核、多项式核、高斯径向基核、拉普拉斯核 | Linear, Polynomial, Gaussian Radial Basis Function (RBF), Laplacian Kernel | 对照点积、阶数与坐标距离决定的相似性。 |
