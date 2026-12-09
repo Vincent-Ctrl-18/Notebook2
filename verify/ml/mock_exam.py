@@ -54,6 +54,14 @@ def check_short_questions():
     before = np.zeros(2)
     p = sigmoid(design @ before)
     np.testing.assert_allclose(p, [.5, .5])
+    z = np.array([-1.2, .8])
+
+    def per_sample_loss(logits):
+        return np.logaddexp(0, logits) - labels * logits
+
+    step = 1e-5
+    slope = (per_sample_loss(z + step) - per_sample_loss(z - step)) / (2 * step)
+    np.testing.assert_allclose(slope, sigmoid(z) - labels, atol=1e-9)
     np.testing.assert_allclose((p - labels) @ design / len(x), [-.5, 0])
     np.testing.assert_allclose(before - .2 * ((p - labels) @ design / len(x)), [.1, 0])
     assert -np.mean(labels * np.log(p) + (1 - labels) * np.log(1 - p)) == log(2)
@@ -63,6 +71,10 @@ def check_short_questions():
     error = weights[correct == -1].sum()
     alpha = .5 * np.log((1 - error) / error)
     assert error == 1 / 3 and isclose(alpha, log(2) / 2)
+    correct_term = (1 - error) * np.exp(-alpha)
+    wrong_term = error * np.exp(alpha)
+    assert isclose(-correct_term + wrong_term, 0, abs_tol=1e-12)
+    assert correct_term + wrong_term > 0
     updated = weights * np.exp(-alpha * correct)
     np.testing.assert_allclose(updated / updated.sum(), [.25, .25, .5])
     for continuation, expected_target, expected_update in (
@@ -137,6 +149,14 @@ def check_svm_and_pca():
     rebuilt = principal * reduced[0] + mean.ravel()
     np.testing.assert_allclose(rebuilt, [2, 2])
     assert np.square(rebuilt - original[:, 0]).sum() == 1
+    gram = centered.T @ centered
+    gram_values, gram_vectors = np.linalg.eigh(gram)
+    mu = gram_values[-1]
+    coefficient = gram_vectors[:, -1] * np.sign(gram_vectors[2, -1]) / np.sqrt(mu)
+    assert isclose(mu, 8) and isclose(mu, centered.shape[1] * values[-1])
+    np.testing.assert_allclose(coefficient, [0, 0, .25, -.25])
+    np.testing.assert_allclose(centered @ coefficient, principal)
+    np.testing.assert_allclose(gram @ coefficient, reduced)
 
 
 def check_clustering_and_backpropagation():

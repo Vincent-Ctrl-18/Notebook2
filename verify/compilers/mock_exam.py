@@ -9,6 +9,7 @@ from ch05_top_down import first_and_follow, predictive_trace, rules, select_and_
 from ch06_bottom_up_parsing import boundary_symbols, operator_precedence
 from ch07_lr_parsing import Grammar, collection, conflicts, make_table, parse
 from ch09_runtime_storage import array_details
+from ch10_symbol_tables import ScopeStack
 
 
 def check_scoring():
@@ -20,8 +21,12 @@ def check_scoring():
     questions = list(re.finditer(r"^### (\d+)\..*?（(\d+) 分）$", text, re.M))
     assert [int(q[1]) for q in questions] == list(range(1, 18))
     totals = [int(q[2]) for q in questions]
-    assert (sum(totals[:8]), sum(totals[8:12]), sum(totals[12:])) == (16, 20, 64)
-    assert sum(totals) == 100
+    sections = (sum(totals[:8]), sum(totals[8:12]), sum(totals[12:]))
+    section_headings = re.findall(r"^## [一二三]、.*?（(\d+) 分）$", text, re.M)
+    section_table = re.findall(r"^\| [^|\n]+ \| (\d+–\d+) \| (\d+) \|$", text, re.M)
+    assert tuple(map(int, section_headings)) == sections == (16, 20, 64)
+    assert section_table == [("1–8", "16"), ("9–12", "20"), ("13–17", "64"), ("1–17", "100")]
+    assert sum(totals) == 100 and "**满分 100 分，共 17 题。**" in text
     ends = [question.start() for question in questions[1:]] + [len(text)]
     for question, end in zip(questions, ends, strict=True):
         body = text[question.end() : end]
@@ -56,6 +61,16 @@ def check_short_questions():
     assert lengths == (3, 4) and sum(offsets) == 10 and row == 296
     lengths, offsets, _, _, column = array_details(dimensions[::-1], (4, 1), 256, 4)
     assert lengths == (4, 3) and sum(offsets) == 8 and column == 288
+
+    scopes = ScopeStack()
+    scopes.enter("outer", ("x",))
+    scopes.enter("inner", ("x", "y"))
+    assert scopes.snapshot() == ((1, 2), 3)
+    assert scopes.lookup("x", with_row=True) == ("inner", 1, 2)
+    scopes.leave()
+    assert scopes.snapshot() == ((1,), 1)
+    assert scopes.lookup("x", with_row=True) == ("outer", 0, 1)
+    assert scopes.lookup("y") is None
 
 
 def check_automata_and_tables():
@@ -115,6 +130,11 @@ def check_automata_and_tables():
         ((0,), "#", "ba#", "S3"), ((0, 3), "#b", "a#", "r3"), ((0, 2), "#A", "a#", "S4"),
         ((0, 2, 4), "#Aa", "#", "r1"), ((0, 1), "#S", "#", "acc"),
     ]
+    lr1_states, lr1_edges = collection(lr, ("", "S", "A", "b", "Aa"), lookahead="#")
+    assert lr1_states[0] == {(0, 0, "#"), (1, 0, "#"), (2, 0, "#"), (3, 0, "a")}
+    b_state = lr1_edges[0, "b"]
+    assert lr1_states[b_state] == {(2, 1, "#"), (3, 1, "a")}
+    assert make_table(lr, lr1_states, lr1_edges, "LR1") == slr
 
 
 def execute_quadruples(code, start, memory):
@@ -199,6 +219,8 @@ def check_backend():
             else:
                 memory[arg] = acc
         assert memory["x"] == 2 * (a + b)
+        after_branch, _ = execute_quadruples(original, 4, memory)
+        assert (after_branch["x"], after_branch["y"]) == (result["x"], result["y"])
 
 
 if __name__ == "__main__":

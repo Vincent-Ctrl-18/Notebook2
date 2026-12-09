@@ -6,7 +6,7 @@ from math import log2
 from pathlib import Path
 import re
 
-from ch03_data_link import polynomial_remainder
+from ch03_data_link import link_utilization, polynomial_remainder
 from ch04_mac import minimum_frame_bits, vlan_tag
 from ch05_network_layer import bgp_path, fragments, ipv6_sizes, longest_prefix, nat_round_trip, next_hop, rip_update
 from ch06_transport import exchange, normal_rounds, reno_recovery
@@ -59,6 +59,15 @@ def verify_short_questions():
     assert Fraction(600, 200_000_000) == Fraction(3, 1_000_000)
     modulus = 1 << 3
     assert modulus == 8 and modulus - 1 == 7
+    frame_bits, link_rate = 1000, 1_000_000
+    frame_time = Fraction(frame_bits, link_rate)
+    propagation = Fraction(3, 1000)
+    cycle, utilization = link_utilization(
+        frame_bits, link_rate, propagation, ack_bits=frame_bits, window=modulus - 1,
+    )
+    assert cycle / frame_time == 8 and utilization == Fraction(7, 8)
+    cycle, utilization = link_utilization(frame_bits, link_rate, propagation, window=modulus - 1)
+    assert cycle / frame_time == 7 and utilization == 1
 
     # Q15 and Q17–Q20: priority, tag structure, gateway, and TCP handshake.
     candidates = [("preferred", 110, (1, 2, 3), 4), ("shorter", 100, (3,), 2)]
@@ -127,10 +136,14 @@ def verify_open_questions():
 
     # Q27: both independently sized IP fragments and end-to-end Reno windows.
     assert fragments(1900 - 20, 700) == [(680, 700, 0, 1), (680, 700, 85, 1), (520, 540, 170, 0)]
-    windows = normal_rounds(1, 8, 5)
-    assert windows == [1, 2, 4, 8, 9, 10]
-    new_threshold = Fraction(windows[-1], 2)
-    assert new_threshold == 5 and reno_recovery(windows[-1], 0) == [8, 5]
+    mss_kib = 2
+    windows = normal_rounds(1, 8, 6)
+    assert 8 * mss_kib == 16
+    assert [window * mss_kib for window in windows] == [2, 4, 8, 16, 18, 20, 22]
+    new_threshold_mss = Fraction(windows[-1], 2)
+    assert new_threshold_mss == Fraction(11, 2) and new_threshold_mss * mss_kib == 11
+    recovery = reno_recovery(windows[-1], 0)
+    assert [window * mss_kib for window in recovery] == [17, 11]
 
 
 if __name__ == "__main__":

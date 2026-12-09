@@ -268,6 +268,8 @@ search:
 - <span id="book05-cache-performance-r11">[11]</span> 让矩阵的一小块反复留在缓存里 · 📘 教材 ch5 §5.4 · 印刷 p.427–429，图 5.20–5.22
 - <span id="book05-cache-performance-r12">[12]</span> 让矩阵的一小块反复留在缓存里 · 📘 教材 ch5 §5.15–5.17 · 印刷 p.488–494，图 5.49
 
+**型号口径 · 教材 §5.13。** 节名沿用 Cortex-A8，图 5.42 的配置表及图注为 Cortex-A53 与 Core i7 6700。紧邻的 TLB 图标为 Core i7 920，后面的 ARM 实测曲线讨论 Cortex-A8。正文缓存对照仅取图 5.42 的同一组配置。
+
 ## 第 5 章｜虚拟内存、虚拟机与存储可靠性 { #book05-virtual-and-reliable }
 
 [返回正文](book05-virtual-and-reliable.md)

@@ -186,6 +186,8 @@ p.46 两幅编号格给出了每一位，按 $15\to1$ 读发送格是 `101100101
 
 课件示意用标记 ACK 的比例 $F$ 解释拥塞程度，公式末项印成了 $\alpha F$。以课件记号写加权平均为 $\alpha_{\rm new}=(1-g)\alpha_{\rm old}+gF$，其中 $g$ 是新观测的权重。正式统计量是反馈中新确认字节的 ECN 标记比例。[RFC 8257 §3.3](https://www.rfc-editor.org/rfc/rfc8257.html#section-3.3)
 
+**量纲 · p.168–169。** 课件用“拥塞窗口大于 BtlBw”描述排队，将数据量和速率放在同一比较中。应把在途量和 BDP 比较，或把发送速率和 `BtlBw` 比较。
+
 </details>
 
 
@@ -197,6 +199,7 @@ p.46 两幅编号格给出了每一位，按 $15\to1$ 读发送格是 `101100101
 - **6.5 重复 ACK 与重传计时。** 经典重复 ACK 判据包括仍有在途数据、ACK 无载荷、SYN 和 FIN 未置位、确认号等于已收到的最大确认号且通告窗口相同。计算重传超时时，标准先用旧的平滑 RTT 更新偏差，再更新平滑 RTT。重传造成确认归属不明确时，Karn 算法舍弃这个 RTT 样本。[RFC 5681 §2](https://www.rfc-editor.org/rfc/rfc5681.html#section-2)、[RFC 6298 §2–3](https://www.rfc-editor.org/rfc/rfc6298.html#section-2)
 - **6.6 整轮题的窗口与门限。** 课件 p.152–155 给出 $ssthresh=cwnd/2$，没有规定奇数 MSS 折半后取整。课件状态图的转移条件写作 $cwnd>ssthresh$，正文整轮例题约定轮首达到门限即线性增长。标准允许 $cwnd=ssthresh$ 时用慢启动或拥塞避免。在某段首次重传超时或触发经典快速重传时，标准以在途而未确认的数据量 $\mathrm{FlightSize}$ 设定新门限的上限 $\max(\mathrm{FlightSize}/2,2\,\mathrm{SMSS})$，其中 $\mathrm{SMSS}$ 是发送端最大段大小。计时器多次超时导致同一段再次重传时，沿用已经调整的门限。[RFC 5681 §3.1–3.2](https://www.rfc-editor.org/rfc/rfc5681.html#section-3.1)
 - **6.7 CUBIC。** 三次曲线以减窗前的窗口为转折位置，接近该位置时增长平缓，越过后重新加快。[RFC 9438 §3.1](https://www.rfc-editor.org/rfc/rfc9438.html#section-3.1)
+- **6.7 DCCP。** 发起方可用 ACK 或捎带数据的 DATAACK 确认 RESPONSE。服务端可以用 CLOSEREQ 通知客户端发起关闭，CLOSE 由对端用 RESET 确认。[RFC 4340 §8.1、§8.3](https://www.rfc-editor.org/rfc/rfc4340.html#section-8.1)
 - **6.8 QUIC。** 标准分别维护 Initial、Handshake 和 Application Data 包号空间，包号在各自空间内递增且不重复。长首部与短首部的字段和适用包类型分别定义。[RFC 9000 §12.3](https://www.rfc-editor.org/rfc/rfc9000.html#section-12.3)、[RFC 9000 §17](https://www.rfc-editor.org/rfc/rfc9000.html#section-17)
 
 ## 第7章 应用层 { #ch07-application-layer }
@@ -249,11 +252,15 @@ p.46 两幅编号格给出了每一位，按 $15\to1$ 读发送格是 `101100101
 
 **读课件 p.98、100。** p.98 右侧证书框中的「公钥」属于证书主体，底部签名由签发机构用自己的私钥生成。核验证书时，用可信签发机构的公钥检查签名，再核对证书中的名称和用途。p.100 下半部分展示的是取得公钥后的另一项检查。用对端公钥保护本次新产生的挑战值，只有能用对应私钥取出该值的对端，才能在应答中带回它。收到应答的一方把带回的值与自己刚发出的值逐一核对。
 
+**邮件安全的历史算法 · p.107–114。** PGP 示例用 SHA-1、MD5、RSA、DSS、IDEA、3DES、AES、DH 等区分不同算法角色。S/MIME 示例包含 SHA-1、MD5、DSS、DH、RSA、3DES、RC2/40、AES。按协议角色理解这些例子。
+
 **IPsec · p.138–144。** p.138 列出 IKE 的历史组件和算法示例，包括 Oakley、SKEME、ISAKMP、DES/3DES、MD5。p.140 将转发路径上的所有路由器都写作 IPsec 部署节点，按标准应由安全关联的端点执行 IPsec，中间路由器按外部 IP 首部转发。p.144 展示启用保密性及完整性的 ESP 隧道。端点与模式的部署约束见 [RFC 4301 §4.1](https://www.rfc-editor.org/rfc/rfc4301.html#section-4.1)。AH 布局和可变字段处理见 [RFC 4302 §3.1、§3.3.3](https://www.rfc-editor.org/rfc/rfc4302.html#section-3.1)，ESP 格式和服务组合见 [RFC 4303 §2、§3.1](https://www.rfc-editor.org/rfc/rfc4303.html#section-2)。
 
 **勘误 · p.152。** WPA3 条目标题将对等实体同时认证的缩写误印为 `SEA`。应为 `SAE`（Simultaneous Authentication of Equals），与同页交互图的标记一致。
 
 **物联网历史数据 · p.199。** 本页的连接数及市场规模图记录了当时的预测。两图的基期、目标年份和统计对象不同。
+
+**现场风险评估案例 · p.218–219。** 两页“常规系统现场风险评估工作拆解”图用于展示步骤和分工，图中的工期属于案例条件。
 
 </details>
 

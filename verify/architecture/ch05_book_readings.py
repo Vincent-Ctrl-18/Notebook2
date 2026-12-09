@@ -126,6 +126,10 @@ def check_raid():
 
 
 def check_cache_exercises():
+    # The case study reports 2 misses with two different denominators.
+    assert Fraction(2, 10) == Fraction(1, 5)
+    assert Fraction(2, 100) == Fraction(1, 50)
+
     # Example 5.1: local and global miss rates and mean access time.
     total, l2_visits, memory_visits = 2400, 240, 36
     assert Fraction(memory_visits, l2_visits) == Fraction(15, 100)

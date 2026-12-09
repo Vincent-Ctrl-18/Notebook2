@@ -253,7 +253,7 @@ Alice 发信时，收件人 Bob 可以关机。邮件服务器负责接力并把
 
 !!! example "例题 7.5｜MIME 多部分邮件的附件"
 
-    一封邮件包含 HTML 正文和音频附件。按 MIME 多部分消息格式说明需要怎样布局，收件人的邮件程序怎样找到附件。
+    一封邮件包含 HTML 正文和 MP3 音频附件。按 MIME 多部分消息格式说明需要怎样布局，收件人的邮件程序怎样找到附件。
 
     ??? success "解答"
 
@@ -261,10 +261,10 @@ Alice 发信时，收件人 Bob 可以关机。邮件服务器负责接力并把
         | --- | --- | --- |
         | 1 | 外层首部声明 `MIME-Version`，`Content-Type: multipart/mixed` 且指定 boundary | 确认主体由多个部分构成并读出分隔标识 |
         | 2 | 第一个边界后声明 `text/html`，空行后放该部分正文 | 拿到 HTML 部分，按其媒体类型和字符编码解释 |
-        | 3 | 第二个边界后声明 `audio/mpeg`，指定 Base64 传输编码 | 先恢复原来的音频字节，再作为音频附件交给用户 |
+        | 3 | 第二个边界后声明 `audio/mpeg`，用 `Content-Disposition: attachment` 标为附件，指定 Base64 传输编码 | 先恢复原来的音频字节，再作为音频附件交给用户 |
         | 4 | 写结束边界 | 标记整个多部分主体结束 |
 
-        同一 SMTP 会话可运输这样组织后的邮件。运输协议处理投递，媒体结构由 MIME 和邮件用户代理解释。例如，外层可设为 `multipart/alternative`，第二个分支以 `message/external-body` 引用 `audio/basic`。原图提供可选择的表现形式，本题要同时保留正文和附件，故用 `multipart/mixed`。两种结构都通过 boundary 划分各部分。
+        SMTP 运输这封邮件，收件端的邮件程序按 MIME 结构解释内容。各部分都要交给用户时，用 `multipart/mixed`。若纯文本和 HTML 只是同一正文的两种呈现，才用 `multipart/alternative` 让客户端选一种。两类结构都用 boundary 划分各部分。
 
 ### 最后传递：POP3、IMAP 与 Webmail
 
@@ -531,7 +531,7 @@ flowchart LR
 | 实时传输控制协议（RTP Control Protocol，RTCP） | 与 RTP 配合，传输质量报告、同步信息和参与者信息 |
 | 网页实时通信（Web Real-Time Communication，WebRTC） | 浏览器媒体通信的例子，本节提到端到端连接、SRTP/SRTCP；实时媒体通常借助 UDP，环境受限也需要替代路径 |
 
-实时使用 UDP 时，应用可直接决定怎样处理晚到或丢失的数据；TCP 提供可靠按序传输，等待重传可能增加媒体数据的时延。在课件例图中控制消息与实际 RTP 音视频流的职责分开。
+媒体播放器可以先用 RTSP 向服务器发出 PLAY，再通过 RTP 接收音视频数据。实时媒体使用 UDP 时，应用可决定怎样处理晚到或丢失的数据。使用 TCP 时，等待前面的缺失字节重传可能拖慢后续媒体数据的交付。
 
 **动态自适应 HTTP 流（Dynamic Adaptive Streaming over HTTP，DASH）**把视频划成固定时长若干段，例如 2–10 秒，为每段提供多个码率的版本。客户端先读清单（manifest）中的可选版本与地址，再逐段下载。**自适应码率（Adaptive Bitrate，ABR）**选择取决于近期吞吐和缓冲余量。网速下降而缓冲将尽时，下一段用较低码率；资源充裕时可选更清晰版本。**可分级视频编码（Scalable Video Coding，SVC）**按层添加细节，基本层可独立解码，增强层提高帧率或分辨率。DASH 关注如何请求一段的版本，SVC 关注层级编码。
 

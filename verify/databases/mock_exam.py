@@ -46,11 +46,37 @@ def check_question_13_data(path, db):
         assert grade_row == rows(db, "SELECT grade FROM SC WHERE sno=? AND cno='005'", (sno,))
 
 
+def check_division(path, db, query):
+    text = path.read_text(encoding="utf-8")
+    answer = text.split("### 13.", 1)[1].split("### 14.", 1)[0].split('??? success', 1)[1]
+    trace = re.findall(r"^    \| (\d{6}) \| ([\d、]+) \| (是|否，缺 [\d、]+) \|$", answer, re.M)
+    candidates = [sno for sno, in rows(db, "SELECT DISTINCT sno FROM SC ORDER BY sno")]
+    required = {cno for cno, in rows(db, "SELECT cno FROM Course WHERE credit>=4")}
+    assert required == {"001", "002", "003", "004"}
+    assert [sno for sno, _, _ in trace] == candidates
+    covered = []
+    for sno, codes, result in trace:
+        image = {cno for cno, in rows(db, "SELECT cno FROM SC WHERE sno=?", (sno,))}
+        assert set(codes.split("、")) == image
+        missing = required - image
+        if missing:
+            assert result == "否，缺 " + "、".join(sorted(missing))
+        else:
+            assert result == "是"
+            covered.append((sno,))
+    assert rows(db, query) == covered == [("202601",)]
+    db.execute("SAVEPOINT empty_divisor")
+    db.execute("UPDATE Course SET credit=3")
+    assert rows(db, query) == rows(db, "SELECT sno FROM Student ORDER BY sno")
+    db.execute("ROLLBACK TO empty_divisor")
+    db.execute("RELEASE empty_divisor")
+
+
 def check_sql(path):
     # Use the same schema, constraints, and rows as the chapter's live examples.
     chapter_sql = read_checked_sql(ROOT / "docs/databases/ch03-sql.md")
     queries = read_checked_sql(path)
-    assert set(queries) == {"dept_counts", "all_credits", "improve_grades"}
+    assert set(queries) == {"assistant_view", "dept_counts", "all_credits", "improve_grades"}
     with closing(create_fixture(chapter_sql)) as db:
         check_question_13_data(path, db)
         assert rows(db, "SELECT COUNT(*),COUNT(grade) FROM SC WHERE cno='005'") == [(6, 5)]
@@ -59,10 +85,13 @@ def check_sql(path):
             ("200101",), ("200103",), ("200104",), ("200105",), ("200106",),
         ]
         assert rows(db, queries["dept_counts"]) == [("信息院", 3, 2, 2), ("数学", 2, 2, 2), ("计算机", 2, 2, 1)]
-        assert rows(db, queries["all_credits"]) == [("202601",)]
-        assert rows(db, "SELECT cno FROM Course WHERE credit>=4 ORDER BY cno") == [
-            ("001",), ("002",), ("003",), ("004",),
-        ]
+        db.execute(queries["assistant_view"])
+        columns = [column[1].lower() for column in rows(db, "PRAGMA table_info(AssistantStudents)")]
+        assert columns == ["sno", "sname"]
+        assert rows(db, "SELECT * FROM AssistantStudents ORDER BY sno") == rows(
+            db, "SELECT sno,sname FROM Student WHERE dept='计算机' ORDER BY sno"
+        )
+        check_division(path, db, queries["all_credits"])
         assert db.execute(queries["improve_grades"]).rowcount == 2
         assert rows(db, "SELECT sno,grade FROM SC WHERE cno='005' ORDER BY sno") == [
             ("200101", 92), ("200103", 83), ("200104", 90), ("200105", None), ("200106", 90), ("202601", 96),
@@ -115,16 +144,23 @@ def check_integrity():
 
 
 def check_decomposition():
-    universe = "ABCDE"
+    universe = "ABCDEG"
     dependencies = fds("A>B", "B>C", "CD>E", "A>C")
-    assert closure("A", dependencies) == set("ABC") and closure("AD", dependencies) == set(universe)
+    left = set().union(*(lhs for lhs, _ in dependencies))
+    right = set().union(*(rhs for _, rhs in dependencies))
+    assert (left - right, right - left, left & right, set(universe) - (left | right)) == (
+        set("AD"), {"E"}, set("BC"), {"G"},
+    )
+    assert closure("A", dependencies) == set("ABC") and closure("AD", dependencies) == set("ABCDE")
+    candidate = (left - right) | (set(universe) - (left | right))
+    assert closure(candidate, dependencies) == set(universe)
     assert closure("C", dependencies) == {"C"} and closure("D", dependencies) == {"D"}
-    assert keys(universe, dependencies) == {frozenset("AD")}
+    assert keys(universe, dependencies) == {frozenset(candidate)} == {frozenset("ADG")}
     assert highest_nf(universe, dependencies) == "1NF"
     answer_cover = minimal_cover(dependencies)
     assert answer_cover == fds("A>B", "B>C", "CD>E") and is_minimal(answer_cover)
-    parts = synthesize(universe, dependencies, frozenset("AD"))
-    assert parts == set(map(frozenset, ("AB", "BC", "CDE", "AD")))
+    parts = synthesize(universe, dependencies, frozenset(candidate))
+    assert parts == set(map(frozenset, ("AB", "BC", "CDE", "ADG")))
     assert lossless(universe, parts, dependencies) and preserves(parts, dependencies)
     assert all(highest_nf(part, project(part, dependencies)) == "BCNF" for part in parts)
 
