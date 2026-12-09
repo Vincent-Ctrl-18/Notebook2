@@ -322,7 +322,11 @@ sequenceDiagram
     Note over B: 解析并呈现页面
 ~~~
 
-**超文本标记语言（HyperText Markup Language，HTML）**用如 `<title>`、`<body>` 和 `<p>` 的标记表示文档；层叠样式表（Cascading Style Sheets，CSS）控制颜色、布局和字体等。HTML 标记有约定含义，**可扩展标记语言（Extensible Markup Language，XML）**允许定义描述数据的标签，语法要求正确嵌套与闭合。静态网页通常把已经存好的文档送给访问者。动态网页根据请求和数据生成响应，如不同同学看到各自课表。**通用网关接口（Common Gateway Interface，CGI）**约定 Web 服务器怎样向外部程序提供输入、接收它新生成的内容。PHP/JSP 等程序可在服务器侧查数据库生成内容，JavaScript 可在浏览器侧执行，修改呈现结果。**异步 JavaScript 与 XML（Asynchronous JavaScript and XML，AJAX）**把一个局部请求异步发出，拿到数据后通过**文档对象模型（Document Object Model，DOM）**更新页面某一部分。名称含 XML，交互原理是异步取数据、局部更新。站点也可用缓存、并发处理和接请求的前端组件提高响应速度。
+**超文本标记语言（HyperText Markup Language，HTML）**用如 `<title>`、`<body>` 和 `<p>` 的标记表示文档；层叠样式表（Cascading Style Sheets，CSS）控制颜色、布局和字体等。HTML 标记有约定含义，**可扩展标记语言（Extensible Markup Language，XML）**允许定义描述数据的标签，语法要求正确嵌套与闭合。
+
+静态网页通常把已经存好的文档送给访问者。动态网页根据请求和数据生成响应，如不同同学看到各自课表。**通用网关接口（Common Gateway Interface，CGI）**约定 Web 服务器怎样向外部程序提供输入、接收它新生成的内容。PHP/JSP 等程序可在服务器侧查数据库生成内容，JavaScript 可在浏览器侧执行，修改呈现结果。
+
+**异步 JavaScript 与 XML（Asynchronous JavaScript and XML，AJAX）**把一个局部请求异步发出，拿到数据后通过**文档对象模型（Document Object Model，DOM）**更新页面某一部分。名称含 XML，交互原理是异步取数据、局部更新。站点也可用缓存、并发处理和接请求的前端组件提高响应速度。
 
 ### HTTP/1.x 的连接和往返时延
 
@@ -669,7 +673,7 @@ FTP 工具可有图形界面、断点续传（resume transfer）和多路并行�
 
 ### SNMP 与被管对象
 
-网络有大量路由器和交换机。管理员需要定期了解运行状况、设定配置，也希望故障能尽快报告。本节的五类管理功能是**配置（configuration）**、**故障（fault）**、**性能（performance）**、**计费（accounting）**、**安全（security）**。**简单网络管理协议（Simple Network Management Protocol，SNMP）**用少数读、写、响应和通知操作传递管理信息。
+网络有大量路由器和交换机。管理员需要定期了解运行状况、设定配置，也希望故障能尽快报告。管理员要对设备做配置，发现并定位故障，跟踪性能，统计使用量以便计费，还要控制访问权限。这五类管理任务经常共用同一套设备指标。**简单网络管理协议（Simple Network Management Protocol，SNMP）**用少数读、写、响应和通知操作传递管理信息。
 
 | 角色 | 要做的事 |
 | --- | --- |

@@ -51,6 +51,8 @@
 | 停等、GBN、SR | 停等用 0/1 序号去重。GBN 收窗为 1，发送窗最多 $2^n-1$，累计 ACK，超时从最老未确认号起重发。SR 乱序缓存、按序交付、只选定帧重发，等窗上界 $2^{n-1}$ |
 | ACK 标号与 PPP 会话 | 若以“下一期待号”记，`ACK(k)` 表示等 $k$，若以“最后连续收到号”记，则表示已收到 $k$；先读题面的口径。PPP 用 LCP → 可选认证 → NCP → 数据，PPPoE 先 PADI → PADO → PADR → PADS 再进入 PPP 会话 |
 
+三位序号的[回绕图](ch03-data-link-layer.md#net03-sr-window-wrap)：GBN 若把八个号全部发完，收端会重新期待 0；SR 若两窗各取 5，旧 0 和 1 会落入新收窗。海明偶校验可配合[位权覆盖图](ch03-data-link-layer.md#net03-hamming-coverage)检查，每次把综合症换回具体位置。
+
 ## 第4章 MAC 子层
 
 [回到第4章](ch04-mac.md)
@@ -107,6 +109,8 @@
 | 慢启动与避免 | 课程简化模型初始 1 MSS。慢启动在每段独立确认的整轮约翻倍。拥塞避免每 RTT 约加 1 MSS，达到门限应看题目整轮或逐 ACK 的规则 |
 | Tahoe 与 Reno | 超时两者都把 $ssthresh$ 设为事件前窗口一半，$cwnd$ 回 1 MSS。第 3 次重复 ACK 都快速重传；Tahoe 回 1 MSS，Reno 暂置 $ssthresh+3\,\mathrm{MSS}$，等新 ACK 后回 $ssthresh$。折半锯齿模型的平均窗口约 $0.75W$，估算吞吐再除 RTT |
 
+画重传图时要标明[丢失的是数据还是 ACK](ch06-transport-layer.md#net06-tcp-retransmission)，以及后续累计 ACK 是否在超时前到达。画拥塞窗口时再单独标[重复 ACK 的临时窗口与新 ACK 后的窗口](ch06-transport-layer.md#net06-cwnd-reno-sawtooth)。
+
 ## 第7章 应用层
 
 [回到第7章](ch07-application-layer.md)
@@ -115,6 +119,7 @@
 | --- | --- |
 | DNS | 递归请求接收方负责给最终结果，迭代可以只给下一站。常见路径：存根解析器 → 本地 DNS → 根 → 顶级域 → 权威。A/AAAA 是地址，CNAME 是别名，MX 是邮件交换，NS 指域的名字服务器。按 TTL 管缓存 |
 | HTTP/1.x RTT | 串行非持久每对象约 $2\,\mathrm{RTT}$。仅一条持久连接、先读 HTML 后读 $N$ 个引用、忽略对象发送等额外时延时，不流水为 $(2+N)\,\mathrm{RTT}$，流水为 $(2+\mathbf 1_{N>0})\,\mathrm{RTT}$。HTTP/2 则让多个流的帧交错传送 |
+| HTTP/2 与 HTTP/3 | HTTP/2 在一条 TCP 连接交错发送各流的帧；TCP 缺失字节仍会卡住向上交付。HTTP/3 的 QUIC 流可独立交付，一条流的缺口不阻塞其他流已完整的数据 |
 | HTTP 状态与缓存 | HTTP 请求语义无状态，连接持久与 Cookie 会话是另一回事。缓存带验证条件发请求，收到 304 后复用本地正文。链路流量用未命中请求率乘未命中对象平均大小 |
 | 邮件 | SMTP 负责提交或投递；POP3 取信，IMAP 管理服务器邮箱与同步。邮件信封决定投递，展示首部和正文有不同作用。MIME 扩展正文的类型与编码 |
 | FTP/TFTP | FTP 用 TCP 控制加独立数据连接，主动与被动说的是数据连接的发起者；TFTP 用 UDP、按块停等，初始请求端口与之后服务器选的 TID 要区分 |

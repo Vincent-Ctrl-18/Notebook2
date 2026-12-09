@@ -149,11 +149,13 @@ AS 的可达性和经营策略一起决定公开哪些路。客户可向提供�
 
 ### MPLS 的标签交换
 
-多协议标签交换（Multiprotocol Label Switching，MPLS）把需按同一方式转发的一批包归为转发等价类（Forwarding Equivalence Class，FEC），例如同一目的前缀、服务质量或 VPN 归属。支持 MPLS 的设备叫标签交换路由器（Label Switching Router，LSR）。由标签分配协议（Label Distribution Protocol，LDP）等分发标签与 FEC 的对应。带标签的分组沿标签交换路径（Label Switched Path，LSP）转发。
+**多协议标签交换**（Multiprotocol Label Switching，MPLS）把需按同一方式转发的一批包归为转发等价类（Forwarding Equivalence Class，FEC），例如同一目的前缀、服务质量或 VPN 归属。入口一旦确认类别，就可以给分组贴上后续设备能识别的标签。
+
+支持 MPLS 的设备叫标签交换路由器（Label Switching Router，LSR）。由标签分配协议（Label Distribution Protocol，LDP）等分发标签与 FEC 的对应。带标签的分组沿标签交换路径（Label Switched Path，LSP）转发。
 
 !!! example "例题 5.16｜MPLS 压入、交换和弹出标签"
 
-    本例的 IP 包进入 MPLS 域时依次使用 1024、1029、1039，最后离域。再读本例的局部表（入接口 0、入标签 3 → 出接口 1、出标签 1）。
+    原始 IP 包依次经过 RTA、RTB、RTC、RTD。RTA 是入口，RTD 是唯一弹出标签的出口；三段域内链路依次使用 1024、1029、1039。逐台说明标签动作。另有一张独立的局部表（入接口 0、入标签 3 → 出接口 1、出标签 1），求从接口 0 收到标签 3 后的动作。
 
     ??? success "解答"
 
@@ -293,7 +295,9 @@ RIPng 把距离向量扩展到 IPv6，OSPFv3 传 IPv6 拓扑信息，课件都�
 
 传统 IP 每跳自己按目的查表，表达指定路径、保护倒换或服务链时可能受限。段路由（Segment Routing，SR）让入口把有序指令带入包。一个段可以说“去这个节点”，也可以说“从该节点指定接口发”。课件比较了 IP/MPLS、带宽预留及经典 SDN 的适用条件，说明把路径意图放到入口能减少中间节点保存逐流路径状态的需要。
 
-SRv6 用 128 位段标识符（Segment Identifier，SID）表达指令。定位部分（Locator）供路由聚合和到达节点；功能部分（Function）指定该节点的本地行为；参数（Arguments）可以补充指令的数据。普通 End 进到下一段后查表，End.X 可按指定邻接转发，End.DT4 可解封装并在指定 IPv4 表查找。段路由头（Segment Routing Header，SRH）是 IPv6 路由扩展头的一类，例中基本首部 Next Header=43，Routing Type=4。段列表保存在 SRH，Segments Left（SL）指示当前还需向列表前面的索引推进多少。Endpoint 执行本地 SID 指令，Transit 只依据当时的外层目的地址普通转发。
+SRv6 用 128 位段标识符（Segment Identifier，SID）表达指令。定位部分（Locator）供路由聚合和到达节点；功能部分（Function）指定该节点的本地行为；参数（Arguments）可以补充指令的数据。
+
+普通 End 进到下一段后查表，End.X 可按指定邻接转发，End.DT4 可解封装并在指定 IPv4 表查找。段路由头（Segment Routing Header，SRH）是 IPv6 路由扩展头的一类，例中基本首部 Next Header=43，Routing Type=4。段列表保存在 SRH，Segments Left（SL）指示当前还需向列表前面的索引推进多少。Endpoint 执行本地 SID 指令，Transit 只依据当时的外层目的地址普通转发。
 
 !!! example "例题 5.19｜SRv6 的段索引与外层地址"
 
@@ -363,7 +367,9 @@ SRv6 用 128 位段标识符（Segment Identifier，SID）表达指令。定位�
 
 同一台终端从校内网移到访客网，新的接入网络通常会分配新地址。如果正在通信的服务器仍把报文发到先前的地址，报文就会继续奔向旧网。移动 IP 用一个稳定的家乡地址配合当前接入位置的转交地址，把对应用保持稳定和按当前位置交付这两件事分开。
 
-办公电脑搬到外地时，按新子网重新分配地址会打断原应用对它的识别。移动 IP（Mobile IP）把长期使用的归属地址（Home Address）和当前可达的位置分开。归属网络（Home Network）长期拥有该归属地址，归属代理（Home Agent）跟踪当前位置。移到被访网络（Visited Network 或 Foreign Network）时，移动站取得转交地址（Care-of Address），可在课件传统模型中由外地代理（Foreign Agent）协助，并向归属代理注册。
+办公电脑搬到外地时，按新子网重新分配地址会打断原应用对它的识别。**移动 IP**（Mobile IP）把长期使用的归属地址（Home Address）和当前可达的位置分开。归属网络（Home Network）长期拥有该归属地址，归属代理（Home Agent）跟踪当前位置。
+
+设备连上被访网络后先取得转交地址（Care-of Address），再把新位置注册给归属代理。课件里的传统模型允许外地代理（Foreign Agent）协助完成注册。
 
 | 步骤 | 本例的交付过程 |
 | --- | --- |

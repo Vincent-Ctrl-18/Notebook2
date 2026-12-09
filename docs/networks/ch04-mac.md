@@ -172,7 +172,7 @@ flowchart LR
 
 !!! example "例题 4.4｜位图预约与二进制倒计数"
 
-    有 8 站、每帧 24 bit，站 1、4、6 请求发送。写位图预约顺序、三种参与负载下的位图效率，并追踪二进制倒计数的胜者。
+    有 8 站、每帧 24 bit，站 1、4、6 请求发送。写站 1、4、6 同时预约时的发送顺序，分别算 1、3、8 站请求时的位图效率，并追踪三个请求站二进制倒计数的胜者。
 
     ??? success "解答"
 
@@ -330,7 +330,9 @@ S_{\max}=\frac{T_0}{T_0+\tau}=\frac{1}{1+a}.
 
 工业、科学和医疗频段（Industrial, Scientific and Medical，ISM）中的一部分可供免单独执照的设备按本地规则和功率限制使用。本节以 2.4 GHz 上 11 个部分重叠的信道为例，中心频率间距约 5 MHz，有的信号带宽约 22 MHz，所以邻道有重叠。频谱分配要考虑同一频段内的邻居；同一信道可在彼此不显著干扰的地点重用。802.11 从早期 2.4 GHz 或 5 GHz 方案逐步演进，物理层使用过相移键控、直接序列扩频（DSSS）、正交频分复用（OFDM）等，再发展出 OFDMA 和多天线。
 
-站点（Station，STA）是收发无线帧的设备。基础架构中，接入点（Access Point，AP）连接其周围 STA，组成基本服务集（Basic Service Set，BSS）。多个 BSS 由分布式系统（Distribution System，DS）连接成扩展服务集（Extended Service Set，ESS），可通过门户接其他网络。网络名称 SSID 标识服务，基础架构网络的 BSSID 通常是对应 AP 无线接口的 MAC 地址。自组织网络（Ad hoc）的独立基本服务集（Independent BSS，IBSS）没有 AP，站直接通信，共用 IBSSID。
+笔记本和手机是能收发无线帧的**站点**（Station，STA）。在基础架构下，它们连到同一个**接入点**（Access Point，AP），与这个接入点组成一组**基本服务集**（Basic Service Set，BSS）。
+
+一栋楼里的多个基本服务集可以经分布式系统（Distribution System，DS）互联，合成扩展服务集（Extended Service Set，ESS）。各接入点可广播同一个网络名称 SSID；设备还用 BSSID 识别所在服务集，通常可在对应 AP 的无线接口 MAC 上找到它。自组织网络不靠接入点，站直接通信，这种独立基本服务集称 IBSS。
 
 ~~~mermaid
 flowchart LR
@@ -665,7 +667,7 @@ IEEE 802.1Q 在以太帧源 MAC 与原类型/长度之间插入 **4 字节标记
 
 !!! example "例题 4.14｜跨交换机的同 VLAN 与异 VLAN 通信"
 
-    S1 和 S2 的 F0/1 互接为 Trunk，两台交换机的 F0/2 属 VLAN 10，F0/3 属 VLAN 20。A、B 接 S1，C、D 对应接 S2，分别从同一个 VLAN 和不同 VLAN 分析 A→C 和 A→D。
+    S1 和 S2 的 F0/1 互接为 Trunk，两台交换机的 F0/2 属 VLAN 10，F0/3 属 VLAN 20。A、B 分别接 S1 的 F0/2、F0/3，C、D 分别接 S2 的 F0/2、F0/3。Trunk 给 VLAN 10、20 都加标记，没有三层转发设备。分别追踪 A→C 和 A→D。
 
     ??? success "解答"
 
@@ -789,7 +791,7 @@ IEEE 802.1Q 在以太帧源 MAC 与原类型/长度之间插入 **4 字节标记
 
 ??? question "Q11. VLAN 标记如何编码，广播到哪里？"
 
-    例题 4.14 的 B 在 VLAN 20 发广播。哪条物理链路发标签帧，哪些端点收到？若标记优先级为 5、CFI/DEI 为 0，写出 TCI 和 TPID 的十六进制值。
+    S1、S2 的 F0/1 互接为 Trunk，允许 VLAN 10、20 并始终给两者加标记。A、B 分别接 S1 的 VLAN 10、20 Access 口；C、D 分别接 S2 的 VLAN 10、20 Access 口。B 在 VLAN 20 发广播。哪条物理链路发标签帧，哪些端点收到？若标记优先级为 5、CFI/DEI 为 0，写出 TCI 和 TPID 的十六进制值。
 
     ??? success "答案"
 

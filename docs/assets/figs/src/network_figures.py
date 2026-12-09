@@ -130,19 +130,20 @@ def protocol_headers():
         "课件所列六个标志从高位到低位：URG、ACK、PSH、RST、SYN、FIN。",
         "数据偏移的单位是 4 B。若有选项，数据从扩展后的首部之后开始。",
     ))
-    diagram = Diagram("net04-ethernet-vlan-frame", "Ethernet II 与 802.1Q 帧字段", 262)
+    diagram = Diagram("net04-ethernet-vlan-frame", "Ethernet II 与 802.1Q 帧字段", 275)
     for y, tagged in ((75, False), (145, True)):
         diagram.label(22, y - 9, "带 Tag 的 Trunk 帧" if tagged else "原以太网帧", anchor="start")
-        fields = [(120, "目的地址\n6 B", PALE), (120, "源地址\n6 B", PALE)]
+        fields = [(162, "目的地址\n6 B", PALE), (162, "源地址\n6 B", PALE)]
         if tagged:
-            fields.extend([(120, "TPID 0x8100\n2 B", GREEN), (120, "TCI 2 B\nPRI 3｜CFI 1｜VID 12", GREEN)])
-        fields.extend([(72, "类型\n2 B", GOLD), (104, "载荷 …", PALE), (62, "FCS\n4 B", PALE)])
+            fields.extend([(54, "TPID\n0x8100", GREEN), (54, "TCI\n2 B", GREEN)])
+        fields.extend([(54, "类型\n2 B", GOLD), (124, "载荷 …", PALE), (108, "FCS\n4 B", PALE)])
         x = 22
         for w, text, fill in fields:
             diagram.box(x, y, w, 43, text, fill, size=13)
             x += w
-    diagram.label(22, 225, "Tag 插在源地址和类型之间。地址字段原位，类型和载荷向后移 4 B。", anchor="start", size=15)
-    diagram.label(22, 247, "地址、Tag 按同一字节刻度示意。载荷省略，中继衔接处需重算 FCS。", anchor="start", size=13)
+    diagram.label(22, 215, "Tag 共 4 B，插入后原类型和载荷后移。TPID 占 2 B。", anchor="start", size=15)
+    diagram.label(22, 238, "TCI 为 16 位：PRI 3 位、CFI 1 位、VID 12 位。", anchor="start", size=14)
+    diagram.label(22, 259, "除省略的载荷外，字段按字节等比例绘制。加标签后须按新帧内容计算 FCS。", anchor="start", size=13)
     diagram.write()
 
 
