@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [string] $Python,
     [string] $Node
@@ -20,8 +20,10 @@ if (-not (Get-Command $Python -ErrorAction SilentlyContinue)) {
 
 Push-Location $projectRoot
 $previousDiagramNode = $env:NOTEBOOK_NODE
+$previousMkDocsNotice = $env:NO_MKDOCS_2_WARNING
 try {
     $env:NOTEBOOK_NODE = $Node
+    $env:NO_MKDOCS_2_WARNING = '1'
     & $Python -X utf8 tools/check_notes.py
     if ($LASTEXITCODE -ne 0) { throw '笔记结构检查失败。' }
 
@@ -47,5 +49,6 @@ try {
     if ($LASTEXITCODE -ne 0) { throw '离线资源检查失败。' }
 } finally {
     $env:NOTEBOOK_NODE = $previousDiagramNode
+    $env:NO_MKDOCS_2_WARNING = $previousMkDocsNotice
     Pop-Location
 }

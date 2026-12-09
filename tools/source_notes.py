@@ -1,5 +1,5 @@
 """Render each chapter's source markers as local superscript links."""
-from html import escape
+from html import escape, unescape
 from itertools import count
 from pathlib import PurePosixPath
 import re
@@ -23,11 +23,10 @@ def on_page_content(html, page, **_):
 
     def footnote(match):
         number = next(numbers)
-        label = escape(match[1], quote=True)
+        label = escape(unescape(match[1]), quote=True)
         return (
             f'<div class="source-note"><sup class="source-ref">'
-            f'<a href="{prefix}-r{number}" aria-label="资料 {number}，{label}" '
-            f'title="{label}">[{number}]</a></sup></div>'
+            f'<a href="{prefix}-r{number}">{label}</a></sup></div>'
         )
 
     return REFERENCE.sub(footnote, META.sub(

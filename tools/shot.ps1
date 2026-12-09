@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [Parameter(Mandatory, Position = 0)]
     [string] $Page,
@@ -25,7 +25,7 @@ if (-not $html.StartsWith($sitePrefix, [StringComparison]::OrdinalIgnoreCase) -o
 $pageUri = ([Uri] $html).AbsoluteUri
 
 if (-not $Name) {
-    $Name = ([IO.Path]::GetRelativePath($siteRoot, $html) -replace '\.html$', '') -replace '[\\/]', '-'
+    $Name = ($html.Substring($sitePrefix.Length) -replace '\.html$', '') -replace '[\\/]', '-'
 }
 if ($Name -match '[\\/:*?"<>|]' -or $Name -in '.', '..') {
     throw '截图名须为单个有效文件名。'
@@ -58,15 +58,13 @@ try {
     $edgeArgs = @(
         '--headless', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
         '--disable-background-networking', '--virtual-time-budget=8000',
-        "--window-size=$Width,$Height", "--screenshot=$temporaryShot",
-        "--user-data-dir=$($browserProfile.FullName)", $pageUri
+        "--window-size=$Width,$Height", ('--screenshot="' + $temporaryShot + '"'),
+        ('--user-data-dir="' + $browserProfile.FullName + '"'), ('"' + $pageUri + '"')
     )
-    foreach ($argument in $edgeArgs) {
-        $start.ArgumentList.Add($argument)
-    }
+    $start.Arguments = $edgeArgs -join ' '
     $browser = [Diagnostics.Process]::Start($start)
     if (-not $browser.WaitForExit(45000)) {
-        $browser.Kill($true)
+        & taskkill.exe /F /T /PID $browser.Id | Out-Null
         throw "Edge 截图超时：$pageUri"
     }
     if ($browser.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $temporaryShot -PathType Leaf)) {

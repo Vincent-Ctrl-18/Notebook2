@@ -40,15 +40,15 @@
 .cg-scroll { overflow: auto; scrollbar-width: thin; overscroll-behavior-inline: contain; }
 .md-typeset .cg-drawing {
   display: block;
-  /* Overflow wide figures instead of scaling complex Chinese labels down to a few pixels. */
   width: min(100%, var(--cg-width));
-  min-width: min(var(--cg-width), max(100%, calc(var(--cg-width) * .80)));
+  min-width: 0;
   height: auto;
   max-width: none;
   margin: 0 auto;
   color: var(--cg-label);
   font: 500 16px/1.4 var(--md-text-font-family);
 }
+.cg-entry-label { fill: var(--cg-edge); }
 .cg-shape { fill: var(--cg-node); stroke: var(--cg-outline); stroke-width: 1.35; }
 .cg-inner { fill: none; stroke: var(--cg-outline); stroke-width: 1.3; }
 .cg-node text, .cg-link-label text { fill: currentColor; pointer-events: none; }
@@ -91,6 +91,9 @@
 .cg-dialog .cg-drawing {
   width: min(100%, calc(var(--cg-width) * 1.45));
   min-width: var(--cg-width);
+}
+@media screen and (max-width: 44.99em) {
+  .md-typeset .cg-drawing { min-width: min(var(--cg-width), 26rem); }
 }
 .cg-toolbar button:focus-visible { outline: 2px solid var(--study-accent); outline-offset: 3px; }
 @media print {

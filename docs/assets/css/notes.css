@@ -99,8 +99,17 @@
 }
 
 .md-typeset {
-  overflow-wrap: anywhere;
   line-height: 1.8;
+}
+
+.md-typeset :is(p, li) {
+  overflow-wrap: anywhere;
+}
+
+.md-typeset :is(table, th, td, code, pre, .katex),
+.md-typeset table :is(p, li) {
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .md-typeset h1 {
@@ -116,6 +125,12 @@
   color: var(--study-ink);
   font-weight: 650;
   text-wrap: balance;
+}
+
+@media screen and (min-width: 76.25em) {
+  .md-tabs {
+    border-block-end: 1px solid var(--study-line);
+  }
 }
 
 .md-typeset h2 {
@@ -254,6 +269,14 @@
   display: block;
   width: 100%;
   height: auto;
+}
+
+[data-md-color-scheme="slate"] .md-typeset img[src$=".svg"]:is([src*="/assets/figs/"], .lesson-visual img) {
+  box-sizing: border-box;
+  background: #f4f7f6;
+  padding: 0.38rem;
+  border: 1px solid var(--study-line);
+  border-radius: 0.35rem;
 }
 
 .md-typeset .lesson-visual figcaption {
@@ -723,6 +746,11 @@
   border-radius: 0.2rem;
 }
 
+.md-typeset .source-note .source-ref {
+  font-size: 0.7rem;
+  line-height: 1.45;
+}
+
 .md-typeset .source-ref a:hover {
   color: var(--study-accent);
   background: var(--study-panel);
@@ -771,6 +799,11 @@
 
 .md-typeset table {
   font-variant-numeric: tabular-nums;
+}
+
+.md-typeset table:not([class]) th,
+.md-typeset .ipv4-address {
+  white-space: nowrap;
 }
 
 .md-typeset table:not([class]) tbody tr:nth-child(even),

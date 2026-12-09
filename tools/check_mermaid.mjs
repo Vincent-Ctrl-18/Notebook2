@@ -39,7 +39,8 @@ try {
       const ids = new Set(nodes.map(node => node.dataset.node));
       const edges = [...svg.querySelectorAll(".cg-edge")];
       if (!svg.querySelector("title")?.textContent || !nodes.length || ids.size !== nodes.length ||
-          nodes.some(node => !node.getAttribute("aria-label") || !node.querySelector("text")) ||
+          nodes.some(node => !node.getAttribute("aria-label") ||
+            !(node.matches(".cg-entry") ? node.querySelector("circle") : node.querySelector("text"))) ||
           edges.some(edge => !ids.has(edge.dataset.from) || !ids.has(edge.dataset.to) ||
             !edge.querySelector(".cg-line")?.getAttribute("d")?.startsWith("M")) ||
           /(?:NaN|Infinity)[ ,"]/.test(svg.outerHTML)) {

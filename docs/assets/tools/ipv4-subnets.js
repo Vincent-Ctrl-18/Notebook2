@@ -141,6 +141,20 @@
   }
   if (typeof document === "undefined") return;
 
+  function appendAddresses(cell, text) {
+    const address = /\b(?:\d{1,3}\.){3}\d{1,3}(?:\/\d{1,2})?\b/g;
+    let cursor = 0;
+    for (const match of text.matchAll(address)) {
+      cell.append(text.slice(cursor, match.index));
+      const part = document.createElement("span");
+      part.className = "ipv4-address";
+      part.textContent = match[0];
+      cell.append(part);
+      cursor = match.index + match[0].length;
+    }
+    cell.append(text.slice(cursor));
+  }
+
   function viewTable(headings, values) {
     const wrapper = document.createElement("div");
     wrapper.className = "steps";
@@ -151,7 +165,7 @@
       for (const text of cells) {
         const cell = document.createElement(tag);
         if (tag === "th") cell.scope = "col";
-        cell.textContent = text;
+        appendAddresses(cell, String(text));
         element.append(cell);
       }
     }

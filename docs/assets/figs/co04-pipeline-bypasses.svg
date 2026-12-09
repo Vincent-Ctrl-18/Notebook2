@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 810 236" role="img" aria-labelledby="title desc">
+  <title id="title">五级流水线和两条前递旁路</title>
+  <desc id="desc">上排为 IF、ID、EX、MEM 和 WB。级间寄存器用窄线框表示。下排两条虚线分别将 EX/MEM 和 MEM/WB 的已有结果送回 EX 的输入。</desc>
+  <defs>
+    <marker id="flow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M1 1l6 3-6 3" fill="none" stroke="#355c58"/>
+    </marker>
+    <marker id="forward" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M1 1l6 3-6 3" fill="none" stroke="#985025"/>
+    </marker>
+  </defs>
+  <rect width="810" height="236" rx="12" fill="#f4f7f6"/>
+  <g fill="#fff" stroke="#6e8f87" stroke-width="1.5">
+    <rect x="25" y="73" width="104" height="55" rx="6"/>
+    <rect x="189" y="73" width="104" height="55" rx="6"/>
+    <rect x="353" y="73" width="104" height="55" rx="6"/>
+    <rect x="517" y="73" width="104" height="55" rx="6"/>
+    <rect x="681" y="73" width="104" height="55" rx="6"/>
+  </g>
+  <g fill="#d7e6e0" stroke="#6e8f87" stroke-width="1.3">
+    <rect x="153" y="67" width="12" height="67" rx="2"/>
+    <rect x="317" y="67" width="12" height="67" rx="2"/>
+    <rect x="481" y="67" width="12" height="67" rx="2"/>
+    <rect x="645" y="67" width="12" height="67" rx="2"/>
+  </g>
+  <g stroke="#355c58" stroke-width="1.6" marker-end="url(#flow)">
+    <path d="M129 100h23"/><path d="M165 100h23"/>
+    <path d="M293 100h23"/><path d="M329 100h23"/>
+    <path d="M457 100h23"/><path d="M493 100h23"/>
+    <path d="M621 100h23"/><path d="M657 100h23"/>
+  </g>
+  <g fill="none" stroke="#985025" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#forward)">
+    <path d="M487 134v29H376v-34"/>
+    <path d="M651 134v77H426v-82"/>
+  </g>
+  <g fill="#203c38" font-family="system-ui, Microsoft YaHei, sans-serif" font-size="16" text-anchor="middle">
+    <text x="159" y="58">IF/ID</text><text x="323" y="58">ID/EX</text>
+    <text x="487" y="58">EX/MEM</text><text x="651" y="58">MEM/WB</text>
+    <text x="77" y="106">IF 取指</text><text x="241" y="106">ID 译码</text>
+    <text x="405" y="106">EX 执行</text><text x="569" y="106">MEM 访存</text>
+    <text x="733" y="106">WB 写回</text>
+  </g>
+  <g fill="#793f20" font-family="system-ui, Microsoft YaHei, sans-serif" font-size="16">
+    <text x="491" y="168">前递 ALU 结果</text>
+    <text x="472" y="203">前递可写回值</text>
+  </g>
+</svg>

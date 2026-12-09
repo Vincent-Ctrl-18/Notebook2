@@ -40,8 +40,9 @@ function linesFor(label, limit) {
   });
 }
 
-function nodeBox(vertex) {
+function nodeBox(vertex, entry) {
   const label = plain(vertex.text ?? vertex.id);
+  if (entry) return { id: vertex.id, type: "entry", label: "初态箭头", width: 5, height: 5 };
   const type = vertex.type ?? "square";
   const lines = linesFor(label, type === "diamond" ? 8 : 10);
   const longest = Math.max(...lines.map(units)) * 16;
@@ -202,9 +203,19 @@ function edgeMarkup(graph, key, id) {
 }
 
 function render(db, data) {
-  const nodes = [...db.getVertices().values()].map(nodeBox);
-  if (!nodes.length) return null;
+  const vertices = [...db.getVertices().values()];
   const edges = db.getEdges();
+  const automaton = vertices.some(vertex => vertex.type === "doublecircle");
+  const entry = vertex => {
+    const text = plain(vertex.text).trim();
+    const outgoing = edges.filter(edge => edge.start === vertex.id);
+    const explicit = /^_?start$/i.test(vertex.id) && !text;
+    const legacy = automaton && /^(?:开始|初态|入口)$/.test(text);
+    return (explicit || legacy) && outgoing.length === 1 && !outgoing[0].text &&
+      outgoing[0].type === "arrow_point" && !edges.some(edge => edge.end === vertex.id);
+  };
+  const nodes = vertices.map(vertex => nodeBox(vertex, entry(vertex)));
+  if (!nodes.length) return null;
   const direction = db.getDirection() || "TB";
   let graph = makeGraph(nodes, edges, direction);
   if (!data.keepDirection && !foldChain(graph,direction) && direction === "LR" && graph.graph().width > 825) {
@@ -226,12 +237,16 @@ function render(db, data) {
   const title = xml(data.title), id = data.id;
   const nodeGroups = graph.nodes().map(key=>{
     const n=graph.node(key);
+    const position = `transform="translate(${round(n.x)},${round(n.y)})"`;
+    if (n.type === "entry") {
+      return `<g class="cg-entry" data-node="${xml(key)}" aria-label="初态箭头" ${position}><circle class="cg-entry-label" r="2"/></g>`;
+    }
     const directed = edges.every(edge=>edge.type === "arrow_point");
     let role = "ordinary";
     if (n.type === "diamond") role = "decision";
-    else if (directed && !graph.inEdges(key).length) role = "origin";
-    else if (directed && !graph.outEdges(key).length) role = "end";
-    return `<g class="cg-node cg-${role}" data-node="${xml(key)}" aria-label="${xml(n.label.replaceAll("\n"," "))}" transform="translate(${round(n.x)},${round(n.y)})">${shape(n)}${textLines(n.lines,23,n.type === "cylinder"?3:0)}</g>`;
+    else if (!automaton && directed && !graph.inEdges(key).length) role = "origin";
+    else if (!automaton && directed && !graph.outEdges(key).length) role = "end";
+    return `<g class="cg-node cg-${role}" data-node="${xml(key)}" aria-label="${xml(n.label.replaceAll("\n"," "))}" ${position}>${shape(n)}${textLines(n.lines,23,n.type === "cylinder"?3:0)}</g>`;
   }).join("");
   return `<figure class="course-graph" aria-label="${title}">
 <div class="cg-scroll"><svg class="cg-drawing" width="${width}" height="${height}" viewBox="${round(left)} ${round(top)} ${width} ${height}" role="group" aria-labelledby="${id}-title" style="--cg-width:${width}px"><title id="${id}-title">${title}</title>

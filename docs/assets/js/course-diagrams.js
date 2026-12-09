@@ -1,9 +1,9 @@
 function installCourseGraph(figure) {
   const viewport = figure.querySelector(".cg-scroll");
   const drawing = viewport.querySelector("svg");
-  const nodes = [...drawing.querySelectorAll("[data-node]")];
+  const nodes = [...drawing.querySelectorAll(".cg-node[data-node]")];
   const edges = [...drawing.querySelectorAll("[data-from]")];
-  const byId = new Map(nodes.map(node => [node.dataset.node,node]));
+  const byId = new Map([...drawing.querySelectorAll("[data-node]")].map(node => [node.dataset.node,node]));
   function hint() {
     return viewport.scrollWidth > viewport.clientWidth + 2
       ? "可左右滚动或放大，点选节点查看路径" : "点选节点，查看与它相连的路径";
