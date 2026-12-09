@@ -179,6 +179,19 @@ def check_other_examples():
     assert first_stall(arrivals, 0) == 2
     assert first_stall(arrivals, 1) is None
 
+    # 例题 7.11a。只在有持有者的缺失分片中选择。
+    missing = (1, 2, 3)
+    peers = {"A": {1, 2}, "B": {1, 3}, "C": {1, 2}}
+    holders = {
+        piece: {peer for peer, available in peers.items() if piece in available}
+        for piece in missing
+    }
+    assert [len(holders[piece]) for piece in missing] == [3, 2, 1]
+    rarest = min((piece for piece in missing if holders[piece]), key=lambda piece: len(holders[piece]))
+    assert rarest == 3 and holders[rarest] == {"B"}
+    assert not (holders[rarest] - {"B"})
+    assert (holders[rarest] | {"自己"}) - {"B"} == {"自己"}
+
     # 例题 7.13、Q13。
     assert tftp_blocks(1024) == [(1, 512), (2, 512), (3, 0)]
     assert tftp_blocks(512) == [(1, 512), (2, 0)]
@@ -204,4 +217,4 @@ if __name__ == "__main__":
     check_dns()
     check_http()
     check_other_examples()
-    print("应用层复算通过：DNS、HTTP、流媒体缓冲、TFTP、SNMP 及两道数值真题。")
+    print("应用层复算通过：DNS、HTTP、流媒体缓冲、BitTorrent、TFTP、SNMP 及两道数值真题。")

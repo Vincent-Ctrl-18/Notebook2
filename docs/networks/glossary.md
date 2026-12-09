@@ -135,8 +135,8 @@
 | 信号 | signal | 物理参量随时间变化，承载待传数据。 |
 | 信道 | channel | 信号的传输通路。题目可按频带、噪声或传输方向描述。 |
 | 频带宽度 | bandwidth | 频率上、下限之差，单位 Hz。网络里也用带宽指速率，单位 bit/s。 |
-| 码元 | symbol | 一个规定的信号状态在一个时间格内承载的信息。 另见 [3](ch03-data-link-layer.md)。 |
-| 波特率 | baud rate | 每秒传送码元数，用 Bd，码元率乘每码元位数得到 bit/s。 |
+| 码元 | symbol | 一个规定的信号状态及其占用的时间格。相邻时间格可以采用相同状态。 |
+| 波特率 | baud rate | 每秒传送的码元数，单位 Bd。一一映射到固定长度的二进制串时，乘每码元所含位数得到比特率。 |
 | 香农上限 | Shannon | 带限加性白高斯噪声模型的容量 W log₂(1+S/N)，分贝先转换成线性功率比。 |
 | 信噪比 | Signal-to-Noise Ratio，SNR | 接收信号功率与噪声功率之比，线性 1000 对应 30 dB。 |
 | 单工 | simplex | 只允许一个方向传数据。 |
@@ -148,7 +148,7 @@
 | 脉冲编码调制 | Pulse Code Modulation，PCM | 从采样、量化到编码，数据率等于每秒样本乘每样本位数。 |
 | 采样 | sampling | 按指定时间间隔取模拟信号的样本。 |
 | 量化 | quantization | 把样本幅度对应到有限的量化等级。 |
-| 曼彻斯特码 | Manchester code | 每位中点必跳，A 班课程低→高代表 0。另见 [4](ch04-mac.md)。 |
+| 曼彻斯特码 | Manchester code | 每位中点必跳，A 班课程低→高代表 0。每个比特分为两个电平间隔。另见 [4](ch04-mac.md)。 |
 | 差分曼彻斯特码 | Differential Manchester code | 中点必跳供定时，位开始跳变表示 0。 |
 | 传号交替反转码 | Alternate Mark Inversion，AMI | 0 为零电平，1 的脉冲正负交替。 |
 | 双极性八零替换 | Bipolar with Eight-Zero Substitution，B8ZS | 用含违例的规定模式替换八个连续零。 |
@@ -170,11 +170,12 @@
 | 空分复用 | Space Division Multiplexing，SDM | 同一频带在不同空间或波束上复用。 |
 | 奈魁斯特上限（奈氏准则） | Nyquist Limit | 理想无噪低通信道的 2W log₂V。与采样定理区分。 |
 | 采样定理 | Sampling Theorem | 这里用 2F 表最高频率 F 的限带信号所需理想采样频率。 |
-| 比特率 | Bit Rate | 每秒传送的比特数，等于波特率乘每码元位数。 |
+| 比特率 | Bit Rate | 每秒传送的比特数，单位 bit/s。须说明所数的是编码前的数据位还是编码后的线路位。 |
 | 数/模转换 | Digital-to-Analog Conversion，D/A | 由数字表示恢复或产生模拟信号。 |
 | 传号差分码 | NRZ-Mark，NRZ(M) | 遇 1 起点翻转，遇 0 保持。 |
 | 空号差分码 | NRZ-Space，NRZ(S) | 遇 0 起点翻转，遇 1 保持。 |
 | 分组线路编码 | nBmB Block Coding | 将 n 位数据映射成 m 位码组，效率 n/m，如 4B/5B。 |
+| 四维五电平脉冲幅度调制 | Four-dimensional five-level pulse amplitude modulation，4D-PAM5 | 1000BASE-T 同时使用四对双绞线，每对采用五电平，四对线同一时刻的状态共同编码。 |
 | 双极性六零替换 | Bipolar with Six-Zero Substitution，B6ZS | 课程三元码图中的另一零替换示意。 |
 | E1 数字载波 | E1 | 每帧 32 槽、每槽 8 bit、每秒 8000 帧，线路率 2.048 Mb/s。 |
 | T1 数字载波 | T1 | 每帧含 24 路和帧同步，共 193 bit，1.544 Mb/s。 |
@@ -309,14 +310,14 @@
 | 选择重传 | Selective Repeat，SR | 缓存可接受的失序帧，选择性重传缺失项。 另见 [6](ch06-transport-layer.md)。 |
 | 累计确认 | Cumulative Acknowledgement | 一次确认覆盖此前一段连续数据。ACK 号含义按协议题设判断。 另见 [6](ch06-transport-layer.md)。 |
 | 高级数据链路控制 | High-Level Data Link Control，HDLC | 本节的同步位导向链路协议，帧标志可配合比特填充。 |
-| 点对点协议 | Point-to-Point Protocol，PPP | 在点到点链路封装网络层分组，配合 LCP 和 NCP。 |
+| 点对点协议 | Point-to-Point Protocol，PPP | 在点到点链路封装网络层分组，配合 LCP 和 NCP。PPP 在异步字节链路上用字节填充，在比特同步链路上用比特填充。 |
 | 最大传输单元 | Maximum Transmission Unit，MTU | 链路层能承载的最大上层数据单元。IP 分片题应扣除每片首部。 另见 [5](ch05-network-layer.md)、[5 下](ch05b-routing-ipv6.md)。 |
 | 封装 | Encapsulation | 本层把上层数据放入本层数据单元并增加控制信息。 另见 [1](ch01-introduction.md)、[5 下](ch05b-routing-ipv6.md)。 |
 | 链路控制协议 | Link Control Protocol，LCP | PPP 用来建立、配置、维持或结束数据链路。 |
 | 挑战握手认证协议 | Challenge Handshake Authentication Protocol，CHAP | 由挑战与响应核验身份。课程与 PAP 对比。 |
-| 以太网上的 PPP | PPP over Ethernet，PPPoE | 先发现，后建立带会话标识的 PPP 传输。 |
+| 以太网上的 PPP | PPP over Ethernet，PPPoE | 在同一二层域通过发现阶段确定对端 MAC 和会话 ID，随后单播 PPP 报文。 |
 | PPPoE 发现与终止消息 | PADI / PADO / PADR / PADS / PADT | 依次辨认启动、提供、请求、会话确认与终止。 |
-| 窗口利用率 | Window Utilization | 按连续可发送部分和传播、等待、确认时间计算忙碌比例。 |
+| 窗口利用率 | Window Utilization | 前向线路被数据帧占用的时间比例。无损且确认能跟上时，以发送一窗所需时长除以首帧开始到确认可用的时长，并截在 100%。 |
 | 否定确认 | Negative Acknowledgment，NAK | 通知未正确收到或需要重传，具体行为按协议。 |
 | 差错检出与纠正 | Error Detection and Correction | 区分只发现差错、直接定位纠正以及依靠重传。 |
 | 点到点协议鉴别 | PPP Authentication | 这里将 PAP 的凭证交换与 CHAP 的挑战应答对比。 |
@@ -833,6 +834,8 @@
 | 远程终端协议 | Telnet | TCP 23 的历史远程终端服务，NVT 转换兼容格式。 |
 | TFTP 读写请求与确认 | RRQ / WRQ / DATA / ACK / ERROR | 用操作码和块号区分请求、数据、进度和差错。 |
 | 内容分发的对等文件交换 | BitTorrent | 交换分片并用跟踪器或 DHT 查找其他对等点。 |
+| 最稀缺分片优先 | Rarest First | 在当前邻居中仍有来源的缺失分片里，优先请求持有者最少的。 |
+| 互惠 | Tit-for-Tat | 下载节点优先给近期向自己传得快且需要自己分片的对等点分配上传机会。 |
 | 异步局部网页更新 | Asynchronous JavaScript and XML，AJAX | 异步取数据，利用 DOM 局部改动展示。 |
 | HTTP 方法与状态码 | GET / HEAD / POST / PUT / DELETE ／  HTTP Status Code | 方法表示请求动作。三位状态首位辨认响应类别。 |
 | MPEG 音视频编码 | Moving Picture Experts Group，MPEG | 课程使用 I/P/B 帧及画面间预测说明压缩。 |

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 524" role="img" aria-labelledby="socket-title socket-desc">
+  <title id="socket-title">TCP 回声服务的套接字时间轴</title>
+  <desc id="socket-desc">时间从上到下。左边的服务器创建、绑定并开始监听 listenfd，然后等待 accept。右边的客户端甲用 fdA 调用 connect，TCP 交换 SYN、SYN 加 ACK 和 ACK。accept 返回新描述符 connA。甲在 fdA 写、服务器在 connA 读，再反向交付回声，各自关闭连接描述符。listenfd 可在甲连接期间继续接入乙，并为乙返回 connB。</desc>
+  <defs>
+    <marker id="socket-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#286161"/>
+    </marker>
+  </defs>
+  <rect width="820" height="524" rx="12" fill="#f7faf9"/>
+  <g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#1d3b41" text-anchor="middle">
+    <text x="190" y="35" font-size="23" font-weight="700">服务器</text>
+    <text x="630" y="35" font-size="23" font-weight="700">客户端甲</text>
+    <text x="410" y="34" font-size="15" fill="#466867">时间向下</text>
+
+    <g fill="#e4efec" stroke="#8eb7a9">
+      <rect x="44" y="56" width="292" height="58" rx="8"/>
+      <rect x="484" y="56" width="292" height="58" rx="8"/>
+      <rect x="44" y="125" width="292" height="56" rx="8"/>
+      <rect x="484" y="125" width="292" height="56" rx="8"/>
+    </g>
+    <g font-size="18" font-weight="600">
+      <text x="190" y="80">socket → bind → listen</text>
+      <text x="630" y="80">socket → fdA</text>
+      <text x="190" y="149">accept(listenfd)</text>
+      <text x="630" y="149">connect(fdA)</text>
+    </g>
+    <g font-size="15">
+      <text x="190" y="101">开启监听 · listenfd</text>
+      <text x="630" y="101">创建甲的端点</text>
+      <text x="190" y="170">LISTEN · 等待一条连接</text>
+      <text x="630" y="170">CONNECT · 请求建连</text>
+    </g>
+
+    <g stroke="#8eb7a9" stroke-width="1.5" stroke-dasharray="4 5">
+      <path d="M190 181 V277"/>
+      <path d="M630 181 V277"/>
+    </g>
+    <g fill="none" stroke="#286161" stroke-width="1.8" marker-end="url(#socket-arrow)">
+      <path d="M630 200 H193"/>
+      <path d="M190 230 H627"/>
+      <path d="M630 260 H193"/>
+    </g>
+    <g font-size="15" font-weight="600">
+      <text x="410" y="193">SYN</text>
+      <text x="410" y="223">SYN + ACK</text>
+      <text x="410" y="253">ACK</text>
+    </g>
+
+    <g fill="#deedf5" stroke="#8eafc3">
+      <rect x="44" y="277" width="292" height="39" rx="8"/>
+      <rect x="484" y="277" width="292" height="39" rx="8"/>
+    </g>
+    <g font-size="18" font-weight="600" fill="#24495f">
+      <text x="190" y="302">accept 返回新描述符 connA</text>
+      <text x="630" y="302">connect 返回 · fdA 已连接</text>
+    </g>
+
+    <g font-size="17">
+      <text x="190" y="349">RECEIVE · read(connA)</text>
+      <text x="630" y="349">SEND · write(fdA)</text>
+      <text x="190" y="391">SEND · write(connA)</text>
+      <text x="630" y="391">RECEIVE · read(fdA)</text>
+      <text x="190" y="428">DISCONNECT · close(connA)</text>
+      <text x="630" y="428">DISCONNECT · close(fdA)</text>
+    </g>
+    <g fill="none" stroke="#286161" stroke-width="1.8" marker-end="url(#socket-arrow)">
+      <path d="M520 351 H300"/>
+      <path d="M299 393 H517"/>
+    </g>
+    <g font-size="15" font-weight="600">
+      <text x="410" y="344">请求字节</text>
+      <text x="410" y="386">回声字节</text>
+    </g>
+
+    <rect x="44" y="452" width="732" height="54" rx="8" fill="#e4efec" stroke="#8eb7a9"/>
+    <text x="410" y="474" font-size="17" font-weight="700">同一个 listenfd 可继续接入乙</text>
+    <text x="410" y="496" font-size="15">甲的连接仍在读写时，就可以再次 accept 得到 connB</text>
+  </g>
+</svg>

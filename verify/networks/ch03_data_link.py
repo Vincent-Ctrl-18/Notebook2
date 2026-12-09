@@ -301,6 +301,32 @@ def check_protocols():
     assert link_utilization(1000, 1_000_000, Fraction(27, 100)) == (Fraction(541, 1000), Fraction(1, 541))
     assert link_utilization(1000, 1_000_000, Fraction(1, 500), ack_bits=100, processing=Fraction(1, 10000)) == (Fraction(53, 10000), Fraction(10, 53))
 
+    # Example 3.7a. Compute each ACK time from its frame, then limit the next send
+    # by both the end of the previous send and the ACK releasing a window slot.
+    frame_time = Fraction(1, 1000)
+    one_way = Fraction(2, 1000)
+    ack_time = Fraction(200, 1_000_000)
+    assert ack_time <= frame_time
+    for ack_bits, minimum_window, utilizations in (
+        (200, 6, (Fraction(5, 26), Fraction(25, 26), 1)),
+        (0, 5, (Fraction(1, 5), 1, 1)),
+    ):
+        for window, expected in zip((1, 5, 6), utilizations):
+            cycle, utilization = link_utilization(
+                1000, 1_000_000, one_way, ack_bits=ack_bits, window=window
+            )
+            assert utilization == expected
+            assert (minimum_window - 1) * frame_time < cycle <= minimum_window * frame_time
+            send_starts = [Fraction(0)]
+            for index in range(1, 3 * window + 1):
+                next_start = send_starts[-1] + frame_time
+                if index >= window:
+                    data_received = send_starts[index - window] + frame_time + one_way
+                    ack_received = data_received + Fraction(ack_bits, 1_000_000) + one_way
+                    next_start = max(next_start, ack_received)
+                send_starts.append(next_start)
+            assert 3 * window * frame_time / send_starts[-1] == expected
+
     order = [0, 1, 3, 4, 5, 6, 2]
     go_back, selective = receive_frames(order, 1), receive_frames(order, 5, modulus=16)
     assert go_back[2] == (2, (), (0, 1))

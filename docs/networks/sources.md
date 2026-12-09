@@ -53,7 +53,11 @@ search:
 
 资料可能为曼彻斯特的跳变方向分配相反的 0、1。本课用 p.81 的低→高为 0。题干若另外指定方向，按题干作图。
 
+**码型和单位。** p.85 的 B8ZS 英文误写为“9-Zero”，实际按 8 个零替换。p.83 另有 B6ZS 的六零示意。p.94 的码元速率单位写为“Bd/s”，码元每秒的单位应记为 Bd。
+
 </details>
+
+**以太网线路编码。** 课件 ch2 p.86–87 介绍分组编码及 MLT-3，ch4 p.78 与 p.81 给出介质和码型。ch4 p.81 将 1000BASE-T 的介质写为“两对 UTP”，该物理层实际在四对双绞线上同时使用 4D-PAM5。[ITU-T G.8262/Y.1362 的以太网接口表](https://www.itu.int/rec/dologin_pub.asp?id=T-REC-G.8262-201811-S%21%21PDF-E&lang=e&type=items#page=33)列出各物理层码型，[UBC 千兆以太网讲义 p.4](https://people.ece.ubc.ca/~edc/3525.jan2017/lectures/lec12.pdf#page=4)按 IEEE 802.3 第 40 条说明四对线如何共同编码。[Cisco 100BASE-TX/FX 接口资料](https://www.cisco.com/c/en/us/td/docs/interfaces_modules/port_adapters/install_upgrade/ethernet/pa-2fe_tx-fx_install_config/pa_2fetx/3474ovr.html)给出 100BASE-TX 的 4B/5B、扰码和 MLT-3，以及 100BASE-FX 的 NRZI。
 
 
 ## 第3章 数据链路层 { #ch03-data-link-layer }
@@ -76,6 +80,10 @@ search:
 p.46 两幅编号格给出了每一位，按 $15\to1$ 读发送格是 `101100101011001`。图中央箭头上的串与编号格不一致，按编号格、校验结果和本题注明的位序书写。多位错误可能产生恰似单比特错误的综合症，纠正结论依赖单错前提。
 
 </details>
+
+**PPP 的透明成帧。** [RFC 1661](https://www.rfc-editor.org/rfc/rfc1661.html)给出 PPP 协议组成与链路阶段。[RFC 1662 §4、§5](https://www.rfc-editor.org/rfc/rfc1662.html#section-4)区分以字节和以比特为单位的成帧。异步链路和按字节同步的链路采用字节填充，按比特同步的链路采用比特填充。
+
+**PPPoE 的报文代码与封装。** 课件 p.156 将 PADO 与 PADT 都列在 `0x07` 行。[RFC 2516 §5.2、§5.5、§6](https://www.rfc-editor.org/rfc/rfc2516.html#section-5)给出 PADO 为 `0x07`，PADT 为 `0xA7`。PPP 会话报文使用 `0x8864`，PADT 使用发现阶段的以太类型 `0x8863`。会话报文的 PPP 载荷从协议字段开始，以太网负责外层成帧。
 
 
 ## 第4章 介质访问子层 { #ch04-mac }
@@ -100,6 +108,12 @@ p.46 两幅编号格给出了每一位，按 $15\to1$ 读发送格是 `101100101
 
 快速以太网以 100BASE-T4 的 8B6T 或 100BASE-TX/FX 的 4B/5B 等编码在相应介质上送信号，100BASE-TX 还用 MLT-3。千兆的 SX/LX/CX 可用 8B/10B，1000BASE-T 使用 4D-PAM5。IEEE 802.3z 对应千兆光纤及短程铜介质方案，千兆双绞线 1000BASE-T 对应 802.3ab。课件 p.81 以 802.3ab 为标题项举出多个千兆介质，记忆时将各介质与版本分开。设备协商到半双工对全双工的配置不一致时，双方的碰撞与帧错误现象会变得异常。
 
+**勘误 · p.120、123。** p.120 把 QoS 控制画为 4 字节，常规 QoS 控制字段为 2 字节，其他控制字段另计。p.123 表中 `To DS=From DS=1` 的地址 3 和地址 4 对调，应依次为 DA、SA。可对照 IEEE Std 802.11-2007 §7.1 与表 7-7，以及 Linux 帧解析函数 `ieee80211_get_DA`、`ieee80211_get_SA`。
+
+**比较约定 · p.198、202。** p.202 用本地端口 ID 简化等开销的根端口比较。根据 p.198 的 BPDU 字段，完整比较在本地端口 ID 之前还依次检查发送桥 ID 和发送端口 ID。参见 Cisco《Configuring Spanning Tree Protocol》的选根端口部分。
+
+**术语区分 · p.208。** 课件 Disabled 行给出的“普通帧可通”对应仅关闭 STP、接口仍工作的配置。端口自身禁用或未起用时不会转发。阻塞角色应读作既非指定端口也非根端口，和 p.205、207 的判定一致。
+
 </details>
 
 
@@ -120,6 +134,8 @@ p.46 两幅编号格给出了每一位，按 $15\to1$ 读发送格是 `101100101
 <summary>原参考资料的图表定位与差异</summary>
 
 **读课件 p.119。** 看第二片左端，上方原数据的字节号是 1400，第二片下方标出的偏移是 \(1400/8=175\)。从字段还原位置时，先将 175 乘回 8，再用数据长度 1400 推出最后一字节 \(1400+1400-1=2799\)。重切第一片时，1c 虽结束于 1399，原数据还到 3799，所以它的 MF 和 1a、1b 一样写 1。
+
+**交付条件 · p.136–138。** 课件举了 DHCP 应答单播到客户端 MAC 的情况。是否先发给中继取决于 `giaddr`。直达客户端时，再依据客户端当前地址与广播标志决定单播或广播。详见 [RFC 2131 §4.1](https://www.rfc-editor.org/rfc/rfc2131.html#section-4.1)。
 
 </details>
 
@@ -168,10 +184,20 @@ p.46 两幅编号格给出了每一位，按 $15\to1$ 读发送格是 `101100101
 
 **对照课件 ch6 p.95 右侧中间的回显箭头。** 箭头从 Host B 指向 Host A，`Seq=79` 标的是 B 发出的 `C`，`Ack=43` 报的是 B 在反方向等 A 的 43 号字节。同一个回包可以一边发送本端数据，一边确认对端数据。
 
-课件示意用标记 ACK 的比例 $F$ 解释拥塞程度，公式末项印成了 $\alpha F$。以课件记号写加权平均为 $\alpha_{\rm new}=(1-g)\alpha_{\rm old}+gF$，其中 $g$ 是新观测的权重。正式统计量是反馈中已确认字节的 ECN 标记比例。[RFC 8257 §3.3](https://www.rfc-editor.org/rfc/rfc8257.html#section-3.3)
+课件示意用标记 ACK 的比例 $F$ 解释拥塞程度，公式末项印成了 $\alpha F$。以课件记号写加权平均为 $\alpha_{\rm new}=(1-g)\alpha_{\rm old}+gF$，其中 $g$ 是新观测的权重。正式统计量是反馈中新确认字节的 ECN 标记比例。[RFC 8257 §3.3](https://www.rfc-editor.org/rfc/rfc8257.html#section-3.3)
 
 </details>
 
+
+### 协议标准索引 { #ch06-protocol-standards }
+
+- **6.1 Socket。** 课件 p.11–12 用 `LISTEN` 表示被动等待，p.28–37 给出 Socket 调用。`listen` 将套接字设为监听状态，`accept` 取出一条待接收的连接并返回新的已连接描述符，原套接字可继续监听。[`accept(2)` 接口说明](https://man7.org/linux/man-pages/man2/accept.2.html)
+- **6.4 IPv4 的 UDP 校验和。** 若计算结果为全零则在线路上发送全一，报头写全零表示省略校验和。[RFC 768](https://www.rfc-editor.org/rfc/rfc768.html)
+- **6.5 TCP 的窗口缩放与默认 MSS。** SYN 和 SYN+ACK 的窗口字段以原值解读，比例因子只用于协商后的普通段。未收到对端 MSS 选项时，默认发送 MSS 在 IPv4 取 536 B，在 IPv6 取 1220 B。实际段长度还受路径可用大小等条件限制。[RFC 7323 §2](https://www.rfc-editor.org/rfc/rfc7323.html#section-2)、[RFC 9293 §3.7.1](https://www.rfc-editor.org/rfc/rfc9293.html#section-3.7.1)
+- **6.5 重复 ACK 与重传计时。** 经典重复 ACK 判据包括仍有在途数据、ACK 无载荷、SYN 和 FIN 未置位、确认号等于已收到的最大确认号且通告窗口相同。计算重传超时时，标准先用旧的平滑 RTT 更新偏差，再更新平滑 RTT。重传造成确认归属不明确时，Karn 算法舍弃这个 RTT 样本。[RFC 5681 §2](https://www.rfc-editor.org/rfc/rfc5681.html#section-2)、[RFC 6298 §2–3](https://www.rfc-editor.org/rfc/rfc6298.html#section-2)
+- **6.6 整轮题的窗口与门限。** 课件 p.152–155 给出 $ssthresh=cwnd/2$，没有规定奇数 MSS 折半后取整。课件状态图的转移条件写作 $cwnd>ssthresh$，正文整轮例题约定轮首达到门限即线性增长。标准允许 $cwnd=ssthresh$ 时用慢启动或拥塞避免。在某段首次重传超时或触发经典快速重传时，标准以在途而未确认的数据量 $\mathrm{FlightSize}$ 设定新门限的上限 $\max(\mathrm{FlightSize}/2,2\,\mathrm{SMSS})$，其中 $\mathrm{SMSS}$ 是发送端最大段大小。计时器多次超时导致同一段再次重传时，沿用已经调整的门限。[RFC 5681 §3.1–3.2](https://www.rfc-editor.org/rfc/rfc5681.html#section-3.1)
+- **6.7 CUBIC。** 三次曲线以减窗前的窗口为转折位置，接近该位置时增长平缓，越过后重新加快。[RFC 9438 §3.1](https://www.rfc-editor.org/rfc/rfc9438.html#section-3.1)
+- **6.8 QUIC。** 标准分别维护 Initial、Handshake 和 Application Data 包号空间，包号在各自空间内递增且不重复。长首部与短首部的字段和适用包类型分别定义。[RFC 9000 §12.3](https://www.rfc-editor.org/rfc/rfc9000.html#section-12.3)、[RFC 9000 §17](https://www.rfc-editor.org/rfc/rfc9000.html#section-17)
 
 ## 第7章 应用层 { #ch07-application-layer }
 
@@ -194,7 +220,11 @@ p.46 两幅编号格给出了每一位，按 $15\to1$ 读发送格是 `101100101
 
 **勘误 · p.47。** “常用的资源类型”表将邮件交换记录代码误印为 `MXMX`。应为 `MX`（Mail Exchanger）。
 
+**邮件协议 · p.73–82。** 推送、拉取的区分以发起者为准。SMTP 的角色见 [RFC 5321 §2.1](https://www.rfc-editor.org/rfc/rfc5321.html#section-2.1)，客户端提交与服务器间中继的区分见 [RFC 6409 §3.1](https://www.rfc-editor.org/rfc/rfc6409.html#section-3.1)。取件与文件夹访问分别参见 [RFC 1939 §3–6](https://www.rfc-editor.org/rfc/rfc1939.html#section-3) 和 [RFC 9051 §6](https://www.rfc-editor.org/rfc/rfc9051.html#section-6)。
+
 **读课件 p.127。** 找到图下方机构网中的「本地 Web 缓存代理」，以及它与公网之间标为 15 Mb/s 的接入链路。按每秒 15 次请求算，平均 6 次在机构内命中，另外 9 次要过这条接入链路。用对象大小乘，后者是 9 Mb/s。算平均延迟时，两组都要花本地的 0.01 s，而公网的 2 s 只给未命中的 60%，故 \(0.01+0.6\times2=1.21\) s。
+
+**BitTorrent · p.169–171。** p.170 讲选择罕见分片及按上传贡献互惠。通信消息、分片校验和经典上传调度的示例见 [BEP 3](https://www.bittorrent.org/beps/bep_0003.html)。
 
 </details>
 
@@ -219,7 +249,11 @@ p.46 两幅编号格给出了每一位，按 $15\to1$ 读发送格是 `101100101
 
 **读课件 p.98、100。** p.98 右侧证书框中的「公钥」属于证书主体，底部签名由签发机构用自己的私钥生成。核验证书时，用可信签发机构的公钥检查签名，再核对证书中的名称和用途。p.100 下半部分展示的是取得公钥后的另一项检查。用对端公钥保护本次新产生的挑战值，只有能用对应私钥取出该值的对端，才能在应答中带回它。收到应答的一方把带回的值与自己刚发出的值逐一核对。
 
+**IPsec · p.138–144。** p.138 列出 IKE 的历史组件和算法示例，包括 Oakley、SKEME、ISAKMP、DES/3DES、MD5。p.140 将转发路径上的所有路由器都写作 IPsec 部署节点，按标准应由安全关联的端点执行 IPsec，中间路由器按外部 IP 首部转发。p.144 展示启用保密性及完整性的 ESP 隧道。端点与模式的部署约束见 [RFC 4301 §4.1](https://www.rfc-editor.org/rfc/rfc4301.html#section-4.1)。AH 布局和可变字段处理见 [RFC 4302 §3.1、§3.3.3](https://www.rfc-editor.org/rfc/rfc4302.html#section-3.1)，ESP 格式和服务组合见 [RFC 4303 §2、§3.1](https://www.rfc-editor.org/rfc/rfc4303.html#section-2)。
+
 **勘误 · p.152。** WPA3 条目标题将对等实体同时认证的缩写误印为 `SEA`。应为 `SAE`（Simultaneous Authentication of Equals），与同页交互图的标记一致。
+
+**物联网历史数据 · p.199。** 本页的连接数及市场规模图记录了当时的预测。两图的基期、目标年份和统计对象不同。
 
 </details>
 
@@ -242,6 +276,8 @@ p.46 两幅编号格给出了每一位，按 $15\to1$ 读发送格是 `101100101
 <summary>原参考资料的图表定位与差异</summary>
 
 **读课件 p.51。** 取 h5→h4 这一个包，先在 S3 的表里将源 `10.3.0.5` 对上 `10.3.*.*`、目的 `10.2.0.4` 对上 `10.2.*.*`，走 S3 的 3 号口。沿拓扑上的这条线来到 S1 的 1 号口，S1 才能命中带 `ingress port 1` 的规则。再沿 S1 的 4 号口到 S2 的 2 号口，最后以完整目的地址命中 h4 那一行的 `forward(4)`。
+
+**案例与版本 · p.16–26、54–56、92–95、113–120。** 工业互联网架构视图引用工业互联网产业联盟（Alliance of Industrial Internet，AII）的《工业互联网体系架构（版本 2.0）》。Floodlight、Mininet 和 OVS 的系统环境与版本对应课件实验。IPv6 地址数、百兆宽带接入比及顶级域名用量图是历史统计。Handle 部分所列“9+1”根节点、中国前缀 86、543 台服务器、33 个一级前缀和 154 个二级前缀属于当时的架构说明和观测样本。以太坊 NodeFinder 测量引用 IMC 2018。对照 p.117–118 的网络规模或活跃度数据时需先确认所用样本和时间区间。
 
 </details>
 

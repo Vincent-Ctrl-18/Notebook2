@@ -137,6 +137,9 @@ def main():
     assert list(word_sums([0xE666, 0xD555])) == [0xE666, 0xBBBC]
     assert 0xBBBC ^ 0xFFFF == 0x4443
     assert list(word_sums([0xE666, 0xD555, 0x4443]))[-1] == 0xFFFF
+    zero_complement = list(word_sums([0xBA98, 0x4567]))[-1] ^ 0xFFFF
+    assert zero_complement == 0
+    assert (zero_complement or 0xFFFF) == 0xFFFF
     udp_example = ("153.18.8.105", "171.2.14.10", 1087, 13, b"TESTING")
     words = udp_words(*udp_example)
     assert len(udp_example[-1]) + 8 == 15
@@ -206,6 +209,16 @@ def main():
     # Ex 6.10–6.12: window states, fair-share trajectory and the BDP units.
     assert normal_rounds(1, 4, 3) == [1, 2, 4, 5]
     assert reno_recovery(5, 2) == [Fraction(11, 2), Fraction(5, 2), Fraction(7, 2), Fraction(9, 2)]
+    # Reading the cwnd axis: round in MSS only if required by the exercise.
+    kibibyte = 1024
+    mss_bytes = 2 * kibibyte
+    window_bytes = 5 * mss_bytes
+    threshold_bytes = Fraction(window_bytes, 2)
+    threshold_mss = threshold_bytes / mss_bytes
+    assert window_bytes == 10 * kibibyte and threshold_bytes == 5 * kibibyte
+    assert threshold_mss == Fraction(5, 2)
+    assert threshold_bytes // mss_bytes == 2
+    assert normal_rounds(threshold_mss, threshold_mss, 1)[-1] * mss_bytes == 7 * kibibyte
     rates = (6, 2)
     aimd = [rates, tuple(rate / 2 for rate in rates)]
     while sum(aimd[-1]) < sum(rates):

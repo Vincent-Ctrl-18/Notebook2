@@ -178,6 +178,14 @@ def check_wired_codes():
     assert manchester("1001") == ("HL", "LH", "LH", "HL")
     assert manchester("1001", 1) == ("HL", "HL", "HL", "LH")
     assert sign_text(mlt3("10101101", 0)) == "++00-00+"
+    data_rate = 10_000_000
+    half_bits = len("".join(manchester("1001")))
+    assert Fraction(4, half_bits) == Fraction(1, 2)
+    manchester_baud = Fraction(half_bits, 4) * data_rate
+    assert manchester_baud == 20_000_000
+    assert Fraction(1_000_000_000, data_rate) == 100
+    assert Fraction(1_000_000_000) / manchester_baud == 50
+    assert 1_000 * log2(4) == 2_000
 
     # 例题 2.9–2.10，含连续两组 HDB3 替换和 p.87 原波形。
     long_zero = "1" + "0" * 8 + "1" + "0" * 4
@@ -190,6 +198,8 @@ def check_wired_codes():
     assert violations == [1, -1, 1]
     assert Fraction(4, 5) == Fraction(80, 100)
     assert 100_000_000 * Fraction(5, 4) == 125_000_000
+    assert Fraction(8, 10) == Fraction(80, 100)
+    assert 1_000_000_000 * Fraction(10, 8) == 1_250_000_000
     assert sign_text(mlt3("01101101001101", 1)) == "+0--0++000-00+"
 
 
