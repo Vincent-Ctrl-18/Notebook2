@@ -287,6 +287,7 @@
 | 冲突操作／冲突可串行化 | Conflicting Operations / Conflict Serializability | 不同事务访问同项且至少一写会冲突；若保持所有冲突的顺序可排成串行，就满足冲突可串行。 |
 | 冲突优先图 | Precedence Graph | 跨事务冲突按先后连边，无环时可拓扑排序取串行顺序。 |
 | 两段锁协议 | Two-Phase Locking，2PL | 扩展阶段加锁，收缩阶段解锁，首次解锁后不可再加锁。 |
+| 严格两段锁 | Strict Two-Phase Locking | 同时满足两段锁与写锁持到事务提交或撤销，避免其他事务读取尚未提交的写入。 |
 | 封锁粒度／多粒度树 | Lock Granularity / Multiple-granularity Lock Tree | 可按库、表、页或行等范围加锁，大小影响并发与开销。 |
 | 显式锁／隐式锁 | Explicit / Implicit Lock | 直接在结点申请的锁，或因祖先锁而覆盖后代的锁效力。 |
 | 意向共享锁／意向排它锁 | Intention Shared，IS / Intention Exclusive，IX | 表明要在更细粒度获取共享锁或排它锁。 |

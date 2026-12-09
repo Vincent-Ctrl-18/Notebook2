@@ -25,11 +25,13 @@ flowchart LR
 
 !!! abstract "定义：字母表、符号串与空串"
 
-    字母表（alphabet）$\Sigma$ 是有穷非空符号集。符号串（string）是从 $\Sigma$ 取符号形成的有穷序列，排列次序和重复次数都属于串的一部分。串 $x$ 的长度（length）$\lvert x\rvert$ 是符号个数，空串（empty string）$\varepsilon$ 长度为零。空集合 $\varnothing$ 的元素个数为零，而 $\{\varepsilon\}$ 的元素个数为一。
+    **字母表**（alphabet）$\Sigma$ 是有穷非空符号集。**符号串**（string）是从 $\Sigma$ 取符号形成的有穷序列，排列次序和重复次数都属于串的一部分。串 $x$ 的长度（length）$\lvert x\rvert$ 是符号个数，**空串**（empty string）$\varepsilon$ 长度为零。空集合 $\varnothing$ 的元素个数为零，而 $\{\varepsilon\}$ 的元素个数为一。
 
     字母表以约定的**符号**为单位。若 $\Sigma=\{\mathtt{BEGIN},\mathtt{END},\mathtt{FOR},\mathtt{WHILE}\}$，串 `BEGINEND` 由两个符号组成。若按英文字母逐个读，同样的文本拼写有八个字符。
 
-把串写成 $x=\alpha\beta\delta$，$\beta$ 是一个连续子串（substring），$\alpha$ 是前缀（prefix），$\delta$ 是后缀（suffix）。分段允许空串。$xy$ 表示 $x$ 在前、$y$ 在后的连接（concatenation），所以 $\lvert xy\rvert=\lvert x\rvert+\lvert y\rvert$，且 $\varepsilon x=x\varepsilon=x$。$x^0=\varepsilon$，$x^{n+1}=x^nx$。这里用 $x^{-1}$ 表示逆序（reversal），如 $x=\mathtt{ab}$ 时 $x^{-1}=\mathtt{ba}$。
+把串写成 $x=\alpha\beta\delta$，$\beta$ 是一个连续**子串（substring）**，$\alpha$ 是**前缀（prefix）**，$\delta$ 是**后缀（suffix）**，各段都允许取空串。
+
+把 $x$ 放在前、$y$ 紧接其后，就得到**连接（concatenation）** $xy$，长度为 $\lvert x\rvert+\lvert y\rvert$。拼上空串仍为原串，所以 $\varepsilon x=x\varepsilon=x$。重复连接可写成 $x^0=\varepsilon$、$x^{n+1}=x^nx$。把字符次序倒过来则是逆序（reversal），例如 $x=\mathtt{ab}$ 时 $x^{-1}=\mathtt{ba}$。
 
 ### 串集合的并、连接与闭包
 
@@ -58,6 +60,8 @@ $A^+=AA^*=A^*A$，即至少挑一次，剩余次数可为零。$A\{\varepsilon\}
         | 3 | 每个 $A$ 元素左接 $\varepsilon$ 或 $\mathtt b$ | $BA=\{\mathtt a,\mathtt{ab},\mathtt{ba},\mathtt{bab}\}$ |
         | 4 | 左右都取 $A$ | $A^2=\{\mathtt{aa},\mathtt{aab},\mathtt{aba},\mathtt{abab}\}$ |
         | 5 | 长度至多 $2$ 时至多取两块 | $A^*$ 的所求子集为 $\{\varepsilon,\mathtt a,\mathtt{ab},\mathtt{aa}\}$ |
+
+做串运算时要把先后次序保留下来。因为空串的长度是零，加入它产生的新项也值得单独检查。
 
 !!! warning "易错点"
 
@@ -108,14 +112,16 @@ flowchart LR
 | --- | --- | --- |
 | 0 | 短语结构文法（phrase-structure grammar，PSG） | $\alpha\to\beta$，$\alpha\in V^*V_NV^*$，$\beta\in V^*$ |
 | 1 | 上下文有关文法（context-sensitive grammar，CSG） | 0 型的左部条件，加 $1\le\lvert\alpha\rvert\le\lvert\beta\rvert$ |
-| 2 | 上下文无关文法（context-free grammar，CFG） | $A\to\beta$，$A\in V_N$，$\beta\in V^*$；课件的扩展定义允许空右部 |
-| 3 | 正规文法（regular grammar，RG） | 狭义写法为 $A\to a$ 或 $A\to aB$，其中 $a\in V_T$、$A,B\in V_N$。更一般的左右线性写法见下文 |
+| 2 | **上下文无关文法**（context-free grammar，CFG） | $A\to\beta$，$A\in V_N$，$\beta\in V^*$；课件的扩展定义允许空右部 |
+| 3 | **正规文法**（regular grammar，RG） | 狭义写法为 $A\to a$ 或 $A\to aB$，其中 $a\in V_T$、$A,B\in V_N$。更一般的左右线性写法见下文 |
 
 左线性文法（left-linear grammar）为 $A\to u$ 或 $A\to Bu$，右线性文法（right-linear grammar）为 $A\to u$ 或 $A\to uB$，$u\in V_T^*$。含非终结符的候选式选同一方向。复合终结串允许分解为更短的生成步骤，例如 `S→010A` 可逐符号引入中间非终结符。
 
 !!! note "本节的严格形式与补充形式"
 
     本节先用 $A\to\beta,\ \beta\in V^+$ 表示 2 型的一种严格形式，再允许 $\beta\in V^*$，于是右部可以是 $\varepsilon$。类型层级按生成能力读成正规语言 $\subsetneq$ 上下文无关语言 $\subsetneq$ 上下文有关语言 $\subsetneq$ 0 型语言。含空串时，狭义产生式形式需要单独说明开始符号的空串约定。检查 1 型规则时先按本节的不缩短条件判断。
+
+判别时从最严格的类型开始。只要找到一条不合规的产生式，就要退到下一层检查整套规则。
 
 !!! example "例题 2.2｜判别乔姆斯基文法类型"
 
@@ -137,6 +143,8 @@ flowchart LR
         | 3 | $G_2[Z]$ | $Z\to SC$、$S\to aAc$、$A\to aAc$ 或 $bBb$、$B\to bB$ 或 $\varepsilon$、$C\to aCb$ 或 $\varepsilon$ 的左部都是单个非终结符。$SC$ 含两个非终结符 | 2 型（补充定义） |
         | 4 | $G_3[Z]$ | $Z\to U0$ 或 $V1$，$U\to Z1$ 或 $1$，$V\to Z0$ 或 $0$。有非终结符的右部，它都在左端 | 3 型的左线性形式 |
 
+排除分类时，最方便的是指出一条具体规则。比如某条右部有三个终结符，即使别的规则都是右线性的，也无法整体归入正规文法。
+
 !!! warning "易错点"
 
     `A→aB` 与 `B→Aa` 逐条看含一个非终结符，放在一套规则中方向混合。写出此文法的类型，与判断它生成的语言能否被另一个正规文法描述，是两个问题。
@@ -151,7 +159,7 @@ flowchart LR
 
 ### 直接推导、句型与句子
 
-用一条产生式 $\alpha\to\beta$ 替换当前串 $x\alpha y$ 中这一次出现的 $\alpha$，便得到 $x\beta y$。$x,y$ 是保留的上下文。记 $x\alpha y\Rightarrow x\beta y$，这是直接推导（direct derivation）。倒过来按同一条规则把这次出现的 $\beta$ 换回 $\alpha$，叫直接归约（direct reduction）。例如用 $T\to T*F$ 把 `*TF` 变成 `*T*FF`，前导 `*` 和末尾 `F` 都保留。这是一个局部合法替换，句型还需从给定开始符号可达。
+用一条产生式 $\alpha\to\beta$ 替换当前串 $x\alpha y$ 中这一次出现的 $\alpha$，便得到 $x\beta y$。$x,y$ 是保留的上下文。记 $x\alpha y\Rightarrow x\beta y$，这是**直接推导**（direct derivation）。倒过来按同一条规则把这次出现的 $\beta$ 换回 $\alpha$，叫直接归约（direct reduction）。例如用 $T\to T*F$ 把 `*TF` 变成 `*T*FF`，前导 `*` 和末尾 `F` 都保留。这是一个局部合法替换，句型还需从给定开始符号可达。
 
 | 记号 | 步数 | 判定方式 |
 | --- | --- | --- |
@@ -168,6 +176,8 @@ flowchart LR
     $$
 
     $S$ 是零步得到的句型。在 $G[E]$ 的表达式规则中，$E+T$ 已可从 $E$ 到达，且尚含非终结符。$i+i$ 则已完全由终结符组成。若 $S$ 能推出 $\varepsilon$，语言包含这一句子。若一个终结符串都推不出，语言为空集合。
+
+推导可以停在还有非终结符的位置，但要证明给定的数字串是句子，就必须把每个非终结符展开成终结符。
 
 !!! example "例题 2.3｜由产生式推导无符号整数"
 
@@ -198,6 +208,8 @@ flowchart LR
     | 3 | 用递归候选式实现增长，用终止候选式处理下界 |
     | 4 | 给出所有目标串均可推出的理由（根据参数选择递归次数） |
     | 5 | 给出所有生成句子都符合目标的理由（每步保持区块形式及相应计数） |
+
+先找长度最短的合法串，再比较它增长一次时哪些地方多了符号。前者通常决定出口规则，后者决定递归规则。
 
 !!! example "例题 2.4｜为五种语言构造文法"
 
@@ -271,9 +283,13 @@ flowchart LR
 
 !!! abstract "定义：规范推导与规范句型"
 
-    最左推导（leftmost derivation）每步选当前句型的最左非终结符，最右推导（rightmost derivation）每步选最右非终结符。本节称最右推导为规范推导（canonical derivation），由它得到的句型为规范句型（right-sentential form）。规范归约（canonical reduction）是倒走这个过程，又称最左归约。反过来，最左推导的逆过程是最右归约。
+    **最左推导（leftmost derivation）** 每步选当前句型的最左非终结符，**最右推导（rightmost derivation）** 每步选最右非终结符。
+
+    课件把最右推导称为**规范推导（canonical derivation）**，它的中间结果是**规范句型（right-sentential form）**。倒走这个过程称为**规范归约（canonical reduction）**，也就是最左归约。相应地，倒走最左推导得到最右归约。
 
     对上下文无关文法，每个句子至少有一个规范推导。含非终结符的一般句型可能只在其他顺序下出现。每步先按方向确定位置，再选该非终结符的候选式。
+
+有两个非终结符待展开时，两种推导会挑不同位置。把顺序分别写出来，就能判断逆向归约先处理哪个字符。
 
 !!! example "例题 2.6｜对 365 做最左推导和规范归约"
 
@@ -295,7 +311,9 @@ flowchart LR
 
         展开得到 `SA` 后，左侧的 `S` 与右侧的 `A` 都能继续展开。要推出 `365`，最右推导必须先把右侧 `A` 换成最后一位 `5`，再把 `S` 展开成 `SA`，于是 `S5⇒SA5`。沿最右推导那一列倒着读，第一次把 `365` 的第一位 `3` 收回为 `A`，得到 `A65`，对应 `A→3`。归约时还要遵守原推导所选的位置。
 
-递归（recursion）是推导链回到同一非终结符并能继续展开。在递归链回到自身时，若它出现在新串的左端或右端，就分别称左递归（left recursion）和右递归（right recursion）。一步返回就是直接递归（direct recursion），本节也称规则递归。经过多个非终结符绕回则可构成间接递归（indirect recursion），本节称文法递归。看递归要找到**实际完成至少一次替换**的链，排除 $U\stackrel{*}{\Rightarrow}U$ 所允许的零步自等。
+推导回到同一个非终结符而且还能继续展开，就形成**递归（recursion）**。若回到的非终结符在新串的左端，叫**左递归（left recursion）**，在右端则叫**右递归（right recursion）**。
+
+一步展开就回到自身是直接递归（direct recursion），课件也称规则递归。经过其他非终结符才绕回来是间接递归（indirect recursion），课件也称文法递归。无论哪一种，都必须实际替换至少一次，不能用 $U\stackrel{*}{\Rightarrow}U$ 的零步证明递归。
 
 | 课件例子 | 找到的递归链 | 结论 |
 | --- | --- | --- |
@@ -341,9 +359,11 @@ flowchart TD
 
         三棵树的前缀终结串都是 `--a-bc`，因此它是句子，而且有二义性。
 
+同一个负号可作一元运算，也可作二元运算。只要这种选择让同一个串产生了两棵树，就触及文法二义性的判据。
+
 !!! abstract "定义：句子、文法与语言的二义性"
 
-    一个句子有至少两棵不同的语法树，句子就具有二义性（ambiguity）。等价判据是能写出它的两条不同最左推导，或两条不同最右推导。一个文法只要有这样的一个句子，便是二义文法（ambiguous grammar）。
+    一个句子有至少两棵不同的语法树，句子就具有二义性（ambiguity）。等价判据是能写出它的两条不同最左推导，或两条不同最右推导。一个文法只要有这样的一个句子，便是**二义文法**（ambiguous grammar）。
 
     若一个上下文无关语言不存在任何无二义的上下文无关文法，称为先天二义语言（inherently ambiguous language）。本例的语言为 $\{a^ib^ic^j\mid i,j\ge1\}\cup\{a^ib^jc^j\mid i,j\ge1\}$。两部分的交集是 $a^kb^kc^k$（$k\ge1$），用两条分支分别生成这两个集合的文法会给这些串两种来源。本节给出的先天二义性是对该语言所有上下文无关文法的结论，单凭某一套文法中两分支重合，只能证明该套文法二义。
 
@@ -367,6 +387,8 @@ flowchart TD
         | 5 | `fafaf` | `fafaf` |
 
         两列每步都替换了最右 `S`，第 2 步产生式不同，已经足以区分两条规范推导。
+
+只列两条任意推导还不足以证明二义性。应把两条都固定成规范推导，或还原成两棵确实不同的树。
 
 !!! warning "易错点"
 
@@ -462,6 +484,8 @@ flowchart TD
 
         原文法中 `D` 虽有出口，但永远不会被开始符号用到。`C` 反而能被原来的 `A→Ca` 引入，但无法变成终结串。
 
+删去无用符号后，可能仍留下只在非终结符之间传递的规则。可以进一步把接力过程缩成直接产生下一级的候选式。
+
 !!! example "例题 2.12｜消去单规则"
 
     本例的 `E→E+T | T`、`T→T*F | F`、`F→(E) | i` 中有两条单规则（unit production）。消除它们，保留终结串语言。
@@ -512,6 +536,8 @@ flowchart TD
 
     原文法允许以任意顺序选左递归候选式，最后得到的 $x_i$ 块序列仍可由新文法按输出顺序逐个生成。间接左递归需要先处理互相引用，详见第5章。
 
+改写后，先用能停止的分支读一个基本项，再用新增的非终结符接上重复部分。算术文法可以逐层沿用这个办法。
+
 !!! example "例题 2.14｜消除算术文法的直接左递归"
 
     消除 `S→Sa | b | c` 的直接左递归，再处理 `E→E+T | T`、`T→T*F | F`、`F→(E) | i`。分别写出改写后的产生式及 EBNF 形式。
@@ -526,6 +552,8 @@ flowchart TD
         | 4 | `F` | 当前左部无直接左递归 | `F→(E)` 或 `i` | `F→(E)` 或 `i` |
 
         `S` 的新写法生成 `baa` 的推导为 `S⇒bS'⇒baS'⇒baaS'⇒baa`。若还要生成求值代码，按本节的约定需要保持原运算的左结合含义。文法改写保持句子集合，树形会变化。
+
+消除左递归后再检查能否顺着输入完整结束。每种原本合法的重复次数，包括零次重复，都要有对应的终结路线。
 
 !!! warning "易错点"
 

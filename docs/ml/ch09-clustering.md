@@ -89,7 +89,7 @@ $$DBI=\frac1k\sum_{i=1}^k\max_{j\ne i}
 \frac{\operatorname{avg}(C_i)+\operatorname{avg}(C_j)}{d_{\mathrm{cen}}(C_i,C_j)},\qquad
 DI=\frac{\min_{i\ne j} d_{\min}(C_i,C_j)}{\max_l \operatorname{diam}(C_l)}.$$
 
-DB 指数（Davies–Bouldin index，DBI）先对每簇找最难分的对手，再取平均，越小越好。邓恩指数（Dunn index，DI）用全局最小簇间距离除以最大簇直径，越大越好。若某些簇中心重合、每簇均单点等，需先检查相应分母。下面取簇内各点对距离的平均值来描述簇内差异。
+**DB 指数**（Davies–Bouldin index，DBI）先对每簇找最难分的对手，再取平均，越小越好。**邓恩指数**（Dunn index，DI）用全局最小簇间距离除以最大簇直径，越大越好。若某些簇中心重合、每簇均单点等，需先检查相应分母。下面取簇内各点对距离的平均值来描述簇内差异。
 
 !!! example "例题 9.2｜两个一维簇的 DBI 与 DI"
 
@@ -117,7 +117,9 @@ DB 指数（Davies–Bouldin index，DBI）先对每簇找最难分的对手，�
 
 !!! abstract "定义：度量的四个条件"
 
-    距离度量（distance metric）满足非负性（nonnegativity）$d(x,y)\ge0$；同一性（identity of indiscernibles）$d(x,y)=0$ 当且仅当 $x=y$；对称性（symmetry）$d(x,y)=d(y,x)$；直递性，即三角不等式（triangle inequality）$d(x,z)\le d(x,y)+d(y,z)$。
+    **距离度量**（distance metric）至少要保证两个点的距离非负，并且恰好只有同一点的距离为 0。这两条分别称为非负性（nonnegativity）与同一性（identity of indiscernibles）。
+
+    交换起点终点时距离不变，称为对称性（symmetry）。从 $x$ 到 $z$ 直接走的距离不能比经 $y$ 更长，这是课件所说的直递性，即三角不等式（triangle inequality）$d(x,z)\le d(x,y)+d(y,z)$。
 
 **闵可夫斯基距离（Minkowski distance）**为 $d_p(x,y)=(\sum_u|x_u-y_u|^p)^{1/p}$，$p\ge1$。$p=1$ 为曼哈顿距离（Manhattan distance），逐坐标取绝对值相加。$p=2$ 为欧氏距离（Euclidean distance），平方和开方。以模式向量 $X_1,X_2$ 表示两个样本，以 $M$ 表示均值向量，都适用此式。
 
@@ -131,7 +133,9 @@ DB 指数（Davies–Bouldin index，DBI）先对每簇找最难分的对手，�
 
         坐标差绝对值为 3、4。曼哈顿距离为 $3+4=7$；欧氏距离为 $\sqrt{3^2+4^2}=5$；马氏距离为 $\sqrt{3^2/9+4^2/4}=\sqrt5$。第一方向本来变异更大，差 3 标准化后只相当于一个标准差。
 
-属性值可为连续（continuous）或离散（discrete），并且可为有序（ordinal）或无序（nominal）。公交、步行、地铁即使用整数编码也仍是无序。本节的**值差度量（Value Difference Metric，VDM）**比较两个取值对应的簇比例向量。令 $m_{u,a}$ 为属性 $u$ 取 $a$ 的总样本数，$m_{u,a,i}$ 为其中在第 $i$ 簇的样本数，则
+属性可以是连续（continuous）的量或离散（discrete）的类别，也可以有自然顺序（ordinal）或没有自然顺序（nominal）。公交、步行、地铁用 1、2、3 编码后，仍没有“步行比公交更靠近地铁”的含义。
+
+**值差度量**（Value Difference Metric，VDM）因此从每个取值在各簇的出现比例判断差异。令 $m_{u,a}$ 为属性 $u$ 取 $a$ 的总样本数，$m_{u,a,i}$ 为其中在第 $i$ 簇的样本数，则
 
 $$VDM_p(a,b)=\sum_{i=1}^{k}\left|\frac{m_{u,a,i}}{m_{u,a}}-\frac{m_{u,b,i}}{m_{u,b}}\right|^p.$$
 
@@ -292,9 +296,11 @@ $$
     - $\varepsilon$ 邻域（$\varepsilon$-neighborhood）：$N_\varepsilon(x_j)=\{x_i\in D:\operatorname{dist}(x_i,x_j)\le\varepsilon\}$，包括自己。
     - 核心对象（core object）：$\lvert N_\varepsilon(x_j)\rvert\ge MinPts$。让核心之间的邻近关系把稠密区域连起来。
     - 密度直达（directly density-reachable）：源点为核心，并且目标点在源点邻域里。目标点若为边界，反向一般不成立。
-    - 密度可达（density-reachable）：从起点到终点存在一条按方向逐步直达的链，中间负责扩张的点是核心。
+    - **密度可达**（density-reachable）：从起点到终点存在一条按方向逐步直达的链，中间负责扩张的点是核心。
     - 密度相连（density-connected）：两点都从某个共同点密度可达。它是对称关系。
     - 边界点（border point）：自身不是核心，但在核心对象的邻域内。噪声点（noise point）未被核心簇吸收。
+
+边界点可以归入簇，却不能再替簇向外扩张。因此扫描一个新点时，先判它是否为核心点，再决定可否从这里继续查邻居。
 
 !!! note "算法：先找核心，再扩张"
 

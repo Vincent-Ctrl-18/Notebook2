@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 876 457" role="img" aria-labelledby="title desc">
+  <title id="title">两台自动机消空移前后的状态图</title>
+  <desc id="desc">虚线表示空移，双圈表示终态。第一行合并 q0、q1、q4 为 R，保留 a 自环。第二行将 q2 上的字符弧复制给 q1，再删除 q1 到 q2 的空移。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#34495a"/>
+    </marker>
+    <marker id="epsilon-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a5427"/>
+    </marker>
+  </defs>
+  <style>
+    .panel { fill:#f6f8fa; stroke:#becbd4; stroke-width:1.2 }
+    .state { fill:#fff; stroke:#34495a; stroke-width:1.6 }
+    .terminal { fill:white; stroke:#186852; stroke-width:1.7 }
+    .highlight { fill:#e6f5ee; stroke:#186852; stroke-width:1.9 }
+    .final-ring { fill:none; stroke:#186852; stroke-width:1.5 }
+    .arc,.epsilon { fill:none; stroke:#34495a; stroke-width:1.6; marker-end:url(#arrow) }
+    .epsilon { stroke:#8a5427; stroke-dasharray:4 3; marker-end:url(#epsilon-arrow) }
+    text { fill:#1d303c; font-family:"Microsoft YaHei","PingFang SC",sans-serif; font-size:15px; text-anchor:middle }
+    .node-label { font-weight:600; dominant-baseline:central }
+    .heading { font-weight:700; text-anchor:start }
+    .edge-label { paint-order:stroke; stroke:#f6f8fa; stroke-width:4px; stroke-linejoin:round }
+    .epsilon-label { fill:#80491d }
+    .fragment { fill:#e6f5ee; stroke:#186852; stroke-width:1.5 }
+  </style>
+  <g transform="translate(5,4)">
+    <rect class="panel" x="0" y="0" width="425" height="201" rx="10"/>
+    <text class="heading" x="15" y="26">甲 · 合并空移环前</text>
+    <path class="arc" d="M30 117 H59"/>
+    <path class="epsilon" d="M96 114 Q127 66 168 71"/><text class="edge-label epsilon-label" x="127" y="86">ε</text>
+    <path class="epsilon" d="M180 88 V136"/><text class="edge-label epsilon-label" x="166" y="115">ε</text>
+    <path class="arc" d="M192 89 V136"/><text class="edge-label" x="206" y="115">a</text>
+    <path class="epsilon" d="M168 153 Q123 157 95 124"/><text class="edge-label epsilon-label" x="127" y="159">ε</text>
+    <path class="arc" d="M204 71 H317"/><text class="edge-label" x="261" y="63">a</text>
+    <path class="arc" d="M204 154 H317"/><text class="edge-label" x="261" y="146">b</text>
+    <path class="arc" d="M330 89 V137"/><text class="edge-label" x="316" y="118">b</text>
+    <path class="arc" d="M341 137 V89"/><text class="edge-label" x="354" y="118">b</text>
+    <circle class="state" cx="78" cy="117" r="18"/><text class="node-label" x="78" y="117">q₀</text>
+    <circle class="state" cx="186" cy="71" r="18"/><text class="node-label" x="186" y="71">q₁</text>
+    <circle class="state" cx="335" cy="71" r="18"/><text class="node-label" x="335" y="71">q₂</text>
+    <circle class="terminal" cx="335" cy="154" r="18"/><circle class="final-ring" cx="335" cy="154" r="13"/><text class="node-label" x="335" y="154">q₃</text>
+    <circle class="state" cx="186" cy="154" r="18"/><text class="node-label" x="186" y="154">q₄</text>
+  </g>
+  <g transform="translate(445,4)">
+    <rect class="panel" x="0" y="0" width="425" height="201" rx="10"/>
+    <text class="heading" x="15" y="26">甲 · 合并空移环后</text>
+    <path class="arc" d="M43 114 H80"/>
+    <path class="arc" d="M87 100 C60 45 136 45 107 98"/><text class="edge-label" x="98" y="56">a</text>
+    <path class="arc" d="M115 109 Q181 71 273 71"/><text class="edge-label" x="197" y="77">a</text>
+    <path class="arc" d="M115 121 Q183 155 273 153"/><text class="edge-label" x="194" y="146">b</text>
+    <path class="arc" d="M286 89 V135"/><text class="edge-label" x="272" y="117">b</text>
+    <path class="arc" d="M297 135 V89"/><text class="edge-label" x="311" y="117">b</text>
+    <circle class="highlight" cx="98" cy="114" r="18"/><text class="node-label" x="98" y="114">R</text>
+    <circle class="state" cx="291" cy="71" r="18"/><text class="node-label" x="291" y="71">q₂</text>
+    <circle class="terminal" cx="291" cy="153" r="18"/><circle class="final-ring" cx="291" cy="153" r="13"/><text class="node-label" x="291" y="153">q₃</text>
+  </g>
+  <g transform="translate(5,217)">
+    <rect class="panel" x="0" y="0" width="425" height="234" rx="10"/>
+    <text class="heading" x="15" y="26">乙 · 删除单向空移前</text>
+    <path class="arc" d="M21 132 H41"/>
+    <path class="arc" d="M77 132 H129"/><text class="edge-label" x="102" y="124">a</text>
+    <path class="epsilon" d="M155 116 Q187 66 238 73"/><text class="edge-label epsilon-label" x="192" y="78">ε</text>
+    <path class="arc" d="M243 86 Q220 126 165 131"/><text class="edge-label" x="209" y="115">d</text>
+    <path class="arc" d="M244 59 C222 25 289 25 268 59"/><text class="edge-label" x="256" y="37">c</text>
+    <path class="arc" d="M274 75 Q346 75 360 115"/><text class="edge-label" x="326" y="78">b</text>
+    <path class="arc" d="M158 146 Q185 188 238 186"/><text class="edge-label" x="195" y="181">c</text>
+    <path class="arc" d="M244 198 C220 226 292 226 269 198"/><text class="edge-label" x="256" y="222">d</text>
+    <path class="arc" d="M274 186 Q345 182 360 148"/><text class="edge-label" x="320" y="182">d</text>
+    <circle class="state" cx="59" cy="132" r="18"/><text class="node-label" x="59" y="132">q₀</text>
+    <circle class="state" cx="147" cy="132" r="18"/><text class="node-label" x="147" y="132">q₁</text>
+    <circle class="state" cx="256" cy="73" r="18"/><text class="node-label" x="256" y="73">q₂</text>
+    <circle class="state" cx="256" cy="186" r="18"/><text class="node-label" x="256" y="186">q₃</text>
+    <circle class="terminal" cx="368" cy="132" r="18"/><circle class="final-ring" cx="368" cy="132" r="13"/><text class="node-label" x="368" y="132">q₄</text>
+  </g>
+  <g transform="translate(445,217)">
+    <rect class="panel" x="0" y="0" width="425" height="234" rx="10"/>
+    <text class="heading" x="15" y="26">乙 · 复制字符弧后删空移</text>
+    <path class="arc" d="M21 132 H41"/>
+    <path class="arc" d="M77 132 H129"/><text class="edge-label" x="102" y="124">a</text>
+    <path class="arc" d="M155 116 Q187 66 238 73"/><text class="edge-label" x="192" y="78">c</text>
+    <path class="arc" d="M243 86 Q220 126 165 131"/><text class="edge-label" x="209" y="115">d</text>
+    <path class="arc" d="M244 59 C222 25 289 25 268 59"/><text class="edge-label" x="256" y="37">c</text>
+    <path class="arc" d="M274 75 Q346 75 360 115"/><text class="edge-label" x="326" y="78">b</text>
+    <path class="arc" d="M158 146 Q185 188 238 186"/><text class="edge-label" x="195" y="181">c</text>
+    <path class="arc" d="M244 198 C220 226 292 226 269 198"/><text class="edge-label" x="256" y="222">d</text>
+    <path class="arc" d="M274 186 Q345 182 360 148"/><text class="edge-label" x="320" y="182">d</text>
+    <path class="arc" d="M143 150 C115 199 82 146 133 144"/><text class="edge-label" x="106" y="173">d</text>
+    <path class="arc" d="M165 132 H350"/><text class="edge-label" x="261" y="124">b</text>
+    <circle class="state" cx="59" cy="132" r="18"/><text class="node-label" x="59" y="132">q₀</text>
+    <circle class="highlight" cx="147" cy="132" r="18"/><text class="node-label" x="147" y="132">q₁</text>
+    <circle class="state" cx="256" cy="73" r="18"/><text class="node-label" x="256" y="73">q₂</text>
+    <circle class="state" cx="256" cy="186" r="18"/><text class="node-label" x="256" y="186">q₃</text>
+    <circle class="terminal" cx="368" cy="132" r="18"/><circle class="final-ring" cx="368" cy="132" r="13"/><text class="node-label" x="368" y="132">q₄</text>
+  </g>
+</svg>

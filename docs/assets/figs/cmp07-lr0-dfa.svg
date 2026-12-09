@@ -1,0 +1,218 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 778 747" role="img" aria-labelledby="title desc">
+  <title id="title">表达式文法的 12 个 LR(0) 项目集与全部转移</title>
+  <desc id="desc">每个状态框包含核项目、闭包补充项和全部带标记的出边，出边右端为目标状态编号。I2 和 I9 按 LR(0) 会在乘号列出现移进归约冲突。SLR(1) 仅在 FOLLOW(E) 上归约，乘号允许移进至 I7。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#37556b"/></marker>
+  </defs>
+  <style>
+    text { fill:#203442; font:15px "Microsoft YaHei","PingFang SC",sans-serif }
+    .name { font:700 18px Consolas,monospace }
+    .item,.edge { font:17px Consolas,monospace }
+    .core { fill:#2c5c82; font-size:12px }
+    .closure { fill:#37556b; font-size:12px }
+    .legend { font-size:13px }
+    .state { fill:#fff; stroke:#b8c9d6; stroke-width:1.5 }
+    .conflict { fill:#fff4df; stroke:#a87328; stroke-width:1.7 }
+    .alert { fill:#79521a; font-size:13px; font-weight:700 }
+    .arrow { fill:none; stroke:#37556b; stroke-width:1.6; marker-end:url(#arrow) }
+  </style>
+  <rect x="1" y="1" width="776" height="745" rx="11" fill="#f8fafc" stroke="#c3d0db"/>
+  <text x="14" y="27" class="name">表达式文法的 12 个 LR(0) 项目集与全部转移</text>
+  <text x="14" y="53" class="legend">◆ 核项目　◇ 闭包补充项　从 I₀ 出发，按右栏边标找下一个同名状态框。</text>
+  <g id="I0" transform="translate(11,73)">
+    <rect class="state" width="242" height="193" rx="8"/>
+    <text x="13" y="24" class="name">I₀</text>
+    <text x="14" y="50" class="core">◆</text>
+    <text x="34" y="50" class="item">Z → ·E</text>
+    <text x="14" y="70" class="closure">◇</text>
+    <text x="34" y="70" class="item">E → ·E+T</text>
+    <text x="14" y="90" class="closure">◇</text>
+    <text x="34" y="90" class="item">E → ·T</text>
+    <text x="14" y="110" class="closure">◇</text>
+    <text x="34" y="110" class="item">T → ·T*F</text>
+    <text x="14" y="130" class="closure">◇</text>
+    <text x="34" y="130" class="item">T → ·F</text>
+    <text x="14" y="150" class="closure">◇</text>
+    <text x="34" y="150" class="item">F → ·(E)</text>
+    <text x="14" y="170" class="closure">◇</text>
+    <text x="34" y="170" class="item">F → ·i</text>
+    <text x="152" y="24" class="legend">转移目标</text>
+    <text x="153" y="50" class="edge">(</text>
+    <path d="M171 45 H188" class="arrow"/>
+    <text x="195" y="50" class="edge">I₄</text>
+    <text x="153" y="73" class="edge">E</text>
+    <path d="M171 68 H188" class="arrow"/>
+    <text x="195" y="73" class="edge">I₁</text>
+    <text x="153" y="96" class="edge">F</text>
+    <path d="M171 91 H188" class="arrow"/>
+    <text x="195" y="96" class="edge">I₃</text>
+    <text x="153" y="119" class="edge">T</text>
+    <path d="M171 114 H188" class="arrow"/>
+    <text x="195" y="119" class="edge">I₂</text>
+    <text x="153" y="142" class="edge">i</text>
+    <path d="M171 137 H188" class="arrow"/>
+    <text x="195" y="142" class="edge">I₅</text>
+  </g>
+  <g id="I4" transform="translate(268,73)">
+    <rect class="state" width="242" height="193" rx="8"/>
+    <text x="13" y="24" class="name">I₄</text>
+    <text x="14" y="50" class="core">◆</text>
+    <text x="34" y="50" class="item">F → (·E)</text>
+    <text x="14" y="70" class="closure">◇</text>
+    <text x="34" y="70" class="item">E → ·E+T</text>
+    <text x="14" y="90" class="closure">◇</text>
+    <text x="34" y="90" class="item">E → ·T</text>
+    <text x="14" y="110" class="closure">◇</text>
+    <text x="34" y="110" class="item">T → ·T*F</text>
+    <text x="14" y="130" class="closure">◇</text>
+    <text x="34" y="130" class="item">T → ·F</text>
+    <text x="14" y="150" class="closure">◇</text>
+    <text x="34" y="150" class="item">F → ·(E)</text>
+    <text x="14" y="170" class="closure">◇</text>
+    <text x="34" y="170" class="item">F → ·i</text>
+    <text x="152" y="24" class="legend">转移目标</text>
+    <text x="153" y="50" class="edge">(</text>
+    <path d="M171 45 H188" class="arrow"/>
+    <text x="195" y="50" class="edge">I₄</text>
+    <text x="153" y="73" class="edge">E</text>
+    <path d="M171 68 H188" class="arrow"/>
+    <text x="195" y="73" class="edge">I₈</text>
+    <text x="153" y="96" class="edge">F</text>
+    <path d="M171 91 H188" class="arrow"/>
+    <text x="195" y="96" class="edge">I₃</text>
+    <text x="153" y="119" class="edge">T</text>
+    <path d="M171 114 H188" class="arrow"/>
+    <text x="195" y="119" class="edge">I₂</text>
+    <text x="153" y="142" class="edge">i</text>
+    <path d="M171 137 H188" class="arrow"/>
+    <text x="195" y="142" class="edge">I₅</text>
+  </g>
+  <g id="I6" transform="translate(525,73)">
+    <rect class="state" width="242" height="193" rx="8"/>
+    <text x="13" y="24" class="name">I₆</text>
+    <text x="14" y="50" class="core">◆</text>
+    <text x="34" y="50" class="item">E → E+·T</text>
+    <text x="14" y="70" class="closure">◇</text>
+    <text x="34" y="70" class="item">T → ·T*F</text>
+    <text x="14" y="90" class="closure">◇</text>
+    <text x="34" y="90" class="item">T → ·F</text>
+    <text x="14" y="110" class="closure">◇</text>
+    <text x="34" y="110" class="item">F → ·(E)</text>
+    <text x="14" y="130" class="closure">◇</text>
+    <text x="34" y="130" class="item">F → ·i</text>
+    <text x="152" y="24" class="legend">转移目标</text>
+    <text x="153" y="50" class="edge">(</text>
+    <path d="M171 45 H188" class="arrow"/>
+    <text x="195" y="50" class="edge">I₄</text>
+    <text x="153" y="73" class="edge">F</text>
+    <path d="M171 68 H188" class="arrow"/>
+    <text x="195" y="73" class="edge">I₃</text>
+    <text x="153" y="96" class="edge">T</text>
+    <path d="M171 91 H188" class="arrow"/>
+    <text x="195" y="96" class="edge">I₉</text>
+    <text x="153" y="119" class="edge">i</text>
+    <path d="M171 114 H188" class="arrow"/>
+    <text x="195" y="119" class="edge">I₅</text>
+  </g>
+  <g id="I1" transform="translate(11,279)">
+    <rect class="state" width="242" height="119" rx="8"/>
+    <text x="13" y="24" class="name">I₁</text>
+    <text x="14" y="50" class="core">◆</text>
+    <text x="34" y="50" class="item">Z → E·</text>
+    <text x="14" y="70" class="core">◆</text>
+    <text x="34" y="70" class="item">E → E·+T</text>
+    <text x="152" y="24" class="legend">转移目标</text>
+    <text x="153" y="50" class="edge">+</text>
+    <path d="M171 45 H188" class="arrow"/>
+    <text x="195" y="50" class="edge">I₆</text>
+  </g>
+  <g id="I2" transform="translate(268,279)">
+    <rect class="conflict" width="242" height="119" rx="8"/>
+    <text x="13" y="24" class="name">I₂</text>
+    <text x="14" y="50" class="core">◆</text>
+    <text x="34" y="50" class="item">E → T·</text>
+    <text x="14" y="70" class="core">◆</text>
+    <text x="34" y="70" class="item">T → T·*F</text>
+    <text x="152" y="24" class="legend">转移目标</text>
+    <text x="153" y="50" class="edge">*</text>
+    <path d="M171 45 H188" class="arrow"/>
+    <text x="195" y="50" class="edge">I₇</text>
+    <text x="14" y="105" class="alert">LR(0) 乘号列冲突</text>
+  </g>
+  <g id="I9" transform="translate(525,279)">
+    <rect class="conflict" width="242" height="119" rx="8"/>
+    <text x="13" y="24" class="name">I₉</text>
+    <text x="14" y="50" class="core">◆</text>
+    <text x="34" y="50" class="item">E → E+T·</text>
+    <text x="14" y="70" class="core">◆</text>
+    <text x="34" y="70" class="item">T → T·*F</text>
+    <text x="152" y="24" class="legend">转移目标</text>
+    <text x="153" y="50" class="edge">*</text>
+    <path d="M171 45 H188" class="arrow"/>
+    <text x="195" y="50" class="edge">I₇</text>
+    <text x="14" y="105" class="alert">LR(0) 乘号列冲突</text>
+  </g>
+  <g id="I7" transform="translate(11,411)">
+    <rect class="state" width="242" height="119" rx="8"/>
+    <text x="13" y="24" class="name">I₇</text>
+    <text x="14" y="50" class="core">◆</text>
+    <text x="34" y="50" class="item">T → T*·F</text>
+    <text x="14" y="70" class="closure">◇</text>
+    <text x="34" y="70" class="item">F → ·(E)</text>
+    <text x="14" y="90" class="closure">◇</text>
+    <text x="34" y="90" class="item">F → ·i</text>
+    <text x="152" y="24" class="legend">转移目标</text>
+    <text x="153" y="50" class="edge">(</text>
+    <path d="M171 45 H188" class="arrow"/>
+    <text x="195" y="50" class="edge">I₄</text>
+    <text x="153" y="73" class="edge">F</text>
+    <path d="M171 68 H188" class="arrow"/>
+    <text x="195" y="73" class="edge">I₁₀</text>
+    <text x="153" y="96" class="edge">i</text>
+    <path d="M171 91 H188" class="arrow"/>
+    <text x="195" y="96" class="edge">I₅</text>
+  </g>
+  <g id="I8" transform="translate(268,411)">
+    <rect class="state" width="242" height="119" rx="8"/>
+    <text x="13" y="24" class="name">I₈</text>
+    <text x="14" y="50" class="core">◆</text>
+    <text x="34" y="50" class="item">E → E·+T</text>
+    <text x="14" y="70" class="core">◆</text>
+    <text x="34" y="70" class="item">F → (E·)</text>
+    <text x="152" y="24" class="legend">转移目标</text>
+    <text x="153" y="50" class="edge">)</text>
+    <path d="M171 45 H188" class="arrow"/>
+    <text x="195" y="50" class="edge">I₁₁</text>
+    <text x="153" y="73" class="edge">+</text>
+    <path d="M171 68 H188" class="arrow"/>
+    <text x="195" y="73" class="edge">I₆</text>
+  </g>
+  <g id="I11" transform="translate(525,411)">
+    <rect class="state" width="242" height="119" rx="8"/>
+    <text x="13" y="24" class="name">I₁₁</text>
+    <text x="14" y="50" class="core">◆</text>
+    <text x="34" y="50" class="item">F → (E)·</text>
+  </g>
+  <g id="I3" transform="translate(11,543)">
+    <rect class="state" width="242" height="88" rx="8"/>
+    <text x="13" y="24" class="name">I₃</text>
+    <text x="14" y="50" class="core">◆</text>
+    <text x="34" y="50" class="item">T → F·</text>
+  </g>
+  <g id="I5" transform="translate(268,543)">
+    <rect class="state" width="242" height="88" rx="8"/>
+    <text x="13" y="24" class="name">I₅</text>
+    <text x="14" y="50" class="core">◆</text>
+    <text x="34" y="50" class="item">F → i·</text>
+  </g>
+  <g id="I10" transform="translate(525,543)">
+    <rect class="state" width="242" height="88" rx="8"/>
+    <text x="13" y="24" class="name">I₁₀</text>
+    <text x="14" y="50" class="core">◆</text>
+    <text x="34" y="50" class="item">T → T*F·</text>
+  </g>
+  <rect x="11" y="647" width="756" height="84" rx="8" fill="#eaf4ef" stroke="#72a992"/>
+  <text x="24" y="671">I₂ 的 E → T· 与 I₉ 的 E → E+T· 都按产生式左部 E 查 FOLLOW。</text>
+  <text x="24" y="695">FOLLOW(E) = { +, ), # }，所以 r₂ 或 r₁ 只填这三列，乘号列保留 S7。</text>
+  <text x="24" y="718">例如，沿 I₀ 的 E 进入 I₁，再读 + 到 I₆，识别 T 后到 I₉。</text>
+</svg>

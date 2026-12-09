@@ -21,12 +21,12 @@ flowchart LR
 
 把每条方程的系数排成一行，未知数排成列。`A` 为 $m\times n$ 时，`x` 有 $n$ 个分量，`Ax` 的第 $i$ 个分量就是第 $i$ 条方程左边。右边全为零的方程组称**齐次线性方程组**（Homogeneous Linear System）$Ax=0$。零向量一定是解。
 
-解空间（Solution Space，或零空间 Null Space）在加法、数乘下封闭：如果 $Au=Av=0$，那么 $A(su+tv)=0$。因此可以用少数方向概括所有解。**基础解系**（Basis of the Solution Space）是一组线性无关、能线性组合出整个解空间的解向量。若 $A$ 的秩（Rank）为 $r$，基础解系有 $n-r$ 个向量。当 $r=n$ 时只有零解。
+**解空间**（Solution Space，或零空间 Null Space）在加法、数乘下封闭：如果 $Au=Av=0$，那么 $A(su+tv)=0$。因此可以用少数方向概括所有解。**基础解系**（Basis of the Solution Space）是一组线性无关、能线性组合出整个解空间的解向量。若 $A$ 的**秩**（Rank）为 $r$，基础解系有 $n-r$ 个向量。当 $r=n$ 时只有零解。
 
 !!! note "算法：用自由变量求基础解系"
 
     1. 用初等行变换把系数阵化为行最简阶梯形（Reduced Row Echelon Form）。
-    2. 每个非零行的首个 1 所在列是主元列。对应未知数为主变量，其余为自由变量（Free Variable）。
+    2. 每个非零行的首个 1 所在列是主元列。对应未知数为主变量，其余为**自由变量**（Free Variable）。
     3. 把自由变量依次设为标准坐标向量，即一个为 1，其它为 0。回代每次的主变量，得到一个完整解向量。
     4. 将这些向量用任意系数组合。自由变量部分的标准坐标保证这些向量线性无关。
 
@@ -54,6 +54,8 @@ flowchart LR
 
         主变量为 $x_1,x_2$，自由变量为 $x_3,x_4$。通解是 $x=c_1\xi_1+c_2\xi_2$。回乘原矩阵，两列都得到零；最后两坐标成单位阵，确认为两条不同方向。
 
+自由变量有几个，基础解系就要找几个彼此独立的解。得到向量后代回原方程，再检查它们是否张成整个零空间。
+
 !!! warning "易错点"
 
     对方程组做的是行变换。随意交换两列会改变未知数的对应关系，除非同步记录变量置换。自由变量有多少个，基就有多少列，不能按原方程数猜测。
@@ -68,7 +70,7 @@ flowchart LR
 
 ### 内积、夹角和规范正交基
 
-实列向量的内积（Inner Product）按本节的约定记 $[x,y]=x^\top y=\sum_i x_i y_i$。它对两个变量都是线性的，且交换两边结果不变。取自身内积的平方根得到长度 $\lVert x\rVert_2=\sqrt{[x,x]}$。非零向量除以长度得到单位向量（Unit Vector）。复数情形用 $x^Hy$，第一个变量共轭线性，第二个变量线性，交换两边会得到共轭值。
+实列向量的**内积**（Inner Product）按本节的约定记 $[x,y]=x^\top y=\sum_i x_i y_i$。它对两个变量都是线性的，且交换两边结果不变。取自身内积的平方根得到长度 $\lVert x\rVert_2=\sqrt{[x,x]}$。非零向量除以长度得到单位向量（Unit Vector）。复数情形用 $x^Hy$，第一个变量共轭线性，第二个变量线性，交换两边会得到共轭值。
 
 对非零 $x,y$，柯西–施瓦茨不等式（Cauchy–Schwarz Inequality）给出 $\lvert[x,y]\rvert\le \lVert x\rVert_2\lVert y\rVert_2$。实向量夹角满足
 
@@ -76,9 +78,9 @@ $$
 \cos\theta=\frac{[x,y]}{\lVert x\rVert_2\lVert y\rVert_2}.
 $$
 
-因此可用内积比较方向。内积为零的非零向量方向互相垂直，称正交（Orthogonal）。两两正交的非零向量线性无关，因为把其线性组合与其中一个向量取内积，会单独留下这一项的系数。
+因此可用内积比较方向。内积为零的非零向量方向互相垂直，称**正交**（Orthogonal）。两两正交的非零向量线性无关，因为把其线性组合与其中一个向量取内积，会单独留下这一项的系数。
 
-规范正交基（Orthonormal Basis，也称标准正交基）把每条基方向单位化。若 $e_i$ 都是单位且互相正交，$a=\sum_i\lambda_i e_i$ 中 $\lambda_i=e_i^\top a$。以这组向量为列，实方阵 $P$ 正交（Orthogonal Matrix）当且仅当 $P^\top P=I$。此时 $P^{-1}=P^\top$，用它变换向量不改变内积、长度和夹角。如只取若干列，仍有 $P^\top P=I$，但 $PP^\top$ 一般是投影矩阵。
+**规范正交基**（Orthonormal Basis，也称标准正交基）把每条基方向单位化。若 $e_i$ 都是单位且互相正交，$a=\sum_i\lambda_i e_i$ 中 $\lambda_i=e_i^\top a$。以这组向量为列，实方阵 $P$ 正交（Orthogonal Matrix）当且仅当 $P^\top P=I$。此时 $P^{-1}=P^\top$，用它变换向量不改变内积、长度和夹角。如只取若干列，仍有 $P^\top P=I$，但 $PP^\top$ 一般是投影矩阵。
 
 !!! note "算法：Gram–Schmidt 正交化"
 
@@ -107,8 +109,8 @@ $$
 - 按代数重数计，所有特征值之和为迹（Trace）$\operatorname{tr}A$，之积为行列式（Determinant）$\det A$。
 - 转置具有同一特征多项式。$Ax=\lambda x$ 能推出 $A^kx=\lambda^kx$、$\varphi(A)x=\varphi(\lambda)x$。若 $A$ 可逆，$A^{-1}$ 的对应值是 $1/\lambda$，伴随矩阵的对应值是 $\det(A)/\lambda$。
 - 不同特征值的特征向量线性无关；同一特征值的特征向量的非零线性组合仍对应这一值。
-- 相似（Similarity）写 $B=P^{-1}AP$。它描述同一个线性算子换基，保特征多项式，且 $B^k=P^{-1}A^kP$。相似关系具有自反、对称、传递性。
-- $A$ 可对角化（Diagonalization）当且仅当有 $n$ 个线性无关的特征向量。实对称矩阵总可用实正交基对角化，异特征值空间正交，同一特征空间内可再作 Gram–Schmidt。
+- **相似**（Similarity）写 $B=P^{-1}AP$。它描述同一个线性算子换基，保特征多项式，且 $B^k=P^{-1}A^kP$。相似关系具有自反、对称、传递性。
+- $A$ **可对角化**（Diagonalization）当且仅当有 $n$ 个线性无关的特征向量。实对称矩阵总可用实正交基对角化，异特征值空间正交，同一特征空间内可再作 Gram–Schmidt。
 
 !!! example "例题 0.3｜特征向量与正交对角化"
 
@@ -131,7 +133,7 @@ $$
 
         取 $Q=(q_1,q_2,q_3)$，则 $Q^\top AQ=\operatorname{diag}(8,-1,-1)$。同一特征值对应的空间可以选择不同的基，这里将两条对应特征值 $-1$ 的基向量分别记为 $\alpha_2,\alpha_3$。
 
-二次型（Quadratic Form）是二次齐次式。将 $a_{ii}$ 放在对角，交叉项 $c_{ij}x_ix_j$ 的系数平分为 $a_{ij}=a_{ji}=c_{ij}/2$，得到 $f(x)=x^\top Ax$，其中 $A=A^\top$。这是因为展开时 $x_ix_j$ 会出现两次。对所有非零实 $x$ 有 $x^\top Ax>0$ 称正定（Positive Definite），恒小于零称负定（Negative Definite）。二次型的秩等于该对称矩阵的秩。
+**二次型**（Quadratic Form）是二次齐次式。将 $a_{ii}$ 放在对角，交叉项 $c_{ij}x_ix_j$ 的系数平分为 $a_{ij}=a_{ji}=c_{ij}/2$，得到 $f(x)=x^\top Ax$，其中 $A=A^\top$。这是因为展开时 $x_ix_j$ 会出现两次。对所有非零实 $x$ 有 $x^\top Ax>0$ 称**正定**（Positive Definite），恒小于零称负定（Negative Definite）。二次型的秩等于该对称矩阵的秩。
 
 !!! tip "考点（推断）"
 
@@ -141,7 +143,7 @@ $$
 
 <p class="src">📄 课件 ch0 p.42–63</p>
 
-范数（Norm）用实数衡量大小。向量范数要求 $\lVert x\rVert\ge0$ 且只在 $x=0$ 取零、$\lVert cx\rVert=\lvert c\rvert\lVert x\rVert$，并满足三角不等式 $\lVert x+y\rVert\le\lVert x\rVert+\lVert y\rVert$。交换 $x,y$ 可从三角不等式推出反三角不等式 $\lvert\lVert x\rVert-\lVert y\rVert\rvert\le\lVert x-y\rVert$。非零向量可按所用范数单位化。
+**范数**（Norm）用实数衡量大小。向量范数要求 $\lVert x\rVert\ge0$ 且只在 $x=0$ 取零、$\lVert cx\rVert=\lvert c\rvert\lVert x\rVert$，并满足三角不等式 $\lVert x+y\rVert\le\lVert x\rVert+\lVert y\rVert$。交换 $x,y$ 可从三角不等式推出反三角不等式 $\lvert\lVert x\rVert-\lVert y\rVert\rvert\le\lVert x-y\rVert$。非零向量可按所用范数单位化。
 
 | 向量范数 | 定义 | 怎样读 |
 | --- | --- | --- |
@@ -283,7 +285,7 @@ QR 分解（QR Factorization）写作 $A=QR$。将 $A$ 的列按顺序规范正�
 
 ### SVD：把任意矩阵分成输入方向、伸缩和输出方向
 
-任意矩阵（可为矩形）都有奇异值分解（Singular Value Decomposition，SVD）。$A^HA$ 是 Hermite 半正定矩阵，因为 $x^HA^HAx=\lVert Ax\rVert_2^2$。从等式还能看出 $A^HAx=0$ 和 $Ax=0$ 同解，所以二者秩相等，且 $A^HA=0$ 当且仅当 $A=0$。
+任意矩阵（可为矩形）都有**奇异值分解**（Singular Value Decomposition，SVD）。$A^HA$ 是 Hermite 半正定矩阵，因为 $x^HA^HAx=\lVert Ax\rVert_2^2$。从等式还能看出 $A^HAx=0$ 和 $Ax=0$ 同解，所以二者秩相等，且 $A^HA=0$ 当且仅当 $A=0$。
 
 将 $A^HA$ 的特征值从大到小排列，奇异值（Singular Value）为 $\sigma_i=\sqrt{\lambda_i}$。本节使用 $n$ 个特征值，其中 $r=\operatorname{rank}(A)$ 个非零，后面用零补齐。数值软件常只列 $\min(m,n)$ 个对角位置。$V$ 的列 $v_i$ 是右奇异向量，$U$ 的列 $u_i$ 是左奇异向量。对非零 $\sigma_i$ 可用 $u_i=Av_i/\sigma_i$，以匹配正负号和次序。其余方向补成规范正交基。
 

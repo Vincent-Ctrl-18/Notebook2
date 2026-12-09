@@ -19,12 +19,12 @@ flowchart LR
 
 <p class="src">📄 课件 ch4 p.2–10</p>
 
-学校共享成绩数据时，教务人员可能需要修改成绩，学生本人只须查询，财务人员不需要看成绩。数据库能共享，才需要回答“谁能看什么、能做什么”。数据保护（Data Protection）有四个常考方向。
+学校共享成绩数据时，教务人员可能需要修改成绩，学生本人只须查询，财务人员不需要看成绩。数据库能共享，才需要回答“谁能看什么、能做什么”。**数据保护**（Data Protection）有四个常考方向。
 
 | 方向 | 关注的问题 |
 | --- | --- |
-| 安全性（Security） | 拒绝未经授权的访问、修改、披露和破坏 |
-| 完整性（Integrity） | 保证数据满足规则，保持正确、有效 |
+| **安全性**（Security） | 拒绝未经授权的访问、修改、披露和破坏 |
+| **完整性**（Integrity） | 保证数据满足规则，保持正确、有效 |
 | 并发控制（Concurrency Control） | 共同访问时维持处理正确性 |
 | 数据库恢复（Database Recovery） | 故障后恢复数据库状态 |
 
@@ -32,7 +32,9 @@ flowchart LR
 
 ### 本节的历史标准
 
-可信计算机系统评价准则（Trusted Computer System Evaluation Criteria，TCSEC）及其可信数据库解释（Trusted Database Management System Interpretation，TDI）从**安全策略、责任、保证、文档**四方面评价。本例的历史线索包括 1985 年 TCSEC、1991 年欧洲信息技术安全评价准则（ITSEC）、1993 年加拿大可信计算机产品评价准则（CTCPEC）及美国联邦准则（FC）草案，随后有通用准则 CC 的 1996、1998、1999 年版本。课件把 1999 年 CC V2.1 与 ISO/IEC 15408 对应。
+可信计算机系统评价准则（Trusted Computer System Evaluation Criteria，TCSEC）及其可信数据库解释（Trusted Database Management System Interpretation，TDI）从**安全策略、责任、保证、文档**四方面评价系统。
+
+课件列出的演进包括 1985 年 TCSEC、1991 年欧洲准则 ITSEC、1993 年加拿大准则 CTCPEC 和美国联邦准则 FC 草案，随后列出 1996、1998、1999 年的通用准则 CC。课件将 1999 年 CC V2.1 与 ISO/IEC 15408 对应。
 
 | TCSEC/TDI | 等级含义 | 本例的近似 CC 等级 |
 | --- | --- | --- |
@@ -76,7 +78,7 @@ flowchart LR
 
 ### DAC 与 MAC
 
-存取控制（Access Control）处理“某主体可在某数据对象上做某项操作”。DBMS 把权限定义记在数据字典（Data Dictionary）中，收到请求再对照检查。读 `Student`、改 `Student.sno`、在数据库新建表是不同权限。
+**存取控制**（Access Control）处理“某主体可在某数据对象上做某项操作”。DBMS 把权限定义记在数据字典（Data Dictionary）中，收到请求再对照检查。读 `Student`、改 `Student.sno`、在数据库新建表是不同权限。
 
 - **自主存取控制**（Discretionary Access Control，DAC）根据对象和操作授予、收回权限；获得转授资格者可在该范围内继续授予。它比较灵活，但允许范围内的传播仍可能使敏感信息暴露。
 - **强制存取控制**（Mandatory Access Control，MAC）由系统检查敏感度标记（Sensitivity Label）。用户、进程等活动实体称主体（Subject），表、视图、索引、存储过程等是客体（Object）。主体标记是许可证级别（Clearance），客体标记是密级（Classification）。级别较高不等于能向低级目标写入。
@@ -158,6 +160,8 @@ TO <受权者清单或 PUBLIC> [WITH GRANT OPTION];
 
     回收时先标出授予者、受权者和具体权限。级联（Cascade）只去掉依赖被回收授权路径的权限；如果还存在合格的独立来源，访问仍可能有效。限制（Restrict）遇到依赖授权时拒绝本次回收。默认行为及细节看题目方言。
 
+同一个用户可从多条路径得到权限。U2 的查询权和修改权来源不同，因此在纸上要分别追两条路径。
+
 !!! example "例题 4.3｜回收修改权后保留独立查询权"
 
      以 `UA→U1→U2→U3` 传递修改权，以 `UB→U2→U3` 传递查询权。两条链上中间用户均有各自所需的转授权。`UA` 用级联回收给 `U1` 的修改权，追踪结果。
@@ -186,7 +190,7 @@ TO <受权者清单或 PUBLIC> [WITH GRANT OPTION];
 
 ### 角色和粒度
 
-角色（Role）是权限集合。将角色授给多人即可统一管理多人的权限。以人事系统为例，`HR_MGR` 有建表、建会话和查询 JOBS，`HR_EMP` 有建会话、查询、插入与更新 JOBS；两个经理持两角色，普通职工持 `HR_EMP`。将角色授给另一个角色可以形成角色层级（Role Hierarchy），成员继承该层级中的允许权限。
+**角色**（Role）是权限集合。将角色授给多人即可统一管理多人的权限。以人事系统为例，`HR_MGR` 有建表、建会话和查询 JOBS，`HR_EMP` 有建会话、查询、插入与更新 JOBS；两个经理持两角色，普通职工持 `HR_EMP`。将角色授给另一个角色可以形成角色层级（Role Hierarchy），成员继承该层级中的允许权限。
 
 !!! example "例题 4.4｜角色成员与权限变更"
 
@@ -261,7 +265,7 @@ TO <受权者清单或 PUBLIC> [WITH GRANT OPTION];
 
 <p class="src">📄 课件 ch4 p.38–40</p>
 
-审计（Auditing）把选定操作的主体、时间、对象、动作和结果写入审计日志（Audit Log）。事后可由数据库管理员识别越权、异常更改和责任来源。本节按审计对象和设置者划分。
+**审计**（Auditing）把选定操作的主体、时间、对象、动作和结果写入审计日志（Audit Log）。事后可由数据库管理员识别越权、异常更改和责任来源。本节按审计对象和设置者划分。
 
 | 范围 | 本节的设置者 | 记录示例 |
 | --- | --- | --- |
@@ -285,7 +289,9 @@ NOAUDIT ALTER, UPDATE ON SC;
 
 <p class="src">📄 课件 ch4 p.41</p>
 
-加密（Encryption）将明文（Plaintext）经密钥相关变换得到密文（Ciphertext），有助于保护存储和传输时的数据。本节列出替换（Substitution）、置换（Transposition）和两类方法混合的思想。替换改变符号取值，置换改变位置，组合可以让变换影响更多位置。这个概念页不为具体场景选择算法。
+**加密**（Encryption）用密钥把明文（Plaintext）变为密文（Ciphertext），用于保护存储或传输中的数据。
+
+替换（Substitution）改变符号取值，置换（Transposition）改变符号位置。组合两类变换后，取值和位置都会随密钥改变。
 
 | 落点 | 保护对象 |
 | --- | --- |
@@ -298,7 +304,7 @@ NOAUDIT ALTER, UPDATE ON SC;
 
 <p class="src">📄 课件 ch4 p.42–51</p>
 
-统计数据库（Statistical Database）可以提供计数、总和、均值等聚集结果（Aggregate Result），但要保护单个记录。例如只汇总一人的工资，总额就等于此人的工资。即使两份汇总都含很多人，名单高度重叠时，比较两份结果仍可能看出小范围的差异。保护策略既看每个结果，也需要看同一指标的历史发布和组的交集。
+**统计数据库**（Statistical Database）可以提供计数、总和、均值等聚集结果（Aggregate Result），但要保护单个记录。例如只汇总一人的工资，总额就等于此人的工资。即使两份汇总都含很多人，名单高度重叠时，比较两份结果仍可能看出小范围的差异。保护策略既看每个结果，也需要看同一指标的历史发布和组的交集。
 
 | 本例的控制 | 怎样检查 | 局限 |
 | --- | --- | --- |
@@ -390,6 +396,8 @@ NOAUDIT ALTER, UPDATE ON SC;
         ~~~
 
         第一张视图用受信身份参数替代 `CURRENT_USER` 在 SQLite 验证行筛选。第二张在 SQLite 执行并核对分组结果。对象权限与角色语法仅核对。这里按作业写聚集结构。在实际发布到受限用户之前，小部门还需应用前述组规模等控制。
+
+部门成员可见哪些员工，以及能对工资做什么，是两层决定。视图限定行与列，授权限定可执行的操作。
 
 !!! tip "考点（推断）"
 

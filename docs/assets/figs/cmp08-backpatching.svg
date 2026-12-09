@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 476" role="img" aria-labelledby="title desc">
+  <title id="title">a 小于 b 或 c 小于 d 且 e 小于 f 的真假链回填</title>
+  <desc id="desc">地址 101 用 or 右侧入口 102 回填，地址 102 用 and 右侧入口 104 回填。最终真链包含 100 与 104，假链包含 103 与 105，等待外层语句回填。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L10 5 L0 10Z" fill="#335571"/>
+    </marker>
+    <marker id="when-true" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L10 5 L0 10Z" fill="#36765e"/>
+    </marker>
+    <marker id="when-false" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L10 5 L0 10Z" fill="#876027"/>
+    </marker>
+  </defs>
+  <style>
+    text { fill:#203442; font:15px "Microsoft YaHei","PingFang SC",sans-serif; dominant-baseline:central }
+    .step { font:17px Consolas,monospace; font-weight:700; text-anchor:middle }
+    .target { text-anchor:middle; font-weight:700 }
+    .note { font-size:13px }
+    .block { fill:#fff; stroke:#61778c; stroke-width:1.5 }
+    .join { fill:#e3f3eb; stroke:#36765e; stroke-width:1.5 }
+    .outlet { fill:#fff2d8; stroke:#ac772b; stroke-width:1.5 }
+    .arrow,.when-true,.when-false { fill:none; stroke:#335571; stroke-width:1.7; marker-end:url(#arrow) }
+    .when-true { stroke:#36765e; stroke-dasharray:6 3; marker-end:url(#when-true) }
+    .when-false { stroke:#876027; stroke-dasharray:2 3; marker-end:url(#when-false) }
+  </style>
+  <rect x="1" y="1" width="738" height="474" rx="12" fill="#f8fafc" stroke="#c3d0db"/>
+  <g class="block">
+    <rect x="189" y="33" width="160" height="43" rx="7"/>
+    <rect x="189" y="99" width="160" height="43" rx="7"/>
+    <rect x="189" y="165" width="160" height="43" rx="7"/>
+    <rect x="189" y="231" width="160" height="43" rx="7"/>
+    <rect x="189" y="297" width="160" height="43" rx="7"/>
+    <rect x="189" y="363" width="160" height="43" rx="7"/>
+  </g>
+  <g class="outlet">
+    <rect class="join" x="551" y="84" width="162" height="67" rx="8"/>
+    <rect x="551" y="299" width="162" height="67" rx="8"/>
+  </g>
+  <g class="join">
+    <rect x="24" y="129" width="116" height="49" rx="8"/>
+    <rect x="24" y="224" width="116" height="72" rx="8"/>
+  </g>
+  <g class="step">
+    <text x="269" y="55">100 · j&lt; a,b</text><text x="269" y="121">101 · j</text>
+    <text x="269" y="187">102 · j&lt; c,d</text><text x="269" y="253">103 · j</text>
+    <text x="269" y="319">104 · j&lt; e,f</text><text x="269" y="385">105 · j</text>
+  </g>
+  <g class="target">
+    <text x="82" y="143">or 右侧入口</text><text x="82" y="163">101 → 102</text>
+    <text x="82" y="240">and 右侧入口</text><text x="82" y="269">102 → 104</text>
+    <text x="632" y="104">truelist</text><text x="632" y="132">100、104</text>
+    <text x="632" y="319">falselist</text><text x="632" y="347">103、105</text>
+  </g>
+  <path class="arrow" d="M269 76 V99"/>
+  <path class="arrow" d="M189 121 H155 V187 H189"/>
+  <path class="arrow" d="M269 208 V231"/>
+  <path class="arrow" d="M189 193 H173 V319 H189"/>
+  <path class="arrow" d="M269 340 V363"/>
+  <path class="when-true" d="M349 55 H509 V101 H551"/>
+  <path class="when-true" d="M349 314 C438 314 462 129 551 129"/>
+  <path class="when-false" d="M349 253 C444 253 471 316 551 316"/>
+  <path class="when-false" d="M349 385 H506 V347 H551"/>
+  <g class="note">
+    <text x="284" y="87">假，落到下一条</text><text x="284" y="219">假，落到下一条</text>
+    <text x="284" y="351">假，落到下一条</text>
+    <text x="24" y="438">实线的跳转目标已知，或由指令顺序确定。虚线四条出口仍等待外层回填。</text>
+  </g>
+</svg>

@@ -105,6 +105,19 @@ def main():
                                student[old_excellent], entropy)[2], [[1, 63], [0, 64]])
     assert_allclose([127/128, 257/384, 383/384], [.9921875, .66927083, .99739583])
 
+    # Figure 6.1: the same four validation records score differently when
+    # the pre-pruning test has only a one-level candidate to evaluate.
+    age_partition = np.array([0, 0, 1, 1])
+    second_split = np.array([0, 1, 0, 1])
+    validation_labels = np.array([0, 1, 1, 0])
+    deeper_predictions = age_partition != second_split
+    assert np.count_nonzero(validation_labels == 0) == 2
+    for a in (0, 1):
+        branch = age_partition == a
+        assert np.count_nonzero(validation_labels[branch] == 0) == 1
+        assert np.count_nonzero(deeper_predictions[branch] == validation_labels[branch]) == 2
+    assert np.count_nonzero(deeper_predictions == validation_labels) == 4
+
     labels = LOAN[:, -1]
     unit = np.ones(len(labels))
     loan_entropy = entropy(counts(labels, unit))

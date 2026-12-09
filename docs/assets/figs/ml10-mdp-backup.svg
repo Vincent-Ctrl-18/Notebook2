@@ -9,30 +9,34 @@
 <path d="M191.6 112.3 L186 118 L193.7 120.1" fill="none" stroke="#235f85" stroke-width="1.6"/>
 <ellipse cx="186" cy="142" rx="81" ry="23" fill="#e7f1f8" stroke="#235f85" stroke-width="1.5"/>
 <text x="186" y="142" fill="#235f85" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="700">Q(缺水, 浇水)</text>
-<text x="273.0" y="85" fill="#4f6663" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">π(浇水｜缺水)</text>
+<text x="273.0" y="78" fill="#4f6663" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">π(浇水｜缺水)</text>
 <path d="M360 71 L534 118" fill="none" stroke="#235f85" stroke-width="1.6"/>
 <path d="M526.3 120.1 L534 118 L528.4 112.3" fill="none" stroke="#235f85" stroke-width="1.6"/>
 <ellipse cx="534" cy="142" rx="81" ry="23" fill="#e7f1f8" stroke="#235f85" stroke-width="1.5"/>
 <text x="534" y="142" fill="#235f85" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="700">Q(缺水, 不浇水)</text>
-<text x="447.0" y="85" fill="#4f6663" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">π(不浇水｜缺水)</text>
+<text x="447.0" y="78" fill="#4f6663" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">π(不浇水｜缺水)</text>
 <path d="M186 167 L91 215" fill="none" stroke="#176754" stroke-width="1.6"/>
 <path d="M95.4 208.3 L91 215 L99.0 215.4" fill="none" stroke="#176754" stroke-width="1.6"/>
-<text x="138.5" y="182" fill="#4f6663" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">0.5，−1</text>
+<rect x="104.5" y="171" width="68" height="17" rx="0" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<text x="138.5" y="179" fill="#4f6663" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">0.5，−1</text>
 <ellipse cx="91" cy="234" rx="64" ry="18" fill="#f8fbfa" stroke="#176754" stroke-width="1.5"/>
 <text x="91" y="234" fill="#176754" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="500">V(缺水)</text>
 <path d="M186 167 L274 215" fill="none" stroke="#176754" stroke-width="1.6"/>
 <path d="M266.0 215.2 L274 215 L269.8 208.2" fill="none" stroke="#176754" stroke-width="1.6"/>
-<text x="230.0" y="182" fill="#4f6663" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">0.5，+1</text>
+<rect x="196.0" y="171" width="68" height="17" rx="0" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<text x="230.0" y="179" fill="#4f6663" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">0.5，+1</text>
 <ellipse cx="274" cy="234" rx="64" ry="18" fill="#f8fbfa" stroke="#176754" stroke-width="1.5"/>
 <text x="274" y="234" fill="#176754" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="500">V(健康)</text>
 <path d="M534 167 L446 215" fill="none" stroke="#176754" stroke-width="1.6"/>
 <path d="M450.2 208.2 L446 215 L454.0 215.2" fill="none" stroke="#176754" stroke-width="1.6"/>
-<text x="490.0" y="182" fill="#4f6663" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">0.4，−1</text>
+<rect x="456.0" y="171" width="68" height="17" rx="0" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<text x="490.0" y="179" fill="#4f6663" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">0.4，−1</text>
 <ellipse cx="446" cy="234" rx="64" ry="18" fill="#f8fbfa" stroke="#176754" stroke-width="1.5"/>
 <text x="446" y="234" fill="#176754" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="500">V(缺水)</text>
 <path d="M534 167 L629 215" fill="none" stroke="#176754" stroke-width="1.6"/>
 <path d="M621.0 215.4 L629 215 L624.6 208.3" fill="none" stroke="#176754" stroke-width="1.6"/>
-<text x="581.5" y="182" fill="#4f6663" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">0.6，−100</text>
+<rect x="547.5" y="171" width="68" height="17" rx="0" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<text x="581.5" y="179" fill="#4f6663" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">0.6，−100</text>
 <ellipse cx="629" cy="234" rx="64" ry="18" fill="#f8fbfa" stroke="#176754" stroke-width="1.5"/>
 <text x="629" y="234" fill="#176754" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="500">V(凋亡)</text>
 <text x="360" y="267" fill="#4f6663" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">沿边读概率 p、即时奖赏 r。向上按 p 汇总 r + γV，再按策略汇总动作值。</text>

@@ -244,10 +244,29 @@ def check_self_test_values():
             assert rows(db, f"SELECT n FROM L {operation} SELECT n FROM R ORDER BY n") == expected
 
 
+def check_join_figure():
+    with sqlite3.connect(":memory:") as db:
+        db.executescript("""
+            CREATE TABLE L(n);
+            CREATE TABLE R(n);
+            INSERT INTO L VALUES (1), (2);
+            INSERT INTO R VALUES (2), (3);
+        """)
+        expected = {
+            "INNER": {(2, 2)},
+            "LEFT": {(1, None), (2, 2)},
+            "RIGHT": {(2, 2), (None, 3)},
+            "FULL": {(1, None), (2, 2), (None, 3)},
+        }
+        for join_type, output in expected.items():
+            assert set(rows(db, f"SELECT L.n,R.n FROM L {join_type} JOIN R ON L.n=R.n")) == output
+
+
 def main():
     root = Path(__file__).resolve().parents[2]
     page = Path(sys.argv[1]) if len(sys.argv) == 2 else root / "docs/databases/ch03-sql.md"
     sql = read_checked_sql(page)
+    check_join_figure()
     checked = len(sql)
     with create_fixture(sql) as database:
         check_main_queries(database, sql)

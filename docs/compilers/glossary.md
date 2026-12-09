@@ -105,6 +105,7 @@
 | 正规式／正规集 | Regular expression（RE）/ Regular set | 表示正规语言的式子，以及对应的串集合。 |
 | 等价自动机／等价正规式 | Equivalent automata / Equivalent regular expressions | 接受或表示同一个串集合。 |
 | 状态消去 | State elimination | 将经过被删点的路径并入其前驱和后继之间的弧。 |
+| Thompson 构造 | Thompson's construction | 为正规式的各子式造入口和出口，再用空移连接、分支或重复这些片段。 |
 | 阿登引理 | Arden’s lemma | 解形如 X=AX+B 的正规语言方程。ε 不在 A 时可得到唯一解 A*B。 |
 
 ## 4 词法分析

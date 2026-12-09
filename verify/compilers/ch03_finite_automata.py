@@ -267,6 +267,23 @@ def verify_epsilon_and_minimization():
 
 
 def verify_regular_conversions():
+    # Figure cmp03-thompson.svg: substitute one-character fragments into each block.
+    concatenation = {
+        ("A", EPSILON): {"e1-in"}, ("e1-in", "a"): {"e1-out"},
+        ("e1-out", EPSILON): {"e2-in"}, ("e2-in", "b"): {"e2-out"},
+        ("e2-out", EPSILON): {"B"},
+    }
+    alternation = {
+        ("A", EPSILON): {"e1-in", "e2-in"}, ("e1-in", "a"): {"e1-out"},
+        ("e2-in", "b"): {"e2-out"}, ("e1-out", EPSILON): {"B"},
+        ("e2-out", EPSILON): {"B"},
+    }
+    closure = {
+        ("A", EPSILON): {"P", "B"}, ("P", "a"): {"Q"}, ("Q", EPSILON): {"P", "B"},
+    }
+    for diagram, pattern in ((concatenation, "ab"), (alternation, "[ab]"), (closure, "a*")):
+        assert_regex_language(diagram, ["A"], {"B"}, pattern, "ab", 6)
+
     # Examples 3.7, 3.11, 3.12 and Q8, Q13–Q14: regular grammar to automaton and RE.
     cases = [
         ({"Z": [("0", "U"), ("1", "V")], "U": [("1", "Z"), ("1", None)],

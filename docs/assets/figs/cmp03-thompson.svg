@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 684 514" role="img" aria-labelledby="title desc">
+  <title id="title">Thompson 构造的三种接法</title>
+  <desc id="desc">方框表示此前已构造的正规式片段。连接以空移串起两个片段，选择分别从共同入口进入两个片段，星号允许跳过或重复。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#34495a"/>
+    </marker>
+    <marker id="epsilon-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a5427"/>
+    </marker>
+  </defs>
+  <style>
+    .panel { fill:#f6f8fa; stroke:#becbd4; stroke-width:1.2 }
+    .state { fill:#fff; stroke:#34495a; stroke-width:1.6 }
+    .terminal { fill:white; stroke:#186852; stroke-width:1.7 }
+    .highlight { fill:#e6f5ee; stroke:#186852; stroke-width:1.9 }
+    .final-ring { fill:none; stroke:#186852; stroke-width:1.5 }
+    .arc,.epsilon { fill:none; stroke:#34495a; stroke-width:1.6; marker-end:url(#arrow) }
+    .epsilon { stroke:#8a5427; stroke-dasharray:4 3; marker-end:url(#epsilon-arrow) }
+    text { fill:#1d303c; font-family:"Microsoft YaHei","PingFang SC",sans-serif; font-size:15px; text-anchor:middle }
+    .node-label { font-weight:600; dominant-baseline:central }
+    .heading { font-weight:700; text-anchor:start }
+    .edge-label { paint-order:stroke; stroke:#f6f8fa; stroke-width:4px; stroke-linejoin:round }
+    .epsilon-label { fill:#80491d }
+    .fragment { fill:#e6f5ee; stroke:#186852; stroke-width:1.5 }
+  </style>
+  <g transform="translate(5,4)">
+    <rect class="panel" x="0" y="0" width="674" height="115" rx="10"/>
+    <text class="heading" x="15" y="26">连接 e₁e₂ · 两段依次通过</text>
+    <path class="arc" d="M24 75 H52"/>
+    <path class="epsilon" d="M88 75 H168"/><text class="edge-label epsilon-label" x="128" y="67">ε</text>
+    <path class="epsilon" d="M266 75 H362"/><text class="edge-label epsilon-label" x="314" y="67">ε</text>
+    <path class="epsilon" d="M460 75 H584"/><text class="edge-label epsilon-label" x="522" y="67">ε</text>
+    <circle class="state" cx="70" cy="75" r="18"/><text class="node-label" x="70" y="75">A</text>
+    <rect class="fragment" x="168" y="56" width="98" height="38" rx="6"/><text class="node-label" x="217" y="75">片段 e₁</text>
+    <rect class="fragment" x="362" y="56" width="98" height="38" rx="6"/><text class="node-label" x="411" y="75">片段 e₂</text>
+    <circle class="terminal" cx="602" cy="75" r="18"/><circle class="final-ring" cx="602" cy="75" r="13"/><text class="node-label" x="602" y="75">B</text>
+  </g>
+  <g transform="translate(5,131)">
+    <rect class="panel" x="0" y="0" width="674" height="174" rx="10"/>
+    <text class="heading" x="15" y="26">选择 e₁｜e₂ · 两路任选其一</text>
+    <path class="arc" d="M24 108 H52"/>
+    <path class="epsilon" d="M87 100 Q170 65 288 65"/><text class="edge-label epsilon-label" x="183" y="73">ε</text>
+    <path class="epsilon" d="M87 116 Q170 139 288 139"/><text class="edge-label epsilon-label" x="183" y="138">ε</text>
+    <path class="epsilon" d="M386 65 Q510 65 585 100"/><text class="edge-label epsilon-label" x="492" y="72">ε</text>
+    <path class="epsilon" d="M386 139 Q510 139 585 116"/><text class="edge-label epsilon-label" x="492" y="138">ε</text>
+    <circle class="state" cx="70" cy="108" r="18"/><text class="node-label" x="70" y="108">A</text>
+    <rect class="fragment" x="288" y="46" width="98" height="38" rx="6"/><text class="node-label" x="337" y="65">片段 e₁</text>
+    <rect class="fragment" x="288" y="120" width="98" height="38" rx="6"/><text class="node-label" x="337" y="139">片段 e₂</text>
+    <circle class="terminal" cx="602" cy="108" r="18"/><circle class="final-ring" cx="602" cy="108" r="13"/><text class="node-label" x="602" y="108">B</text>
+  </g>
+  <g transform="translate(5,317)">
+    <rect class="panel" x="0" y="0" width="674" height="190" rx="10"/>
+    <text class="heading" x="15" y="26">闭包 e* · 可以跳过，也可以接着重复</text>
+    <path class="arc" d="M24 118 H52"/>
+    <path class="epsilon" d="M88 118 H185"/><text class="edge-label epsilon-label" x="136" y="110">ε</text>
+    <path class="arc" d="M221 118 H288"/>
+    <path class="arc" d="M386 118 H447"/>
+    <path class="epsilon" d="M483 118 H584"/><text class="edge-label epsilon-label" x="534" y="110">ε</text>
+    <path class="epsilon" d="M454 104 C420 50 246 50 214 104"/><text class="edge-label epsilon-label" x="334" y="64">ε</text>
+    <path class="epsilon" d="M85 127 C140 193 512 193 587 127"/><text class="edge-label epsilon-label" x="334" y="174">ε</text>
+    <circle class="state" cx="70" cy="118" r="18"/><text class="node-label" x="70" y="118">A</text>
+    <circle class="state" cx="203" cy="118" r="18"/><text class="node-label" x="203" y="118">P</text>
+    <rect class="fragment" x="288" y="99" width="98" height="38" rx="6"/><text class="node-label" x="337" y="118">片段 e</text>
+    <circle class="state" cx="465" cy="118" r="18"/><text class="node-label" x="465" y="118">Q</text>
+    <circle class="terminal" cx="602" cy="118" r="18"/><circle class="final-ring" cx="602" cy="118" r="13"/><text class="node-label" x="602" y="118">B</text>
+  </g>
+</svg>

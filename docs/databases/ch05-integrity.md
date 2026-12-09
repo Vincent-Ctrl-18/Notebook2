@@ -16,7 +16,7 @@ flowchart LR
 
 ## 5.0 完整性的概念和机制
 
-数据录入会出现不合业务的值，系统故障可能丢失已经写过的数据，并发执行可能相互覆盖。完整性（integrity）要保证数据正确性（correctness）和相容性（consistency）：年龄等值符合现实语义，同一对象在不同表中的引用相互一致。安全性（security）关注哪些用户能执行哪些操作。用户有更新权限，仍可能提交不符合约束的值。
+数据录入会出现不合业务的值，系统故障可能丢失已经写过的数据，并发执行可能相互覆盖。**完整性**（integrity）要保证数据正确性（correctness）和相容性（consistency）：年龄等值符合现实语义，同一对象在不同表中的引用相互一致。安全性（security）关注哪些用户能执行哪些操作。用户有更新权限，仍可能提交不符合约束的值。
 
 关系模式 $R$ 有一组完整性约束 $F$。对具体状态 $r$，要求 $F(r)$ 为真。静态约束（static constraint）检查一个状态，例如成绩范围。动态约束（dynamic constraint）比较更新前后，例如成绩不得下降。每条规则都应说明：
 
@@ -32,11 +32,11 @@ flowchart LR
 
 ## 5.1 实体完整性
 
-实体完整性（entity integrity）靠主码把每个元组和其他元组区别开来。单列主码的 `PRIMARY KEY` 可跟在列声明后，也可用表级 `PRIMARY KEY(Sno)`。复合主码（composite primary key）由若干列共同标识，只用一条表级约束，不能为各列分别设主码。
+**实体完整性**（entity integrity）靠主码把每个元组和其他元组区别开来。单列主码的 `PRIMARY KEY` 可跟在列声明后，也可用表级 `PRIMARY KEY(Sno)`。**复合主码**（composite primary key）由若干列共同标识，只用一条表级约束，不能为各列分别设主码。
 
 !!! example "例题 5.1｜单列与组合主码"
 
-    Student 有 Sno（CHAR(9)）和 Sname（CHAR(20)，非空），一人用一个学号。SC 有 Sno（CHAR(9)）、Cno（CHAR(4)）、Grade（SMALLINT），同一人对一门课只存一行。分别定义主码。若 SC 已有 `(230001,1,90)`，独立尝试插入 `(230001,2,80)`、`(230001,1,99)` 和 `(NULL,1,90)` 会怎样？
+    Student 有 Sno CHAR(9) 和非空的 Sname CHAR(20)，一人用一个学号。SC 有 Sno CHAR(9)、Cno CHAR(4) 和 Grade SMALLINT，同一人对一门课只存一行。分别定义主码。若 SC 已有 (230001,1,90)，从同样的初始状态分别尝试插入 (230001,2,80)、(230001,1,99) 和 (NULL,1,90)，判断每次能否插入。
 
     再查一个 B+ 树索引示例。根结点的分隔键为 51，左子结点的两个分隔键为 12、30。中间叶子含 15、20、25，右侧叶子含 30、41。键等于分隔键时走右侧分支。插入唯一键 25 前会读哪些结点？
 
@@ -81,7 +81,7 @@ flowchart LR
 
 ## 5.2 参照完整性
 
-参照完整性（referential integrity）要求外码（foreign key）找到有效目标。`FOREIGN KEY` 指明子表的列，`REFERENCES` 指明主表和目标键。`SC.Sno` 参照 Student，`SC.Cno` 参照 Course。Student、Course 是被参照表（referenced table），SC 是参照表（referencing table）。
+**参照完整性**（referential integrity）要求外码（foreign key）找到有效目标。`FOREIGN KEY` 指明子表的列，`REFERENCES` 指明主表和目标键。`SC.Sno` 参照 Student，`SC.Cno` 参照 Course。Student、Course 是被参照表（referenced table），SC 是参照表（referencing table）。
 
 | 哪一侧执行操作 | 可能违约的情形 | 判定与处理 |
 | --- | --- | --- |
@@ -141,6 +141,8 @@ flowchart LR
 
         先定位引用 12 的两行，再改它们的专业号。三条学生行均保留。若外码列改为 `NOT NULL`，置空动作会被约束阻止。此例在 SQLite 通过 `PRAGMA foreign_keys=ON` 后复跑。
 
+删除规则由引用关系声明。一张表同时引用学生和课程时，删学生可以级联，删课程仍可被限制。
+
 !!! tip "考点（推断）"
 
     在纸上先标主表和子表。操作子表要查目标，操作主表要查有哪些引用并确定规则。最后检查级联、置空或默认值是否满足子表自身约束。
@@ -149,13 +151,13 @@ flowchart LR
 
 ## 5.3 用户定义的完整性
 
-用户定义完整性（user-defined integrity）把应用语义写为数据库规则。属性约束只看一列，元组约束可比较同一行的多个属性。插入或更新时检查，失败就拒绝操作。
+**用户定义完整性**（user-defined integrity）把应用语义写为数据库规则。属性约束只看一列，元组约束可比较同一行的多个属性。插入或更新时检查，失败就拒绝操作。
 
 | SQL 约束 | 本例的实例 |
 | --- | --- |
 | `NOT NULL`，非空约束（not-null constraint） | SC 的成绩必须登记时，不允许未填写的成绩 |
 | `UNIQUE`，唯一约束（unique constraint） | DEPT 的 Dname 不得和另一已登记部门名重复 |
-| 列级 `CHECK`，检查约束（check constraint） | `Ssex IN ('男','女')`；`Grade BETWEEN 0 AND 100` |
+| 列级 `CHECK`，**检查约束**（check constraint） | `Ssex IN ('男','女')`；`Grade BETWEEN 0 AND 100` |
 | 元组级 `CHECK` | 用 `CHECK(Ssex='女' OR Sname NOT LIKE 'Ms.%')` 联合检查性别与名字 |
 
 !!! example "例题 5.4｜CHECK、NOT NULL 与空值"
@@ -238,7 +240,7 @@ CREATE TABLE TestDomain (emp_id valid_no, emp_name VARCHAR(10));
 
 以上域语法仅核对。SQLite 中用相同谓词 `CHECK(emp_id BETWEEN 100 AND 999)`，边界 100、999 都通过，99、1000 失败。
 
-断言（assertion）用 `CREATE ASSERTION 名称 CHECK(...)` 表达跨多表或聚集的数据库规则，删除使用 `DROP ASSERTION 名称`。相关状态一改就可能要检查。课程人数等限制可通过断言表达，检查的代价随参与的数据量和计算复杂度增加。
+**断言**（assertion）用 `CREATE ASSERTION 名称 CHECK(...)` 表达跨多表或聚集的数据库规则，删除使用 `DROP ASSERTION 名称`。相关状态一改就可能要检查。课程人数等限制可通过断言表达，检查的代价随参与的数据量和计算复杂度增加。
 
 !!! example "例题 5.6｜三种课程人数上限"
 
@@ -282,7 +284,7 @@ CREATE TABLE TestDomain (emp_id valid_no, emp_name VARCHAR(10));
 
 ## 5.6 触发器
 
-触发器（trigger）是数据库内由指定事件自动激活的过程，常用于检查跨数据业务条件、记录修改历史和自动计算。存储过程（stored procedure）可以被显式调用和传参，触发器的输入来自触发事件和行上下文。本节还区分表上的 DML 触发器、替换动作的触发器，以及面向 DDL、登录等事件的系统触发器，具体支持看 DBMS。
+**触发器**（trigger）是数据库内由指定事件自动激活的过程，常用于检查跨数据业务条件、记录修改历史和自动计算。存储过程（stored procedure）可以被显式调用和传参，触发器的输入来自触发事件和行上下文。本节还区分表上的 DML 触发器、替换动作的触发器，以及面向 DDL、登录等事件的系统触发器，具体支持看 DBMS。
 
 | 要素 | 本节写法和含义 |
 | --- | --- |
@@ -361,6 +363,8 @@ CREATE TABLE TestDomain (emp_id valid_no, emp_name VARCHAR(10));
         | 3 | 更新教授，3900 | 触发后写回 4000 | 4000 |
 
         写回 4000 后条件为假，递归触发也会停止。这个实现满足工资至少为 4000 的规则。若还在表上设置了先拒绝低薪的 CHECK，写入可能在 AFTER 之前被拒绝，需要另选实现。
+
+调整教授工资是触发器改变新数据的例子；禁止成绩下降和记录涨幅同样要读到旧值，因此需要区分旧行与新行。
 
 !!! example "例题 5.9｜阻止降分与记录涨幅"
 

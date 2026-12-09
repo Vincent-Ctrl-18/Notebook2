@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 433" role="img" aria-labelledby="title desc">
+  <title id="title">句型 baabaab 的语法树及句柄位置</title>
+  <desc id="desc">树上的三处 B 到 a 是直接短语，所对应的叶子位置是 2、5、6。位置 2 最靠左，所以是句柄。左侧 A 覆盖位置 1 到 3，这一段是短语。</desc>
+  <style>
+    .edge { stroke:#536879; stroke-width:1.6; fill:none }
+    .phrase { fill:#e9f0fc; stroke:#557baf; stroke-width:1.7; stroke-dasharray:5 4 }
+    .direct { fill:#fff2d8; stroke:#ac772b; stroke-width:1.8 }
+    .handle { fill:#e1f4eb; stroke:#187259; stroke-width:2 }
+    .nonterminal { fill:#fff; stroke:#43596a; stroke-width:1.5 }
+    text { fill:#203442; font:16px "Microsoft YaHei","PingFang SC",sans-serif; text-anchor:middle; dominant-baseline:central }
+    .small { font-size:13px }
+    .tag { font-size:14px; font-weight:700; text-anchor:start }
+    .legend { font-size:14px; text-anchor:start }
+  </style>
+  <rect x="1" y="1" width="758" height="431" rx="12" fill="#f8fafc" stroke="#c3d0db"/>
+  <path class="phrase" d="M156 96 Q171 81 186 108 L293 284 V331 Q293 343 281 343 H62 Q49 343 49 330 V271Z"/>
+  <path class="handle" d="M155 211 h60 v127 h-60z"/>
+  <path class="direct" d="M449 211 h60 v127 h-60z M550 211 h60 v127 h-60z"/>
+  <path class="edge" d="M373 42 L171 110 M373 42 L565 104
+    M171 110 L119 169 M171 110 L265 310 M119 169 L80 310 M119 169 L186 237 M186 237 V310
+    M565 104 L523 161 M565 104 L680 310 M523 161 L425 206 M523 161 L580 237
+    M425 206 L393 310 M425 206 L479 237 M479 237 V310 M580 237 V310"/>
+  <g class="nonterminal">
+    <circle cx="373" cy="42" r="14"/><circle cx="171" cy="110" r="14"/>
+    <circle cx="565" cy="104" r="14"/><circle cx="119" cy="169" r="14"/>
+    <circle cx="186" cy="237" r="14"/><circle cx="523" cy="161" r="14"/>
+    <circle cx="425" cy="206" r="14"/><circle cx="479" cy="237" r="14"/><circle cx="580" cy="237" r="14"/>
+  </g>
+  <g>
+    <text x="373" y="42">S</text><text x="171" y="110">A</text><text x="565" y="104">B</text>
+    <text x="119" y="169">A</text><text x="186" y="237">B</text><text x="523" y="161">S</text>
+    <text x="425" y="206">A</text><text x="479" y="237">B</text><text x="580" y="237">B</text>
+    <text x="80" y="310">b</text><text x="186" y="310">a</text><text x="265" y="310">a</text>
+    <text x="393" y="310">b</text><text x="479" y="310">a</text><text x="580" y="310">a</text><text x="680" y="310">b</text>
+  </g>
+  <g class="small">
+    <text x="80" y="325">1</text><text x="186" y="325">2</text><text x="265" y="325">3</text>
+    <text x="393" y="325">4</text><text x="479" y="325">5</text><text x="580" y="325">6</text><text x="680" y="325">7</text>
+  </g>
+  <rect class="phrase" x="32" y="372" width="22" height="15" rx="2"/>
+  <text class="legend" x="62" y="380">短语 baa · 位置 1–3</text>
+  <rect class="direct" x="256" y="372" width="22" height="15" rx="2"/>
+  <text class="legend" x="286" y="380">直接短语 a · 位置 5、6</text>
+  <rect class="handle" x="521" y="372" width="22" height="15" rx="2"/>
+  <text class="legend" x="551" y="380">句柄 a · 位置 2</text>
+  <text class="tag" x="32" y="405">沿叶子从左到右比较直接短语，最先出现的就是句柄。</text>
+</svg>
