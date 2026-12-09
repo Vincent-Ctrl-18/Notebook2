@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="296" viewBox="0 0 720 296" role="img" aria-labelledby="title description">
+<title id="title">装袋和 AdaBoost 的训练与合并</title>
+<desc id="description">装袋的三个自助样本互不依赖；AdaBoost 每轮的误分改变下一轮的样本权重后才能训练。</desc>
+<style>text{font-family:"Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}path,line{stroke-linejoin:round;stroke-linecap:round}</style>
+<rect x="0" y="0" width="720" height="296" rx="0" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<text x="360" y="26" fill="#233a39" font-size="17" text-anchor="middle" dominant-baseline="central" font-weight="700">装袋（Bagging）</text>
+<rect x="72.5" y="55" width="135" height="30" rx="5" fill="#e7f1f8" stroke="#233a39" stroke-width="1.5"/>
+<text x="140" y="70" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">自助样本 A</text>
+<path d="M140 86 L140 102" fill="none" stroke="#233a39" stroke-width="1.6"/>
+<path d="M136.0 95.1 L140 102 L144.0 95.1" fill="none" stroke="#233a39" stroke-width="1.6"/>
+<rect x="82.5" y="104" width="115" height="30" rx="5" fill="#e2f2e9" stroke="#233a39" stroke-width="1.5"/>
+<text x="140" y="119" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">模型 A</text>
+<path d="M140 136 L283.0 159" fill="none" stroke="#176754" stroke-width="1.6"/>
+<path d="M275.5 161.8 L283.0 159 L276.8 154.0" fill="none" stroke="#176754" stroke-width="1.6"/>
+<rect x="292.5" y="55" width="135" height="30" rx="5" fill="#e7f1f8" stroke="#233a39" stroke-width="1.5"/>
+<text x="360" y="70" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">自助样本 B</text>
+<path d="M360 86 L360 102" fill="none" stroke="#233a39" stroke-width="1.6"/>
+<path d="M356.0 95.1 L360 102 L364.0 95.1" fill="none" stroke="#233a39" stroke-width="1.6"/>
+<rect x="302.5" y="104" width="115" height="30" rx="5" fill="#e2f2e9" stroke="#233a39" stroke-width="1.5"/>
+<text x="360" y="119" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">模型 B</text>
+<path d="M360 136 L360.0 159" fill="none" stroke="#176754" stroke-width="1.6"/>
+<path d="M356.0 152.1 L360.0 159 L364.0 152.1" fill="none" stroke="#176754" stroke-width="1.6"/>
+<rect x="512.5" y="55" width="135" height="30" rx="5" fill="#e7f1f8" stroke="#233a39" stroke-width="1.5"/>
+<text x="580" y="70" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">自助样本 C</text>
+<path d="M580 86 L580 102" fill="none" stroke="#233a39" stroke-width="1.6"/>
+<path d="M576.0 95.1 L580 102 L584.0 95.1" fill="none" stroke="#233a39" stroke-width="1.6"/>
+<rect x="522.5" y="104" width="115" height="30" rx="5" fill="#e2f2e9" stroke="#233a39" stroke-width="1.5"/>
+<text x="580" y="119" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">模型 C</text>
+<path d="M580 136 L437.0 159" fill="none" stroke="#176754" stroke-width="1.6"/>
+<path d="M443.2 154.0 L437.0 159 L444.5 161.8" fill="none" stroke="#176754" stroke-width="1.6"/>
+<rect x="265.0" y="160" width="190" height="30" rx="5" fill="#e2f2e9" stroke="#233a39" stroke-width="1.5"/>
+<text x="360" y="175" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">多数投票或取平均</text>
+<path d="M44 202 L676 202" fill="none" stroke="#8fa4a0" stroke-width="1"/>
+<text x="360" y="223" fill="#233a39" font-size="17" text-anchor="middle" dominant-baseline="central" font-weight="700">AdaBoost</text>
+<rect x="14.0" y="251" width="130" height="30" rx="5" fill="#f6eadb" stroke="#233a39" stroke-width="1.5"/>
+<text x="79" y="266" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">训练 h₁</text>
+<rect x="166.0" y="251" width="130" height="30" rx="5" fill="#f6eadb" stroke="#233a39" stroke-width="1.5"/>
+<text x="231" y="266" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">提高错分权重</text>
+<rect x="325.0" y="251" width="130" height="30" rx="5" fill="#f6eadb" stroke="#233a39" stroke-width="1.5"/>
+<text x="390" y="266" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">训练 h₂ …</text>
+<rect x="503.0" y="251" width="166" height="30" rx="5" fill="#f6eadb" stroke="#233a39" stroke-width="1.5"/>
+<text x="586" y="266" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">按 αₜ 加权投票</text>
+<path d="M145 266 L165 266" fill="none" stroke="#875122" stroke-width="1.6"/>
+<path d="M158.1 270.0 L165 266 L158.1 262.0" fill="none" stroke="#875122" stroke-width="1.6"/>
+<path d="M297 266 L324 266" fill="none" stroke="#875122" stroke-width="1.6"/>
+<path d="M317.1 270.0 L324 266 L317.1 262.0" fill="none" stroke="#875122" stroke-width="1.6"/>
+<path d="M456 266 L502 266" fill="none" stroke="#875122" stroke-width="1.6"/>
+<path d="M495.1 270.0 L502 266 L495.1 262.0" fill="none" stroke="#875122" stroke-width="1.6"/>
+</svg>

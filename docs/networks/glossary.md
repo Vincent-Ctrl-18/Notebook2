@@ -891,7 +891,7 @@
 | 可认证性 | Authenticity | 可核实实体身份或消息来源。 |
 | 不可抵赖性 | Nonrepudiation | 有证据支持事后追溯行为的责任方。 |
 | 安全机制经济性 | Economy of Mechanism | 安全机制保持简洁便于核验。 |
-| 默认拒绝（课程作「默认不安全」） | Fail-Safe Defaults | 权限由明确的允许规则授予，未获批准时拒绝。 |
+| 默认拒绝（课程作“默认不安全”） | Fail-Safe Defaults | 权限由明确的允许规则授予，未获批准时拒绝。 |
 | 完备检查 | Complete Mediation | 在每次访问的实际边界执行必要检查。 |
 | 可接受性 | Psychological Acceptability | 安全流程应让用户能够持续正确使用。 |
 | 最小公度 | Least Common Mechanism | 尽量减少不同用户共享的机制，降低相互影响。 |

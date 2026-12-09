@@ -333,3 +333,10 @@ search:
 - <span id="book06-gpu-dataflow-r11">[11]</span> 再看一遍归约和稀疏矩阵 · 📘 教材附录 B §B.8 · 印刷 p.B-55–B-60 · 图 B.8.1–B.8.2
 - <span id="book06-gpu-dataflow-r12">[12]</span> GPU 和领域加速器如何分工 · 📘 教材 ch6 §6.7 · 印刷 p.549–551 · 图 6.13
 - <span id="book06-gpu-dataflow-r13">[13]</span> GPU 和领域加速器如何分工 · 📘 教材 ch6 §6.12 · 印刷 p.572–579 · 图 6.23–6.29
+
+
+## 实现与标准参考
+
+- [RISC-V H 扩展的两阶段翻译](https://docs.riscv.org/reference/isa/v20260120/priv/hypervisor.html#_two_stage_address_translation)
+- [RISC-V 主管级地址翻译与屏障](https://docs.riscv.org/reference/isa/v20260120/priv/supervisor.html)
+- [SPEC CPU2017 运行与报告规则](https://www.spec.org/cpu2017/Docs/runrules.html)

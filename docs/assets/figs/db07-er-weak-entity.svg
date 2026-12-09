@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="710" height="232" viewBox="0 0 710 232" role="img" aria-labelledby="title description">
+<title id="title">弱实体与标识联系</title>
+<desc id="description">职工工号为主码，双矩形亲属的局部标识是亲属姓名，标识联系有使用双菱形。</desc>
+<style>text{font-family:"Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}path,line{stroke-linejoin:round;stroke-linecap:round}</style>
+<rect x="0" y="0" width="710" height="232" rx="0" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<path d="M158 103 L545 103" fill="none" stroke="#233a39" stroke-width="1.6"/>
+<path d="M355 107 L545 107" fill="none" stroke="#233a39" stroke-width="1.6"/>
+<text x="247" y="88" fill="#176754" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="500">1</text>
+<text x="460" y="88" fill="#176754" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="500">n</text>
+<path d="M158 103 L95 42" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<path d="M545 103 L470 42" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<path d="M545 103 L629 42" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<rect x="115.0" y="85" width="86" height="36" rx="0" fill="#e7f1f8" stroke="#233a39" stroke-width="1.5"/>
+<text x="158" y="103" fill="#233a39" font-size="17" text-anchor="middle" dominant-baseline="central" font-weight="700">职工</text>
+<path d="M308 103 L355 81 L402 103 L355 125 Z" fill="#e2f2e9" stroke="#233a39" stroke-width="1.6"/>
+<path d="M315 103 L355 86 L395 103 L355 120 Z" fill="none" stroke="#233a39" stroke-width="1.1"/>
+<text x="355" y="103" fill="#233a39" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="670">有</text>
+<rect x="502.0" y="85" width="86" height="36" rx="0" fill="#e7f1f8" stroke="#233a39" stroke-width="1.5"/>
+<rect x="506.0" y="89" width="78" height="28" rx="0" fill="none" stroke="#233a39" stroke-width="1.5"/>
+<text x="545" y="103" fill="#233a39" font-size="17" text-anchor="middle" dominant-baseline="central" font-weight="700">亲属</text>
+<ellipse cx="95" cy="42" rx="30" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="95" y="42" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">工号</text>
+<path d="M81 51 L109 51" fill="none" stroke="#233a39" stroke-width="1.15"/>
+<ellipse cx="470" cy="42" rx="39.4" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="470" y="42" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">亲属姓名</text>
+<path d="M442 51 L498 51" fill="none" stroke="#233a39" stroke-width="1.15" stroke-dasharray="3 2"/>
+<ellipse cx="629" cy="42" rx="39.4" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="629" y="42" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">亲属关系</text>
+<text x="355" y="166" fill="#4f6663" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="500">亲属必须对应一位职工，职工可以没有亲属。</text>
+<text x="355" y="199" fill="#235f85" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="500">局部标识用虚线下划线，建表时主码为（工号，亲属姓名）。</text>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="240" viewBox="0 0 760 240" role="img" aria-labelledby="title description">
+<title id="title">单值、多值、派生和复合属性</title>
+<desc id="description">职工号有实线下划线，电话为双线椭圆、年龄为虚线椭圆，复合地址连六个分量。</desc>
+<style>text{font-family:"Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}path,line{stroke-linejoin:round;stroke-linecap:round}</style>
+<rect x="0" y="0" width="760" height="240" rx="0" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<path d="M243 105 L61 39" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<path d="M243 105 L161 39" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<path d="M243 105 L260 39" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<path d="M243 105 L371 39" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<path d="M243 105 L103 112" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<path d="M243 105 L373 127" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<path d="M373 127 L250 183" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<path d="M373 127 L326 217" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<path d="M373 127 L410 183" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<path d="M373 127 L512 217" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<path d="M373 127 L617 183" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<path d="M373 127 L704 217" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<rect x="200.0" y="87" width="86" height="36" rx="0" fill="#e7f1f8" stroke="#233a39" stroke-width="1.5"/>
+<text x="243" y="105" fill="#233a39" font-size="17" text-anchor="middle" dominant-baseline="central" font-weight="700">职工</text>
+<ellipse cx="61" cy="39" rx="31.799999999999997" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="61" y="39" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">职工号</text>
+<path d="M40 48 L82 48" fill="none" stroke="#233a39" stroke-width="1.15"/>
+<ellipse cx="161" cy="39" rx="30" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="161" y="39" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">姓名</text>
+<ellipse cx="260" cy="39" rx="39.4" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="260" y="39" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">出生日期</text>
+<ellipse cx="371" cy="39" rx="39.4" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<ellipse cx="371" cy="39" rx="35.4" ry="11" fill="none" stroke="#233a39" stroke-width="1.5"/>
+<text x="371" y="39" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">电话号码</text>
+<ellipse cx="103" cy="112" rx="30" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="103" y="112" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">年龄</text>
+<ellipse cx="373" cy="127" rx="30" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="373" y="127" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">地址</text>
+<ellipse cx="250" cy="183" rx="30" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="250" y="183" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">省</text>
+<ellipse cx="326" cy="217" rx="30" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="326" y="217" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">市</text>
+<ellipse cx="410" cy="183" rx="39.4" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="410" y="183" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">邮政编码</text>
+<ellipse cx="512" cy="217" rx="31.799999999999997" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="512" y="217" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">街道号</text>
+<ellipse cx="617" cy="183" rx="31.799999999999997" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="617" y="183" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">街道名</text>
+<ellipse cx="704" cy="217" rx="31.799999999999997" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="704" y="217" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">楼栋号</text>
+</svg>

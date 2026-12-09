@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="294" viewBox="0 0 720 294" role="img" aria-labelledby="title description">
+<title id="title">连接保留哪一侧的行</title>
+<desc id="description">左表有键1、2，右表有键2、3。四种连接分别显示匹配与空值填充结果。</desc>
+<style>text{font-family:"Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}path,line{stroke-linejoin:round;stroke-linecap:round}</style>
+<rect x="0" y="0" width="720" height="294" rx="0" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<text x="360" y="28" fill="#233a39" font-size="18" text-anchor="middle" dominant-baseline="central" font-weight="680">左表 L（键 1、2）   ·   右表 R（键 2、3）   ·   按键相等连接</text>
+<text x="91" y="68" fill="#233a39" font-size="18" text-anchor="middle" dominant-baseline="central" font-weight="680">内连接</text>
+<ellipse cx="67" cy="130" rx="39" ry="36" fill="#f8fbfa" stroke="#235f85" stroke-width="1.5"/>
+<ellipse cx="115" cy="130" rx="39" ry="36" fill="#f8fbfa" stroke="#176754" stroke-width="1.5"/>
+<path d="M91 102 Q121 130 91 158 Q61 130 91 102Z" fill="#f6eadb" stroke="#176754" stroke-width="1"/>
+<text x="49" y="132" fill="#4f6663" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="500">1</text>
+<text x="91" y="132" fill="#875122" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="500">2</text>
+<text x="133" y="132" fill="#4f6663" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="500">3</text>
+<text x="91" y="191" fill="#8fa4a0" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="500">—</text>
+<text x="91" y="215" fill="#233a39" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="500">(2, 2)</text>
+<text x="91" y="239" fill="#8fa4a0" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="500">—</text>
+<path d="M181 56 L181 254" fill="none" stroke="#8fa4a0" stroke-width="1"/>
+<text x="270" y="68" fill="#233a39" font-size="18" text-anchor="middle" dominant-baseline="central" font-weight="680">左外连接</text>
+<ellipse cx="246" cy="130" rx="39" ry="36" fill="#e7f1f8" stroke="#235f85" stroke-width="1.5"/>
+<ellipse cx="294" cy="130" rx="39" ry="36" fill="#f8fbfa" stroke="#176754" stroke-width="1.5"/>
+<path d="M270 102 Q300 130 270 158 Q240 130 270 102Z" fill="#f6eadb" stroke="#176754" stroke-width="1"/>
+<text x="228" y="132" fill="#235f85" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="500">1</text>
+<text x="270" y="132" fill="#875122" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="500">2</text>
+<text x="312" y="132" fill="#4f6663" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="500">3</text>
+<text x="270" y="191" fill="#233a39" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="500">(1, NULL)</text>
+<text x="270" y="215" fill="#233a39" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="500">(2, 2)</text>
+<text x="270" y="239" fill="#8fa4a0" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="500">—</text>
+<path d="M360 56 L360 254" fill="none" stroke="#8fa4a0" stroke-width="1"/>
+<text x="449" y="68" fill="#233a39" font-size="18" text-anchor="middle" dominant-baseline="central" font-weight="680">右外连接</text>
+<ellipse cx="425" cy="130" rx="39" ry="36" fill="#f8fbfa" stroke="#235f85" stroke-width="1.5"/>
+<ellipse cx="473" cy="130" rx="39" ry="36" fill="#e2f2e9" stroke="#176754" stroke-width="1.5"/>
+<path d="M449 102 Q479 130 449 158 Q419 130 449 102Z" fill="#f6eadb" stroke="#176754" stroke-width="1"/>
+<text x="407" y="132" fill="#4f6663" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="500">1</text>
+<text x="449" y="132" fill="#875122" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="500">2</text>
+<text x="491" y="132" fill="#176754" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="500">3</text>
+<text x="449" y="191" fill="#8fa4a0" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="500">—</text>
+<text x="449" y="215" fill="#233a39" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="500">(2, 2)</text>
+<text x="449" y="239" fill="#233a39" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="500">(NULL, 3)</text>
+<path d="M539 56 L539 254" fill="none" stroke="#8fa4a0" stroke-width="1"/>
+<text x="628" y="68" fill="#233a39" font-size="18" text-anchor="middle" dominant-baseline="central" font-weight="680">全外连接</text>
+<ellipse cx="604" cy="130" rx="39" ry="36" fill="#e7f1f8" stroke="#235f85" stroke-width="1.5"/>
+<ellipse cx="652" cy="130" rx="39" ry="36" fill="#e2f2e9" stroke="#176754" stroke-width="1.5"/>
+<path d="M628 102 Q658 130 628 158 Q598 130 628 102Z" fill="#f6eadb" stroke="#176754" stroke-width="1"/>
+<text x="586" y="132" fill="#235f85" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="500">1</text>
+<text x="628" y="132" fill="#875122" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="500">2</text>
+<text x="670" y="132" fill="#176754" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="500">3</text>
+<text x="628" y="191" fill="#233a39" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="500">(1, NULL)</text>
+<text x="628" y="215" fill="#233a39" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="500">(2, 2)</text>
+<text x="628" y="239" fill="#233a39" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="500">(NULL, 3)</text>
+<text x="360" y="272" fill="#4f6663" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">括号内为（L.键，R.键）。同一个键有多行时，所有符合条件的行对都要输出。</text>
+</svg>

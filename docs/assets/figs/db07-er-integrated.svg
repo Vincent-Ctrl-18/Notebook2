@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="306" viewBox="0 0 760 306" role="img" aria-labelledby="title description">
+<title id="title">集成后的产品、零件和材料 E-R 图</title>
+<desc id="description">产品多对多组成零件，联系属性是零件数；零件多对一消耗材料，联系属性是耗用量。</desc>
+<style>text{font-family:"Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}path,line{stroke-linejoin:round;stroke-linecap:round}</style>
+<rect x="0" y="0" width="760" height="306" rx="0" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<path d="M117 125 L380 125" fill="none" stroke="#233a39" stroke-width="1.6"/>
+<text x="183.5" y="112" fill="#176754" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">m</text>
+<text x="315.0" y="112" fill="#176754" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">n</text>
+<path d="M380 125 L649 125" fill="none" stroke="#233a39" stroke-width="1.6"/>
+<text x="445.0" y="112" fill="#176754" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">m</text>
+<text x="579.5" y="112" fill="#176754" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">1</text>
+<path d="M117 125 L59 48" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<path d="M117 125 L159 48" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<path d="M117 125 L58 218" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<rect x="74.0" y="107" width="86" height="36" rx="0" fill="#e7f1f8" stroke="#233a39" stroke-width="1.5"/>
+<text x="117" y="125" fill="#233a39" font-size="17" text-anchor="middle" dominant-baseline="central" font-weight="700">产品</text>
+<ellipse cx="59" cy="48" rx="30" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="59" y="48" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">编号</text>
+<path d="M45 57 L73 57" fill="none" stroke="#233a39" stroke-width="1.15"/>
+<ellipse cx="159" cy="48" rx="39.4" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="159" y="48" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">性能参数</text>
+<ellipse cx="58" cy="218" rx="30" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="58" y="218" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">价格</text>
+<path d="M380 125 L321 48" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<path d="M380 125 L422 48" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<rect x="337.0" y="107" width="86" height="36" rx="0" fill="#e7f1f8" stroke="#233a39" stroke-width="1.5"/>
+<text x="380" y="125" fill="#233a39" font-size="17" text-anchor="middle" dominant-baseline="central" font-weight="700">零件</text>
+<ellipse cx="321" cy="48" rx="31.799999999999997" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="321" y="48" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">零件号</text>
+<path d="M300 57 L342 57" fill="none" stroke="#233a39" stroke-width="1.15"/>
+<ellipse cx="422" cy="48" rx="30" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="422" y="48" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">规格</text>
+<path d="M649 125 L593 48" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<path d="M649 125 L700 48" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<path d="M649 125 L693 218" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<rect x="606.0" y="107" width="86" height="36" rx="0" fill="#e7f1f8" stroke="#233a39" stroke-width="1.5"/>
+<text x="649" y="125" fill="#233a39" font-size="17" text-anchor="middle" dominant-baseline="central" font-weight="700">材料</text>
+<ellipse cx="593" cy="48" rx="31.799999999999997" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="593" y="48" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">材料名</text>
+<path d="M572 57 L614 57" fill="none" stroke="#233a39" stroke-width="1.15"/>
+<ellipse cx="700" cy="48" rx="31.799999999999997" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="700" y="48" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">库存量</text>
+<ellipse cx="693" cy="218" rx="30" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="693" y="218" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">价格</text>
+<path d="M250 125 L250 218" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<path d="M209 125 L250 103 L291 125 L250 147 Z" fill="#e2f2e9" stroke="#233a39" stroke-width="1.6"/>
+<text x="250" y="125" fill="#233a39" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="670">组成</text>
+<ellipse cx="250" cy="218" rx="31.799999999999997" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="250" y="218" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">零件数</text>
+<path d="M510 125 L510 218" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<path d="M469 125 L510 103 L551 125 L510 147 Z" fill="#e2f2e9" stroke="#233a39" stroke-width="1.6"/>
+<text x="510" y="125" fill="#233a39" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="670">消耗</text>
+<ellipse cx="510" cy="218" rx="47.0" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="510" y="218" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">单件耗用量</text>
+<text x="380" y="269" fill="#235f85" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="500">产品的材料用量 = 同种材料各项（零件数 × 单件耗用量）之和</text>
+</svg>

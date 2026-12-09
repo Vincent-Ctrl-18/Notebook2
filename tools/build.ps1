@@ -27,6 +27,9 @@ try {
     & $Python -X utf8 tools/check_notes.py
     if ($LASTEXITCODE -ne 0) { throw '笔记结构检查失败。' }
 
+    & $Python -X utf8 tools/check_prose.py
+    if ($LASTEXITCODE -ne 0) { throw '笔记文风检查失败。' }
+
     & $Python -X utf8 tools/run_verify.py
     if ($LASTEXITCODE -ne 0) { throw '例题与自测题复算失败。' }
 

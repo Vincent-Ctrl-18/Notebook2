@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="341" viewBox="0 0 760 341" role="img" aria-labelledby="title description">
+<title id="title">工厂的 Chen 实体联系图</title>
+<desc id="description">区别普通多对多联系与产品、零件组合参与的存放关系。材料类别与仓库也有存放联系。</desc>
+<style>text{font-family:"Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}path,line{stroke-linejoin:round;stroke-linecap:round}</style>
+<rect x="0" y="0" width="760" height="341" rx="0" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<path d="M74 90 L615 90" fill="none" stroke="#233a39" stroke-width="1.6"/>
+<text x="145" y="77" fill="#176754" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">m</text>
+<text x="278" y="77" fill="#176754" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">n</text>
+<text x="414" y="77" fill="#176754" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">m</text>
+<text x="550" y="77" fill="#176754" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">n</text>
+<path d="M205 90 L205 216" fill="none" stroke="#235f85" stroke-width="1.6" stroke-dasharray="5 4"/>
+<path d="M205 216 L410 216" fill="none" stroke="#233a39" stroke-width="1.6"/>
+<text x="340" y="201" fill="#176754" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">n</text>
+<text x="222" y="132" fill="#176754" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">m</text>
+<path d="M615 90 L615 278" fill="none" stroke="#233a39" stroke-width="1.6"/>
+<path d="M615 278 L410 278" fill="none" stroke="#233a39" stroke-width="1.6"/>
+<path d="M410 216 L410 278" fill="none" stroke="#233a39" stroke-width="1.6"/>
+<text x="632" y="123" fill="#176754" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">n</text>
+<text x="632" y="229" fill="#176754" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">1</text>
+<text x="555" y="265" fill="#176754" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">m</text>
+<text x="426" y="243" fill="#176754" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">n</text>
+<path d="M74 90 L74 40" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<rect x="31.0" y="72" width="86" height="36" rx="0" fill="#e7f1f8" stroke="#233a39" stroke-width="1.5"/>
+<text x="74" y="90" fill="#233a39" font-size="17" text-anchor="middle" dominant-baseline="central" font-weight="700">产品</text>
+<ellipse cx="74" cy="40" rx="31.799999999999997" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="74" y="40" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">产品号</text>
+<path d="M53 49 L95 49" fill="none" stroke="#233a39" stroke-width="1.15"/>
+<path d="M350 90 L350 40" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<rect x="307.0" y="72" width="86" height="36" rx="0" fill="#e7f1f8" stroke="#233a39" stroke-width="1.5"/>
+<text x="350" y="90" fill="#233a39" font-size="17" text-anchor="middle" dominant-baseline="central" font-weight="700">零件</text>
+<ellipse cx="350" cy="40" rx="31.799999999999997" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="350" y="40" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">零件号</text>
+<path d="M329 49 L371 49" fill="none" stroke="#233a39" stroke-width="1.15"/>
+<path d="M615 90 L615 40" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<rect x="572.0" y="72" width="86" height="36" rx="0" fill="#e7f1f8" stroke="#233a39" stroke-width="1.5"/>
+<text x="615" y="90" fill="#233a39" font-size="17" text-anchor="middle" dominant-baseline="central" font-weight="700">原材料</text>
+<ellipse cx="615" cy="40" rx="31.799999999999997" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="615" y="40" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">材料号</text>
+<path d="M594 49 L636 49" fill="none" stroke="#233a39" stroke-width="1.15"/>
+<path d="M410 216 L410 166" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<rect x="367.0" y="198" width="86" height="36" rx="0" fill="#e7f1f8" stroke="#233a39" stroke-width="1.5"/>
+<text x="410" y="216" fill="#233a39" font-size="17" text-anchor="middle" dominant-baseline="central" font-weight="700">仓库</text>
+<ellipse cx="410" cy="166" rx="31.799999999999997" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="410" y="166" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">仓库号</text>
+<path d="M389 175 L431 175" fill="none" stroke="#233a39" stroke-width="1.15"/>
+<path d="M615 278 L615 320" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<rect x="572.0" y="260" width="86" height="36" rx="0" fill="#e7f1f8" stroke="#233a39" stroke-width="1.5"/>
+<text x="615" y="278" fill="#233a39" font-size="17" text-anchor="middle" dominant-baseline="central" font-weight="700">材料类别</text>
+<ellipse cx="615" cy="320" rx="31.799999999999997" ry="15" fill="#f8fbfa" stroke="#233a39" stroke-width="1.5"/>
+<text x="615" y="320" fill="#233a39" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">类别号</text>
+<path d="M594 329 L636 329" fill="none" stroke="#233a39" stroke-width="1.15"/>
+<path d="M166 90 L205 68 L244 90 L205 112 Z" fill="#e2f2e9" stroke="#233a39" stroke-width="1.6"/>
+<text x="205" y="90" fill="#233a39" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="670">组成</text>
+<path d="M438 90 L477 68 L516 90 L477 112 Z" fill="#e2f2e9" stroke="#233a39" stroke-width="1.6"/>
+<text x="477" y="90" fill="#233a39" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="670">制成</text>
+<path d="M140 216 L205 194 L270 216 L205 238 Z" fill="#e2f2e9" stroke="#233a39" stroke-width="1.6"/>
+<text x="205" y="216" fill="#233a39" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="670">按产品存放</text>
+<path d="M576 176 L615 154 L654 176 L615 198 Z" fill="#e2f2e9" stroke="#233a39" stroke-width="1.6"/>
+<text x="615" y="176" fill="#233a39" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="670">归类</text>
+<path d="M436 278 L501 256 L566 278 L501 300 Z" fill="#e2f2e9" stroke="#233a39" stroke-width="1.6"/>
+<text x="501" y="278" fill="#233a39" font-size="15" text-anchor="middle" dominant-baseline="central" font-weight="670">按类别存放</text>
+</svg>

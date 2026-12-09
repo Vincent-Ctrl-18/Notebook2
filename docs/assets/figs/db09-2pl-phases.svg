@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="283" viewBox="0 0 720 283" role="img" aria-labelledby="title description">
+<title id="title">基本两段锁和严格两段锁</title>
+<desc id="description">两个例子依次获得 S(A)、X(B)、X(C)，基本 2PL 提前释放，严格 2PL 持有写锁到提交。</desc>
+<style>text{font-family:"Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}path,line{stroke-linejoin:round;stroke-linecap:round}</style>
+<rect x="0" y="0" width="720" height="283" rx="0" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<text x="191" y="28" fill="#233a39" font-size="18" text-anchor="middle" dominant-baseline="central" font-weight="700">基本 2PL</text>
+<path d="M53 207 L331 207" fill="none" stroke="#233a39" stroke-width="1.6"/>
+<path d="M324.1 211.0 L331 207 L324.1 203.0" fill="none" stroke="#233a39" stroke-width="1.6"/>
+<path d="M53 207 L53 61" fill="none" stroke="#233a39" stroke-width="1.6"/>
+<path d="M57.0 67.9 L53 61 L49.0 67.9" fill="none" stroke="#233a39" stroke-width="1.6"/>
+<path d="M53 168 L313 168" fill="none" stroke="#8fa4a0" stroke-width="0.7" stroke-dasharray="4 4"/>
+<text x="37" y="168" fill="#4f6663" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">1</text>
+<path d="M53 130 L313 130" fill="none" stroke="#8fa4a0" stroke-width="0.7" stroke-dasharray="4 4"/>
+<text x="37" y="130" fill="#4f6663" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">2</text>
+<path d="M53 92 L313 92" fill="none" stroke="#8fa4a0" stroke-width="0.7" stroke-dasharray="4 4"/>
+<text x="37" y="92" fill="#4f6663" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">3</text>
+<text x="80" y="56" fill="#4f6663" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">持锁数</text>
+<text x="124" y="78" fill="#235f85" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">扩展期</text>
+<text x="255" y="78" fill="#176754" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">收缩期</text>
+<path d="M225 90 L225 207" fill="none" stroke="#875122" stroke-width="1" stroke-dasharray="4 4"/>
+<path d="M289 100 L289 207" fill="none" stroke="#8fa4a0" stroke-width="1" stroke-dasharray="4 4"/>
+<g transform="translate(0 0)">
+<path d="M54 206 H93 V168 H139 V130 H185 V92 H225 V130 H262 V168 H289 V206 H321" fill="none" stroke="#235f85" stroke-width="3"/>
+</g>
+<text x="225" y="230" fill="#4f6663" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">释放 S(A)</text>
+<text x="292" y="253" fill="#233a39" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">提交</text>
+<text x="321" y="230" fill="#4f6663" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">时间</text>
+<text x="551" y="28" fill="#233a39" font-size="18" text-anchor="middle" dominant-baseline="central" font-weight="700">严格 2PL</text>
+<path d="M413 207 L691 207" fill="none" stroke="#233a39" stroke-width="1.6"/>
+<path d="M684.1 211.0 L691 207 L684.1 203.0" fill="none" stroke="#233a39" stroke-width="1.6"/>
+<path d="M413 207 L413 61" fill="none" stroke="#233a39" stroke-width="1.6"/>
+<path d="M417.0 67.9 L413 61 L409.0 67.9" fill="none" stroke="#233a39" stroke-width="1.6"/>
+<path d="M413 168 L673 168" fill="none" stroke="#8fa4a0" stroke-width="0.7" stroke-dasharray="4 4"/>
+<text x="397" y="168" fill="#4f6663" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">1</text>
+<path d="M413 130 L673 130" fill="none" stroke="#8fa4a0" stroke-width="0.7" stroke-dasharray="4 4"/>
+<text x="397" y="130" fill="#4f6663" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">2</text>
+<path d="M413 92 L673 92" fill="none" stroke="#8fa4a0" stroke-width="0.7" stroke-dasharray="4 4"/>
+<text x="397" y="92" fill="#4f6663" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">3</text>
+<text x="440" y="56" fill="#4f6663" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">持锁数</text>
+<text x="484" y="78" fill="#235f85" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">扩展期</text>
+<text x="615" y="78" fill="#176754" font-size="14" text-anchor="middle" dominant-baseline="central" font-weight="500">收缩期</text>
+<path d="M585 90 L585 207" fill="none" stroke="#875122" stroke-width="1" stroke-dasharray="4 4"/>
+<path d="M649 100 L649 207" fill="none" stroke="#8fa4a0" stroke-width="1" stroke-dasharray="4 4"/>
+<g transform="translate(360 0)">
+<path d="M54 206 H93 V168 H139 V130 H185 V92 H225 V130 H289 V206 H321" fill="none" stroke="#176754" stroke-width="3"/>
+</g>
+<text x="585" y="230" fill="#4f6663" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">释放 S(A)</text>
+<text x="652" y="253" fill="#233a39" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">提交</text>
+<text x="681" y="230" fill="#4f6663" font-size="13" text-anchor="middle" dominant-baseline="central" font-weight="500">时间</text>
+<path d="M359 30 L359 257" fill="none" stroke="#8fa4a0" stroke-width="1"/>
+</svg>

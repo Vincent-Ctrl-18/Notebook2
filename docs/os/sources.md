@@ -371,3 +371,18 @@ search:
 **读课件 p.4。** 先看左图 (a) 的 /users，再看中图 (b) 的根。右图 /users 下变成 sue 和 jane，说明走到接合点后要在第二棵树里继续查名字。
 
 </details>
+
+
+## 实现与标准参考
+
+- [Linux DMA 映射指南](https://docs.kernel.org/core-api/dma-api-howto.html)
+- [Linux pread 手册](https://man7.org/linux/man-pages/man2/pread.2.html)
+- [Linux 路径解析手册](https://man7.org/linux/man-pages/man7/path_resolution.7.html)
+- [Linux mmap 手册](https://man7.org/linux/man-pages/man2/mmap.2.html)
+- [Linux VFS 文档](https://docs.kernel.org/filesystems/vfs.html)
+- [Linux ext4 inode 文档](https://docs.kernel.org/filesystems/ext4/ifork.html)
+- [Linux 内核 journaling 说明](https://docs.kernel.org/filesystems/ext4/journal.html)
+- [Linux fsync(2) 手册](https://man7.org/linux/man-pages/man2/fsync.2.html)
+- [Linux 挂载信息](https://man7.org/linux/man-pages/man5/proc_pid_mountinfo.5.html)
+- [Linux 卸载手册](https://man7.org/linux/man-pages/man2/umount.2.html)
+- [Linux 挂载命名空间](https://man7.org/linux/man-pages/man7/mount_namespaces.7.html)
