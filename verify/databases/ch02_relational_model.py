@@ -107,6 +107,19 @@ assert {pair for pair in missing if pair[0] == "a2"} == {
     ("a2", "b1", "c2"), ("a2", "b2", "c1"),
 }
 assert project(r_div, 0) - project(missing, 0) == {("a1",)}
+for targets in (required, {("b2", "c3")}, set()):
+    candidate_set = project(r_div, 0)
+    # The universal condition and the double negation use the same candidate domain.
+    universal = {
+        key for key in candidate_set
+        if all(key + item in r_div for item in targets)
+    }
+    missing_exists = {
+        key for key in candidate_set
+        if not any(key + item not in r_div for item in targets)
+    }
+    assert universal == missing_exists == divide(r_div, (0,), (1, 2), targets)
+assert divide(r_div, (0,), (1, 2), set()) == {("a1",), ("a2",), ("a3",), ("a4",)}
 names = dict(S1="BAO", S2="GU", S3="AN", S4="LI")
 courses = dict(C1="DB", C2="OS", C3="DS", C4="MIS")
 enrollment = dict(S1=("C1", "C2", "C3", "C4"), S2=("C1", "C2"), S3=("C2",), S4=("C2", "C4"))

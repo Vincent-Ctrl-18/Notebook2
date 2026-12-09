@@ -256,6 +256,36 @@ def test_examples():
     assert closure("BD", fds("D>EG", "BE>C", "C>A")) == set("ABCDEG")
     assert "A" not in closure("D", proof)
 
+    # Exercise 6.8a: classification, displayed closure traces, and exhaustive minimality.
+    universe = frozenset("ABCDEF")
+    original_key_rules = fds("AB>CD", "CD>B", "BD>E", "B>B")
+    key_rules = singleton(original_key_rules)
+    assert key_rules == fds("AB>C", "AB>D", "CD>B", "BD>E")
+    left = frozenset().union(*(lhs for lhs, _ in key_rules))
+    right = frozenset().union(*(rhs for _, rhs in key_rules))
+    assert (left - right, right - left, left & right, universe - (left | right)) == (
+        set("A"), set("E"), set("BCD"), set("F"),
+    )
+    assert [closure(seed, key_rules) for seed in ("AF", "ACF", "ADF")] == list(map(set, ("AF", "ACF", "ADF")))
+    assert [current for _, current in closure_steps("ABF", key_rules)] == list(
+        map(set, ("ABF", "ABCF", "ABCDF", "ABCDEF"))
+    )
+    assert [current for _, current in closure_steps("ACDF", key_rules)] == list(
+        map(set, ("ACDF", "ABCDF", "ABCDEF"))
+    )
+    first_key, second_key = map(frozenset, ("ABF", "ACDF"))
+    expected_keys = {first_key, second_key}
+    assert all(first_key < frozenset(seed) for seed in ("ABCF", "ABDF", "ABCDF"))
+    assert second_key < frozenset("ABCDF")
+    assert keys(universe, original_key_rules) == expected_keys
+    exhaustive = set()
+    for subset in subsets(universe):
+        result = closure(subset, original_key_rules)
+        assert result == closure(subset, key_rules)
+        if result == universe and all(closure(subset - {a}, original_key_rules) != universe for a in subset):
+            exhaustive.add(subset)
+    assert exhaustive == expected_keys
+
     examples = (
         ("ABCD", fds("A>B", "AC>D"), ("AC",), "1NF"),
         ("ABCD", fds("AB>C", "AC>D", "C>B"), ("AB", "AC"), "3NF"),

@@ -1,8 +1,10 @@
 """Execute the examples and practice answers in SQL chapter 3, lower part."""
 
 import math
+import re
 import sqlite3
 from contextlib import closing
+from pathlib import Path
 
 
 def connection():
@@ -189,11 +191,12 @@ with closing(connection()) as db:
         ("1111111111", "CS306", "F2023", "A"), ("2222222222", "CS315", "F2023", "B"),
         ("5555555555", "CS315", "F2024", "B"), ("6666666666", "CS305", "F2025", "A"),
     ])
-    yobo = """
-        SELECT Sno, Grade FROM SC
-        WHERE Cno = :HCno AND Semester = :HSemester
-        ORDER BY Sno
-    """
+    chapter = Path(__file__).resolve().parents[2] / "docs/databases/ch03b-sql-updates-views.md"
+    yobo_block = re.search(
+        r"^ +-- check: yobo\n(.+?)^ +\x60{3}$", chapter.read_text(encoding="utf8"), re.S | re.M,
+    )
+    assert yobo_block, "Missing YOBO query in the chapter"
+    yobo = yobo_block[1]
     result = db.execute(yobo, {"HCno": "CS315", "HSemester": "F2023"})
     assert [result.fetchone(), result.fetchone(), result.fetchone()] == [
         ("1111111111", "B"), ("2222222222", "B"), None

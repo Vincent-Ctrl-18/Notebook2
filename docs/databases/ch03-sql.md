@@ -266,7 +266,9 @@ ALTER TABLE Student DROP COLUMN addr;
         | 4 | HAVING 去掉小于 3 的组 |
         | 5 | SELECT 输出学号及计数 |
 
-筛选“湖北籍男生”需要检查每名学生的籍贯和性别，所以写在 `WHERE`。年龄组形成后才知道各组的人数，所以“不少于 30 人”写成 `HAVING COUNT(*) >= 30`，恰好 30 人的组也会保留。若还要输出年龄，年龄应写入 `GROUP BY`。
+筛选“湖北籍男生”时，只有同时符合籍贯与性别的行才能进组，因此这两个条件写在 `WHERE`。若随后还想保留“至少有 30 人的年龄组”，要等以 `age` 分组并计数后再写 `HAVING COUNT(*) >= 30`。若误写 `> 30`，恰好 30 人的组会被漏掉。
+
+先问“哪一行有资格参与计算”，得到 `WHERE`。再问“组算完后，哪一组符合要求”，得到 `HAVING`。按高分选课计数时只计算高分行；要求课程均分达到 90 时，则要先让低分也参加均值计算。
 
 ### 将两份信息接起来
 
@@ -280,6 +282,10 @@ ALTER TABLE Student DROP COLUMN addr;
   <img src="../assets/figs/db03-joins-venn.svg" alt="对同样的左右表比较内连接和三种外连接，展示三种可能的输出行">
   <figcaption>图 3.1　内连接只输出由两条匹配记录拼成的一行 (2, 2)。左外、右外和全外连接将相应侧找不到配对的行也留下，在另一侧的列填 NULL。</figcaption>
 </figure>
+
+**自然连接**（Natural Join）用所有同名列作等值条件，并将左右重复的配对列合成一列。若给成绩表也加上一列 `dept`，自然连接就会同时要求学号与院系都相同。需要只按学号配对时，应显式写 `ON s.sno=sc.sno` 或 `USING(sno)`。
+
+**外连接**（Outer Join）先按配对条件找行。指定保留的一侧没有匹配时，也会出一行，另一侧的列补 `NULL`。因此要做“全班达标成绩单”时，可以把成绩要求写进左连接的 `ON`。一名学生如果每门课都低于 90 分，仍会保留一行该学生，右侧成绩为空。若条件写在 `WHERE`，筛选发生在补空之后，空值比较得未知，这名学生就消失了。
 
 !!! example "例题 3.6｜等值连接与左表补空"
 
@@ -303,8 +309,6 @@ ALTER TABLE Student DROP COLUMN addr;
         FROM Student AS s LEFT OUTER JOIN SC AS sc ON s.sno=sc.sno
         ORDER BY s.sno,sc.cno;
         ```
-
-        **自然连接**（Natural Join）对所有同名列使用相等条件。表结构变化增加了同名列时，行为可能改变。**外连接**（Outer Join）将指定外侧的未匹配行补空。若要自行指定配对列，可以用 `ON` 或 `USING`，例如教师与任职表可按姓名配对。左外连接保左，右外连接保右，全外连接都保。若加 `sc.grade>=90` 到 ON，未满足右侧条件的左行仍留着。若把同一条件写在 WHERE，右侧补 NULL 的行被过滤，因此查询可能少掉未选这类课的学生。
 
 !!! example "例题 3.7｜三表成绩与间接先修"
 
@@ -332,7 +336,19 @@ ALTER TABLE Student DROP COLUMN addr;
 
         d1 用其先修号找到 d2，再拿 d2 的 pcno。004→003→001，005、006 都经 004 到 003。003 经 001 后已无更前的课，输出 NULL，若题目只要存在间接先修课的课号则再筛掉 NULL。
 
-        本例的非等值自身连接把 Student 叫作 `s1`、`s2` 两份。s2 筛选姓名为王迎，s1 保留 `s1.age>s2.age`。按练习数据，阈值 20，返回刘凡、欧阳明、欧阳小明、张宁。
+        #### 比王迎年龄大的学生
+
+        同一张 `Student` 表承担两个角色。`ref` 以唯一学号取出王迎的记录，`candidate` 逐行与这个参考年龄比较。
+
+        ```sql
+        -- check: older_than_wang
+        SELECT candidate.sno, candidate.sname, candidate.age
+        FROM Student AS candidate JOIN Student AS ref ON candidate.age > ref.age
+        WHERE ref.sno = '200101'
+        ORDER BY candidate.sno;
+        ```
+
+        王迎 20 岁，查询返回刘凡（22）、欧阳明（21）、欧阳小明（21）、张宁（23）。两个角色之间用大于作连接条件，因此这是非等值自身连接。
 
 先根据学号和课号拼出完整的成绩行，然后才能同时按学生和课程条件筛选。若题目要求筛的是人，先分清条件作用于单条选课还是整组记录。
 
@@ -384,7 +400,7 @@ ALTER TABLE Student DROP COLUMN addr;
         ORDER BY x.sno,x.cno;
         ```
 
-        本例的示例可用原始的五条成绩复算。对每人的均值先保留精度，再作比较。
+        把这五条选课记录按学号归组后，保留均值的精度再作比较。
 
         | 外层学号 | 内层成绩 | 精确平均值 | 通过 >= 的课程 |
         |---|---|---:|---|
@@ -393,9 +409,22 @@ ALTER TABLE Student DROP COLUMN addr;
 
         手算时，可以把外层的 `x` 固定为第三门课 `(200215121,3,88)`。内层的 `y.sno=x.sno` 只引用学号，所以内层要收齐这个人的 92、85、88 三条成绩，正在判断的课也在其中。算出 $265/3$ 后回到外层，仅用当前这一行的 88 分与它比较。因为 $88\times 3=264<265$，课 3 不通过。外层换成同一个人的另一门课时，比较用的成绩会变，内层平均分仍相同。
 
-        学号 200215121 的三门课均分为 $265/3$，课 3 得 88，低于实际均值，因此不满足“至少达到本人均分”。直接比较时保留均值的小数部分。
+**标量子查询**（Scalar Subquery）放在一个值的位置。没有 GROUP BY 时，`AVG` 把输入行汇成一个值，因此可以出现在 >= 的右边。查询高于全体平均年龄的人时，计算全体平均年龄不需要外层学号，直接写 `WHERE age > (SELECT AVG(age) FROM Student)`。比较每个人自己的均分时，内层必须用外层学号圈定这一个人。
 
-        **标量子查询**（Scalar Subquery）是用于单值位置的子查询。`AVG` 对整组给一个值，因此可与一行成绩作标量比较。查超过全体平均年龄的学生则用 `WHERE age>(SELECT AVG(age) FROM Student)`，无需绑定外层学号。本例的同系例先查出刘晨所在系，再用 IN 包含该系的学生。
+### 用 IN 找刘晨的同系同学
+
+沿用例题 3.6 的四人学生名册。刘晨的学号为 200215122，李勇和刘晨同属 CS，王敏属 MA，张立属 IS。要求返回刘晨以外、与她同系的学生。先用刘晨的学号取院系，外层逐个检查是否属于内层找到的系。
+
+```sql
+-- check: same_department
+SELECT s.sno, s.sname
+FROM Student AS s
+WHERE s.dept IN (SELECT dept FROM Student WHERE sno = '200215122')
+  AND s.sno <> '200215122'
+ORDER BY s.sno;
+```
+
+内层结果为 `{CS}`，外层比较后只有李勇（200215121）通过。该查询按固定学号找参照对象，内层与外层当前行无关。
 
 | 谓词 | 条件何时为真 | 语法与 SQLite 示例 |
 |---|---|---|
@@ -440,6 +469,10 @@ ALTER TABLE Student DROP COLUMN addr;
 ### 全称、集合与派生关系
 
 要查“选完全部课程”，很难直接给每人逐门写条件。本节转为找这样的学生：**不存在一门目标课是他没选的**。第一层 `NOT EXISTS` 排除反例。第二层的 `NOT EXISTS` 对某门课测试有没有对应 SC 行。限定目标课是某位学号的已选课程时，只把第一层搜索范围从 Course 改为该学号的 SC。若范围为空，就没有反例，所有外层候选结果都符合全称。
+
+### 双重 NOT EXISTS 检查一门不缺 { #double-not-exists }
+
+在关系除法里，给每个人列出目标课中的缺项，再保留缺项为空的人。SQL 用同一逻辑。内层 `NOT EXISTS` 检查某一门目标课是否缺失，外层 `NOT EXISTS` 排除至少缺一门课的人。目标课程集合为空时，没有候选能产生缺项，因此从学生表取的每个人都通过。见 [全称量词的等价变换](ch02-relational-model.md#universal-condition)。
 
 !!! example "例题 3.11｜双重 NOT EXISTS 查询全部选课"
 

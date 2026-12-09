@@ -313,6 +313,56 @@ def joins():
     d.save("db03-joins-venn")
 
 
+def checkpoint_timeline():
+    diagram = Diagram(
+        800, 460, "检查点恢复的五类事务",
+        "T1 在检查点前提交，无需处理。T2、T4 在检查点后、故障前提交，按日志正向重做。"
+        "T3、T5 在故障时仍活动，按日志反向撤销，其中 T3 的撤销跨过检查点。",
+    )
+    checkpoint, failure = 287, 577
+    diagram.text(400, 25, "检查点恢复的五类事务", 21, weight=700)
+    diagram.text(checkpoint, 60, "T_c · 检查点", 17, BLUE, weight=700)
+    diagram.text(failure, 60, "T_f · 故障点", 17, AMBER, weight=700)
+    diagram.text(693, 60, "恢复动作", 16, weight=700)
+    diagram.line(checkpoint, 77, checkpoint, 326, BLUE, dash="6 5")
+    diagram.line(failure, 77, failure, 326, AMBER, dash="6 5")
+
+    lanes = (
+        # The T2 commit precedes the T4 start, as in Example 8.6.
+        ("T₁", 102, 86, 222, "已提交", "无需处理", "检查点已落盘", MUTED, "#e7ecea"),
+        ("T₂", 150, 134, 339, "已提交", "REDO", "正向使用后像", GREEN, LIGHT_GREEN),
+        ("T₃", 198, 180, failure, "未完成", "UNDO", "逆向跨过检查点", AMBER, LIGHT_AMBER),
+        ("T₄", 246, 370, 458, "已提交", "REDO", "正向使用后像", GREEN, LIGHT_GREEN),
+        ("T₅", 294, 486, failure, "未完成", "UNDO", "逆向用前像", AMBER, LIGHT_AMBER),
+    )
+    for name, y, start, end, status, action, detail, color, fill in lanes:
+        diagram.text(52, y, name, 18, align="start", weight=700)
+        diagram.rect(start, y - 9, end - start, 18, fill, color, radius=5)
+        diagram.ellipse(start, y, 4, 4, color, color)
+        if status == "已提交":
+            diagram.ellipse(end, y, 4, 4, color, color)
+        else:
+            diagram.line(end, y - 11, end, y + 11, color, width=2)
+        diagram.text(end - 12, y, status, 13, color, "end")
+        diagram.text(615, y - 8, action, 16, color, "start", weight=700)
+        diagram.text(615, y + 11, detail, 13, MUTED, "start")
+
+    diagram.arrow(84, 326, 600, 326)
+    diagram.text(609, 326, "日志时间", 14, MUTED, "start")
+    diagram.line(35, 345, 766, 345, LINE)
+    diagram.text(40, 369, "分类 · 正向扫描", 15, BLUE, "start")
+    diagram.arrow(checkpoint, 369, failure, 369, BLUE)
+    diagram.text(613, 369, "由检查点看到故障", 13, MUTED, "start")
+    diagram.text(40, 402, "撤销 · 反向扫描", 15, AMBER, "start")
+    diagram.arrow(failure, 402, 180, 402, AMBER)
+    diagram.text(613, 402, "有时需早于检查点", 13, MUTED, "start")
+    diagram.text(40, 435, "重做 · 正向扫描", 15, GREEN, "start")
+    diagram.arrow(checkpoint, 435, failure, 435, GREEN)
+    diagram.text(613, 435, "重放已提交更新", 13, MUTED, "start")
+    diagram.line(checkpoint, 379, checkpoint, 422, BLUE, dash="4 5")
+    diagram.save("db08-checkpoint-timeline")
+
+
 def two_phase_locking():
     d = Diagram(720, 283, "基本两段锁和严格两段锁",
                 "两个例子依次获得 S(A)、X(B)、X(C)，基本 2PL 提前释放，严格 2PL 持有写锁到提交。")
@@ -417,5 +467,5 @@ def mdp():
 
 if __name__ == "__main__":
     for draw in (bank, weak, extended, integrated, school, factory, hospital, joins,
-                 two_phase_locking, pruning, ensemble, mdp):
+                 checkpoint_timeline, two_phase_locking, pruning, ensemble, mdp):
         draw()

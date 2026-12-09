@@ -102,6 +102,10 @@ def check_main_queries(database, sql):
             ("200101", "王迎", "数学", 90), ("200101", "王迎", "数据库", 92), ("200101", "王迎", "考查课", 55)
         ],
         "indirect_prereq": [("003", None), ("004", "001"), ("005", "003"), ("006", "003")],
+        "older_than_wang": [
+            ("200103", "刘凡", 22), ("200104", "欧阳明", 21),
+            ("200105", "欧阳小明", 21), ("200107", "张宁", 23),
+        ],
         "all_passing": [
             ("202601", "王萧虎", 650 / 7), ("200101", "王迎", 91), ("200104", "欧阳明", 272 / 3),
             ("200106", "王洁", 85),
@@ -204,6 +208,7 @@ def check_slide_queries(sql):
         inner = db.execute("SELECT * FROM Student JOIN SC ON Student.sno=SC.sno")
         assert len(inner.description) == 8 and len(inner.fetchall()) == 5
         assert rows(db, sql.pop("personal_average")) == [("200215121", "1"), ("200215122", "2")]
+        assert rows(db, sql.pop("same_department")) == [("200215121", "李勇")]
         on_filter = "SELECT COUNT(*) FROM Student s LEFT JOIN SC ON s.sno=SC.sno AND grade>=90"
         where_filter = "SELECT COUNT(*) FROM Student s LEFT JOIN SC ON s.sno=SC.sno WHERE grade>=90"
         assert rows(db, on_filter) == [(4,)] and rows(db, where_filter) == [(2,)]

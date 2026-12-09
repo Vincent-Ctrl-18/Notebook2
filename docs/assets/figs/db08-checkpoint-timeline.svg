@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="460" viewBox="0 0 800 460" role="img" aria-labelledby="title description">
+<title id="title">检查点恢复的五类事务</title>
+<desc id="description">T1 在检查点前提交，无需处理。T2、T4 在检查点后、故障前提交，按日志正向重做。T3、T5 在故障时仍活动，按日志反向撤销，其中 T3 的撤销跨过检查点。</desc>
+<style>text{font-family:"Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}path,line{stroke-linejoin:round;stroke-linecap:round}</style>
+<rect x="0" y="0" width="800" height="460" rx="0" fill="#f8fbfa" stroke="none" stroke-width="1.5"/>
+<text x="400" y="25" fill="#233a39" font-size="21" text-anchor="middle" dominant-baseline="central" font-weight="700">检查点恢复的五类事务</text>
+<text x="287" y="60" fill="#235f85" font-size="17" text-anchor="middle" dominant-baseline="central" font-weight="700">T_c · 检查点</text>
+<text x="577" y="60" fill="#875122" font-size="17" text-anchor="middle" dominant-baseline="central" font-weight="700">T_f · 故障点</text>
+<text x="693" y="60" fill="#233a39" font-size="16" text-anchor="middle" dominant-baseline="central" font-weight="700">恢复动作</text>
+<path d="M287 77 L287 326" fill="none" stroke="#235f85" stroke-width="1.6" stroke-dasharray="6 5"/>
+<path d="M577 77 L577 326" fill="none" stroke="#875122" stroke-width="1.6" stroke-dasharray="6 5"/>
+<text x="52" y="102" fill="#233a39" font-size="18" text-anchor="start" dominant-baseline="central" font-weight="700">T₁</text>
+<rect x="86" y="93" width="136" height="18" rx="5" fill="#e7ecea" stroke="#4f6663" stroke-width="1.5"/>
+<ellipse cx="86" cy="102" rx="4" ry="4" fill="#4f6663" stroke="#4f6663" stroke-width="1.5"/>
+<ellipse cx="222" cy="102" rx="4" ry="4" fill="#4f6663" stroke="#4f6663" stroke-width="1.5"/>
+<text x="210" y="102" fill="#4f6663" font-size="13" text-anchor="end" dominant-baseline="central" font-weight="500">已提交</text>
+<text x="615" y="94" fill="#4f6663" font-size="16" text-anchor="start" dominant-baseline="central" font-weight="700">无需处理</text>
+<text x="615" y="113" fill="#4f6663" font-size="13" text-anchor="start" dominant-baseline="central" font-weight="500">检查点已落盘</text>
+<text x="52" y="150" fill="#233a39" font-size="18" text-anchor="start" dominant-baseline="central" font-weight="700">T₂</text>
+<rect x="134" y="141" width="205" height="18" rx="5" fill="#e2f2e9" stroke="#176754" stroke-width="1.5"/>
+<ellipse cx="134" cy="150" rx="4" ry="4" fill="#176754" stroke="#176754" stroke-width="1.5"/>
+<ellipse cx="339" cy="150" rx="4" ry="4" fill="#176754" stroke="#176754" stroke-width="1.5"/>
+<text x="327" y="150" fill="#176754" font-size="13" text-anchor="end" dominant-baseline="central" font-weight="500">已提交</text>
+<text x="615" y="142" fill="#176754" font-size="16" text-anchor="start" dominant-baseline="central" font-weight="700">REDO</text>
+<text x="615" y="161" fill="#4f6663" font-size="13" text-anchor="start" dominant-baseline="central" font-weight="500">正向使用后像</text>
+<text x="52" y="198" fill="#233a39" font-size="18" text-anchor="start" dominant-baseline="central" font-weight="700">T₃</text>
+<rect x="180" y="189" width="397" height="18" rx="5" fill="#f6eadb" stroke="#875122" stroke-width="1.5"/>
+<ellipse cx="180" cy="198" rx="4" ry="4" fill="#875122" stroke="#875122" stroke-width="1.5"/>
+<path d="M577 187 L577 209" fill="none" stroke="#875122" stroke-width="2"/>
+<text x="565" y="198" fill="#875122" font-size="13" text-anchor="end" dominant-baseline="central" font-weight="500">未完成</text>
+<text x="615" y="190" fill="#875122" font-size="16" text-anchor="start" dominant-baseline="central" font-weight="700">UNDO</text>
+<text x="615" y="209" fill="#4f6663" font-size="13" text-anchor="start" dominant-baseline="central" font-weight="500">逆向跨过检查点</text>
+<text x="52" y="246" fill="#233a39" font-size="18" text-anchor="start" dominant-baseline="central" font-weight="700">T₄</text>
+<rect x="370" y="237" width="88" height="18" rx="5" fill="#e2f2e9" stroke="#176754" stroke-width="1.5"/>
+<ellipse cx="370" cy="246" rx="4" ry="4" fill="#176754" stroke="#176754" stroke-width="1.5"/>
+<ellipse cx="458" cy="246" rx="4" ry="4" fill="#176754" stroke="#176754" stroke-width="1.5"/>
+<text x="446" y="246" fill="#176754" font-size="13" text-anchor="end" dominant-baseline="central" font-weight="500">已提交</text>
+<text x="615" y="238" fill="#176754" font-size="16" text-anchor="start" dominant-baseline="central" font-weight="700">REDO</text>
+<text x="615" y="257" fill="#4f6663" font-size="13" text-anchor="start" dominant-baseline="central" font-weight="500">正向使用后像</text>
+<text x="52" y="294" fill="#233a39" font-size="18" text-anchor="start" dominant-baseline="central" font-weight="700">T₅</text>
+<rect x="486" y="285" width="91" height="18" rx="5" fill="#f6eadb" stroke="#875122" stroke-width="1.5"/>
+<ellipse cx="486" cy="294" rx="4" ry="4" fill="#875122" stroke="#875122" stroke-width="1.5"/>
+<path d="M577 283 L577 305" fill="none" stroke="#875122" stroke-width="2"/>
+<text x="565" y="294" fill="#875122" font-size="13" text-anchor="end" dominant-baseline="central" font-weight="500">未完成</text>
+<text x="615" y="286" fill="#875122" font-size="16" text-anchor="start" dominant-baseline="central" font-weight="700">UNDO</text>
+<text x="615" y="305" fill="#4f6663" font-size="13" text-anchor="start" dominant-baseline="central" font-weight="500">逆向用前像</text>
+<path d="M84 326 L600 326" fill="none" stroke="#233a39" stroke-width="1.6"/>
+<path d="M593.1 330.0 L600 326 L593.1 322.0" fill="none" stroke="#233a39" stroke-width="1.6"/>
+<text x="609" y="326" fill="#4f6663" font-size="14" text-anchor="start" dominant-baseline="central" font-weight="500">日志时间</text>
+<path d="M35 345 L766 345" fill="none" stroke="#8fa4a0" stroke-width="1.6"/>
+<text x="40" y="369" fill="#235f85" font-size="15" text-anchor="start" dominant-baseline="central" font-weight="500">分类 · 正向扫描</text>
+<path d="M287 369 L577 369" fill="none" stroke="#235f85" stroke-width="1.6"/>
+<path d="M570.1 373.0 L577 369 L570.1 365.0" fill="none" stroke="#235f85" stroke-width="1.6"/>
+<text x="613" y="369" fill="#4f6663" font-size="13" text-anchor="start" dominant-baseline="central" font-weight="500">由检查点看到故障</text>
+<text x="40" y="402" fill="#875122" font-size="15" text-anchor="start" dominant-baseline="central" font-weight="500">撤销 · 反向扫描</text>
+<path d="M577 402 L180 402" fill="none" stroke="#875122" stroke-width="1.6"/>
+<path d="M186.9 398.0 L180 402 L186.9 406.0" fill="none" stroke="#875122" stroke-width="1.6"/>
+<text x="613" y="402" fill="#4f6663" font-size="13" text-anchor="start" dominant-baseline="central" font-weight="500">有时需早于检查点</text>
+<text x="40" y="435" fill="#176754" font-size="15" text-anchor="start" dominant-baseline="central" font-weight="500">重做 · 正向扫描</text>
+<path d="M287 435 L577 435" fill="none" stroke="#176754" stroke-width="1.6"/>
+<path d="M570.1 439.0 L577 435 L570.1 431.0" fill="none" stroke="#176754" stroke-width="1.6"/>
+<text x="613" y="435" fill="#4f6663" font-size="13" text-anchor="start" dominant-baseline="central" font-weight="500">重放已提交更新</text>
+<path d="M287 379 L287 422" fill="none" stroke="#235f85" stroke-width="1.6" stroke-dasharray="4 5"/>
+</svg>
