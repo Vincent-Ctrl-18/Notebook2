@@ -22,26 +22,30 @@ def lookup_tree(tree, name):
 
 class ScopeStack:
     def __init__(self):
-        self.scopes = []
+        self.names = []
+        self.scopes = []  # (scope, zero-based start of the subtable)
 
     def enter(self, scope, names):
-        self.scopes.append((scope, set(names)))
+        self.scopes.append((scope, len(self.names)))
+        self.names.extend(names)
 
     def declare(self, name):
-        self.scopes[-1][1].add(name)
+        self.names.append(name)
 
     def leave(self):
-        self.scopes.pop()
+        _, start = self.scopes.pop()
+        del self.names[start:]
 
-    def lookup(self, name):
-        for level in reversed(range(len(self.scopes))):
-            scope, names = self.scopes[level]
-            if name in names:
-                return scope, level
-        return None
+    def lookup(self, name, *, with_row=False):
+        end = len(self.names)
+        for level, (scope, start) in reversed(list(enumerate(self.scopes))):
+            for index in range(end - 1, start - 1, -1):
+                if self.names[index].casefold() == name.casefold():
+                    return (scope, level, index + 1) if with_row else (scope, level)
+            end = start
 
-    def display(self):
-        return tuple(scope for scope, _ in self.scopes)
+    def snapshot(self):
+        return tuple(start + 1 for _, start in self.scopes), len(self.names)
 
 
 def check_offsets_and_structure():
@@ -65,28 +69,30 @@ def check_scope_traces():
     # Example 10.3 and Q8.
     scopes = ScopeStack()
     scopes.enter("main", ("a", "b", "c", "d", "e", "p"))
-    assert scopes.display() == ("main",)
+    assert scopes.snapshot() == ((1,), 6)
     scopes.enter("p", ("x", "f", "q"))
-    assert scopes.display() == ("main", "p")
+    assert scopes.snapshot() == ((1, 7), 9)
     scopes.enter("q", ("y", "g", "n"))
-    assert scopes.display() == ("main", "p", "q")
-    assert [scopes.lookup(name) for name in ("e", "p", "f")] == [
-        ("main", 0), ("main", 0), ("p", 1),
+    assert scopes.snapshot() == ((1, 7, 10), 12)
+    assert [scopes.lookup(name, with_row=True) for name in ("e", "P", "f")] == [
+        ("main", 0, 5), ("main", 0, 6), ("p", 1, 8),
     ]
     scopes.leave()
-    assert scopes.display() == ("main", "p")
-    assert scopes.lookup("q") == ("p", 1)
-    assert scopes.lookup("e") == ("main", 0)
+    assert scopes.snapshot() == ((1, 7), 9)
+    assert scopes.lookup("q", with_row=True) == ("p", 1, 9)
+    assert scopes.lookup("e", with_row=True) == ("main", 0, 5)
+    assert scopes.lookup("y") is None
     scopes.leave()
+    assert scopes.snapshot() == ((1,), 6)
     scopes.declare("t")
     scopes.enter("t", ("j",))
-    assert scopes.display() == ("main", "t")
-    assert scopes.lookup("j") == ("t", 1)
+    assert scopes.snapshot() == ((1, 8), 8)
+    assert scopes.lookup("j", with_row=True) == ("t", 1, 8)
     assert [scopes.lookup(name) for name in ("p", "e", "q", "f")] == [
         ("main", 0), ("main", 0), None, None,
     ]
     scopes.leave()
-    assert scopes.display() == ("main",)
+    assert scopes.snapshot() == ((1,), 7)
     assert all(scopes.lookup(name) == ("main", 0) for name in ("c", "t", "p", "d"))
 
     # Q7: find and then unshadow the innermost visible declaration.

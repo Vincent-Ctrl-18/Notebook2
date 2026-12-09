@@ -71,6 +71,16 @@ def check_accumulator():
     values, memory = execute(code, {"A": 2, "B": 3, "C": 4, "D": 1})
     assert values == [2, 6, 10, 10, 4, 4, 4, 10, 6, 12]
     assert memory["T2"] == 10 and memory["T3"] == 4 and "T5" not in memory
+
+    # The successor overwrites ACC. Reading the live result requires a fresh memory copy.
+    initial = {"A": 2, "B": 3, "C": 4, "D": 1, "T5": -1}
+    reads_live = [("LD", "C"), ("LD", "T5")]
+    assert execute(code + reads_live, initial)[0][-2:] == [4, -1]
+    with_store, updated_memory = execute(code + [("ST", "T5")] + reads_live, initial)
+    assert with_store[-3:] == [12, 4, 12] and updated_memory["T5"] == 12
+    dead_result, untouched_memory = execute(code + [("LD", "C")], initial)
+    assert dead_result[-1] == 4 and untouched_memory["T5"] == -1
+
     values, _ = execute(code, {"A": 3, "B": 2, "C": 1, "D": 4})
     assert [values[i] for i in [1, 2, 5, 8, 9]] == [6, 7, 4, 3, 9]
     # Example 12.2.

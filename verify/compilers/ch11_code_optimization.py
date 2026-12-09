@@ -150,6 +150,15 @@ def check_local_optimization():
     assert run(redefined, {"a": 1, "b": 3}) == [4, 2, 5]
     assert run([("t", "*", 2, 3), ("x", "+", "t", 4)], {}) == [6, 10]
 
+    # A store changes later reads only when it can reach their cell.
+    for j, expected in [(0, (7, 9)), (1, (7, 7))]:
+        b = [7, 8]
+        i, c = 0, 9
+        a = b[i]
+        b[j] = c
+        d = b[i]
+        assert (a, d) == expected
+
 
 def loop_original(i, j):
     k = 1
@@ -197,6 +206,29 @@ def assignment_optimized(j):
         c += 1
 
 
+def array_clear_original(base, size, memory):
+    memory = memory.copy()
+    index, writes = 0, []
+    while True:
+        end = base + 4 * size
+        address = base + 4 * index
+        if address >= end:
+            return writes, memory, index
+        writes.append(address)
+        memory[address] = 0
+        index += 1
+
+
+def array_clear_optimized(base, size, memory):
+    memory = memory.copy()
+    address, end, writes = base, base + 4 * size, []
+    while address < end:
+        writes.append(address)
+        memory[address] = 0
+        address += 4
+    return writes, memory, (address - base) // 4
+
+
 def check_loops():
     # Example 11.5, Q6, Q8.
     k, old_trace = loop_original(2, 3)
@@ -212,6 +244,13 @@ def check_loops():
         new_result, new_terms = assignment_optimized(j)
         assert old_terms == new_terms == list(range(j + 2, j + 102))
         assert old_result == new_result == expected == 100 * (j + 1) + 5050
+    # Example 11.7: compare written addresses, outside memory, and a live index at exit.
+    initial = {1000: 5, 1004: 7, 1008: 9, 1012: 11}
+    for size, addresses in [(0, []), (1, [1000]), (3, [1000, 1004, 1008])]:
+        result = array_clear_original(1000, size, initial)
+        assert result == array_clear_optimized(1000, size, initial)
+        assert result == (addresses, initial | dict.fromkeys(addresses, 0), size)
+        assert 1000 + 4 * size not in addresses
 
 
 if __name__ == "__main__":

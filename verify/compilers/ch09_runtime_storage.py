@@ -200,12 +200,34 @@ assert lexical_lookup(q, "f", 8) == ([300, 200], 208)
 assert q.display == (300, 200, 100) and p2.display == (400, 100)
 assert runtime.leave()[0].display == (300, 200, 100)
 
+# The four-frame comparison uses the same activations for both display layouts.
+runtime = Runtime()
+runtime.enter("main", 1000)
+p1 = runtime.enter("p", 1100)
+q1 = runtime.enter("q", 1200)
+caller_display_address = runtime.global_display_address
+shared_display = list(reversed(q1.display))
+assert shared_display == [1000, 1100, 1200]
+q2 = runtime.enter("q", 1300)
+assert q2.dynamic is q1 and q2.static is p1
+old_level_two = shared_display[2]
+shared_display[2] = q2.base
+assert shared_display == list(reversed(q2.display)) == [1000, 1100, 1300]
+assert lexical_lookup(q2, "e", 24) == ([1300, 1100, 1000], 1024)
+assert shared_display[0] + 24 == q2.display[2] + 24 == 1024
+assert q2.saved_display_address == caller_display_address
+assert runtime.leave()[0] is q1
+shared_display[2] = old_level_two
+assert shared_display == list(reversed(q1.display)) == [1000, 1100, 1200]
+assert runtime.global_display_address == caller_display_address
+
 # Data area addresses, examples 9.2–9.4 and questions 2–5.
 assert [offset_address(base, 24) for base in (1200, 1800)] == [1224, 1824]
 assert [offset_address(base, 16) for base in (2048, 4096)] == [2064, 4112]
 assert array_details(((1, 2), (-2, 0), (3, 6)), (2, 0, 5), 1000, 4) == (
     (2, 3, 4), (12, 8, 2), 972, 116, 1088,
 )
+assert array_details(((1, 2), (-2, 0), (3, 6)), (2, 0, 6), 1000, 4)[2:] == (972, 120, 1092)
 assert array_details(((-1, 1), (2, 6)), (1, 4), 320, 2) == ((3, 5), (10, 2), 326, 18, 344)
 assert aligned_layout(1002, ((1, 1), (4, 4), (8, 8), (4, 4), (4, 4))) == [
     (1002, 1002, 0, 1003), (1003, 1004, 1, 1008), (1008, 1008, 0, 1016),

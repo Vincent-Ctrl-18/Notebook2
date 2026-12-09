@@ -185,6 +185,7 @@
 | LR(0) | LR with zero lookahead | 项目不附展望，普通完成项向全部输入列填归约。 |
 | SLR(1) | Simple LR（SLR） | 普通完成项只在左部非终结符的 FOLLOW 列归约。 |
 | 规范 LR(1) | Canonical LR(1) | 项目自带一个展望符，用具体上下文确定归约。 |
+| 左值／右值 | Lvalue / Rvalue | 左值表达式指代对象。用在需要数值的位置时，通常读取它所指对象的值。 |
 | 同心项目集 | Sets with identical cores | 去掉展望后，LR(0) 项目相同的 LR(1) 项目集。 |
 | LALR(1) | Look-ahead LR（LALR） | 将同心项目集逐项目合并展望，再从合并后的转移和完成项写表。 |
 | 动作表／状态转移表 | ACTION / GOTO | 前者按状态和输入终结符决策，后者给归约后左部非终结符的转移目的状态。 |
@@ -265,6 +266,7 @@
 | 二叉树查找 | Binary tree search | 按结点的比较结果进入相应子树。 |
 | 散列表／散列桶 | Hash table / Bucket | 由哈希值定位候选入口。不同名字可能落在一起，仍需核查实际名字。 |
 | 最近嵌套作用域／遮蔽 | Most closely nested scope / Shadowing | 先选择最近的可见声明，同名内层声明在其作用域内覆盖外层。 |
+| 分程序结构 | Block structure | 声明和语句按块嵌套，各块可建立自己的作用域。 |
 | 栈式符号表 | Stack of symbol tables | 进入声明层建子表，查询从当前向外，退出层时移除子表。 |
 
 ## 11 代码优化
@@ -285,6 +287,7 @@
 | 复写传播 | Copy propagation | 被复制的原值仍有效时，在使用处以它替代副本。 |
 | 常量合并 | Constant folding | 在编译时计算只依赖常量的运算。 |
 | 有向无环图 | Directed acyclic graph（DAG） | 用结点区分当前值，以依赖边、运算结点和变量标签表示块内计算。 |
+| 可能别名／注销 | May alias / Kill | 两次访问无法排除指向同一单元时，可能影响该单元的存储要使旧读取退出可复用集合。 |
 | 循环不变表达式外提／前置结点 | Loop-invariant code motion / Preheader | 将满足语义条件的不变运算移至循环进入前的块。 |
 | 运算强度削弱 | Strength reduction | 以增量维护等价的值，替代循环中的较昂贵运算。 |
 | 基本归纳变量／删除归纳变量 | Basic induction variable / Induction variable elimination | 每轮按固定方式变化的变量。若可改写测试与使用点并保持出口值，可删其冗余更新。 |
@@ -302,6 +305,8 @@
 | 载入／存储 | Load（LD）/ Store（ST） | LD 将某存储单元的值读入 ACC，ST 把 ACC 值保存到存储单元。 |
 | 换号／取绝对值 | Change sign（CHS）/ Absolute value（ABS） | 分别对 ACC 中的数作取负和取绝对值操作。 |
 | 寄存器分配 | Register allocation | 安排哪些活跃值留在寄存器并安排何时保存、释放。 |
+| 出口活跃 | Live-out | 存在一条后继路径在重新定义该值之前读取当前值。 |
+| 寄存器描述符／地址描述符 | Register descriptor / Address descriptor | 前者记寄存器里存了谁的当前值，后者记某变量当前值的所有有效位置。 |
 | 直接／间接寻址 | Direct / Indirect addressing | 直接定位操作数，或经一个地址值间接查到实际操作数。 |
 | 执行代价 | Instruction execution cost | 第12章的指令模型取主存访问次数加 1。 |
 | 条件码 | Condition code | 由指令设置，供后续条件判断使用的处理器状态。 |

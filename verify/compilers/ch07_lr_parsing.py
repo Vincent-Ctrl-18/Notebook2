@@ -270,7 +270,18 @@ def verify():
     slr_assignment = make_table(ASSIGNMENT, *lr0_assignment, "SLR")
     assert ASSIGNMENT.follow_sets()["L"] == ASSIGNMENT.follow_sets()["R"] == set("=#")
     assert conflicts(slr_assignment) == {(2, "="): {"S6", "r3"}}
+    wrong_branch = slr_assignment | {(2, "="): {"r3"}}
+    wrong_trace = parse(ASSIGNMENT, wrong_branch, "i=i")
+    assert [row[-1] for row in wrong_trace] == ["S5", "r5", "r3", "ERROR"]
+    assert wrong_trace[-1] == ((0, 3), "#R", "=i#", "ERROR")
+
     lr1_assignment = collection(ASSIGNMENT, ASSIGNMENT_LR1_PATHS, "#")
+    assignment_states, _ = lr1_assignment
+    assert assignment_states[2] == {(1, 1, "#"), (3, 1, "#")}
+    # The dereference point of L → *·R can keep "=" in the closure of R → ·L.
+    assert {(4, 1, "="), (3, 0, "=")} <= assignment_states[4]
+    assert assignment_states[8] == {(3, 1, "="), (3, 1, "#")}
+    assert assignment_states[10] == {(3, 1, "#")}
     assignment = make_table(ASSIGNMENT, *lr1_assignment, "LR1")
     merged_assignment = merge_cores(*lr1_assignment, ASSIGNMENT_MERGE)
     lalr_assignment = make_table(ASSIGNMENT, *merged_assignment, "LR1")
@@ -280,14 +291,26 @@ def verify():
     assert assignment[4, "L"] == {8} and assignment[6, "L"] == {10}
     assert assignment[8, "="] == {"r3"} and (10, "=") not in assignment
     assert actions(ASSIGNMENT, assignment, "i=i") == ["S5", "r5", "S6", "S12", "r5", "r3", "r1", "acc"]
+    assert actions(ASSIGNMENT, assignment, "*i=i") == [
+        "S4", "S5", "r5", "r3", "r4", "S6", "S12", "r5", "r3", "r1", "acc",
+    ]
     assert actions(ASSIGNMENT, assignment, "i=i=") == ["S5", "r5", "S6", "S12", "ERROR"]
     assert actions(ASSIGNMENT, lalr_assignment, "i=i=") == ["S512", "r5", "S6", "S512", "r5", "r3", "ERROR"]
     assert first_of("B#", {"B": {"b", ""}, "#": {"#"}}) == {"b", "#"}
 
     swap_lr1 = collection(SWAP, SWAP_PATHS, "#")
+    swap_states, _ = swap_lr1
+    assert {(5, 0, "d"), (6, 0, "e")} <= swap_states[2]
+    assert {(5, 0, "e"), (6, 0, "d")} <= swap_states[3]
+    assert swap_states[6] == {(5, 1, "d"), (6, 1, "e")}
+    assert swap_states[9] == {(5, 1, "e"), (6, 1, "d")}
     swap_table = make_table(SWAP, *swap_lr1, "LR1")
     assert not conflicts(swap_table)
-    swap_lalr = make_table(SWAP, *merge_cores(*swap_lr1, {6: 69, 9: 69}), "LR1")
+    merged_swap = merge_cores(*swap_lr1, {6: 69, 9: 69})
+    merged_swap_states, merged_swap_edges = merged_swap
+    assert merged_swap_states[69] == swap_states[6] | swap_states[9]
+    assert not any(source == 69 for source, _ in merged_swap_edges)
+    swap_lalr = make_table(SWAP, *merged_swap, "LR1")
     assert conflicts(swap_lalr) == {(69, "d"): {"r5", "r6"}, (69, "e"): {"r5", "r6"}}
     assert swap_table[6, "d"] == swap_table[9, "e"] == {"r5"}
     assert swap_table[6, "e"] == swap_table[9, "d"] == {"r6"}
