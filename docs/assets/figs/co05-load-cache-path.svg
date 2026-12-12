@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="423" viewBox="0 0 720 423" role="img" aria-labelledby="title desc">
+<title id="title">一次加载怎样取回 4 B？</title><desc id="desc">地址翻译成功后，0x20 在两级缓存都未命中，主存提供 16 B 的缓存行，其中的前 4 B 交给处理器。地址翻译发生缺页异常时，内核才可能从磁盘读页。</desc>
+<style>text{font-family:system-ui,"Microsoft YaHei",sans-serif}.num{font-family:Consolas,"Microsoft YaHei",monospace;font-variant-numeric:tabular-nums}</style>
+<rect x="1" y="1" width="718" height="421" rx="10" fill="#ffffff" stroke="#cfdbde"/>
+<text x="26" y="38" fill="#1a303b" font-size="22" text-anchor="start" font-weight="700">一次加载怎样取回 4 B？</text>
+<defs>
+<marker id="arrow-1f5088" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 L2 5 Z" fill="#1f5088"/></marker>
+<marker id="arrow-146359" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 L2 5 Z" fill="#146359"/></marker>
+<marker id="arrow-88420b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 L2 5 Z" fill="#88420b"/></marker>
+<marker id="arrow-4a616c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 L2 5 Z" fill="#4a616c"/></marker>
+</defs>
+<text x="26" y="69" fill="#4a616c" font-size="16" text-anchor="start">地址翻译成功，沿蓝线查找。沿绿线返回数据。</text>
+<rect x="26" y="97" width="132" height="66" rx="6" fill="#e6effa" stroke="#cfdbde"/>
+<text x="92" y="123" fill="#1f5088" font-size="17" text-anchor="middle" font-weight="700">地址翻译</text>
+<text x="92" y="147" fill="#1f5088" font-size="16" text-anchor="middle">检查读权限</text>
+<rect x="230" y="97" width="101" height="66" rx="6" fill="#f1f5f5" stroke="#cfdbde"/>
+<text x="280.5" y="123" fill="#1a303b" font-size="17" text-anchor="middle" font-weight="700">L1 缓存</text>
+<text x="280.5" y="147" fill="#1a303b" font-size="16" text-anchor="middle">缺失</text>
+<rect x="405" y="97" width="101" height="66" rx="6" fill="#f1f5f5" stroke="#cfdbde"/>
+<text x="455.5" y="123" fill="#1a303b" font-size="17" text-anchor="middle" font-weight="700">L2 缓存</text>
+<text x="455.5" y="147" fill="#1a303b" font-size="16" text-anchor="middle">缺失</text>
+<rect x="580" y="97" width="113" height="66" rx="6" fill="#e0f3ec" stroke="#cfdbde"/>
+<text x="636.5" y="123" fill="#146359" font-size="17" text-anchor="middle" font-weight="700">主存</text>
+<text x="636.5" y="147" fill="#146359" font-size="16" text-anchor="middle">页面在内存</text>
+<path d="M158 115 H230" fill="none" stroke="#1f5088" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arrow-1f5088)"/>
+<text x="194" y="105" fill="#1f5088" font-size="16" text-anchor="middle" font-weight="700">0x20</text>
+<path d="M331 115 H405" fill="none" stroke="#1f5088" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arrow-1f5088)"/>
+<text x="368" y="105" fill="#1f5088" font-size="16" text-anchor="middle" font-weight="700">查 L2</text>
+<path d="M506 115 H580" fill="none" stroke="#1f5088" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arrow-1f5088)"/>
+<text x="543" y="105" fill="#1f5088" font-size="16" text-anchor="middle" font-weight="700">查主存</text>
+<path d="M580 150 H506" fill="none" stroke="#146359" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arrow-146359)"/>
+<text x="543" y="141" fill="#146359" font-size="16" text-anchor="middle" font-weight="700">16 B</text>
+<path d="M405 150 H331" fill="none" stroke="#146359" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arrow-146359)"/>
+<text x="368" y="141" fill="#146359" font-size="16" text-anchor="middle" font-weight="700">16 B</text>
+<path d="M280 163 V211" fill="none" stroke="#146359" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arrow-146359)"/>
+<text x="310" y="196" fill="#146359" font-size="17" text-anchor="start" font-weight="700">填入 L1 的一行，共 16 B</text>
+<rect x="75" y="210" width="99" height="66" rx="6" fill="#e0f3ec" stroke="#cfdbde"/>
+<text x="124.5" y="236" fill="#146359" font-size="17" text-anchor="middle" font-weight="700">处理器</text>
+<text x="124.5" y="260" fill="#146359" font-size="16" text-anchor="middle">取 4 B</text>
+<path d="M220 243 H174" fill="none" stroke="#146359" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#arrow-146359)"/>
+<rect x="220" y="211" width="116" height="64" rx="4" fill="#146359" stroke="#cfdbde"/>
+<text x="278" y="236" fill="#ffffff" font-size="16" text-anchor="middle" font-weight="700">第 0 项</text>
+<text x="278" y="260" fill="#ffffff" font-size="16" text-anchor="middle" class="num">0x20–0x23</text>
+<rect x="338" y="211" width="116" height="64" rx="4" fill="#f1f5f5" stroke="#cfdbde"/>
+<text x="396" y="236" fill="#4a616c" font-size="16" text-anchor="middle" font-weight="700">第 1 项</text>
+<text x="396" y="260" fill="#4a616c" font-size="16" text-anchor="middle" class="num">0x24–0x27</text>
+<rect x="456" y="211" width="116" height="64" rx="4" fill="#f1f5f5" stroke="#cfdbde"/>
+<text x="514" y="236" fill="#4a616c" font-size="16" text-anchor="middle" font-weight="700">第 2 项</text>
+<text x="514" y="260" fill="#4a616c" font-size="16" text-anchor="middle" class="num">0x28–0x2B</text>
+<rect x="574" y="211" width="116" height="64" rx="4" fill="#f1f5f5" stroke="#cfdbde"/>
+<text x="632" y="236" fill="#4a616c" font-size="16" text-anchor="middle" font-weight="700">第 3 项</text>
+<text x="632" y="260" fill="#4a616c" font-size="16" text-anchor="middle" class="num">0x2C–0x2F</text>
+<text x="220" y="301" fill="#4a616c" font-size="16" text-anchor="start">下次读 0x24，若这一行还在，L1 就能直接给出第 1 项。</text>
+<path d="M46 163 V364 H209" fill="none" stroke="#88420b" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#arrow-88420b)"/>
+<text x="123" y="352" fill="#88420b" font-size="16" text-anchor="middle" font-weight="700">发生缺页异常</text>
+<rect x="209" y="331" width="149" height="66" rx="6" fill="#fff0cd" stroke="#cfdbde"/>
+<text x="283.5" y="357" fill="#88420b" font-size="17" text-anchor="middle" font-weight="700">操作系统内核</text>
+<text x="283.5" y="381" fill="#88420b" font-size="16" text-anchor="middle">判断如何处理</text>
+<path d="M358 364 H580" fill="none" stroke="#88420b" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#arrow-88420b)"/>
+<text x="469" y="352" fill="#88420b" font-size="16" text-anchor="middle" font-weight="700">仅在需要调入时</text>
+<rect x="580" y="331" width="113" height="66" rx="6" fill="#fff0cd" stroke="#cfdbde"/>
+<text x="636.5" y="357" fill="#88420b" font-size="17" text-anchor="middle" font-weight="700">磁盘</text>
+<text x="636.5" y="381" fill="#88420b" font-size="16" text-anchor="middle">按页读取</text>
+</svg>

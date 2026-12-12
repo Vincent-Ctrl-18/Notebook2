@@ -272,7 +272,7 @@
 | 串行／交叉并发／同时并发 | Serial / Interleaved / Simultaneous Execution | 逐个事务完成、用交错步骤执行、或由多执行单元同时进行。 |
 | 调度 | Schedule | 多个事务操作的总体顺序，保持每个事务内部次序。 |
 | 并发控制 | Concurrency Control | 在多个事务共享数据时维持隔离性和正确性。 |
-| 丢失修改（更新丢失） | Lost Update | 后写入覆盖其它事务已做的修改。 |
+| 丢失修改（丢失更新、更新丢失） | Lost Update | 两笔事务依据同一旧值更新数据，后写入的结果覆盖了前一次修改。 |
 | 读脏数据 | Dirty Read | 读到其它事务尚未提交且可能撤销的值。 |
 | 不可重复读／幻读 | Non-repeatable Read / Phantom Read | 重读同一记录发现值变了；重复按谓词查集合发现记录数或成员变了。 |
 | 封锁／时间戳／乐观控制 | Locking / Timestamp Ordering / Optimistic Concurrency Control | 通过锁、时间顺序或提交前校验协调并发。 |

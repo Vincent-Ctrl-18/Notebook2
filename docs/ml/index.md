@@ -1,8 +1,10 @@
 # 机器学习
 
-先把样本写成向量，再用数据得到可预测的规则。每个算法先追一遍输入、输出、损失和更新步骤，再做自测。公式里的样本方向、对数底数和归一化因子，按对应讲次处理。
+如果你担心线性代数学得不够好，可以先读[垃圾邮件过滤器的例子](ch01-introduction.md#12)，接着用[八个样本的评分](ch02-model-evaluation.md#roc-pr-threshold)练习判断模型好不好用。遇到矩阵、向量和导数时，再回到第 0 讲做对应的小题。做题前先看清样本按行还是按列放、对数用什么底、求和后有没有除以样本数。
 
-<div class="chapter-meta">12 讲｜建议学习 60.5 h｜数值例题与自测已提供 NumPy 复算脚本</div>
+<div class="chapter-meta">12 讲｜建议学习 60.5 h｜112 道例题｜151 道自测</div>
+
+可以先动手试试[自由变量](ch00-math-foundations.md#free-variable)、[决策树分组](ch06-decision-trees.md#shop-split)、[PCA 投影](ch08-dimensionality-reduction.md#pca-axis)和 [Sigmoid 的切线](ch11-neural-networks.md#sigmoid-tangent)。每次只改一个条件，先猜结果，再看图上的变化。
 
 - [术语表](glossary.md) · 回查中英术语、缩写和符号
 - [考前速查](cheatsheet.md) · 练默写公式和算法

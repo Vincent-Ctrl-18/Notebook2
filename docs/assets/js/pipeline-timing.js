@@ -83,17 +83,28 @@ function setupPipelineBoard(board) {
   const actions = board.querySelector(".pipeline-board-actions");
   const rows = [...board.querySelectorAll("[data-pipeline-cycle]")];
   const buttons = [...actions.querySelectorAll("button")];
+  const detail = board.querySelector("[data-pipeline-detail]");
+  const path = detail.querySelector(".pipeline-board-path");
+  const [left, right] = path.querySelectorAll("strong");
+  const arrow = path.querySelector("path");
   const note = board.querySelector(".pipeline-board-note");
 
   function show(cycle) {
-    for (const row of rows) {
-      const active = row.dataset.pipelineCycle === cycle;
-      row.toggleAttribute("data-current", active);
-      if (active) note.textContent = row.dataset.note;
-    }
+    const selected = rows.find(row => row.dataset.pipelineCycle === cycle);
+    if (!selected) return;
+    for (const row of rows) row.toggleAttribute("data-current", row === selected);
     for (const button of buttons) {
       button.setAttribute("aria-pressed", String(button.dataset.selectCycle === cycle));
     }
+
+    // Keep the stage order from the table. Only the bypass goes back to EX.
+    const { source, target } = selected.dataset;
+    const reverse = selected.hasAttribute("data-forward");
+    left.textContent = `第 ${cycle} 拍 · ${reverse ? target : source}`;
+    right.textContent = reverse ? source : target;
+    arrow.setAttribute("transform", reverse ? "rotate(180 60 8)" : "rotate(0)");
+    path.setAttribute("aria-label", `第 ${cycle} 拍，${source}，${target}。`);
+    note.textContent = selected.dataset.note;
   }
 
   for (const button of buttons) {
@@ -101,7 +112,7 @@ function setupPipelineBoard(board) {
   }
   show("5");
   actions.hidden = false;
-  note.hidden = false;
+  detail.hidden = false;
 }
 
 document.addEventListener("DOMContentLoaded", () => {

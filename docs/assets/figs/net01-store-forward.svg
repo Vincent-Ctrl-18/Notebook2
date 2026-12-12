@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 417" role="img" aria-labelledby="diagram-title">
+  <title id="diagram-title">同样的三跳，为什么分组能提前送完？</title>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#182b3d"/></marker></defs>
+  <rect width="720" height="417" rx="8" fill="#f8fbfd"/>
+  <g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+  <text x="360" y="30" text-anchor="middle" font-size="22" font-weight="700" fill="#182b3d">同样的三跳，为什么分组能提前送完？</text>
+  <text x="360" y="59" text-anchor="middle" font-size="16" font-weight="400" fill="#2b5585">每格 0.25 s，三条链路都是 12 kb/s。只计发送时间。</text>
+  <line x1="108" y1="98" x2="108" y2="354" stroke="#c6d6e1" stroke-width="1"/>
+  <text x="108" y="90" text-anchor="middle" font-size="16" font-weight="400" fill="#2b5585">0</text>
+  <line x1="156" y1="98" x2="156" y2="354" stroke="#c6d6e1" stroke-width="1" stroke-dasharray="6 4"/>
+  <line x1="204" y1="98" x2="204" y2="354" stroke="#c6d6e1" stroke-width="1"/>
+  <text x="204" y="90" text-anchor="middle" font-size="16" font-weight="400" fill="#2b5585">0.5</text>
+  <line x1="252" y1="98" x2="252" y2="354" stroke="#c6d6e1" stroke-width="1" stroke-dasharray="6 4"/>
+  <line x1="300" y1="98" x2="300" y2="354" stroke="#c6d6e1" stroke-width="1"/>
+  <text x="300" y="90" text-anchor="middle" font-size="16" font-weight="400" fill="#2b5585">1</text>
+  <line x1="348" y1="98" x2="348" y2="354" stroke="#c6d6e1" stroke-width="1" stroke-dasharray="6 4"/>
+  <line x1="396" y1="98" x2="396" y2="354" stroke="#c6d6e1" stroke-width="1"/>
+  <text x="396" y="90" text-anchor="middle" font-size="16" font-weight="400" fill="#2b5585">1.5</text>
+  <line x1="444" y1="98" x2="444" y2="354" stroke="#c6d6e1" stroke-width="1" stroke-dasharray="6 4"/>
+  <line x1="492" y1="98" x2="492" y2="354" stroke="#c6d6e1" stroke-width="1"/>
+  <text x="492" y="90" text-anchor="middle" font-size="16" font-weight="400" fill="#2b5585">2</text>
+  <line x1="540" y1="98" x2="540" y2="354" stroke="#c6d6e1" stroke-width="1" stroke-dasharray="6 4"/>
+  <line x1="588" y1="98" x2="588" y2="354" stroke="#c6d6e1" stroke-width="1"/>
+  <text x="588" y="90" text-anchor="middle" font-size="16" font-weight="400" fill="#2b5585">2.5</text>
+  <line x1="636" y1="98" x2="636" y2="354" stroke="#c6d6e1" stroke-width="1" stroke-dasharray="6 4"/>
+  <line x1="684" y1="98" x2="684" y2="354" stroke="#c6d6e1" stroke-width="1"/>
+  <text x="684" y="90" text-anchor="middle" font-size="16" font-weight="400" fill="#2b5585">3</text>
+  <text x="53" y="90" text-anchor="middle" font-size="16" font-weight="400" fill="#2b5585">时间 / s</text>
+  <text x="53" y="125" text-anchor="middle" font-size="16" font-weight="600" fill="#182b3d">A → B</text>
+  <rect x="108" y="104" width="192" height="30" rx="5" fill="#edf3f8" stroke="#2b5585"/>
+  <text x="204" y="125" text-anchor="middle" font-size="16" font-weight="600" fill="#2b5585">整份 12,000 bit</text>
+  <text x="53" y="270" text-anchor="middle" font-size="16" font-weight="600" fill="#182b3d">A → B</text>
+  <rect x="109" y="249" width="46" height="30" rx="3" fill="#d9eee7" stroke="#99aeb7"/>
+  <text x="132" y="270" text-anchor="middle" font-size="16" font-weight="600" fill="#182b3d">P1</text>
+  <rect x="157" y="249" width="46" height="30" rx="3" fill="#edf3f8" stroke="#99aeb7"/>
+  <text x="180" y="270" text-anchor="middle" font-size="16" font-weight="600" fill="#182b3d">P2</text>
+  <rect x="205" y="249" width="46" height="30" rx="3" fill="#fbebca" stroke="#99aeb7"/>
+  <text x="228" y="270" text-anchor="middle" font-size="16" font-weight="600" fill="#182b3d">P3</text>
+  <rect x="253" y="249" width="46" height="30" rx="3" fill="#e8e4f4" stroke="#99aeb7"/>
+  <text x="276" y="270" text-anchor="middle" font-size="16" font-weight="600" fill="#182b3d">P4</text>
+  <text x="53" y="162" text-anchor="middle" font-size="16" font-weight="600" fill="#182b3d">B → C</text>
+  <rect x="300" y="141" width="192" height="30" rx="5" fill="#edf3f8" stroke="#2b5585"/>
+  <text x="396" y="162" text-anchor="middle" font-size="16" font-weight="600" fill="#2b5585">整份 12,000 bit</text>
+  <text x="53" y="307" text-anchor="middle" font-size="16" font-weight="600" fill="#182b3d">B → C</text>
+  <rect x="157" y="286" width="46" height="30" rx="3" fill="#d9eee7" stroke="#99aeb7"/>
+  <text x="180" y="307" text-anchor="middle" font-size="16" font-weight="600" fill="#182b3d">P1</text>
+  <rect x="205" y="286" width="46" height="30" rx="3" fill="#edf3f8" stroke="#99aeb7"/>
+  <text x="228" y="307" text-anchor="middle" font-size="16" font-weight="600" fill="#182b3d">P2</text>
+  <rect x="253" y="286" width="46" height="30" rx="3" fill="#fbebca" stroke="#99aeb7"/>
+  <text x="276" y="307" text-anchor="middle" font-size="16" font-weight="600" fill="#182b3d">P3</text>
+  <rect x="301" y="286" width="46" height="30" rx="3" fill="#e8e4f4" stroke="#99aeb7"/>
+  <text x="324" y="307" text-anchor="middle" font-size="16" font-weight="600" fill="#182b3d">P4</text>
+  <text x="53" y="199" text-anchor="middle" font-size="16" font-weight="600" fill="#182b3d">C → D</text>
+  <rect x="492" y="178" width="192" height="30" rx="5" fill="#edf3f8" stroke="#2b5585"/>
+  <text x="588" y="199" text-anchor="middle" font-size="16" font-weight="600" fill="#2b5585">整份 12,000 bit</text>
+  <text x="53" y="344" text-anchor="middle" font-size="16" font-weight="600" fill="#182b3d">C → D</text>
+  <rect x="205" y="323" width="46" height="30" rx="3" fill="#d9eee7" stroke="#99aeb7"/>
+  <text x="228" y="344" text-anchor="middle" font-size="16" font-weight="600" fill="#182b3d">P1</text>
+  <rect x="253" y="323" width="46" height="30" rx="3" fill="#edf3f8" stroke="#99aeb7"/>
+  <text x="276" y="344" text-anchor="middle" font-size="16" font-weight="600" fill="#182b3d">P2</text>
+  <rect x="301" y="323" width="46" height="30" rx="3" fill="#fbebca" stroke="#99aeb7"/>
+  <text x="324" y="344" text-anchor="middle" font-size="16" font-weight="600" fill="#182b3d">P3</text>
+  <rect x="349" y="323" width="46" height="30" rx="3" fill="#e8e4f4" stroke="#99aeb7"/>
+  <text x="372" y="344" text-anchor="middle" font-size="16" font-weight="600" fill="#182b3d">P4</text>
+  <line x1="24" y1="228" x2="694" y2="228" stroke="#acbfcc" stroke-width="1"/>
+  <text x="110" y="202" text-anchor="start" font-size="16" font-weight="600" fill="#2b5585">整份转发，D 在 3 s 收完</text>
+  <rect x="203" y="244" width="50" height="114" rx="5" fill="none" stroke="#14665b"/>
+  <text x="426" y="274" text-anchor="start" font-size="16" font-weight="400" fill="#14665b">每组 3,000 bit</text>
+  <text x="426" y="305" text-anchor="start" font-size="16" font-weight="400" fill="#14665b">P1 在 0.75 s 到达 D</text>
+  <text x="426" y="336" text-anchor="start" font-size="16" font-weight="700" fill="#14665b">P4 在 1.50 s 到达 D</text>
+  <line x1="228" y1="358" x2="228" y2="373" stroke="#14665b" stroke-width="2"/>
+  <text x="360" y="396" text-anchor="middle" font-size="16" font-weight="600" fill="#14665b">0.50–0.75 s，三条链路同时发送 P3、P2、P1。</text>
+  </g>
+</svg>

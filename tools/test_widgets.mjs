@@ -324,4 +324,5 @@ import cacheLab from "../docs/assets/js/cache-lab.js";
   assert.equal(cacheLab.simulate([2], 4, 1, 2)[0].offset, 2);
 }
 
-console.log("离线工具用例全部通过。");
+await import("./test_lesson_figures.mjs");
+console.log("离线工具和章节交互图用例全部通过。");

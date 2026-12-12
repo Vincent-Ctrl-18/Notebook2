@@ -4,9 +4,11 @@
 
 ## 本章导航
 
-- **掌握（推断）**神经元与激活，感知机的增广更新，两层网络前向和损失计算，沿计算图求输出与隐层梯度，最后用同轮梯度更新参数。
-- **理解（推断）**损失与输出怎样配对，以及小批量、优化器、梯度失衡、标签平滑和批量归一化各自解决什么问题。**了解（推断）**神经网络的发展、框架代码与应用。
-- **前置知识**[第0讲的链式求导](ch00-math-foundations.md)、[第2讲的泛化](ch02-model-evaluation.md)、[第3讲的对率回归](ch03-linear-models.md)。
+- **掌握（推断）** 算神经元的输出，写出感知机的增广更新过程。在两层网络中先算前向输出与损失，再沿计算图求输出层和隐层的梯度，用同一轮的梯度更新参数。
+- **理解（推断）** 损失与输出怎样配对，以及小批量、优化器、梯度失衡、标签平滑和批量归一化各自解决什么问题。
+- **了解（推断）** 神经网络的发展、框架代码与应用。
+- **前置知识** [第0讲的链式求导](ch00-math-foundations.md)、[第2讲的泛化](ch02-model-evaluation.md)、[第3讲的对率回归](ch03-linear-models.md)。
+- **读图**　[沿 Sigmoid 曲线移动切线](#sigmoid-tangent)
 
 ```mermaid
 flowchart LR
@@ -15,7 +17,9 @@ flowchart LR
 
 ## 11.1 神经网络基本概念
 
-假设要从两列输入判断一条样本是否像正类。给各列不同的权重，得到总分，再按达到多少作出输出。如果下一组单元接着对这些输出评分，可以逐层形成更复杂的判别规则。**人工神经网络**（Artificial Neural Network，ANN）借鉴了大量连接、并行分布处理和自适应学习，用于分类、回归、特征提取与生成。本节用 1943 年启蒙、1969 年低潮、1982–1986 年复兴、1990 年起另一低潮、2010 年后热潮概括发展史。
+第 3 讲里，我们给每个特征一个权重，把各项相加，再把总分送进 Sigmoid。现在让两个这样的单元各算一遍。一个对邮件里反复出现的促销词敏感，另一个对可疑的发件地址敏感。如果把这两个输出当作新的输入，下一层就能学着把两条线索合起来判断。
+
+把许多计算单元连接起来，让它们在训练中调整各条连接的权重，就有了**人工神经网络**（Artificial Neural Network，ANN）。同一层的许多单元可以并行计算。除了分类，它还可以做回归、提取特征和生成内容。课件把发展过程概括为 1943 年启蒙、1969 年低潮、1982–1986 年复兴、1990 年起的另一段低潮和 2010 年后的热潮。
 
 生物神经元的树突（Dendrite）收输入，细胞体（Cell Body）整合，轴突（Axon）向外传递，突触（Synapse）连接各单元。兴奋或抑制作用影响膜电位能否达到激活阈值。本例的模型把人工单元简化为多输入单输出、正负作用、空间整合后阈值激活、输入输出间固定时滞、忽略时间整合与不应期、参数在一次信号传播时视作非时变。学习过程另按轮更新权重。这些约束把神经元化成一条可计算的激活式。
 
@@ -50,7 +54,40 @@ flowchart LR
 
         ReLU 在零处从两侧看的斜率分别是 0 和 1。前向输出确定是 0，反向所用斜率按实现或题设约定。
 
-单神经元用阶跃函数（Step Function）输出类别时，构成**感知机**（Perceptron）。
+例题里的 0.5 和 0.25 很容易在草稿纸上写反。一个是这个单元往下一层送出的数，一个回答的是“把输入挪一点，输出会跟着变多少”。沿着同一条曲线找两个位置，差异就很明显。
+
+<link rel="stylesheet" href="../assets/css/quantitative-figures.css">
+
+<figure class="scale-figure" id="sigmoid-tangent">
+  <figcaption>输出越来越大，斜率也会越来越大吗？</figcaption>
+  <svg class="plot" viewBox="0 0 640 257" role="img" aria-labelledby="sigmoid-title sigmoid-desc">
+    <title id="sigmoid-title">Sigmoid 的函数值和切线</title>
+    <desc id="sigmoid-desc">曲线穿过 (0, 0.5)。中间最陡，越往两头走越平。点的高度表示输出，经过点的直线是切线。</desc>
+    <g aria-hidden="true">
+      <path class="guide" d="M56 31H584 M56 76H584 M56 121H584 M56 166H584 M144 31V211 M232 31V211 M408 31V211 M496 31V211 M584 31V211"/>
+      <path class="axis" d="M56 25V211H596 M320 31V211"/>
+      <g text-anchor="end"><text x="45" y="36">1</text><text x="45" y="126">0.5</text><text x="45" y="216">0</text></g>
+      <g text-anchor="middle"><text x="56" y="234">−6</text><text x="144" y="234">−4</text><text x="232" y="234">−2</text><text x="320" y="234">0</text><text x="408" y="234">2</text><text x="496" y="234">4</text><text x="584" y="234">6</text></g>
+      <text x="604" y="216">z</text><text x="55" y="19" class="measured">σ(z)</text>
+    </g>
+    <path d="M56 210.55 C70.67 210.41 85.33 210.19 100 209.8 C114.67 209.4 129.33 208.82 144 207.76 C158.67 206.7 173.33 205.17 188 202.46 C202.67 199.75 217.33 195.84 232 189.54 C246.67 183.24 261.33 174.39 276 162.59 C290.67 150.79 305.33 136 320 121 C334.67 106 349.33 91.21 364 79.41 C378.67 67.61 393.33 58.76 408 52.46 C422.67 46.16 437.33 42.25 452 39.54 C466.67 36.83 481.33 35.3 496 34.24 C510.67 33.18 525.33 32.6 540 32.2 C554.67 31.81 569.33 31.59 584 31.45" fill="none" stroke="var(--plot-active)" stroke-width="3.2"/>
+    <path class="cut" data-sigmoid-guide d="M56 121H320V211" fill="none"/>
+    <line data-sigmoid-tangent x1="232" y1="211" x2="408" y2="31" stroke="var(--plot-warm)" stroke-width="2.5"/>
+    <circle data-sigmoid-point cx="320" cy="121" r="6.5" stroke="var(--plot-paper)" stroke-width="2" fill="var(--plot-warm)"/>
+  </svg>
+  <div class="plot-controls" hidden>
+    <label for="sigmoid-z">净输入 z <output for="sigmoid-z">0.0</output></label>
+    <input type="range" min="-5" max="5" step="0.1" value="0" id="sigmoid-z">
+    <button type="button">回到例题的 z = 0</button>
+  </div>
+  <p class="plot-readout" aria-live="polite">当 z = 0.0 时，输出为 0.5000，切线斜率为 0.2500。</p>
+</figure>
+
+<script src="../assets/js/sigmoid-tangent.js" defer></script>
+
+试着从 0 慢慢向右拖。点越来越高，切线却逐渐躺平了。把滑块拉到左端，输出接近 0，切线也几乎是平的。到了反向传播那一节，梯度每经过一次 Sigmoid 都要乘上这里的斜率。好几层都落在平坦的地方，传到前面的信号就会很弱。
+
+如果只关心总分有没有越过门槛，还可以让单个神经元用阶跃函数（Step Function）直接输出类别。这就是**感知机**（Perceptron）。
 
 多层网络由输入层（Input Layer）、**隐藏层**（Hidden Layer）与输出层（Output Layer）衔接，权重和偏置都可以训练。
 
@@ -189,7 +226,9 @@ flowchart LR
 
 !!! example "例题 11.5｜反向传播更新两条连接"
 
-    延续例 11.4，按本节的规则计算 $w_5$、$w_1$ 的一次更新。学习率 $\eta=0.5$。
+    接着例题 11.4 做一次反向传播。各层使用 Sigmoid，两个输出的损失都是误差平方的一半。前向计算得到 $out_{h_1}=0.593270$、$out_{o_1}=0.751365$、$out_{o_2}=0.772928$，两个目标分别为 $0.01,0.99$。
+
+    输入 $x_1=0.05$ 通过 $w_1=0.15$ 连到 $h_1$。从 $h_1$ 到 $o_1,o_2$ 的权重为 $w_5=0.40,w_7=0.50$。学习率 $\eta=0.5$。用这一轮的旧权重计算 $w_5$、$w_1$ 的更新值。为什么算 $w_1$ 要沿着两条路往回走？
 
     ??? success "解答"
 

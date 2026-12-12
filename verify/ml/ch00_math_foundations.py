@@ -5,6 +5,14 @@ from numpy.testing import assert_allclose
 
 
 def check_null_spaces():
+    # The slider traverses a single direction, including its negative multiples and zero.
+    constraint = np.array([[1, -2]])
+    assert constraint.shape[1] - np.linalg.matrix_rank(constraint) == 1
+    for t in np.arange(-2, 2.5, 0.5):
+        point = t * np.array([2, 1])
+        assert_allclose(constraint @ point, 0)
+        assert (point[1] == 0) == np.all(point == 0)
+
     original = np.array([[1, 1, -1, -1], [2, -5, 3, 2], [7, -7, 3, 1]], dtype=float)
     reduced = original.copy()
     reduced[1] -= 2 * reduced[0]

@@ -851,10 +851,67 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Worked derivations and quiz answers need almost the same type size as prose. */
+@media screen {
+  .md-typeset :is(.admonition, details:not(.exam-source, .study-recall)) {
+    font-size: .75rem;
+    line-height: 1.76;
+    box-shadow: none;
+  }
+  .md-typeset :is(.admonition, details) > :is(.admonition-title, summary) {
+    line-height: 1.6;
+  }
+  .md-typeset details.question { border-color: var(--study-note-line); }
+  .md-typeset details.question > summary { background: var(--study-note); color: var(--study-ink); }
+  .md-typeset details.question > summary:is(:hover, :focus-visible) { background: var(--study-selection); }
+  .md-typeset details.question > summary::before,
+  .md-typeset details.question > summary::after { background-color: var(--study-accent); }
+  .md-typeset details.success { border-color: var(--study-line); }
+  .md-typeset details.success > summary { color: var(--study-accent); background: var(--study-panel); }
+  .md-typeset details.success > summary::before,
+  .md-typeset details.success > summary::after { background-color: var(--study-accent); }
+  .md-typeset details.success > summary:hover { background: var(--study-note); }
+  .md-typeset table:not([class]) {
+    font-size: .71rem;
+    line-height: 1.65;
+  }
+  .md-typeset table:not([class]) :is(th, td) {
+    padding: .56em .78em;
+  }
+  .md-typeset table:not([class]) th { color: var(--study-ink); background: var(--study-panel); }
+}
+
+.md-typeset details.study-recall {
+  margin: .55rem 0;
+  padding: 0 .68rem;
+  background: var(--study-panel);
+  border: 1px solid var(--study-line);
+  box-shadow: none;
+  font-size: .73rem;
+  line-height: 1.75;
+}
+.md-typeset details.study-recall > summary {
+  margin: 0;
+  padding: .36rem 1.5rem .36rem 0;
+  background: transparent;
+  color: var(--study-accent);
+  font-size: .7rem;
+  font-weight: 550;
+}
+.md-typeset details.study-recall > summary::before { display: none; }
+.md-typeset details.study-recall > summary::after { inset-inline-end: 0; background: currentColor; }
+.md-typeset details.study-recall > summary + * { margin-top: .3em; }
+@media print { .md-typeset .study-recall { display: none; } }
+
 .md-typeset table:not([class]) th {
   min-inline-size: 4.5em;
   word-break: keep-all;
   overflow-wrap: break-word;
+}
+
+.md-typeset #first-pass + p + .md-typeset__scrollwrap td:first-child,
+.md-typeset #first-pass ~ #_3 + .md-typeset__scrollwrap td:first-child {
+  min-inline-size: 7.7em;
 }
 
 .md-typeset .ipv4-address {
@@ -905,6 +962,13 @@
 }
 
 @media print {
+  /* Printing a mock paper from the browser keeps the answer key separate. */
+  .md-typeset:not([data-print-key]) .study-mock-answer {
+    display: none !important;
+  }
+  .md-typeset[data-print-key] .study-mock-answer::details-content {
+    content-visibility: visible;
+  }
   .md-header,
   .md-tabs,
   .md-sidebar,

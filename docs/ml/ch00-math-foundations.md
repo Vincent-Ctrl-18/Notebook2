@@ -8,6 +8,7 @@
 - **理解（推断）** 能解释正交化保留什么、为什么从属范数刻画放大、为什么投影的残差垂直，能根据特征值判断正定性。
 - **了解（推断）** 会读范数等价、扰动界和 Hermite 矩阵不等式。本节将概率论和数理统计标作自行复习，相关概念在应用章节再用具体例题练习。
 - **前置知识** 会代入方程。以下实向量默认写成列，矩阵左乘列向量。`T` 表示转置，`H` 表示共轭转置，实数情形二者相同。
+- **读图**　[沿直线移动一个解](#free-variable)
 - **知识地图**
 
 ~~~mermaid
@@ -21,12 +22,58 @@ flowchart LR
 
 把每条方程的系数排成一行，未知数排成列。`A` 为 $m\times n$ 时，`x` 有 $n$ 个分量，`Ax` 的第 $i$ 个分量就是第 $i$ 条方程左边。右边全为零的方程组称**齐次线性方程组**（Homogeneous Linear System）$Ax=0$。零向量一定是解。
 
-**解空间**（Solution Space，或零空间 Null Space）在加法、数乘下封闭：如果 $Au=Av=0$，那么 $A(su+tv)=0$。因此可以用少数方向概括所有解。**基础解系**（Basis of the Solution Space）是一组线性无关、能线性组合出整个解空间的解向量。若 $A$ 的**秩**（Rank）为 $r$，基础解系有 $n-r$ 个向量。当 $r=n$ 时只有零解。
+只看一条方程 $x_1-2x_2=0$。假如我把第二个数遮起来，只告诉你第一个数是 4，你能把它补回去吗？能，第二个数只能是 2。可要是两个数都遮起来，$(4,2)$、$(2,1)$，甚至 $(-2,-1)$ 都说得通。
+
+那就给自己留一个可以随便选的数。按从左到右消元的习惯，第一列用来解出 $x_1$，留下 $x_2$ 当**自由变量**（Free Variable）。把它叫作 $t$，整条方程就变成了 $x_1=2t$。
+
+<link rel="stylesheet" href="../assets/css/quantitative-figures.css">
+
+<figure class="scale-figure" id="free-variable">
+  <figcaption>两个数都在动，为什么只用一个滑块？</figcaption>
+  <div class="solution-layout">
+    <svg class="plot" viewBox="0 0 390 248" role="img" aria-labelledby="free-title free-desc">
+      <title id="free-title">方程 x₁ − 2x₂ = 0 的解</title>
+      <desc id="free-desc">横轴为第一个数，纵轴为第二个数。通过原点和点 (2, 1) 的整条直线都是解。虚线给出当前点在两轴上的读数。</desc>
+      <defs><pattern id="solution-grid" x="22" y="22" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M34 0H0V34" stroke="var(--plot-line)" fill="none" stroke-width="1.5"/></pattern></defs>
+      <rect x="22" y="22" width="340" height="204" fill="url(#solution-grid)" stroke="var(--plot-line)"/>
+      <path class="axis" d="M16 124H370m-6 -4 6 4 -6 4 M192 232V13m-4 6 4 -6 4 6"/>
+      <g text-anchor="middle" aria-hidden="true">
+        <text x="376" y="145">x₁</text><text x="211" y="15">x₂</text>
+        <text x="56" y="116">−4</text><text x="124" y="116">−2</text><text x="180" y="116">0</text><text x="260" y="143">2</text><text x="328" y="143">4</text>
+        <text x="180" y="61">2</text><text x="180" y="95">1</text><text x="209" y="165">−1</text><text x="209" y="199">−2</text>
+      </g>
+      <path d="M22 209L362 39" stroke="var(--plot-active)" stroke-width="3"/>
+      <path data-solution-guide class="cut" d="M192 90H260V124" fill="none"/>
+      <circle data-solution-point cx="260" cy="90" r="7" fill="var(--plot-warm)" stroke="var(--plot-paper)" stroke-width="2"/>
+    </svg>
+    <div class="solution-reader">
+      <div class="solution-control" hidden>
+        <label for="free-t">先选 x₂ <output for="free-t">t = 1</output></label>
+        <input type="range" id="free-t" min="-2" max="2" value="1" step="0.5">
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <span>两个数一起确定了</span>
+        <strong data-solution-pair>(x₁, x₂) = (2, 1)</strong>
+        <span>代回左边检查</span>
+        <strong data-solution-check>2 − 2 × 1 = 0</strong>
+      </div>
+    </div>
+  </div>
+  <p class="plot-readout" data-solution-note>从原点向右走 2 格，再向上走 1 格，就到了 (2, 1)。</p>
+</figure>
+
+<script src="../assets/js/free-variable.js" defer></script>
+
+滑块停在 0 时，点落在原点。把它拉到负数，点就沿原来的直线走到另一侧。图上只截取了一小段，$t$ 可以取任意实数。所有的解都能写成 $t(2,1)^\top$，所以只要记住一个向量 $(2,1)^\top$，就能还原整条直线。
+
+把所有解放在一起，得到的就是**解空间**（Solution Space，也叫零空间 Null Space）。如果 $Au=Av=0$，那么 $A(su+tv)=0$，所以几个解乘上系数再加起来，得到的仍然是解。挑一组能这样拼出全部解、又没有哪个向量能由其余向量拼出来的解向量，就得到**基础解系**（Basis of the Solution Space）。后一个条件叫作线性无关。
+
+换成好几条方程，还能自由选几个数？先消元，看有几个位置已经被主元占住。主元的个数叫矩阵 $A$ 的**秩**（Rank），记作 $r$。在 $n$ 个未知数中，剩下 $n-r$ 个可以自由选择，基础解系也就有 $n-r$ 个向量。当 $r=n$ 时，齐次方程组只有零解。
 
 !!! note "算法：用自由变量求基础解系"
 
     1. 用初等行变换把系数阵化为行最简阶梯形（Reduced Row Echelon Form）。
-    2. 每个非零行的首个 1 所在列是主元列。对应未知数为主变量，其余为**自由变量**（Free Variable）。
+    2. 每个非零行的首个 1 所在列是主元列。对应未知数为主变量，其余为自由变量。
     3. 把自由变量依次设为标准坐标向量，即一个为 1，其它为 0。回代每次的主变量，得到一个完整解向量。
     4. 将这些向量用任意系数组合。自由变量部分的标准坐标保证这些向量线性无关。
 
@@ -307,7 +354,7 @@ QR 分解（QR Factorization）写作 $A=QR$。将 $A$ 的列按顺序规范正�
 
 !!! example "例题 0.7｜从单位正交基写薄 QR"
 
-    对例题 0.2 的两列组成的 $A$ 求薄 QR。
+    把例题 0.2 的 $a_1=(1,1,0)^\top$ 和 $a_2=(1,0,1)^\top$ 按顺序排成 $A$ 的两列。求薄 QR 分解，约定 $R$ 的对角元取正。
 
     ??? success "解答"
 
@@ -534,7 +581,7 @@ $$
 
 ??? question "Q8. 从正交化读出 R"
 
-    例题 0.7 中为什么 $r_{21}=0$？$r_{12}$ 和 $r_{22}$ 分别是什么？
+    矩阵的两列依次为 $(1,1,0)^\top$ 和 $(1,0,1)^\top$。按例题 0.7 做薄 QR 分解，令 $R$ 的对角元取正。为什么 $r_{21}=0$？$r_{12}$ 和 $r_{22}$ 分别是多少？
 
     ??? success "答案"
 
@@ -555,7 +602,7 @@ $$
 
 ??? question "Q10. 投影结果会相同吗"
 
-    取例题 0.9 的两个方向空间，改投影 $x=(0,2)^\top$。两种结果各是多少？
+    沿用例题 0.9 的 $L=\operatorname{span}\{(1,1)^\top\}$ 和 $M=\operatorname{span}\{(0,1)^\top\}$。把 $x=(0,2)^\top$ 投到 $L$ 上，沿 $M$ 投影与正交投影各得到什么？
 
     ??? success "答案"
 

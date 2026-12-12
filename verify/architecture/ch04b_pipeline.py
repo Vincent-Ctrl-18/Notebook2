@@ -43,8 +43,21 @@ def check_pipeline_board():
         ([6], 5, True), ([6], 8, True), ([5, 8], 7, False),
         ([7, 10], None, False), ([6, 7], None, False),
     ])
-    for cycle, row in re.findall(r'<tr data-pipeline-cycle="(\d+)"[^>]*>(.*?)</tr>', source, re.S):
+    _, _, address, load, writeback = traces[1]
+    assert writeback == traces[2][2]  # x8 can go from MEM/WB straight to ADD's EX.
+    paths = {
+        address: ("EX ", "0x208", "EX/MEM ", "地址"),
+        load: ("MEM ", "9", "MEM/WB ", "9"),
+        writeback: ("MEM/WB ", "9", "EX ", "9"),
+    }
+    assert re.findall(r'data-select-cycle="(\d+)"', source) == [str(c) for c in paths]
+    for cycle, attrs, row in re.findall(r'<tr data-pipeline-cycle="(\d+)"([^>]*)>(.*?)</tr>', source, re.S):
         current = int(cycle)
+        origin, value, destination, latched = paths[current]
+        labels = dict(re.findall(r'data-(source|target)="([^"]+)"', attrs))
+        assert labels["source"].startswith(origin) and value in labels["source"]
+        assert labels["target"].startswith(destination) and latched in labels["target"]
+        assert ("data-forward" in attrs) == (current == writeback)
         slots = [""] * 5
         for name, trace in zip(names, traces):
             if current in trace:

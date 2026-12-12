@@ -160,15 +160,17 @@ STORE 会多带一份 `rs2` 的值去 MEM，JAL 则要把自己的 $PC+4$ 传给
         <tr><th scope="col">时钟</th><th scope="col"><strong>IF</strong>取指</th><th scope="col"><strong>ID</strong>译码</th><th scope="col"><strong>EX</strong>执行</th><th scope="col"><strong>MEM</strong>访存</th><th scope="col"><strong>WB</strong>写回</th></tr>
       </thead>
       <tbody>
-        <tr data-pipeline-cycle="4" data-note="ADD 下一拍进入 EX 时就会用 x8。LD x8 这一拍只算出地址，下一拍末才会取到 9。">
+        <tr data-pipeline-cycle="4" data-source="EX 算出 0x208" data-target="EX/MEM 存下地址"
+            data-note="如果 ADD 下一拍就进 EX，一开拍就要用 x8。可 LD x8 才算出地址 0x208，要到下一拍末才能读出那里的 9。">
           <th scope="row">第 4 拍</th>
           <td data-instruction="BEQ"><strong>BEQ</strong><span>未锁存</span></td>
-          <td data-instruction="ADD" class="pipeline-board-wait"><strong>ADD</strong><span>下一拍需要 x8</span></td>
+          <td data-instruction="ADD" class="pipeline-board-wait"><strong>ADD</strong><span>进 EX 就要用 x8</span></td>
           <td data-instruction="LD x8" class="pipeline-board-address"><strong>LD x8</strong><span>算出地址 <code>0x208</code></span></td>
           <td data-instruction="LD x5"><strong>LD x5</strong><span>拍末读出 7</span></td>
           <td aria-label="空闲">—</td>
         </tr>
-        <tr data-pipeline-cycle="5" data-note="前端保留 ADD，EX 腾出一拍。LD x8 仍在 MEM 正常读取，拍末才把 9 放进 MEM/WB。">
+        <tr data-pipeline-cycle="5" data-source="MEM 读出 9" data-target="MEM/WB 存下 9"
+            data-note="ADD 留在 ID，读到了刚写回的 7，还得等另一个数。EX 空出一拍，LD x8 照常访存，拍末把 9 存入 MEM/WB。">
           <th scope="row">第 5 拍</th>
           <td data-instruction="BEQ"><strong>BEQ</strong><span>同一地址重取</span></td>
           <td data-instruction="ADD" class="pipeline-board-wait"><strong>ADD 留在 ID</strong><span>同拍读到 7</span></td>
@@ -176,23 +178,26 @@ STORE 会多带一份 `rs2` 的值去 MEM，JAL 则要把自己的 $PC+4$ 传给
           <td data-instruction="LD x8" class="pipeline-board-value"><strong>LD x8</strong><span>拍末读出 9</span></td>
           <td data-instruction="LD x5"><strong>LD x5</strong><span>写入 x5 = 7</span></td>
         </tr>
-        <tr data-pipeline-cycle="6" data-note="从 MEM/WB 把上一拍读出的 9 送回 EX，ADD 用 7 和 9 算出 16。这条捷径就是前递。">
+        <tr data-pipeline-cycle="6" data-source="MEM/WB 提供 9" data-target="EX 接收 9" data-forward
+            data-note="这次箭头朝左。上一拍读出的 9 从右边的 MEM/WB 直接送回左边的 EX。ADD 把它和已读到的 7 相加，拍末得到 16。">
           <th scope="row">第 6 拍</th>
           <td data-instruction="SD"><strong>SD</strong><span>继续顺序取指</span></td>
           <td data-instruction="BEQ"><strong>BEQ</strong><span>准备比较</span></td>
-          <td data-instruction="ADD" class="pipeline-board-value"><strong>ADD</strong><span>前递 9，算出 16</span></td>
+          <td data-instruction="ADD" class="pipeline-board-value"><strong>ADD</strong><span>接到 9，算出 16</span></td>
           <td aria-label="无有效指令">—</td>
           <td data-instruction="LD x8" class="pipeline-board-value"><strong>LD x8</strong><span>MEM/WB 中有 9</span></td>
         </tr>
       </tbody>
     </table>
   </div>
-  <div class="pipeline-board-path" aria-label="第 6 拍从 MEM/WB 向左前递 9 到 EX">
-    <strong>第 6 拍 · EX 接收 9</strong>
-    <svg viewBox="0 0 120 16" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M119 8H1 M5 3L1 8l4 5" /></svg>
-    <strong>MEM/WB 提供 9</strong>
+  <div data-pipeline-detail hidden>
+    <div class="pipeline-board-path" role="img">
+      <strong></strong>
+      <svg viewBox="0 0 120 16" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M1 8H119 M115 3l4 5-4 5" /></svg>
+      <strong></strong>
+    </div>
+    <p class="pipeline-board-note" role="status"></p>
   </div>
-  <p class="pipeline-board-note" role="status" hidden></p>
 </figure>
 
 ADD 需要读取前面指令将写入的值，这叫**写后读依赖（Read After Write，RAW）**。只有数据赶不上消费者用它的时刻时，这条依赖才造成需要处理的**数据冒险（Data Hazard）**。第 5 拍留出一个执行空槽后，9 已经在 MEM/WB 里，于是第 6 拍可以直接从级间寄存器把它送进 EX。这条绕过寄存器写回的路径叫**前递（Forwarding）**。另一个数 7 在第 5 拍写回。按本章的同拍先写后读约定，留在 ID 的 ADD 可以在这一拍把 7 读到手。
@@ -279,6 +284,8 @@ flowchart LR
 
         第 4 拍 C 仍能离开 ID，末尾的 IF/ID 可以清空；这和消费者必须留在 ID 的 load-use 有区别。第 4 拍 PC 指向 D、未成功取指，因此地址保留给第 5 拍。理想 D 第 8 拍写回，此处第 9 拍写回。一级的指令和数据访问分端口，或使用分开的 L1 I-cache 和 D-cache，可以化解这一次冲突。
 
+刚才两条指令争用同一个存储端口。现在把端口分开，让后一条指令用到前一条刚加载的值。只看见两条指令里都有 `x5`，还判断不了要不要停。读下面两条存储指令时，先判断这次是拿 `x5` 算地址，还是把它存进那个地址。
+
 !!! example "例题 4.7b｜同样读 x5，放到存储指令两个位置会怎样"
     首条为 `ld x5,0(x6)`，x6=0x280，内存该处预置 0x300，x9=0x200。分别紧接 `sd x5,0(x9)` 与 `sd x9,0(x5)`。假设有 MEM/WB 到存储 MEM 数据输入的专用旁路，两组独立运行。
 
@@ -292,6 +299,8 @@ flowchart LR
         | 6 | — | — | MEM 把 x9 的 0x200 写到 0x300 |
 
         第一组数据写入比第二组早一拍，两个 0x300 的角色分别是被写的值和被访问的地址。如果硬件的存储数据只能在 EX 通过普通前递取得，那么第一组也需要停一拍。写题时先写清是哪一种实现。
+
+分支也会用到寄存器里的值。若要拿刚加载的数和零比较，除了判断新值哪一拍能到，还要追踪等结果时取进来的指令。比较结果一出来，就能判断哪些必须丢弃。
 
 !!! example "例题 4.7c｜分支也会等待加载结果"
     在 0x80 执行 `ld x5,0(x6)`，读得 0。下一条在 0x84 执行 `beq x5,x0,+12`，相等时跳转。采用 EX 比较、默认沿顺序地址取指的模型。

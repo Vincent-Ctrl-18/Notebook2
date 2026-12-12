@@ -163,6 +163,13 @@ def main():
                                  .049627, .019915, .010072, .003491, .000458,
                                  .013473, .085552, .085552, .000660], atol=5e-7)
     assert_allclose(split_score(buy, weight, age > 20.5, entropy)[2], [[0, 256], [641, 127]])
+    # The question combines the two age-55 records, but the threshold table
+    # lists both original rows. They must still describe the same population.
+    assert [counts(buy[age == a], weight[age == a]).tolist() for a in sorted(set(age))] == [
+        [0, 64], [0, 64], [0, 128], [64, 0], [64, 0], [128, 0], [64, 0],
+        [32, 0], [32, 0], [60, 0], [64, 0], [132, 64], [0, 63], [1, 0],
+    ]
+    assert round(split_score(buy, weight, age > 20.5, entropy)[0], 6) == 0.485243
     known = np.ones(len(SHOP), dtype=bool)
     known[[0, 3, 6]] = False
     available_counts = counts(buy[known], weight[known])

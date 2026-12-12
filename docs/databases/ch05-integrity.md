@@ -475,7 +475,7 @@ CREATE TABLE TestDomain (emp_id valid_no, emp_name VARCHAR(10));
 
 ??? question "Q2. 修改复合主码是否重复"
 
-    SC 已有 `(230001,1,90)` 和 `(230001,2,80)`。把后一条的 Cno 改成 1 会怎样？前一条的成绩若改为 95 呢？
+    `SC(Sno,Cno,Grade)` 以 `(Sno,Cno)` 为主码，已有 `(230001,1,90)` 和 `(230001,2,80)`。把后一条的 Cno 改成 1 会怎样？如果只把第一条的成绩改为 95 呢？
 
     ??? success "答案"
 
@@ -491,7 +491,7 @@ CREATE TABLE TestDomain (emp_id valid_no, emp_name VARCHAR(10));
 
 ??? question "Q4. 级联也要检查主码"
 
-    例题 5.2 启用了 Sno 的 `ON UPDATE CASCADE`。Student 已有 230002，若把 230001 改成 230002，四条 SC 会跟着成功更新吗？
+    Student 的主码 Sno 已有 230001 和 230002。SC 里有四条记录引用 230001，外码声明了 `ON UPDATE CASCADE`。把 Student 中的 230001 改成 230002，这四条 SC 记录会跟着更新吗？
 
     ??? success "答案"
 
@@ -547,7 +547,7 @@ CREATE TABLE TestDomain (emp_id valid_no, emp_name VARCHAR(10));
 
 ??? question "Q11. 限额按课程和学期共同确定"
 
-    例题 5.7 的 1 号课 F2026 已满，F2027 上限为 1 且尚无该课记录。插一条 F2027 的这门课会被拦吗？
+    触发器按 `(课程号,学期)` 分组检查选课上限。1 号课 F2026 的名额已满，F2027 上限为 1 且无人选课。现在有人申请 F2027 的 1 号课，会被拦下吗？
 
     ??? success "答案"
 
@@ -555,7 +555,7 @@ CREATE TABLE TestDomain (emp_id valid_no, emp_name VARCHAR(10));
 
 ??? question "Q12. 计算审计触发器的临界值"
 
-    例题 5.9 中三条旧成绩均为 90，分别改为 98、99、100。分别是否记日志？
+    审计触发器只在成绩比原来提高至少 10% 时记日志。三条旧成绩都为 90，分别改成 98、99、100。哪些修改会入日志？
 
     ??? success "答案"
 
@@ -563,7 +563,7 @@ CREATE TABLE TestDomain (emp_id valid_no, emp_name VARCHAR(10));
 
 ??? question "Q13. 删除视图行后检查哪些基表"
 
-    例题 5.10 中另一个雇员 22222222 也在部门 10。执行示例删除后，视图和两个基表分别保留什么？
+    EMP 中两名员工 11111111 和 22222222 都属于 DEPT 中的部门 10。视图 WorksIn 按部门号内连接这两张表。视图的删除触发器只把对应员工的部门号置为 NULL。删除视图中员工 11111111 这一行后，视图和两个基表分别保留什么？
 
     ??? success "答案"
 

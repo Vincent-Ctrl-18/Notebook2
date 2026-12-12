@@ -21,6 +21,7 @@
 | 秩、自由变量、行最简阶梯形 | Rank, Free Variable, Reduced Row Echelon Form (RREF) | 主元数为秩，非主元列对应自由变量，最简形便于读解。 |
 | 线性相关、线性无关、基、维数 | Linear Dependence, Linear Independence, Basis, Dimension | 判断向量是否冗余，独立且张成的向量组是基，基向量数为维数。 |
 | 零空间、列空间、行空间 | Null Space, Column Space, Row Space | 分别对应方程的齐次解和列、行向量张成的空间。 |
+| 齐次方程的解空间、基础解系 | Solution Space, Basis of the Solution Space | 解空间包含全部解，基础解系给出一组能生成全部解的线性无关向量。 |
 | 内积、单位向量、投影 | Inner Product, Unit Vector, Projection | 内积刻画方向关系，归一化得到长度 1 的向量，正交投影给出子空间的最近点。 |
 | 正交、正交矩阵、酉矩阵、厄米矩阵 | Orthogonality, Orthogonal Matrix, Unitary Matrix, Hermitian Matrix | 实正交矩阵逆等于转置，酉矩阵对应共轭转置，厄米矩阵等于自身共轭转置。 |
 | 柯西–施瓦茨不等式、施密特正交化 | Cauchy–Schwarz Inequality, Gram–Schmidt Orthogonalization | 控制内积的绝对值，逐个减投影构造正交基。 |
@@ -44,6 +45,7 @@
 | --- | --- | --- |
 | 样本、训练数据、特征、属性值、标签 | Sample, Training Data, Feature, Attribute Value, Label | 一条记录由输入属性值构成，监督任务另有真值标签。 |
 | 特征空间、标签空间、独热编码、张量 | Feature Space, Label Space, One-hot Encoding, Tensor | 区分输入与输出集合，独热向量只用一个位置表示类别，张量容纳多维数组。 |
+| 独立同分布 | Independent and Identically Distributed，i.i.d. | 样本相互独立，且来自同一概率分布。 |
 | 训练、拟合、预测、泛化 | Training, Fitting, Prediction, Generalization | 由旧数据选模型，再在新输入上输出并检验表现。 |
 | 学习器、目标假设、假设空间 | Learner, Target Hypothesis, Hypothesis Space | 学习器从候选函数集中找近似目标映射。 |
 | 分类、回归、聚类 | Classification, Regression, Clustering | 输出分别为预设离散类、连续数值和事后发现的组。 |

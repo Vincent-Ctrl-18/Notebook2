@@ -452,7 +452,7 @@ NOAUDIT ALTER, UPDATE ON SC;
 
 ??? question "Q3. U6 能转授 INSERT 吗"
 
-    本例的 `U5` 有 `SC` 上的 `INSERT WITH GRANT OPTION`，然后向 `U6` 只作普通 `GRANT INSERT`。若没有其它授权，`U6` 的资格是什么？
+    `U5` 可以向 SC 插入数据，也有权把这项权限授给别人。它对 `U6` 执行普通的 `GRANT INSERT`，没有加 `WITH GRANT OPTION`。如果没有其他授权，U6 自己能插入吗？它能再授权给 U7 吗？
 
     ??? success "答案"
 
@@ -460,7 +460,7 @@ NOAUDIT ALTER, UPDATE ON SC;
 
 ??? question "Q4. 一种权限可以有两条来源"
 
-    例题 4.3 另加 `UB→U2` 的修改权且带转授资格。`UA` 级联撤销给 `U1` 的修改，`U2` 和 `U3` 的修改权都消失吗？
+    修改权沿 `UA→U1→U2→U3` 授予，中间两人都有转授权。UB 还独立授予 U2 同一修改权和转授权。UA 现在级联收回给 U1 的修改权。逐条检查哪些授权仍有效，U2 和 U3 还能修改吗？
 
     ??? success "答案"
 
@@ -473,15 +473,15 @@ NOAUDIT ALTER, UPDATE ON SC;
 
 ??? question "Q5. 回收角色与回收角色权限"
 
-    例题 4.4 的步骤 5、6 有何区别？完成后 `U2` 和 `U3` 分别通过 `C1` 得到哪些权限？
+    角色 C1 对 Student 有查询、插入、更新、删除四项权限，U1、U2、U3 都属于 C1。依次执行 `REVOKE C1 FROM U3`、`REVOKE INSERT ON TABLE Student FROM C1`。两次回收分别影响谁？最终 U2 和 U3 各从 C1 得到哪些权限？
 
     ??? success "答案"
 
-        步骤 5 撤销 `U3` 的成员资格。步骤 6 从 `C1` 的权限集合撤去 `INSERT`，影响其仍在的所有成员。`U2` 继承对 `Student` 的查询、更新、删除，`U3` 不继承该角色权限。
+        第一句撤销 U3 的成员资格，C1 自身的权限没有变。第二句从 C1 撤去 INSERT，所有仍属于该角色的成员都会受影响。U2 还继承查询、更新、删除三项权限，U3 已经不再通过 C1 获得任何权限。
 
 ??? question "Q6. 视图能否限制已拥有的基表权限"
 
-    读取 `student_male` 会看到哪些人的行？若 `U1` 还从其它角色获得 `Student` 基表的查询权，单独在视图上给权会发生什么？
+    视图 `student_male` 定义为 `SELECT * FROM Student WHERE sex='男'`。U1 只读这个视图能看到哪些行？如果 U1 还从其他角色拿到了 Student 基表的查询权，能保证他只能看到这些行吗？
 
     ??? success "答案"
 
@@ -505,7 +505,7 @@ NOAUDIT ALTER, UPDATE ON SC;
 
 ??? question "Q9. 检查统计发布条件"
 
-    `N=11,M=3`。按本节的约定公式算查询次数参考界。若某次涉及 11 条，和已批准组交集 5 条，是否通过这些筛选？
+    统计组至少有 N 条记录，与已批准组的交集至多 M 条。用 \(1+(N-2)/M\) 计算 `N=11,M=3` 时的单人查询次数参考界。某次汇总涉及 11 条记录，其中 5 条与已批准组重合，能通过这两项筛选吗？
 
     ??? success "答案"
 

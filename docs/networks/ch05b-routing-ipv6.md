@@ -8,6 +8,7 @@
 - **了解** · MPLS 的标签交换、路由器的控制与交换结构、IPv6 基本首部及过渡技术、SRv6、三层交换、VPN 和移动 IP。
 - **前置知识** · 先读 [上篇的距离向量、链路状态与 IPv4](ch05-network-layer.md)，以及 [第 4 章的 VLAN 与以太帧](ch04-mac.md)。
 - **使用方法** · 目录按总目录编号。两个页面共用全章题次。阅读图时先区分路由协议决定的路径、数据面逐跳执行的动作及报文当前所处的封装层次。
+- **读图** · [改一次本地偏好，看 BGP 怎么选出口](#bgp-preference)
 
 ~~~mermaid
 flowchart LR
@@ -114,18 +115,73 @@ RIPv1 的报文不携带子网掩码，依分类地址等条件理解。RIPv2 �
 
 ### BGP 的路径通告与策略
 
-外部 BGP（External BGP，eBGP）在不同 AS 之间建立会话，内部 BGP（Internal BGP，iBGP）把获得的前缀可达信息传给本 AS 的 BGP 路由器。内部仍用 IGP 等手段找到 BGP 下一跳。BGP 是路径向量（Path Vector），一次通告是“前缀 + 属性”。AS_PATH 记录沿途 AS，跨域宣告时把本 AS 加到路径前面，从而让看到本 AS 已在路径上的设备拒绝这类环路。NEXT_HOP 指向下一跳 IP，需要本机有路到达该地址。
+从 AS1 能直达 AS3，为什么有时偏要绕一趟 AS2？
 
-| 阶段 | 本例的抽象 |
+先看 AS1 是怎么知道有两条路的。假设前缀 X 属于 AS3。AS3 告诉 AS1“我能到 X”，也把这条消息告诉了 AS2。AS2 愿意帮忙转运，便把自己的编号添在路径前面，再告诉 AS1“经我也能到 X”。这样，AS1 对同一个前缀收到了两份通告。
+
+<link rel="stylesheet" href="../assets/css/quantitative-figures.css">
+
+<figure class="scale-figure" id="bgp-preference">
+  <figcaption>两条路都能走，AS1 把包交给谁？</figcaption>
+  <p class="plot-note">箭头按数据包前进的方向画。实线是选中的路，虚线是另一条候选路。</p>
+  <svg class="plot" viewBox="0 0 640 228" role="img" aria-labelledby="bgp-title bgp-desc">
+    <title id="bgp-title">AS1 去往前缀 X 的两条候选路</title>
+    <desc id="bgp-desc">一条直达 AS3，另一条先到 AS2 再到 AS3。两条路上通往 X 的最后一段相同。</desc>
+    <g data-via="2" data-selected="">
+      <path class="policy-link" d="M105 141L223 72 M281 72L399 141"/>
+      <path class="policy-tip" d="M206 72L226 70 216 87Z M392 126L402 143 382 141Z"/>
+      <text class="policy-weight" x="25" y="38" data-via-weight>经 AS2　偏好 120</text>
+      <text class="tick" x="25" y="64">AS_PATH　2  3</text>
+    </g>
+    <g data-via="3">
+      <path class="policy-link" d="M109 159H388"/>
+      <path class="policy-tip" d="M378 152L396 159 378 166Z"/>
+      <text class="policy-weight" x="252" y="189" text-anchor="middle">直达　偏好 100</text>
+      <text class="tick" x="252" y="212" text-anchor="middle">AS_PATH　3</text>
+    </g>
+    <path d="M452 159H525" stroke="var(--plot-active)" stroke-width="3"/>
+    <path d="M518 152L534 159 518 166Z" fill="var(--plot-active)"/>
+    <g class="policy-node" text-anchor="middle">
+      <circle cx="76" cy="159" r="32"/><text x="76" y="165">AS1</text>
+      <circle cx="252" cy="55" r="32"/><text x="252" y="61">AS2</text>
+      <circle cx="428" cy="159" r="32"/><text x="428" y="165">AS3</text>
+      <rect x="536" y="137" width="82" height="44" rx="5"/><text x="577" y="165">前缀 X</text>
+    </g>
+  </svg>
+  <div class="plot-controls" role="group" aria-label="调整 AS1 的本地偏好" hidden>
+    <button type="button" data-preference="100" aria-pressed="false">两条都设为 100</button>
+    <button type="button" data-preference="120" aria-pressed="true">把经 AS2 的偏好调到 120</button>
+  </div>
+  <p class="plot-readout" aria-live="polite">先交给 AS2。120 大于 100，第一步已经选出了出口，轮不到比较路径长度。</p>
+</figure>
+
+<script src="../assets/js/bgp-preference.js" defer></script>
+
+这里的**本地偏好**（Local Preference，LOCAL_PREF）由 AS1 自己设定。按本节的比较顺序，两条路下一跳都可达，先选偏好值大的。如果都设为 100，才接着数 AS_PATH 里有几个自治系统。直达只经过 AS3，经 AS2 要走两个，结果就换成了直达。两条链路的速度从头到尾都没变。
+
+BGP 是路径向量（Path Vector）协议，一次通告携带前缀和属性。AS_PATH 记录沿途的自治系统。假如通告绕了一圈又回到 AS2，AS2 在路径里看到自己的编号，就能拒绝这条成环的路。NEXT_HOP 给出下一跳 IP，本机还得能到达这个地址。
+
+| 阶段 | 一条路怎样传到 AS1 |
 | --- | --- |
 | 1 | AS3 可达前缀 X，向 AS2 发送路径 AS3→X |
 | 2 | AS2 接收并按政策接受，经 iBGP 在域内传递此可达性 |
 | 3 | AS2 同意为别的 AS 转运才向 AS1 宣告，这时路径是 AS2→AS3→X |
 | 4 | AS1 也可能从 AS3 直接获知到 X 的路，用属性和策略选择 |
 
-通过 TCP 179 建立 BGP 会话（BGP Session）。OPEN 协商会话参数，UPDATE 通告可达或撤销路由，KEEPALIVE 维持会话，NOTIFICATION 报差错并可关会话。课件描述会话初建交换可宣告的路由，之后增量更新。本例的 AS65101 中两台边界设备 A、B 在同一 AS 跨内部路由器建立 iBGP，A 和另一个 AS65102 的 C 用 eBGP。看配置时对比本机 AS 与邻居 remote-as。
+表中第 2 步和第 3 步的区别在于消息有没有越过自治系统的边界。**内部 BGP**（Internal BGP，iBGP）把消息传给同一 AS 内的 BGP 路由器，内部仍可用 IGP 找到 BGP 下一跳。**外部 BGP**（External BGP，eBGP）在不同 AS 之间传递消息。
 
-OSPF 在区域内泛洪关于链路的状态，让各路由器拿到可比较的拓扑；每台设备从自己出发跑最短路。在数据库一致、拓扑稳定且各边代价为正时，剩余成本沿最短路径逐跳下降。BGP 面对跨自治系统的策略，通告中携带可达前缀及路径属性。外部邻居把本自治系统加到 AS_PATH 向外传播，收到含有本 AS 的路径时可拒绝回环。AS_PATH 很短也未必优先，本地策略可以先指定偏好的出口。
+读配置时，只要把本机 AS 与邻居的 `remote-as` 放在一起看。课件里 A、B 都属于 AS65101，即使中间隔着内部路由器，建立的仍是 iBGP 会话。A 与 AS65102 的 C 建立的才是 eBGP 会话。
+
+BGP 会话（BGP Session）使用 TCP 端口 179。刚建立时，双方交换可以宣告的路由，之后只更新变化的部分。
+
+| 会话中发生了什么 | 报文 |
+| --- | --- |
+| 开始协商参数 | OPEN |
+| 通告一条可达路由，或撤销以前的通告 | UPDATE |
+| 维持会话 | KEEPALIVE |
+| 报告差错，必要时关闭会话 | NOTIFICATION |
+
+回头看 OSPF。它在区域内泛洪链路状态，每台路由器都能从自己出发算最短路。当数据库一致、拓扑稳定且边代价都为正时，沿最短路每走一跳，剩余成本都会下降。[刚才选出口的 AS1](#bgp-preference) 却能先用自己的策略挑路。下面多给一条候选路，看看要比到哪一步才能分出高下。
 
 !!! example "例题 5.15｜BGP 按属性选路径"
 

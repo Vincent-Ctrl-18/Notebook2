@@ -1,6 +1,6 @@
 # 课程自学笔记
 
-<p class="study-intro">六门课都从基础讲起。每章都有知识图、逐步例题和可折叠的自测答案。</p>
+<p class="study-intro">第一次学，先挑一门课，跟着一道题把过程走完。回来复习，可以直接去<a href="#first-pass">第一轮练习</a>、<a href="#_3">动手读图</a>或<a href="#_4">查各章学时</a>。</p>
 
 ## 选一门课
 
@@ -32,16 +32,29 @@
 
 </div>
 
-## 阅读与自测
+## 第一轮，做到哪一步可以往下读 { #first-pass }
+
+先挑一个能在纸上做完的任务。把例题的解答收起来，写下第一步，再展开核对。能继续算，就少看一行提示。卡住了，记下自己从哪一行开始看不懂，下次回来从那里接着做。
+
+| 课内课程 | 第一次动笔 | 合上笔记，试着解释 |
+| --- | --- | --- |
+| 计算机网络 | [拆开一次传输的两段时间](networks/ch01-introduction.md#link-delay)，先改发送速率，再改距离 | 为什么换一条更长的线，发送端把最后一个比特送上线路的时刻可以不变？ |
+| 编译原理 | [跟踪一条赋值语句](compilers/ch01-introduction.md#12)，圈出常数 60 在每一步的去向 | 属性字里写的是 4，编译器怎么找回 60？ |
+| 数据库系统 | [画出两个柜台各卖一张票的过程](databases/ch09-concurrency.md#91)，把库内余票和柜台读到的余票分两列写 | 哪一步让两笔交易只扣了一张票？换成你来加锁，最晚要从哪一步保护？ |
+| 机器学习 | [试着移动直线上的解](ml/ch00-math-foundations.md#free-variable)，再给[邮件分类](ml/ch01-introduction.md#12) | 两个未知数为什么只用一个滑块？调阈值时看过的邮件为什么不能再当独立测试样本？ |
+
+这是四个试读入口。做完一题就能看出，接下来需要从基础定义读起，还是可以去相应章节做变式。进入章末自测后，先点“展开全部题面”，遇到引用的例题可以就地回看。答完一题再对一题，隔一段时间重做昨天写错的那一步。
+
+## 阅读与自测 { #_3 }
 
 | 课程 | 可以动手读的图 |
 | --- | --- |
-| 计算机网络 | [逐步选最短路](networks/ch05-network-layer.md#dijkstra-route) · [分开发送和传播时延](networks/ch01-introduction.md#link-delay) · [滑动 TCP 窗口](networks/ch06-transport-layer.md#tcp-window-scale) · [对照线路编码波形](networks/ch02-physical-layer.md#manchester-waveform) |
+| 计算机网络 | [分开发送和传播时延](networks/ch01-introduction.md#link-delay) · [对照线路编码波形](networks/ch02-physical-layer.md#manchester-waveform) · [逐步选最短路](networks/ch05-network-layer.md#dijkstra-route) · [改变 BGP 出口偏好](networks/ch05b-routing-ipv6.md#bgp-preference) · [滑动 TCP 窗口](networks/ch06-transport-layer.md#tcp-window-scale) |
 | 编译原理 | [看表达式树生成四元式](compilers/ch08-syntax-directed-translation.md#typed-expression-tree) · [逐步操作 LL(1) 分析栈](compilers/ch05-top-down-parsing.md#ll1-walkthrough) |
 | 数据库系统 | [逐格追赶，判断分解是否无损](databases/ch06-relational-design-theory.md#chase-tableau) · [撤销事务，观察等待环](databases/ch09-concurrency.md#wait-cycle) |
-| 机器学习 | [移动切线读聚类](ml/ch09-clustering.md#dendrogram-cut) · [旋转 PCA 投影轴](ml/ch08-dimensionality-reduction.md#pca-axis) |
+| 机器学习 | [自由变量与解空间](ml/ch00-math-foundations.md#free-variable) · [决策树分组](ml/ch06-decision-trees.md#shop-split) · [旋转 PCA 投影轴](ml/ch08-dimensionality-reduction.md#pca-axis) · [移动切线读聚类](ml/ch09-clustering.md#dendrogram-cut) · [比较输出和斜率](ml/ch11-neural-networks.md#sigmoid-tangent) |
 | 操作系统 | [比较两条磁头路径](os/ch11-mass-storage.md#disk-head-scan) · [逐级查页表](os/ch09-main-memory.md#two-level-address) |
-| 计算机组成原理 | [逐拍跟踪流水线前递](architecture/ch04b-pipeline.md#pipeline-hazard) · [改变块长，比较 Cache 缺失](architecture/practice.md#cache-controls) |
+| 计算机组成原理 | [寄存器和 PC 各自怎么更新](architecture/ch04-processor.md#load-branch-loops) · [逐拍跟踪流水线前递](architecture/ch04b-pipeline.md#pipeline-hazard) · [缓存缺失和缺页](architecture/ch05-memory-hierarchy.md#load-cache-path) · [改变块长，比较 Cache 缺失](architecture/practice.md#cache-controls) |
 
 1. 双击构建后的 `site/index.html`，保留整个 `site` 目录。浏览器可以离线搜索、看公式和图、切换深浅色。
 2. 从课程路线选章节。桌面端可用页眉按钮分别收起或展开课程目录和本页目录。章首可展开例题解答或前往自测。
@@ -49,9 +62,11 @@
 4. 计算机网络的真题按来源与证据分组。编译、数据库和机器学习的训练重点是对课程材料的推断。操作系统与计组按课外自学组织。
 5. 正文含完整图表和练习数据，需要追查出处时再点小节角标。
 
-## 全部章节建议学时
+## 全部章节建议学时 { #_4 }
 
-上、下篇分列。四门课内课程 **199.5 h**，另有两门课外自学。
+四门课内课程合计 **199.5 小时**，含阅读、复算和自测。若打算四周读完，每天平均约需 7.1 小时。下面把上、下篇分列，操作系统与计组另计。
+
+时间紧时，第一遍先读动机和关键例题，独立做一次同类题。能讲清理由且能算对，就标出还没读的推导，留到第二遍。等你能独立做题，再用[计网](networks/mock-exam.md)、[编译](compilers/mock-exam.md)、[数据库](databases/mock-exam.md)、[机器学习](ml/mock-exam.md)四份模拟卷查缺口。做错的题先找出漏掉的条件或算错的那一步，再回到相应小节。
 
 ### 计算机网络（50 h）
 

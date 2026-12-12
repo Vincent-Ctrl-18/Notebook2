@@ -98,6 +98,7 @@ function addStudyActions(article) {
     .find((heading) => heading.firstChild?.textContent.trim() === "自测题");
   const questions = [...article.querySelectorAll(":scope > details.question")];
   if (selfTest && questions.length) {
+    addExampleRecalls(article, questions);
     const quizActions = actionGroup("自测题操作");
     const solutions = questions.flatMap((question) => [...question.querySelectorAll(":scope > details.success")]);
     quizActions.append(disclosureButton(questions, "全部题面"));
@@ -121,7 +122,82 @@ function addStudyActions(article) {
   if (examSolutions.length) {
     const actions = actionGroup("模拟卷操作");
     actions.append(disclosureButton(examSolutions, "全部解答与评分"));
+    for (const solution of examSolutions) solution.classList.add("study-mock-answer");
+    for (const [label, withKey] of [["只打印题目", false], ["打印题目和解析", true]]) {
+      const print = document.createElement("button");
+      print.type = "button";
+      print.textContent = label;
+      print.addEventListener("click", () => {
+        article.toggleAttribute("data-print-key", withKey);
+        window.print();
+      });
+      actions.append(print);
+    }
+    window.addEventListener("afterprint", () => article.removeAttribute("data-print-key"));
     article.querySelector("h2").before(actions);
+  }
+}
+
+// Bring only the original problem into a variant exercise. A previous visit may
+// have left the original solution open, so never copy a solution subtree.
+function addExampleRecalls(article, questions) {
+  const examples = new Map();
+  for (const example of article.querySelectorAll(".admonition.example")) {
+    const title = example.querySelector(":scope > .admonition-title");
+    const id = title?.textContent.match(/^例题\s*(\d+\.\d+)/u)?.[1];
+    if (!id) continue;
+    examples.set(id, examples.has(id) ? null : example);
+  }
+
+  for (const [index, question] of questions.entries()) {
+    const answer = question.querySelector(":scope > details.success");
+    if (!answer) continue;
+    const prompt = [...question.children].filter(node => node.tagName !== "DETAILS")
+      .map(node => node.textContent).join(" ");
+    const references = new Set();
+    for (const match of prompt.matchAll(/例题\s*(\d+\.\d+)(?:\s*[、和与]\s*(\d+\.\d+))?/gu)) {
+      references.add(match[1]);
+      if (match[2]) references.add(match[2]);
+    }
+    for (const id of references) {
+      const example = examples.get(id);
+      if (!example) continue;
+      const recall = document.createElement("details");
+      recall.className = "study-recall";
+      const summary = document.createElement("summary");
+      summary.textContent = "回看例题 " + id + " 的题面";
+      recall.append(summary);
+      recall.addEventListener("toggle", () => {
+        if (!recall.open || recall.childElementCount > 1) return;
+        const fragment = document.createDocumentFragment();
+        for (const child of example.children) {
+          if (child.matches("details.success")) break;
+          if (!child.matches(".admonition-title, script, style, link")) fragment.append(child.cloneNode(true));
+        }
+        fragment.querySelectorAll("details, button, script, .cg-toolbar").forEach(node => node.remove());
+        // Graphs can carry SVG markers and accessible titles. Rebase those
+        // references so the copy remains valid even if several questions open.
+        const prefix = "recall-" + index + "-" + id.replace(".", "-") + "-";
+        const ids = new Set([...fragment.querySelectorAll("[id]")].map(node => node.id));
+        if (ids.size) {
+          for (const node of fragment.querySelectorAll("*")) {
+            if (node.id) node.id = prefix + node.id;
+            for (const attr of ["aria-labelledby", "aria-describedby", "for"]) {
+              if (!node.hasAttribute(attr)) continue;
+              node.setAttribute(attr, node.getAttribute(attr).split(/\s+/)
+                .map(key => ids.has(key) ? prefix + key : key).join(" "));
+            }
+            for (const attr of ["marker-start", "marker-end", "clip-path", "href", "fill"]) {
+              if (!node.hasAttribute(attr)) continue;
+              node.setAttribute(attr, node.getAttribute(attr).replace(/#([\w.-]+)/g,
+                (text, key) => ids.has(key) ? "#" + prefix + key : text));
+            }
+          }
+        }
+        recall.append(fragment);
+      });
+      answer.before(recall);
+    }
   }
 }
 

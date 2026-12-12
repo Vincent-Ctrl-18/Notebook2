@@ -38,6 +38,7 @@
 .scale-figure .plot .tick { fill: var(--plot-muted); font-size: 14px; }
 .scale-figure .plot .measured { fill: var(--plot-active); font-weight: 700; }
 .scale-figure .plot .warm { fill: var(--plot-warm); font-weight: 700; }
+.scale-figure .shop-buy text { fill: var(--plot-paper); font-weight: 650; }
 .scale-figure .plot .axis { fill: none; stroke: var(--plot-muted); stroke-width: 1.4; }
 .scale-figure .plot .guide { fill: none; stroke: var(--plot-line); stroke-width: 1; stroke-dasharray: 3 5; }
 .scale-figure .plot .branch { fill: none; stroke: var(--plot-muted); stroke-width: 2.5; }
@@ -112,3 +113,38 @@
 .scale-figure .route-costs th:first-child { width: 24%; text-align: start; }
 .scale-figure .route-costs td[data-changed] { color: var(--plot-warm); font-weight: 700; }
 @media print { .scale-figure .plot-controls { display: none !important; } }
+
+/* Keep the two coordinate readings beside the point when the column is wide. */
+.scale-figure .solution-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(11rem, 1fr);
+  align-items: center;
+  padding: .4rem .75rem .5rem .25rem;
+  gap: .5rem;
+}
+.solution-reader { font-size: .76rem; font-variant-numeric: tabular-nums; }
+.solution-reader label { display: flex; justify-content: space-between; align-items: baseline; }
+.solution-reader output { font-weight: 700; color: var(--plot-warm); }
+.solution-reader input { width: 100%; margin: .4rem 0 .1rem; accent-color: var(--plot-active); cursor: pointer; }
+.solution-reader input:focus-visible { outline: 2px solid var(--plot-active); outline-offset: 3px; }
+.solution-reader span { display: block; margin-top: .5rem; color: var(--plot-muted); font-size: .72rem; }
+.solution-reader strong { color: var(--plot-active); font-size: .85rem; }
+@media (max-width: 39em) {
+  .scale-figure .solution-layout { grid-template-columns: 1fr; padding: .4rem .85rem .8rem; }
+  .solution-layout .plot { max-width: 20rem; margin-inline: auto; }
+}
+@media print { .solution-reader input { display: none; } }
+
+#bgp-preference [data-via] { color: var(--plot-muted); }
+#bgp-preference [data-selected] { color: var(--plot-active); }
+#bgp-preference .policy-link { fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 7 6; }
+#bgp-preference [data-selected] .policy-link { stroke-width: 4; stroke-dasharray: none; }
+#bgp-preference .policy-tip, #bgp-preference .policy-weight { fill: currentColor; }
+#bgp-preference .policy-weight { font-size: 18px; font-weight: 650; }
+#bgp-preference .policy-node :is(circle, rect) {
+  stroke: var(--plot-active); stroke-width: 1.5; fill: var(--study-note);
+}
+#bgp-preference .policy-node text { font-weight: 650; font-size: 18px; }
+#bgp-preference [aria-pressed="true"] {
+  background: var(--plot-active); color: var(--plot-paper); border-color: var(--plot-active);
+}

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 348" role="img" aria-labelledby="diagram-title">
+  <title id="diagram-title">S3 和 S2 直接相连，为什么还要经过 S1？</title>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#182b3d"/></marker></defs>
+  <rect width="720" height="348" rx="8" fill="#f8fbfd"/>
+  <g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+  <text x="360" y="30" text-anchor="middle" font-size="22" font-weight="700" fill="#182b3d">S3 和 S2 直接相连，为什么还要经过 S1？</text>
+  <text x="360" y="57" text-anchor="middle" font-size="16" font-weight="400" fill="#2b5585">以 h5 发往 h4 为例。数字是紧邻它的交换机端口号。</text>
+  <rect x="163" y="148" width="76" height="88" rx="5" fill="#d9eee7" stroke="#14665b"/>
+  <text x="201" y="199" text-anchor="middle" font-size="21" font-weight="700" fill="#14665b">S3</text>
+  <rect x="481" y="148" width="76" height="88" rx="5" fill="#d9eee7" stroke="#14665b"/>
+  <text x="519" y="199" text-anchor="middle" font-size="21" font-weight="700" fill="#14665b">S2</text>
+  <rect x="322" y="77" width="76" height="50" rx="5" fill="#d9eee7" stroke="#14665b"/>
+  <text x="360" y="109" text-anchor="middle" font-size="21" font-weight="700" fill="#14665b">S1</text>
+  <rect x="13" y="135" width="104" height="50" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="65" y="156" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">h6</text>
+  <text x="65" y="174" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">10.3.0.6</text>
+  <line x1="117" y1="160" x2="163" y2="160" stroke="#2b5585" stroke-width="2.5"/>
+  <rect x="13" y="199" width="104" height="50" rx="5" fill="#d9eee7" stroke="#9caebe"/>
+  <text x="65" y="220" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">h5</text>
+  <text x="65" y="238" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">10.3.0.5</text>
+  <line x1="117" y1="224" x2="163" y2="224" stroke="#14665b" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="603" y="135" width="104" height="50" rx="5" fill="#edf3f8" stroke="#9caebe"/>
+  <text x="655" y="156" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">h3</text>
+  <text x="655" y="174" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">10.2.0.3</text>
+  <line x1="557" y1="160" x2="603" y2="160" stroke="#2b5585" stroke-width="2.5"/>
+  <rect x="603" y="199" width="104" height="50" rx="5" fill="#d9eee7" stroke="#9caebe"/>
+  <text x="655" y="220" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">h4</text>
+  <text x="655" y="238" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">10.2.0.4</text>
+  <line x1="557" y1="224" x2="603" y2="224" stroke="#14665b" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="201" y1="148" x2="201" y2="102" stroke="#14665b" stroke-width="3"/>
+  <line x1="201" y1="102" x2="322" y2="102" stroke="#14665b" stroke-width="3" marker-end="url(#arrow)"/>
+  <line x1="398" y1="102" x2="519" y2="102" stroke="#14665b" stroke-width="3"/>
+  <line x1="519" y1="102" x2="519" y2="148" stroke="#14665b" stroke-width="3" marker-end="url(#arrow)"/>
+  <line x1="239" y1="197" x2="481" y2="197" stroke="#2b5585" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="360" y="184" text-anchor="middle" font-size="16" font-weight="400" fill="#2b5585">本次未选的直连链路</text>
+  <text x="143" y="151" text-anchor="middle" font-size="17" font-weight="700" fill="#2b5585">1</text>
+  <text x="143" y="215" text-anchor="middle" font-size="17" font-weight="700" fill="#14665b">2</text>
+  <text x="216" y="138" text-anchor="middle" font-size="17" font-weight="700" fill="#14665b">3</text>
+  <text x="303" y="93" text-anchor="middle" font-size="17" font-weight="700" fill="#14665b">1</text>
+  <text x="415" y="93" text-anchor="middle" font-size="17" font-weight="700" fill="#14665b">4</text>
+  <text x="503" y="138" text-anchor="middle" font-size="17" font-weight="700" fill="#14665b">2</text>
+  <text x="577" y="151" text-anchor="middle" font-size="17" font-weight="700" fill="#2b5585">3</text>
+  <text x="577" y="215" text-anchor="middle" font-size="17" font-weight="700" fill="#14665b">4</text>
+  <text x="253" y="188" text-anchor="middle" font-size="17" font-weight="700" fill="#2b5585">4</text>
+  <text x="467" y="188" text-anchor="middle" font-size="17" font-weight="700" fill="#2b5585">1</text>
+  <line x1="22" y1="270" x2="698" y2="270" stroke="#bfd1d9" stroke-width="1"/>
+  <text x="122" y="298" text-anchor="middle" font-size="18" font-weight="700" fill="#14665b">S3   2 → 3</text>
+  <text x="122" y="326" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">匹配源和目的网段</text>
+  <text x="360" y="298" text-anchor="middle" font-size="18" font-weight="700" fill="#14665b">S1   1 → 4</text>
+  <text x="360" y="326" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">再检查入端口 1</text>
+  <text x="598" y="298" text-anchor="middle" font-size="18" font-weight="700" fill="#14665b">S2   2 → 4</text>
+  <text x="598" y="326" text-anchor="middle" font-size="16" font-weight="400" fill="#182b3d">入端口 2，目的为 h4</text>
+  </g>
+</svg>

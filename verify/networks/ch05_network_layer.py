@@ -309,6 +309,11 @@ def verify_routing_protocols_and_ipv6():
     }
     assert 4 + 25 * 20 == 504
 
+    # The two states of the AS1 route diagram. Only the local preference changes.
+    for preference, selected in ((100, "AS3"), (120, "AS2")):
+        routes = [("AS2", preference, (2, 3), 1), ("AS3", 100, (3,), 1)]
+        assert bgp_path(routes, 1) == selected
+
     # Example 5.15 and Q4: policy order and AS-loop rejection.
     assert bgp_path([("P", 120, (1, 2, 3), 6), ("Q", 100, (3,), 1), ("R", 120, (1, 4, 3), 4)], 10) == "R"
     assert bgp_path([("P", 200, (20, 10, 55), 1), ("Q", 100, (30, 55), 2), ("R", 80, (55,), 3)], 10) == "Q"

@@ -50,6 +50,10 @@ def central_diff(fn, value, h=1e-5):
 net = np.inner([1, 2], [1, -1]) - (-1)
 assert net == 0
 assert_allclose([sigmoid(net), central_diff(sigmoid, net)], [0.5, 0.25])
+# Validate the tangent at every stop of the figure against finite differences.
+positions = np.arange(-50, 51) / 10
+outputs = sigmoid(positions)
+assert_allclose(outputs * (1 - outputs), central_diff(sigmoid, positions), atol=1e-9)
 data = np.array([[0, 0, 1], [0, 1, 1], [-1, 0, -1], [-1, -1, -1]])
 margins, steps = perceptron(data)
 assert_allclose(margins, [0, 1, -1, 1, 0, 1, 0, 2, 0, 1, 1, 1, 1, 1, 1, 1])
