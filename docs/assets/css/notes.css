@@ -762,6 +762,56 @@
   font-size: 0.76em;
 }
 
+/* 题号切换出处，题干和解答独立显示。 */
+.md-typeset details.exam-source {
+  margin: 1.2rem 0 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--study-muted);
+  font-size: 0.7rem;
+  line-height: 1.6;
+  break-after: avoid;
+}
+
+.md-typeset details.exam-source > summary {
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.25rem 1.15rem 0.25rem 0;
+  margin: 0;
+  background: transparent;
+  color: inherit;
+  font-weight: 500;
+}
+
+.md-typeset details.exam-source > summary::before {
+  content: none;
+}
+
+.md-typeset details.exam-source > summary::after {
+  inset: 0 0 0 auto;
+  margin-block: auto;
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.md-typeset details.exam-source > summary:hover,
+.md-typeset details.exam-source[open] > summary {
+  color: var(--study-accent);
+}
+
+.md-typeset details.exam-source > p {
+  margin: 0.15rem 0 0.45rem;
+  padding-inline-start: 0.55rem;
+  border-inline-start: 2px solid var(--study-line);
+  font-size: 0.65rem;
+}
+
+.md-typeset details.exam-source + p {
+  margin-block-start: 0.15rem;
+}
+
 .md-typeset .src {
   margin-block-start: 1.4em;
   color: var(--study-muted);
@@ -880,6 +930,10 @@
 
   .md-typeset details:not([open])::details-content {
     content-visibility: visible;
+  }
+
+  .md-typeset details.exam-source:not([open]) > p {
+    display: none;
   }
 }
 
