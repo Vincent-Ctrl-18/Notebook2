@@ -31,13 +31,14 @@ node tools/test_widgets.mjs
 .venv/bin/python -X utf8 -m mkdocs build --strict
 node tools/check_math.mjs
 node tools/check_mermaid.mjs
+node tools/check_search.mjs
 .venv/bin/python -X utf8 tools/check_rendered.py
 .venv/bin/python -X utf8 tools/check_offline.py
 ```
 
 只需重跑题目复算时，可以直接运行上面的 `tools/run_verify.py` 命令。Windows 下对应为 `.venv\Scripts\python.exe -X utf8 tools/run_verify.py`。
 
-GitHub Pages 使用 `mkdocs.pages.yml` 构建，浏览器经 HTTPS 读取搜索索引。本地双击版从默认的 `mkdocs.yml` 构建，随站点生成可供 `file://` 读取的索引。
+GitHub Pages 使用 `mkdocs.pages.yml` 构建，浏览器经 HTTPS 读取搜索索引。本地双击版从默认的 `mkdocs.yml` 构建，随站点生成可供 `file://` 读取的索引。连续输入中文会先找完整词语，例如“联系的基数”。想分别查询几个词，可以用空格隔开。两版都通过 `tools/localize_material.py` 修正 Material 9.8.2 的中文分词末尾边界。升级主题时，用 `node tools/check_search.mjs` 检查实际构建的搜索脚本和索引。
 
 `docs/` 保存笔记正文，`verify/` 保存例题与模拟卷的复算脚本，`work/outlines/` 保存按课件页码核对的覆盖清单。实施进度和统计见 [PROGRESS.md](PROGRESS.md)。
 

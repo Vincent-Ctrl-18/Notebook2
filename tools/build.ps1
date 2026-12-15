@@ -45,6 +45,9 @@ try {
     & $Node tools/check_mermaid.mjs
     if ($LASTEXITCODE -ne 0) { throw 'Mermaid 语法检查失败。' }
 
+    & $Node tools/check_search.mjs
+    if ($LASTEXITCODE -ne 0) { throw '课程术语搜索检查失败。' }
+
     & $Python -X utf8 tools/check_rendered.py
     if ($LASTEXITCODE -ne 0) { throw 'HTML 内容检查失败。' }
 
