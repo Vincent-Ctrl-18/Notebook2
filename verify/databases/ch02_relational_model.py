@@ -29,6 +29,23 @@ def compound_reference(value, parent):
     return all(item is None for item in value) or value in parent
 
 
+# Chapter 1's three grade slips. Domain, product and relation cardinalities
+# refer to different sets. Adding a column and adding a tuple differ.
+roll = {"9801", "9802"}
+course_ids = {1, 2}
+slips = {("9801", 1, 95), ("9801", 2, 90), ("9802", 1, 88)}
+enrolled_pairs = project(slips, 0, 1)
+assert (len(course_ids), len(set(product(roll, course_ids))), len(enrolled_pairs)) == (2, 4, 3)
+assert set(product(roll, course_ids)) - enrolled_pairs == {("9802", 2)}
+assert len(list(product(roll, set()))) == 0
+assert {(len(t), len(rows)) for rows in (enrolled_pairs, slips, slips | {("9802", 2, 86)}) for t in rows} == {
+    (2, 3), (3, 3), (3, 4),
+}
+assert len(project(slips, 0)) == len(project(slips, 1)) == 2 < len(slips) == len(enrolled_pairs)
+receipts = {(i,) + row for i, row in enumerate(sorted(slips))}
+assert len(project(receipts, 0)) == len(project(receipts, 1, 2)) == len(receipts)
+assert len(project(receipts, 1)) < len(receipts) and len(project(receipts, 2)) < len(receipts)
+
 # 2.1–2.2 and questions 1–3.
 men = ("王强", "李东", "张兵")
 women = ("赵红", "吴芳")
@@ -75,6 +92,8 @@ sc_mini = {("9801", 1, 95), ("9801", 2, 90), ("9802", 1, 88), ("9802", 3, 92), (
 assert {row for row in sc_mini if row[1] == 2} == {("9801", 2, 90), ("9803", 2, 80)}
 top_mini = {row for row in sc_mini if row[2] >= 90}
 assert len(top_mini) == 3 and project(top_mini, 0) == {("9801",), ("9802",)}
+assert sc_mini - slips == {("9802", 3, 92), ("9803", 2, 80)}
+assert project({row for row in project(sc_mini, 0, 2) if row[1] >= 90}, 0) == project(top_mini, 0)
 
 r_join = {("a1", "b1", 5), ("a1", "b2", 6), ("a2", "b3", 8), ("a2", "b4", 12)}
 s_join = {("b1", 3), ("b2", 7), ("b3", 10), ("b3", 2), ("b5", 2)}
@@ -166,6 +185,12 @@ c2_students = project({row for row in sc if row[1] == "C2"}, 0)
 no_c2 = {row for row in students if (row[0],) not in c2_students}
 assert project(no_c2, 1, 3) == {("王敏", 18), ("张立", 19)}
 assert project({row for row in sc if row[1] != "C2"}, 0) == c2_students
+assert project({row for row in sc if row[1] in {"C1", "C2"}}, 0) == c2_students
+assert divide(project(sc, 0, 1), (0,), (1,), project({row for row in sc if row[0] == "95002"}, 1)) == c2_students
+twins = {("A", "王敏", 18), ("B", "王敏", 18)}
+selected = {row for row in twins if row[0] == "A"}
+assert not (project(twins, 1, 2) - project(selected, 1, 2))
+assert project(twins - selected, 1, 2) == {("王敏", 18)}
 assert project(students, 0) - project({row for row in sc if row[2] < 60}, 0) == project(students, 0)
 assert project({row for row in sc if row[2] >= 85}, 0) == c2_students
 assert len({row for row in sc if row[2] >= 85}) == 4
@@ -204,6 +229,7 @@ comparison = join({row for row in scores if row[0] == "王红" and row[1] == "�
 assert project(comparison, 3) == {("李华",)}
 
 # 2.13–2.14 and question 12.
+assert {1, 3} & {2, 3} == {3}
 student_keys = [(200215121 + index,) for index in range(4)]
 sc_rows = [(200215121, 1, 92), (200215121, 2, 85), (200215121, 3, 88),
            (200215122, 2, 90), (200215122, 3, 80)]
@@ -217,6 +243,21 @@ assert len(cross(student_keys, sc_rows)) == 20
 assert project(join(student_keys, sc_rows, lambda a, b: a[0] == b[0]), 0, 2, 3) == set(sc_rows)
 assert [len(indexed[key]) for (key,) in student_keys] == [3, 2, 0, 0]
 assert buckets[1] == [200215121, 200215123] and buckets[0] == [200215122, 200215124]
+assert [key for key in buckets[sc_rows[0][0] % 2] if key == sc_rows[0][0]] == [200215121]
+left = right = 0
+merge_trace = []
+while left < len(student_keys) and right < len(sc_rows):
+    sno, = student_keys[left]
+    target, cno, _ = sc_rows[right]
+    merge_trace.append((sno % 1000, target % 1000, cno, sno == target))
+    if sno < target:
+        left += 1
+    else:
+        right += 1
+assert merge_trace == [
+    (121, 121, 1, True), (121, 121, 2, True), (121, 121, 3, True),
+    (121, 122, 2, False), (122, 122, 2, True), (122, 122, 3, True),
+]
 assert {row for row in sc_rows if row[0] in buckets[row[0] % 2]} == set(sc_rows)
 students_n = 10**3
 courses_n = students_n * 10
@@ -243,5 +284,16 @@ assert {row[0] for row in j1} == suppliers
 assert {row[0] for row in j1 if row[1] == "P1"} == {"S1", "S3"}
 assert {row[0] for row in j1 if row[1] in red} == {"S1", "S3"}
 assert all_projects - {row[2] for row in shipments if row[0] in tianjin and row[1] in red} == {"J2", "J5", "J6", "J7"}
+assert {(a, b, c) for a, b, c, _ in shipments if a in tianjin and b in red} == {
+    ("S1", "P1", "J1"), ("S1", "P1", "J3"), ("S1", "P1", "J4"),
+    ("S4", "P6", "J3"), ("S4", "P6", "J4"),
+}
+assert any(row[1] == "P3" for row in j1)
 assert suppliers - {row[0] for row in shipments if row[2] == "J2"} == {"S3", "S4"}
+
+# Q14. Projecting before subtraction changes which difference is tested.
+current = {("9801", 1)}
+assert enrolled_pairs - current == {("9801", 2), ("9802", 1)}
+assert project(enrolled_pairs - current, 0) == {("9801",), ("9802",)}
+assert project(enrolled_pairs, 0) - project(current, 0) == {("9802",)}
 print("Chapter 2 relational model: examples and all calculable practice results passed.")

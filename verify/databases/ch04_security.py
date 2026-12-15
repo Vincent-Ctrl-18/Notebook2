@@ -49,6 +49,16 @@ def verify_access():
     active, onward = supported(grants, {("DBA", "INSERT")})
     assert active == grants
     assert ("U5", "INSERT") in onward and ("U6", "INSERT") not in onward
+    # A nested right survives if the second source also allows delegation.
+    roots = {("DBA", "INSERT"), ("UB", "INSERT")}
+    for can_grant in (False, True):
+        alternate = Grant("UB", "U5", "INSERT", can_grant)
+        all_grants = grants | {alternate}
+        assert supported(all_grants, roots)[0] == all_grants
+        remaining = {g for g in all_grants if g.authority != "DBA"}
+        active, onward = supported(remaining, roots)
+        assert (("U5", "INSERT") in onward) == can_grant
+        assert {g.recipient for g in active} == ({"U5", "U6"} if can_grant else {"U5"})
 
     # Example 4.3/Q4 and the role status trace in example 4.4/Q5.
     root_update = Grant("UA", "U1", "UPDATE", True)
@@ -63,6 +73,18 @@ def verify_access():
     assert supported(
         (update | select | {alternate}) - {root_update}, roots | {("UB", "UPDATE")},
     )[0] == select | {alternate, Grant("U2", "U3", "UPDATE", False)}
+    # Only paths from the original grantor can support a delegation cycle.
+    first = Grant("DBA", "甲", "SELECT", True)
+    second = Grant("甲", "乙", "SELECT", True)
+    back = Grant("乙", "甲", "SELECT", True)
+    independent = Grant("DBA", "乙", "SELECT", True)
+    for grants, reachable in (
+        ({first}, {"甲"}), ({first, second}, {"甲", "乙"}),
+        ({first, second, back}, {"甲", "乙"}), ({second, back}, set()),
+        ({second, independent}, {"乙"}),
+    ):
+        active, _ = supported(grants, {("DBA", "SELECT")})
+        assert {g.recipient for g in active} == reachable
 
     permission_set = {"SELECT", "INSERT"}
     members = {"U1", "U2", "U3"}
@@ -82,13 +104,17 @@ def verify_views():
     conn = sqlite3.connect(":memory:")
     try:
         conn.executescript("""
-            CREATE TABLE Student (sno TEXT PRIMARY KEY, sex TEXT);
-            INSERT INTO Student VALUES ('S1','男'), ('S2','女'), ('S3','男');
+            CREATE TABLE Student (sno TEXT PRIMARY KEY, sex TEXT, dept TEXT);
+            INSERT INTO Student VALUES ('S1','男','CS'), ('S2','女','CS'), ('S3','男','IS');
             CREATE VIEW student_male AS SELECT * FROM Student WHERE sex = '男';
+            CREATE VIEW CS_Student AS SELECT sno FROM Student WHERE dept = 'CS';
         """)
         assert conn.execute("SELECT sno FROM student_male ORDER BY sno").fetchall() == [
             ("S1",), ("S3",),
         ]
+        assert sorted(conn.execute("SELECT sno FROM CS_Student")) == sorted(
+            conn.execute("SELECT sno FROM Student WHERE dept = 'CS'")
+        ) == [("S1",), ("S2",)]
 
         # Example 4.8 uses SQLite's bound test identity in place of CURRENT_USER.
         conn.executescript("""
@@ -132,6 +158,13 @@ def release_flags(minimum, max_overlap, group_size, overlap, queries):
 
 
 def verify_release_checks():
+    # The overlapping salary groups expose Y-(X-Z) for exactly one person.
+    common, z, other = [20, 50, 40, 60], 10, 30
+    x, y = sum(common) + z, sum(common) + other
+    assert y - (x - z) == other
+    group, second = set(range(1, 9)), set(range(5, 13))
+    assert group & second == {5, 6, 7, 8}
+    assert release_flags(8, 3, len(second), len(group & second), 2) == (3, (True, False, True))
     # Example 4.6 and Q9. The flags correspond to three defensive screens.
     assert release_flags(8, 3, 7, 3, 3) == (3, (False, True, True))
     assert release_flags(8, 3, 8, 4, 3) == (3, (True, False, True))

@@ -1,7 +1,7 @@
 """Recompute the chapter's closures, keys, covers, and decompositions."""
 
 from collections import defaultdict
-from itertools import combinations
+from itertools import combinations, product
 from pathlib import Path
 import re
 
@@ -184,17 +184,44 @@ def fd_holds(rows, left, right):
 
 
 def test_examples():
-    # p.9 excerpt, columns SNO, CNO, TNO, ADDRESS.
+    # p.9 excerpt, columns SNO, CNO, TNO, ADDRESS, GRADE.
     grades = [
-        ("S1", "C1", "T1", "A1"),
-        ("S2", "C3", "T3", "A2"),
-        ("S3", "C3", "T3", "A2"),
-        ("S4", "C3", "T3", "A1"),
-        ("S4", "C4", "T1", "A1"),
+        ("S1", "C1", "T1", "A1", 78),
+        ("S2", "C3", "T3", "A2", 85),
+        ("S3", "C3", "T3", "A2", 93),
+        ("S4", "C3", "T3", "A1", 66),
+        ("S4", "C4", "T1", "A1", 73),
     ]
     assert fd_holds(grades, [1], [2])
+    assert not fd_holds([grades[0], grades[4]], [2], [1])
     assert not fd_holds(grades, [2], [3])
     assert {row[3] for row in grades if row[2] == "T3"} == {"A1", "A2"}
+    assert [grades[i][2:4] for i in (1, 3)] == [("T3", "A2"), ("T3", "A1")]
+    assert [row[4] for row in grades if row[1] == "C3"] == [85, 93, 66]
+    assert [row[4] for row in grades if row[0] == "S4"] == [66, 73]
+    assert fd_holds(grades, [0, 1], [4]) and not fd_holds(grades[3:], [0], [4])
+    assert not fd_holds(grades, [1], [4])
+    assert not 0 <= 105 <= 100
+    assert not fd_holds([("S4", "C4", 73), ("S4", "C4", 80)], [0, 1], [2])
+
+    # A valid extra registration disproves name -> class under a policy allowing namesakes.
+    roster = [("S1", "刘力", "200101"), ("S2", "李军", "200101")]
+    assert fd_holds(roster, [1], [2])
+    roster.append(("S5", "刘力", "200102"))
+    assert fd_holds(roster, [0], [1, 2]) and not fd_holds(roster, [1], [2])
+
+    # Follow S4's grade through the four projections before and after dropping C4.
+    sc = {(row[0], row[1]): row[4] for row in grades}
+    ct = {row[1]: row[2] for row in grades}
+    st = {"S4": ("沈国立", "200102")}
+    ta = {"T1": ("周文军", "A1")}
+    assert (sc["S4", "C4"], *st["S4"], ct["C4"], *ta[ct["C4"]]) == (
+        73, "沈国立", "200102", "T1", "周文军", "A1"
+    )
+    del sc["S4", "C4"]
+    assert all(course != "C4" for student, course in sc) and ct["C4"] == "T1"
+    ta["T1"] = ("周文军", "A2")
+    assert [ta[ct[course]][1] for course in ("C1", "C4")] == ["A2", "A2"]
 
     # p.13 / p.17, columns A, B, C, D.
     records = [(1, 1, 1, d) for d in (1, 2, 3, 4)] + [
@@ -203,6 +230,8 @@ def test_examples():
     assert fd_holds(records, [0], [1, 2]) and not fd_holds(records, [0], [3])
     assert fd_holds(records, [1], [2]) and not fd_holds(records, [1], [0])
     assert fd_holds(records, [1, 3], [0]) and not fd_holds(records, [3], [0])
+    assert not fd_holds([records[7], records[8]], [1], [0])
+    assert not fd_holds([records[0], records[4]], [3], [0])
 
     # SNO=S, SNAME=N, CLASS=L, CNO=C, TNO=T, TNAME=M, TAGE=G, ADDRESS=A, GRADE=D.
     students = fds("S>NL", "C>T", "T>MGA", "SC>D")
@@ -234,6 +263,13 @@ def test_examples():
     spurious_join = {(s, c, t) for s, c in {(s, c) for s, c, _ in rows}
                      for cc, t in {(c, t) for _, c, t in rows} if c == cc}
     assert spurious_join - rows == {("s1", "c", "t2"), ("s2", "c", "t1")}
+    st_pairs = {(s, t) for s, c, t in rows}
+    tc_pairs = {(t, c) for s, c, t in rows}
+    rebuilt = {(s, c, t) for s, t in st_pairs for tt, c in tc_pairs if t == tt}
+    assert rebuilt == rows and fd_holds(tc_pairs, [0], [1])
+    st_pairs.add(("s1", "t2"))
+    changed = {(s, c, t) for s, t in st_pairs for tt, c in tc_pairs if t == tt}
+    assert changed - rows == {("s1", "c", "t2")} and not fd_holds(changed, [0, 1], [2])
 
     departments = fds("SC>G", "C>T", "T>D")
     assert keys("SCGTD", departments) == {frozenset("SC")}
@@ -244,6 +280,7 @@ def test_examples():
     assert preserves(("SCG", "CT", "TD"), departments)
 
     original = fds("A>B", "B>C")
+    assert [value for _, value in closure_steps("A", original)] == list(map(set, ("A", "AB", "ABC")))
     assert [closure(x, original) for x in "ABC"] == list(map(set, ("ABC", "BC", "C")))
     assert equivalent(original, fds("A>BC", "B>C"))
     assert closure("AD", original) == set("ABCD")
@@ -278,6 +315,9 @@ def test_examples():
     assert all(first_key < frozenset(seed) for seed in ("ABCF", "ABDF", "ABCDF"))
     assert second_key < frozenset("ABCDF")
     assert keys(universe, original_key_rules) == expected_keys
+    assert first_key | second_key == set("ABCDF")
+    assert not any(set("BD") <= answer for answer in expected_keys)
+    assert "E" in closure("AB", key_rules) and highest_nf(universe, key_rules) == "1NF"
     exhaustive = set()
     for subset in subsets(universe):
         result = closure(subset, original_key_rules)
@@ -317,6 +357,27 @@ def test_examples():
         assert equivalent(source, result) and is_minimal(result)
     assert equivalent(covers[2][0], fds("A>B", "B>C", "B>A"))
     assert set(minimal_cover(covers[0][0])) == set(covers[0][1])
+    partial = singleton(covers[0][0])
+    assert closure("B", partial) == set("BCA")
+    partial[-1] = fds("B>A")[0]
+    for test, expected in zip(partial.copy(), ("BAC", "CBA", "C", "ACB", "A", "B")):
+        remaining = partial.copy()
+        remaining.remove(test)
+        result = closure(test[0], remaining)
+        assert result == set(expected)
+        if test[1] <= result:
+            partial = remaining
+    assert partial == covers[0][1]
+    assert closure("B", covers[1][0]) == {"B"} and closure("A", covers[1][0]) == set("ABDC")
+
+    # Textbook example 6.13. Minimality does not fix the number of dependencies.
+    rules = fds("A>B", "B>A", "B>C", "A>C", "C>A")
+    for left_out in (("B>A", "A>C"), ("B>C",)):
+        remaining = rules.copy()
+        for rule in left_out:
+            remaining.remove(fds(rule)[0])
+            assert equivalent(rules, remaining)
+        assert is_minimal(remaining)
 
     # p.89: student, class, department, society, and membership.
     for universe, dependencies, expected_keys in (
@@ -334,6 +395,18 @@ def test_examples():
 def test_decompositions():
     # SNO=S, SD=D, MN=M.
     dependencies = fds("S>D", "D>M")
+    original = {("S1", "D1", "张老师"), ("S2", "D2", "李老师")}
+    alternate = {("S2", "D1", "张老师"), ("S1", "D2", "李老师")}
+    columns = tuple(map(set, zip(*original)))
+    assert tuple(map(set, zip(*alternate))) == columns and original != alternate
+    joined = set(product(*columns))
+    assert len(joined) == 8 and len(joined - original) == 6
+    assert ("S1", "D2", "李老师") in joined - original
+    assert closure("S", dependencies) == set("SDM")
+    assert project("SM", dependencies) == fds("S>M")
+    assert closure("D", project("SD", dependencies) + project("SM", dependencies)) == {"D"}
+    two_rows = chase("SDM", ("SD", "DM"), dependencies)
+    assert two_rows[-1][1] == ((0, 0, 0), (2, 0, 0))
     for decomposition, expected in ((("S", "D", "M"), (False, False)),
                                     (("SD", "SM"), (True, False)),
                                     (("SD", "DM"), (True, True))):
@@ -353,6 +426,10 @@ def test_decompositions():
     joined = {(a, b, c) for a, b in left for shared, c in right if b == shared}
     assert fd_holds(original, (0,), (1,)) and fd_holds(original, (2,), (1,))
     assert original <= joined and joined - original == {("甲", 1, "蓝"), ("乙", 1, "红")}
+    ac = {(a, c) for a, b, c in original}
+    assert {(a, b, c) for a, b, c in joined if (a, c) in ac} == original
+    assert synthesize("ABC", dependency, frozenset("AC")) == set(map(frozenset, ("AB", "BC", "AC")))
+    assert bcnf_steps("ABC", dependency, (("ABC", "A>B"),)) == set(map(frozenset, ("AB", "AC")))
 
     five = fds("A>C", "B>C", "C>D", "DE>C", "CE>A")
     history = chase("ABCDE", ("AD", "AB", "BE", "CDE", "AE"), five)
@@ -401,6 +478,12 @@ def test_decompositions():
     assert not preserves(("AC", "AB", "BD"), homework)
     assert not preserves(("CSG", "CT", "HRC", "HRS"), case)
     assert not preserves(("CD", "EA", "CE", "BA", "BC", "BG"), mixed)
+    local = [rule for table in ("CD", "EA", "CE", "BA", "BC", "BG") for rule in project(table, mixed)]
+    assert set(local) == set(fds("C>D", "E>A", "B>A", "B>C"))
+    assert closure("CA", local) == set("CAD")
+    assert [state for _, state in closure_steps("HS", fds("HS>R", "HR>C", "C>T", "CS>G", "TH>R"))] == list(
+        map(set, ("HS", "HSR", "HSRC", "HSRCT", "HSRCTG"))
+    )
     assert "R" in closure("HC", case)
     alternate = bcnf_steps("ABCDEG", mixed, (
         ("ABCDEG", "E>A"), ("BCDEG", "C>D"), ("BCEG", "B>C"), ("BEG", "B>E"),

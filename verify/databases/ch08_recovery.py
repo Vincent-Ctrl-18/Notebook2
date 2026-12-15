@@ -98,8 +98,57 @@ def check_sql_transfers():
         assert db.execute(get_balances).fetchall() == [(20000,), (13000,)]
 
 
+def check_transfer_crashes():
+    original = {"A": 20000, "B": 13000}
+    completed = {"A": 19000, "B": 14000}
+    only_a = {"A": completed["A"], "B": original["B"]}
+    mixed_backup = {"A": original["A"], "B": completed["B"]}
+    assert sum(only_a.values()) == 32000
+    assert sum(mixed_backup.values()) == 34000
+    assert sum(original.values()) == sum(completed.values()) == 33000
+    assert completed["A"] + original["B"] + 100 != 33000
+    transfer = [("begin", "T"), ("write", "T", "A", 19000), ("write", "T", "B", 14000)]
+    for persisted in (only_a, completed, mixed_backup):
+        before = recover(original, transfer, disk_at_crash=persisted)
+        after = recover(original, transfer + [("commit", "T")], disk_at_crash=persisted)
+        assert before[:3] == ({"T"}, set(), original)
+        assert after[:3] == (set(), {"T"}, completed)
+    assert recover(original, transfer, disk_at_crash=completed)[3] == [
+        completed, only_a, original,
+    ]
+    # Section 8.4: transaction 201 changes both the stock and the amount owed.
+    assert recover({"stock": 410, "owed": 1000}, [
+        ("begin", "201"), ("write", "201", "stock", 310), ("write", "201", "owed", 6000),
+        ("commit", "201"),
+    ], disk_at_crash={"stock": 410, "owed": 1000})[3] == [
+        {"stock": 410, "owed": 1000}, {"stock": 310, "owed": 1000}, {"stock": 310, "owed": 6000},
+    ]
+
+
+def check_local_rollback():
+    # Section 8.5: an isolated transaction rollback must not erase a later committed write.
+    def overwrite_trace(order):
+        grade = 80
+        trace = [grade]
+        for action in order:
+            if action == "first":
+                old, grade = grade, 90
+            elif action == "second":
+                grade = 95
+            else:
+                assert action == "undo_first"
+                grade = old
+            trace.append(grade)
+        return trace
+
+    assert overwrite_trace(("first", "second", "undo_first")) == [80, 90, 95, 80]
+    assert overwrite_trace(("first", "undo_first", "second")) == [80, 90, 80, 95]
+
+
 def main():
     check_sql_transfers()
+    check_transfer_crashes()
+    check_local_rollback()
     steps = transfer_steps()
     assert steps == [
         (20000, 20000, None, 20000, 13000), (19000, 20000, None, 20000, 13000),
@@ -120,13 +169,24 @@ def main():
     undo, redo, disk, trace = recover(initial, durable_commit, disk_at_crash=initial)
     assert (undo, redo, disk) == (set(), {"T"}, {"X": 8})
     assert [snapshot["X"] for snapshot in trace] == [5, 8]
+    # Crash after each of the six actions, using just the surviving log and data page.
+    snapshots = [
+        ([], 5), ([], 5), (durable_updates, 5), (durable_updates, 5),
+        (durable_commit, 5), (durable_commit, 8),
+    ]
+    assert [
+        recover(initial, log, disk_at_crash={"X": value})[2]["X"] for log, value in snapshots
+    ] == [5, 5, 5, 5, 8, 8]
 
     undo, redo, disk, trace = recover({"A": 10, "B": 20}, [
         ("begin", "T1"), ("write", "T1", "A", 12), ("commit", "T1"),
         ("begin", "T2"), ("write", "T2", "B", 25), ("write", "T2", "B", 28),
-    ])
+    ], disk_at_crash={"A": 10, "B": 28})
     assert (undo, redo, disk) == ({"T2"}, {"T1"}, {"A": 12, "B": 20})
     assert [row["B"] for row in trace] == [28, 25, 20, 20]
+    assert [row["A"] for row in trace] == [10, 10, 10, 12]
+    both = [("begin", "T"), ("write", "T", "B", 25), ("write", "T", "B", 28), ("commit", "T")]
+    assert [row["B"] for row in recover({"B": 20}, both, disk_at_crash={"B": 20})[3]] == [20, 25, 28]
 
     assert classify([("commit", "T2"), ("begin", "T4"), ("commit", "T4"), ("begin", "T5")],
                     ("T2", "T3")) == [
@@ -143,22 +203,25 @@ def main():
         ("write", "T3", "A", 8), ("rollback", "T2"), ("write", "T3", "B", 7), ("begin", "T4"),
         ("commit", "T3"), ("write", "T4", "C", 12),
     ]
-    for index, expected_undo, expected_redo, expected_values in [
-        (14, {"T4"}, {"T1", "T3"}, (8, 7, 11)),
-        (12, {"T3", "T4"}, {"T1"}, (10, 0, 11)),
-        (11, {"T3"}, {"T1"}, (10, 0, 11)),
-        (10, {"T3"}, {"T1"}, (10, 0, 11)),
-        (9, {"T2", "T3"}, {"T1"}, (10, 0, 11)),
-        (7, {"T2"}, {"T1"}, (10, 0, 11)),
-        (5, {"T1", "T2"}, set(), (0, 0, 0)),
-    ]:
+    # All 14 log prefixes, including the six lecture cutoffs and Q11.
+    expected = [
+        ("1", "", (0, 0, 0)), ("1", "", (0, 0, 0)),
+        ("12", "", (0, 0, 0)), ("12", "", (0, 0, 0)), ("12", "", (0, 0, 0)),
+        ("2", "1", (10, 0, 11)), ("2", "1", (10, 0, 11)),
+        ("23", "1", (10, 0, 11)), ("23", "1", (10, 0, 11)),
+        ("3", "1", (10, 0, 11)), ("3", "1", (10, 0, 11)), ("34", "1", (10, 0, 11)),
+        ("4", "13", (8, 7, 11)), ("4", "13", (8, 7, 11)),
+    ]
+    assert len(expected) == len(lecture)
+    for index, (expected_undo, expected_redo, expected_values) in enumerate(expected, 1):
         undo, redo, disk, _ = recover(dict.fromkeys("ABC", 0), lecture[:index])
-        assert (undo, redo) == (expected_undo, expected_redo)
+        assert undo == {"T" + number for number in expected_undo}
+        assert redo == {"T" + number for number in expected_redo}
         assert tuple(disk[k] for k in "ABC") == expected_values
 
     _, _, _, trace = recover({"X": 4}, [("begin", "T"), ("write", "T", "X", 8), ("write", "T", "X", 10)])
     assert [row["X"] for row in trace] == [10, 8, 4]
-    print("DB-08 verified: committed/rolled-back transfers, buffer pages, checkpoint queues, and six lecture crash points")
+    print("DB-08 verified: SQL transfers, mixed backup, WAL, isolated rollback, checkpoints, 14 crash positions")
 
 
 if __name__ == "__main__":

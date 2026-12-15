@@ -70,6 +70,33 @@ INSERT_GROUPS = """
 
 # Examples 3.14–3.16 and questions 1–4.
 with closing(student_book()) as db:
+    db.execute("INSERT INTO Student (sname, sno) VALUES ('陈一', '200511')")
+    assert query(db, "SELECT sno,sname,age,sex,dept FROM Student WHERE sno='200511'") == [
+        ("200511", "陈一", None, None, "待定"),
+    ]
+    db.execute("INSERT INTO Student (sname,sno,dept) VALUES ('陈二','200512',NULL)")
+    assert query(db, "SELECT dept FROM Student WHERE sno='200512'") == [(None,)]
+
+with closing(student_book()) as db:
+    assert query(db, "SELECT sno,cno FROM SC WHERE sno='200101' ORDER BY cno") == [
+        ("200101", "001"), ("200101", "008"), ("200101", "1"),
+    ]
+    assert query(db, "SELECT sno,cno FROM SC WHERE cno='001' ORDER BY sno") == [
+        ("200101", "001"), ("200102", "001"),
+    ]
+    assert query(db, "SELECT * FROM SC WHERE sno='200101' AND cno='001'") == [("200101", "001", 83)]
+    assert query(db, """
+        SELECT sno, cno, grade AS 旧成绩, grade * 1.05 AS 新成绩
+        FROM SC
+        WHERE cno = '008'
+          AND grade < (SELECT AVG(grade) FROM SC WHERE cno = '008')
+    """) == [("200101", "008", 70, 73.5)]
+    assert query(db, "SELECT grade FROM SC WHERE sno='200101' AND cno='008'") == [(70,)]
+    db.execute("DELETE FROM SC WHERE sno='200101' AND cno='001'")
+    assert query(db, "SELECT sname FROM Student WHERE sno='200101'") == [("左彼",)]
+    assert query(db, "SELECT cname FROM Course WHERE cno='001'") == [("数据库",)]
+
+with closing(student_book()) as db:
     db.execute("""
         INSERT INTO Student (sno, sname, age, sex, dept)
         VALUES ('200510', '王雪', 20, '女', '英语系')
@@ -133,6 +160,19 @@ with closing(student_book()) as db:
     assert query(db, "SELECT cno FROM Course ORDER BY cno") == [("001",), ("008",), ("1",)]
 
 with closing(student_book(cascade=True)) as db:
+    assert query(db, """
+        SELECT COUNT(*),COUNT(sc.sno) FROM Course c LEFT JOIN SC sc ON sc.cno=c.cno
+        WHERE c.cno='009' GROUP BY c.cno
+    """) == [(1, 0)]
+    assert db.execute("""
+        DELETE FROM Course WHERE cno IN (
+            SELECT c.cno FROM Course AS c LEFT JOIN SC AS sc ON sc.cno = c.cno
+            GROUP BY c.cno HAVING COUNT(sc.sno) < 10
+        )
+    """).rowcount == 4
+    assert query(db, "SELECT * FROM Course") == query(db, "SELECT * FROM SC") == []
+
+with closing(student_book(cascade=True)) as db:
     assert db.execute(DELETE_FEW).rowcount == 3
     assert query(db, "SELECT cno FROM Course") == [("009",)]
     assert query(db, "SELECT * FROM SC") == []
@@ -142,6 +182,16 @@ with closing(student_book(cascade=True)) as db:
     rejects(db, "SELECT * FROM Course", sqlite3.OperationalError)
 
 # Examples 3.17–3.18 and questions 5–7.
+with closing(student_book()) as db:
+    db.execute(INSERT_GROUPS, (90,))
+    db.execute("CREATE VIEW StudentMean(sno, gavg) AS SELECT sno,AVG(grade) FROM SC GROUP BY sno")
+    through_view = "SELECT sno,gavg FROM StudentMean WHERE sno='200102'"
+    through_table = "SELECT gno,avg FROM st1_grade WHERE gno='200102'"
+    assert query(db, through_view) == query(db, through_table) == [("200102", 93)]
+    db.execute("UPDATE SC SET grade=96 WHERE sno='200102' AND cno='008'")
+    assert query(db, through_view) == [("200102", 95)]
+    assert query(db, through_table) == [("200102", 93)]
+
 with closing(student_book()) as db:
     db.executescript("""
         CREATE TABLE st1 (sno TEXT PRIMARY KEY, sname TEXT);
@@ -174,6 +224,20 @@ with closing(student_book()) as db:
     assert len(actual) == 4 and all(math.isclose(found, expected)
                                     for found, expected in zip(actual, (242 / 3, 93, 86, 84), strict=True))
     assert query(db, "SELECT * FROM D_Student") == [("200104", "王宁", 22)]
+    db.execute("INSERT INTO Student (sno,sname,age) VALUES ('200511','陈一',20)")
+    assert query(db, "SELECT * FROM Student WHERE sno='200511'") == [("200511", "陈一", 20, None, "待定")]
+    assert query(db, "SELECT * FROM D_Student WHERE sno='200511'") == []
+    assert query(db, "SELECT sno,gavg FROM S_G WHERE gavg>=90") == query(
+        db, "SELECT sno,AVG(grade) AS gavg FROM SC GROUP BY sno HAVING AVG(grade)>=90"
+    ) == [("200102", 93)]
+    rejects(db, "SELECT sno,AVG(grade) FROM SC WHERE AVG(grade)>=90 GROUP BY sno", sqlite3.OperationalError)
+    for cno, grade in (("008", 88), ("1", 100)):
+        db.execute("SAVEPOINT try_correction")
+        db.execute("UPDATE SC SET grade=? WHERE sno='200103' AND cno=?", (grade, cno))
+        assert query(db, "SELECT SUM(grade) FROM SC WHERE sno='200103'") == [(180,)]
+        assert query(db, "SELECT gavg FROM S_G WHERE sno='200103'") == [(90,)]
+        db.execute("ROLLBACK TO try_correction")
+        db.execute("RELEASE try_correction")
     assert query(db, "SELECT sno,gavg FROM S_G WHERE gavg > 84 ORDER BY sno") == [
         ("200102", 93), ("200103", 86),
     ]
@@ -193,7 +257,7 @@ with closing(connection()) as db:
     ])
     chapter = Path(__file__).resolve().parents[2] / "docs/databases/ch03b-sql-updates-views.md"
     yobo_block = re.search(
-        r"^ +-- check: yobo\n(.+?)^ +\x60{3}$", chapter.read_text(encoding="utf8"), re.S | re.M,
+        r"^ +\x60{3}sql \{ #sql-yobo \}\n(.+?)^ +\x60{3}$", chapter.read_text(encoding="utf8"), re.S | re.M,
     )
     assert yobo_block, "Missing YOBO query in the chapter"
     yobo = yobo_block[1]
@@ -258,6 +322,12 @@ def spj_book():
 
 # p.164 tasks 1–7, plus Q10.
 with closing(spj_book()) as db:
+    assert query(db, """
+        SELECT S.CITY,SPJ.SNO,PNAME,QTY FROM SPJ JOIN S USING(SNO) JOIN P USING(PNO)
+        WHERE JNO='J1' AND ((SNO='S1' AND PNO='P1') OR (SNO='S2' AND PNO='P3')) ORDER BY SNO
+    """) == [("天津", "S1", "螺母", 200), ("北京", "S2", "螺丝刀", 400)]
+    mistaken = query(db, "SELECT DISTINCT JNO FROM SPJ JOIN S USING(SNO) WHERE S.CITY<>'天津'")
+    assert ("J1",) in mistaken and ("J6",) not in mistaken
     assert query(db, "SELECT SNAME,CITY FROM S ORDER BY SNO") == [
         ("精益", "天津"), ("盛锡", "北京"), ("东方红", "北京"), ("丰泰盛", "天津"), ("为民", "上海"),
     ]

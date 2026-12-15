@@ -97,7 +97,11 @@ SC 已声明 Cno 引用 Course(Cno)。插入某学生选修一个不存在的课
 
 ??? success "解答与评分"
 
-    **B。** 多端课程保存一端的键。一系多课可以使用相同系号，同时各行保有不同课程号。复习[第 7 章](ch07-database-design.md)。
+    **B。** 先固定一个系，它可以开多门课。再固定一门课，它只能归一个系。因此每行课程只需要留一个位置填系号。数据库课和操作系统课若都由计算机系开设，两行就填相同的系号，仍然能用不同的课号区分它们。
+
+    规定每门课都要有归属，所以系号不能为空。把它设为外键，还能保证这个系确实存在。A 要在一个格子里塞进一串课号，C 会让同一个系无法开第二门课，D 既存不全课名，也无法保证课程真的存在。
+
+    [按两个方向判断联系](ch01-introduction.md#er-cardinality) · [从 E-R 图决定外键放在哪里](ch07-database-design.md#er-to-tables)
 
     - 2 分 · 选 B。
 
@@ -177,8 +181,7 @@ SC(Sno,Cno,Grade) 以 (Sno,Cno) 为主键，Sno 引用 Student。删除父行时
 
 ??? success "解答与评分"
 
-    ```sql
-    -- check: assistant_view
+    ```sql { #sql-assistant_view }
     CREATE VIEW AssistantStudents AS
     SELECT Sno, Sname FROM Student WHERE Dept = '计算机';
     ```
@@ -235,8 +238,7 @@ SC(Sno,Cno,Grade) 以 (Sno,Cno) 为主键，Sno 引用 Student。删除父行时
 
     **第 1 问。** 把课程限制放在左连接的 ON 内，保留匹配不到选课的学生。三列依次计算学生行、非空的选课学号和非空成绩。
 
-    ```sql
-    -- check: dept_counts
+    ```sql { #sql-dept_counts }
     SELECT s.dept, COUNT(*) AS student_count,
            COUNT(sc.sno) AS enrolled_count, COUNT(sc.grade) AS graded_count
     FROM Student AS s
@@ -264,8 +266,7 @@ SC(Sno,Cno,Grade) 以 (Sno,Cno) 为主键，Sno 引用 Student。删除父行时
 
     商只有 202601。写 SQL 时，把“选齐”改写为“不存在一门达标课程该生没选”。SQL 从 Student 取候选，也会检查从未选课的 200107，本题有目标课，他不能通过。
 
-    ```sql
-    -- check: all_credits
+    ```sql { #sql-all_credits }
     SELECT s.sno FROM Student AS s
     WHERE NOT EXISTS (
         SELECT 1 FROM Course AS c
@@ -279,8 +280,7 @@ SC(Sno,Cno,Grade) 以 (Sno,Cno) 为主键，Sno 引用 Student。删除父行时
 
     **第 3 问。** 原数据只有 200103 的 78 和 200106 的 85 符合条件，更新后分别为 83 和 90。NULL 在比较时不满足 WHERE。
 
-    ```sql
-    -- check: improve_grades
+    ```sql { #sql-improve_grades }
     UPDATE SC
     SET grade = grade + 5
     WHERE cno = '005' AND grade < 90;
@@ -322,6 +322,10 @@ SC(Sno,Cno,Grade) 以 (Sno,Cno) 为主键，Sno 引用 Student。删除父行时
 
 ??? success "解答与评分"
 
+    固定一门课，归属的系只有一个，选它的学生却可能有许多。系号用课程表的一列就放得下。若也在这一列旁放一个学号，第二名学生来选课时就没有位置可填了。反过来，一名学生可以选多门课，只在学生表留一个课号同样不够。
+
+    因此给每一次选课单独一行。每行同时记下学号和课号，让同一学号可以配不同课号，同一课号也可以配不同学号。题目约定同一对只能出现一次，所以把两列合起来作主键。
+
     | 关系 | 主键 | 外键 |
     |---|---|---|
     | Department(Dno,Dname) | Dno | 无 |
@@ -329,7 +333,9 @@ SC(Sno,Cno,Grade) 以 (Sno,Cno) 为主键，Sno 引用 Student。删除父行时
     | Student(Sno,Name) | Sno | 无 |
     | Enrollment(Sno,Cno,Grade) | (Sno,Cno) | Sno 指向 Student，Cno 指向 Course |
 
-    系和课程是 1:N，系号放在多端。学生和课程是 M:N，用单独联系表。成绩依赖“哪名学生选哪门课”，应在联系表且可为 NULL。组合主键保证不能重复存一对学生与课。
+    **为什么成绩也放在 Enrollment？** 只给胡伟的学号还不知道问的是哪门课，只给数据库的课号也不知道问的是谁。把学号和课号放在一起，才能定位到那一行。已选课但还没出分时保留这一行，`Grade` 填 `NULL`。从未选过这门课，就没有这一行。
+
+    用[第 7 章的转换步骤](ch07-database-design.md#er-to-tables)核对可知，系对课程是 `1:N`，课程表保存系号。学生对课程是 `M:N`，选课单独成表。
 
     - 3 分 · 三个实体模式与主键，各 1 分。
     - 2 分 · Course 中的 Dno 及正确外键 1 分，非空保证归属 1 分。

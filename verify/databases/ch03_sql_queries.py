@@ -44,7 +44,7 @@ SLIDE_63 = [
 ]
 
 SQL_BLOCKS = re.compile(
-    r"^(?P<indent> *)\x60{3}sql\s*\n(?P=indent)-- check: (?P<name>\w+)\n"
+    r"^(?P<indent> *)\x60{3}sql \{ #sql-(?P<name>\w+) \}\n"
     r"(?P<body>.*?)^(?P=indent)\x60{3}\s*$",
     flags=re.M | re.S,
 )
@@ -54,7 +54,7 @@ def read_checked_sql(path):
     raw = path.read_text(encoding="utf-8")
     sequences = [(match["name"], match["body"].strip()) for match in SQL_BLOCKS.finditer(raw)]
     assert len(sequences) == len(dict(sequences))
-    assert len(sequences) == len(re.findall(r"^ *\x60{3}sql$", raw, re.M))
+    assert len(sequences) == len(re.findall(r"^ *\x60{3}sql(?: .*)?$", raw, re.M))
     return dict(sequences)
 
 
@@ -95,6 +95,33 @@ def create_fixture(sql):
 
 def check_main_queries(database, sql):
     expected = {
+        "first_roster": [("200101", "王迎"), ("200107", "张宁"), ("202601", "王萧虎")],
+        "first_scores": [("001", 90), ("005", 92)],
+        "count_selections": [(18, 17, 6)],
+        "by_student": [
+            ("200101", 3, 3, 79), ("200103", 2, 2, 68), ("200104", 3, 3, 272 / 3),
+            ("200105", 1, 0, None), ("200106", 1, 1, 85), ("202601", 8, 8, 708 / 8),
+        ],
+        "course_counts": [
+            ("001", 3, 3), ("002", 1, 1), ("003", 2, 2), ("004", 1, 1),
+            ("005", 6, 5), ("006", 1, 1), ("008", 2, 2), ("2", 2, 2),
+        ],
+        "four_courses": [("202601",)],
+        "three_high": [("200104", 3), ("202601", 6)],
+        "keep_roster": [
+            ("王迎", "001", 90), ("王迎", "005", 92), ("刘凡", None, None),
+            ("欧阳明", "003", 90), ("欧阳明", "005", 90), ("欧阳明", "2", 92),
+            ("欧阳小明", None, None), ("王洁", None, None), ("张宁", None, None),
+            ("王萧虎", "002", 95), ("王萧虎", "003", 90), ("王萧虎", "004", 94),
+            ("王萧虎", "005", 96), ("王萧虎", "006", 92), ("王萧虎", "2", 95),
+        ],
+        "topic_class": [("欧阳明",), ("王萧虎",)],
+        "place_scores": [
+            ("王迎", "001", 90), ("王迎", "005", 92),
+            ("王萧虎", "002", 95), ("王萧虎", "003", 90), ("王萧虎", "004", 94),
+            ("王萧虎", "005", 96), ("王萧虎", "006", 92), ("王萧虎", "2", 95),
+        ],
+        "younger_than_some": [("刘凡", 22), ("欧阳明", 21), ("欧阳小明", 21), ("王洁", 19)],
         "projection": [("王萧虎", "202601", "信息院")],
         "birth": [("王萧虎", 2008)],
         "failed": [("200101",), ("200103",), ("202601",)],
@@ -121,6 +148,59 @@ def check_main_queries(database, sql):
     }
     for name, expected_result in expected.items():
         assert rows(database, sql[name]) == expected_result, name
+
+    # Trace the same input through different projections and groupings.
+    at_least_90 = sql["first_scores"].replace("cno, grade", "sno").split("ORDER BY")[0]
+    assert rows(database, at_least_90) == [("200101",)] * 2
+    assert rows(database, at_least_90.replace("SELECT sno", "SELECT DISTINCT sno")) == [("200101",)]
+    assert rows(database, at_least_90.replace("SELECT sno", "SELECT DISTINCT sno,cno") + " ORDER BY cno") == [
+        ("200101", "001"), ("200101", "005"),
+    ]
+    assert rows(database, "SELECT COUNT(sno),COUNT(grade) FROM SC") == [(18, 17)]
+    assert rows(database, "SELECT sno,COUNT(*) FROM SC WHERE grade>=90 GROUP BY sno ORDER BY sno") == [
+        ("200101", 2), ("200104", 3), ("202601", 6)
+    ]
+    assert rows(database, "SELECT sno,cno,grade FROM SC WHERE grade<60 ORDER BY sno") == [
+        ("200101", "008", 55), ("200103", "001", 58), ("202601", "008", 58),
+    ]
+    assert rows(database, "SELECT COUNT(*) FROM SC WHERE sno='200105' AND (grade<60 OR grade>=60)") == [(0,)]
+    assert rows(database, "SELECT COUNT(*) FROM SC WHERE sno='200105' AND grade=NULL") == [(0,)]
+    assert rows(database, "SELECT COUNT(*) FROM Student WHERE sname NOT LIKE '刘%' OR sname NOT LIKE '王%'") == [(7,)]
+    assert rows(database, "SELECT COUNT(*) FROM Student WHERE sname NOT LIKE '刘%' AND sname NOT LIKE '王%'") == [(3,)]
+
+    # Left join pads missing matches before applying WHERE.
+    joined = sql["keep_roster"]
+    filtered = joined.replace("AND sc.grade", "WHERE sc.grade")
+    assert rows(database, filtered) == [r for r in expected["keep_roster"] if r[1] is not None]
+    all_scores = joined.replace("AND sc.grade >= 90", "")
+    assert ("欧阳小明", "005", None) in rows(database, all_scores)
+    assert ("张宁", None, None) in rows(database, all_scores)
+    cross = all_scores.replace("ON s.sno = sc.sno", "ON 1=1")
+    assert len([r for r in rows(database, cross) if r[0] == "张宁"]) == 18
+    assert not any(r[0] == "张宁" for r in rows(database, cross.replace("ON 1=1", "ON 1=1 WHERE s.sno=sc.sno")))
+    wrong_min = sql["all_passing"].replace("sc.cno<>'008'", "sc.cno<>'008' AND sc.grade>=60")
+    assert ("200103", "刘凡", 78) in rows(database, wrong_min)
+    assert rows(database, "SELECT age,22<age FROM Student WHERE dept='信息院' ORDER BY sno") == [
+        (20, 0), (23, 1), (18, 0),
+    ]
+    assert rows(database, "SELECT EXISTS(SELECT grade FROM SC WHERE sno='200105')") == [(1,)]
+    assert rows(database, """WITH scores(g) AS (VALUES (90),(NULL))
+                            SELECT 85 NOT IN (90,NULL),NOT EXISTS(SELECT 1 FROM scores WHERE g=85)""") == [(None, 1)]
+    assert len(rows(database, sql["covers_peer"].replace("z.sno=x.sno", "z.sno=y.sno"))) == 7
+    assert rows(database, """SELECT s.sname,sc.cno FROM Student s JOIN SC sc ON s.sno=sc.sno
+                              WHERE s.sno IN ('202601','200103','200107') AND sc.cno IN ('001','005','008')
+                              ORDER BY s.sno,sc.cno""") == [
+        ("刘凡", "001"), ("刘凡", "005"), ("王萧虎", "001"), ("王萧虎", "005"), ("王萧虎", "008")
+    ]
+    for op, ids in {
+        "UNION": ["200101", "200103", "202601"],
+        "UNION ALL": ["200101", "200103", "202601", "202601"],
+        "INTERSECT": ["202601"], "EXCEPT": ["200101", "200103"],
+    }.items():
+        sql_sets = f"SELECT sno FROM SC WHERE cno='001' {op} SELECT sno FROM SC WHERE cno='002' ORDER BY sno"
+        assert rows(database, sql_sets) == [(sno,) for sno in ids]
+    assert rows(database, """SELECT sno,cno FROM SC WHERE cno='001'
+                              INTERSECT SELECT sno,cno FROM SC WHERE cno='002'""") == []
 
     # Example 3.11: inspect the innermost predicate for one rejected candidate.
     assert rows(database, """
@@ -233,6 +313,7 @@ def check_slide_queries(sql):
 
 
 def check_self_test_values():
+    assert 7 - 2 == 5  # NUMERIC(7,2) reserves two of seven digits for the fractional part.
     with sqlite3.connect(":memory:") as db:
         db.execute("CREATE TABLE Grade(score)")
         db.executemany("INSERT INTO Grade VALUES (?)", [(90,), (None,), (90,)])

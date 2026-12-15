@@ -4,7 +4,9 @@
 
 | 易混词 | 按语境辨认 |
 | --- | --- |
-| 基数 | 关系的基数是行数，E-R 的基数指联系中可能对应的数量 |
+| 基数 | [E-R 图中](ch01-introduction.md#er-cardinality)问一名学生最多可选几门课，反过来一门课最多可有几名学生。[集合中](ch02-relational-model.md#relation-size)数元素，域数允许值，笛卡尔积数所有组合，关系数现有的行 |
+| 联系、关系 | “学生选课”是业务联系。学生表、课程表和选课表在关系模型中各是一个关系 |
+| 主码、主属性 | 主码是挑出来标识一行的候选码。学号、证件号各自唯一且非空，即使只选学号做主码，证件号仍是主属性 |
 | 聚集、聚簇 | SQL 聚集用多行算一个结果，扩展 E-R 的聚集表达组成，物理聚簇将相关记录集中存放 |
 | 模式 | 数据库模式描述结构，关系模式描述一张关系，SQL 的 `SCHEMA` 也指命名空间 |
 | 视图 | 外模式是用户层数据描述，SQL 视图由查询定义，物化视图保存查询结果 |
@@ -29,18 +31,24 @@
 | 数据管理／数据处理 | Data Management / Data Processing | 管理组织已有数据，处理从已有数据取得结果。 |
 | 数据共享／数据冗余／数据矛盾 | Data Sharing / Data Redundancy / Data Inconsistency | 多处可用同一事实，或同一事实被重复保存、各副本出现冲突。 |
 | 概念模型／信息模型 | Conceptual Model / Information Model | 表示用户视角的实体及联系，独立于具体 DBMS。 |
+| 模型 | Model | 为一个目的保留对象的相关特征。例如排课时要知道人数和时间，可以略去学生籍贯。 |
 | 逻辑模型／物理模型 | Logical Model / Physical Model | 前者说明数据如何被模型表示，后者规定存储和访问方式。 |
 | 实体／实体型／实体集 | Entity / Entity Type / Entity Set | 个别对象、共同描述、同类对象集合。 |
-| 属性、域、码 | Attribute, Domain, Key | 特征、该特征的取值集合、唯一识别对象的一组属性。 |
+| 属性、域、码 | Attribute, Domain, Key | 对象的特征、该特征允许的取值集合、能唯一识别对象且不含多余项的一组属性。 |
 | 记录／字段 | Record / Field | 实体的一份数据记录及其组成项。 |
 | 实体联系模型 | Entity–Relationship Model，E-R | 用实体、联系和属性描述业务信息。 |
-| 二元／三元／自身联系 | Binary / Ternary / Recursive Relationship | 分别连两个、三个实体型，或同一实体型的不同角色。 |
-| 联系的基数 | Relationship Cardinality | `1:1`、`1:n`、`m:n` 等，说明对应数量。 |
+| 联系／实体联系图 | Relationship / Entity–Relationship Diagram | 一条联系说明对象之间发生了什么。E-R 图用矩形画实体型、菱形画联系、椭圆画属性。 |
+| 二元／三元联系 | Binary / Ternary Relationship | 一次事实涉及两个或三个角色。三元供货同时指明供应商、零件和项目。 |
+| 自身联系／自联系 | Recursive Relationship | 同一实体型扮演不同角色，例如领导与被领导者都是职工。 |
+| 联系的基数 | Relationship Cardinality | [固定一端的一个对象，问另一端至多几个](ch01-introduction.md#er-cardinality)。班级对学生是 `1:n`，班级端标 `1`，学生端标 `n`。 |
+| 一对一／一对多／多对多 | One-to-one / One-to-many / Many-to-many | `1:1` 两个方向都至多一个。`1:n` 反过来读是多对一。`m:n` 两个方向都允许多个。[改选课规定看区别](ch01-introduction.md#enrollment-rules)。 |
 | 数据结构／操作／完整性约束 | Data Structure / Data Operation / Integrity Constraint | 数据模型的三要素，分别描述组成、允许的动作和必须满足的规则。 |
 | 层次／网状／关系模型 | Hierarchical / Network / Relational Model | 分别以树、图、关系表达数据和联系。 |
 | 邻接法／链接法 | Adjacency Method / Link Method | 层次模型用物理邻接或指针表达父子次序。 |
+| 指针／过程式操纵 | Pointer / Procedural Manipulation | 指针记录到哪里找另一条记录。过程式操纵要求说明沿哪条路径、按哪些步骤访问。 |
 | 系结构／系主／成员 | DBTG Set Structure / Owner / Member | 网状模型以系主和其成员组成二级树，可用多个系表达多对多。 |
 | 模式／实例 | Schema / Instance | 结构规则与某个时刻的具体数据。 |
+| 映像 | Mapping | 两种表示之间的对应或转换规则。例如用学号把选课数据和姓名拼成一张成绩单。 |
 | 外模式／模式／内模式 | External / Conceptual / Internal Schema | 局部用户视图、全局逻辑描述、存储描述。 |
 | 外模式/模式映像 | External–Conceptual Mapping | 从全局逻辑模型形成用户视图，支持逻辑独立性。 |
 | 模式/内模式映像 | Conceptual–Internal Mapping | 把逻辑记录映射到物理记录，支持物理独立性。 |
@@ -70,19 +78,21 @@
 | --- | --- | --- |
 | 笛卡尔积／分量 | Cartesian Product / Component | 各域有序取值的全组合，每个位置上的值是分量。 |
 | 关系／关系模式／关系实例 | Relation / Relation Schema / Relation Instance | 同一结构的一组元组，及其列、域、约束说明和某时刻值。 |
-| 元组／度／基数 | Tuple / Degree / Cardinality | 行、列数、行数。 |
+| 元组／度／基数 | Tuple / Degree / Cardinality | 元组是表里的一行。关系的度看列数，基数看行数。加一列成绩，度增加。再登记一次选课，基数增加。 |
 | 原子值 | Atomic Value | 在当前模型中将该分量作为不可分的值。 |
 | 基本关系／查询表／视图 | Base Relation / Query Result / View | 持久基表、一次查询生成的表、用查询定义的虚表。 |
-| 超码／候选码 | Superkey / Candidate Key | 能唯一标识元组的属性集；候选码还要求最小。 |
+| 超码／候选码 | Superkey / Candidate Key | 超码能唯一标识一行。如果从中去掉任一列都会失去保证，它也是候选码。 |
 | 主码（主键）／全码 | Primary Key / All-attribute Key | 从候选码选定主码；全码以全体属性成码且无更小候选。 |
 | 主属性／非主属性 | Prime / Nonprime Attribute | 是否属于至少一个候选码。 |
 | 外码（外键） | Foreign Key | 引用另一关系或本关系可被引用的键。 |
+| 参照关系／被参照关系 | Referencing / Referenced Relation | 选课表的学号引用学生表，选课表是参照关系，学生表是被参照关系。 |
 | 实体／参照／用户定义完整性 | Entity / Referential / User-defined Integrity | 主码识别约束、外码引用约束、应用约束。 |
 | 关系代数／关系演算 | Relational Algebra / Relational Calculus | 前者说明如何组合运算，后者说明满足什么逻辑条件。 |
 | 元组／域关系演算 | Tuple / Domain Relational Calculus | 变量分别表示元组和分量。 |
 | 并／差／交 | Union / Difference / Intersection | 同一关系类型上分别合并、相减、取共同元组。 |
 | 选择／投影 | Selection / Projection | 选择按条件挑行，投影按属性挑列并按关系语义去重。 |
 | 一般／等值／自然连接 | Theta / Equi / Natural Join | 一般按指定条件；等值条件比较相等；自然连接匹配同名属性并合并重复列。 |
+| 内连接／自身连接 | Inner Join / Self Join | 内连接只保留配对成功的行。自身连接把同一张表当作两个输入，两者可以同时成立。 |
 | 外连接／悬浮元组 | Outer Join / Dangling Tuple | 保留指定边失配的行，缺少的另一边属性补空值。 |
 | 象集／关系除 | Image Set / Division | 固定某值的关联集合；除找出其象集包含除数所有元组的对象。 |
 | 赋值／重命名 | Assignment / Rename | 给中间结果命名、修改关系或属性名。 |
@@ -90,6 +100,7 @@
 | 并相容 | Union Compatibility | 两边列数相同且对应域可比较，满足集合运算要求。 |
 | 查询树／执行计划 | Query Tree / Execution Plan | 表示运算结构的树，与具体物理执行步骤。 |
 | 全表扫描／索引扫描 | Full Table Scan / Index Scan | 顺序读表，或由索引定位记录。 |
+| 散列／桶 | Hashing / Bucket | 用相同规则把键分组，组称为桶。同桶的值还要比较完整的键。 |
 | 嵌套循环／排序合并／索引／散列连接 | Nested-loop / Sort-merge / Index / Hash Join | 按逐行比较、同值排序、查索引或散列桶实现连接。 |
 | 代数优化／物理优化 | Algebraic / Physical Optimization | 改写逻辑运算，或选择存取和算子实现。 |
 
@@ -100,6 +111,8 @@
 | 中文 | 英文或缩写 | 含义 |
 | --- | --- | --- |
 | 结构化查询语言 | Structured Query Language，SQL | 综合定义、查询、更新与控制的集合式语言，通常只描述需要的结果。 |
+| 面向集合／非过程化 | Set-oriented / Nonprocedural | 一条语句可以处理一批行。用户说明要什么结果，访问步骤由系统决定。 |
+| 查询块／别名 | Query Block / Alias | 一层 `SELECT` 及其子句组成一个查询块。别名是表或结果列在这次查询里使用的名字。 |
 | 数据定义／操纵／控制语言 | DDL / DML / DCL | 分别定义结构、读取或改变数据、管理权限。 |
 | 命名空间模式／基本表 | Schema Namespace / Base Table | 模式组织数据库对象，基本表保存实际记录。 |
 | 查询条件 | Predicate | `WHERE` 或 `ON` 等位置用来判断哪些行符合要求的表达式。 |
@@ -108,6 +121,7 @@
 | 空值／三值逻辑 | NULL / Three-valued Logic | 缺失或未知的标记，比较可产生 TRUE、FALSE、UNKNOWN。 |
 | 去重／默认值 | Distinct / Default | `DISTINCT` 去结果重复；插入省略字段时可用其定义的默认值。 |
 | 模式匹配 | Pattern Matching | `LIKE` 用通配符匹配字符串，例如 `%` 代表任意长度。 |
+| 通配符／转义符 | Wildcard / Escape Character | `LIKE` 中 `_` 代表一个字符，`%` 代表零个或多个字符。要查这些符号本身，可用 `ESCAPE` 指定转义符。 |
 | 聚集函数／分组 | Aggregate Function / Grouping | 组内计数、求和、平均等；`GROUP BY` 分组，`HAVING` 筛组。 |
 | 子查询／外层查询 | Subquery / Outer Query | 嵌在另一查询中的查询与其所在的外层查询。 |
 | 相关／不相关子查询 | Correlated / Uncorrelated Subquery | 是否引用外层的值。 |
@@ -115,7 +129,7 @@
 | 存在量词／全称量词 | Existential / Universal Quantifier | `EXISTS` 关心是否有行；全称条件可转写成不存在反例。 |
 | 派生表／公用表表达式 | Derived Table / Common Table Expression，CTE | `FROM` 中的子查询结果或用 `WITH` 命名的中间关系。 |
 | 递归查询 | Recursive Query | 从初始结果迭代递归成员，直至满足结束条件。 |
-| 插入／修改／删除 | Insert / Update / Delete | `INSERT`、`UPDATE`、`DELETE` 三类修改操作。 |
+| 数据更新 | Data Modification | 包括插入（Insert）、修改（Update）和删除（Delete）。`UPDATE` 专指修改已有的行。 |
 | 行列子集视图／分组视图 | Row-column Subset / Grouped View | 前者选取基表部分记录与列，后者用聚集产生分组结果。 |
 | 虚拟列、派生列 | Virtual Column / Derived Column | 由表达式而来，不按原样从某一个基表列读取。 |
 | 视图消解／检查选项 | View Resolution / CHECK OPTION | 把视图引用展开到基表，或限制更新后仍满足视图条件。 |
@@ -153,6 +167,7 @@
 | 审计／审计日志 | Auditing / Audit Log | 记录选定事件的主体、时间、动作、对象和结果。 |
 | 用户级／系统级审计 | User-level / System-level Audit | 分别审计自建对象的使用和系统级事件。 |
 | 加密／明文／密文 | Encryption / Plaintext / Ciphertext | 用密钥变换可读信息，保护传输与存储。 |
+| 密钥 | Key | 控制加密或解密变换的参数。这里与关系表中标识元组的码用同一个英文词。 |
 | 替换／置换 | Substitution / Transposition | 分别改变符号值和符号位置。 |
 | 存储加密／传输加密 | Encryption at Rest / Encryption in Transit | 分别保护持久副本与通信数据。 |
 | 统计数据库／聚集结果 | Statistical Database / Aggregate Result | 提供组级汇总，仍要检查组规模、重叠和发布历史。 |
@@ -181,6 +196,7 @@
 | 旧行／新行 | OLD / NEW | 触发器引用修改前后值，`INSERT` 有新行，`DELETE` 有旧行，`UPDATE` 两种皆有。 |
 | 存储过程 | Stored Procedure | 按调用执行的过程，与按事件自动启动的触发机制区分。 |
 | B+ 树索引 | B+ Tree Index | 逐层定位键，在叶子检查记录、范围或键是否存在。 |
+| 分隔键 | Separator Key | 内部结点中划分查找范围的键，用来确定下一步走哪条分支。 |
 
 ## 6 关系数据理论
 
@@ -228,7 +244,7 @@
 | 实施／运行维护 | Implementation / Operation and Maintenance | 建库装入与试运行，再持续监测、维护和修正。 |
 | 聚集／概括 | Aggregation / Generalization | E-R 聚集描述组成，概括描述共同超类与其子类。 |
 | 超类／子类／指示器 | Supertype / Subtype / Type Discriminator | 共享共同标识，子类记录各自属性；指示器可辅助定位。 |
-| 最小／最大基数 | Min–max Cardinality | 单个实体能或必须参与联系的次数范围。 |
+| 最小／最大基数 | Min–max Cardinality | [双排标记](ch07-database-design.md#min-max-cardinality)的下排写本端一个对象至少、至多参加几次。学生旁写 `1..6` 就是每人须选 1 到 6 门。 |
 | 弱实体／标识联系 | Weak Entity / Identifying Relationship | 依赖所有者存在和标识的实体，通常用所有者加局部码识别。 |
 | 单值／多值属性 | Single-valued / Multivalued Attribute | 一个对象有一个值，或有多条同类值。 |
 | 简单／复合属性 | Simple / Composite Attribute | 属性无须再分，或可分成街道、省市等有用分项。 |
@@ -247,6 +263,8 @@
 | 中文 | 英文或缩写 | 含义 |
 | --- | --- | --- |
 | 事务 | Transaction | 将若干操作合为满足正确性条件的工作单元。 |
+| 数据页／脏页 | Data Page / Dirty Page | 数据页是存取数据的单位。缓冲区中被改过、尚未写回存储的页叫脏页。 |
+| 持久化／刷盘 | Persistence / Flush | 持久化使内容在断电重启后仍可获得。刷盘把缓冲的内容写向持久存储。日志与数据页可分开写。 |
 | 提交／回滚 | Commit / Rollback | 确认事务生效，或取消事务已做的更新。 |
 | 自动提交／显式事务／隐式事务 | Autocommit / Explicit / Implicit Transaction | 按语句自动提交，或由指令、DBMS 规则决定事务边界。 |
 | 活动／局部提交／已提交 | Active / Partially Committed / Committed | 正在执行，已做完最后操作但尚未确认持久，或已完成提交。 |
@@ -271,6 +289,7 @@
 | --- | --- | --- |
 | 串行／交叉并发／同时并发 | Serial / Interleaved / Simultaneous Execution | 逐个事务完成、用交错步骤执行、或由多执行单元同时进行。 |
 | 调度 | Schedule | 多个事务操作的总体顺序，保持每个事务内部次序。 |
+| 并发 | Concurrency | 一个事务尚未结束时另一个已开始，它们的操作可能交替进行。 |
 | 并发控制 | Concurrency Control | 在多个事务共享数据时维持隔离性和正确性。 |
 | 丢失修改（丢失更新、更新丢失） | Lost Update | 两笔事务依据同一旧值更新数据，后写入的结果覆盖了前一次修改。 |
 | 读脏数据 | Dirty Read | 读到其它事务尚未提交且可能撤销的值。 |
@@ -286,6 +305,9 @@
 | 可串行化 | Serializability | 并发调度的效果等价于某个串行调度。 |
 | 冲突操作／冲突可串行化 | Conflicting Operations / Conflict Serializability | 不同事务访问同项且至少一写会冲突；若保持所有冲突的顺序可排成串行，就满足冲突可串行。 |
 | 冲突优先图 | Precedence Graph | 跨事务冲突按先后连边，无环时可拓扑排序取串行顺序。 |
+| 环／拓扑序 | Cycle / Topological Order | 顺着有向边能走回起点，就有环。拓扑序要求每条边都从排在前面的结点指向后面的结点。 |
+| 扩展阶段／收缩阶段 | Growing / Shrinking Phase | 两段锁协议中，先申请锁而不释放，开始释放后不得再申请新锁。 |
+| 锁点 | Lock Point | 事务取得最后一个锁的时刻。满足两段锁协议时，可按锁点先后给出等价串行顺序。 |
 | 两段锁协议 | Two-Phase Locking，2PL | 扩展阶段加锁，收缩阶段解锁，首次解锁后不可再加锁。 |
 | 严格两段锁 | Strict Two-Phase Locking | 同时满足两段锁与写锁持到事务提交或撤销，避免其他事务读取尚未提交的写入。 |
 | 封锁粒度／多粒度树 | Lock Granularity / Multiple-granularity Lock Tree | 可按库、表、页或行等范围加锁，大小影响并发与开销。 |

@@ -28,6 +28,26 @@ async function checkFigure(page, id, script, check) {
   }
 }
 
+await checkFigure("databases/ch01-introduction.md", "enrollment-rules", "enrollment-rules.js", find => {
+  const courses = find("#rules-courses"), students = find("#rules-students");
+  assert(!find(".db-rule-inputs").hidden);
+  const cases = [
+    ["m", "n", "多对多"], ["m", "1", "多对一"], ["1", "1", "一对一"],
+    ["1", "n", "一对多"], ["m", "n", "多对多"],
+  ];
+  for (const [left, right, name] of cases) {
+    for (const [select, value] of [[courses, right], [students, left]]) {
+      select.value = value;
+      select.dispatchEvent(new select.ownerDocument.defaultView.Event("change", { bubbles: true }));
+    }
+    assert.equal(find("[data-students]").textContent, left);
+    assert.equal(find("[data-courses]").textContent, right);
+    assert(find("[data-result]").textContent.includes(left + ":" + right + "（" + name + "）"));
+    assert.equal(find("[data-course-reason]").textContent.includes("还能选数学"), right === "n");
+    assert.equal(find("[data-student-reason]").textContent.includes("也能选数据库"), left === "m");
+  }
+});
+
 await checkFigure("ml/ch00-math-foundations.md", "free-variable", "free-variable.js", (find, change) => {
   assert(!find(".solution-control").hidden);
   const point = find("[data-solution-point]");

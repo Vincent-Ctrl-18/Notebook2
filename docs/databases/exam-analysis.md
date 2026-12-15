@@ -5,6 +5,7 @@
 | 训练方向（推断） | 课件依据 | 闭卷作答时写什么 |
 |---|---|---|
 | 数据库基本概念 | [第1章](ch01-introduction.md)的数据库系统、数据模型、三级模式示意 | 写清 DB、DBMS、DBS。结合改变物理存储或改变模式，判断对应哪一级映像 |
+| E-R 图的读法 | [第 1 章联系的基数](ch01-introduction.md#er-cardinality) p.40–44，[第 7 章最小、最大基数](ch07-database-design.md#min-max-cardinality) | 先说清一名学生最多能选几门课，再说清一门课最多能收几名学生。若要求写上下限，还要判断各自能否一次都不参加 |
 | 关系代数 | [第2章](ch02-relational-model.md)关系表、除法与四表 SPJ | 先定中间关系的列，再逐步算元组。连接先写键，除法写目标课或部件的范围 |
 | SQL 定义、查询和更新 | [第3章上](ch03-sql.md) p.17–19、p.50–55、p.98–111，[下篇](ch03b-sql-updates-views.md) p.121–137、p.161–164 | 明确键与 CHECK，写 SELECT 的连接范围、行条件和组条件。全称先构造一个反例，再用 NOT EXISTS。更新前确定命中行 |
 | 安全与完整性 | [第4章](ch04-security.md) p.48–51 授权练习，[第5章](ch05-integrity.md)的外码、断言和触发器 | 画出授权边和独立授权。完整性题先写 INSERT/UPDATE/DELETE 触发事件，再判拒绝、级联或置空 |

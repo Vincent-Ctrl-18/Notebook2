@@ -23,6 +23,36 @@ def fails(db, statement, params=()):
     raise AssertionError(f"Write accepted unexpectedly: {statement}")
 
 
+# 5.0 and 5.1: distinguish a duplicate pair, a bad reference and an out-of-range mark.
+with closing(db_open()) as db:
+    db.executescript("""
+        CREATE TABLE Student(Sno TEXT PRIMARY KEY);
+        CREATE TABLE Course(Cno TEXT PRIMARY KEY);
+        CREATE TABLE SC(Sno TEXT NOT NULL REFERENCES Student(Sno), Cno TEXT NOT NULL REFERENCES Course(Cno),
+                        Grade INT NOT NULL CHECK (Grade BETWEEN 0 AND 100), PRIMARY KEY(Sno,Cno));
+        INSERT INTO Student VALUES ('230001'),('230002');
+        INSERT INTO Course VALUES ('1'),('2');
+        INSERT INTO SC VALUES ('230001','1',90);
+    """)
+    for new_pair, error in [(("1", 95), "UNIQUE"), (("9", 95), "FOREIGN KEY"), (("2", 120), "CHECK")]:
+        try:
+            db.execute("INSERT INTO SC VALUES ('230001',?,?)", new_pair)
+        except sqlite3.IntegrityError as failure:
+            assert error in str(failure)
+        else:
+            raise AssertionError(f"Expected {error}")
+    db.execute("INSERT INTO SC VALUES ('230001','2',95)")
+    assert rows(db, "SELECT COUNT(*) FROM SC") == [(2,)]
+    db.execute("INSERT INTO SC VALUES ('230002','1',95)")
+    db.execute("UPDATE SC SET Grade=80 WHERE Sno='230001' AND Cno='1'")
+    assert rows(db, "SELECT Grade FROM SC WHERE Sno='230001' AND Cno='1'") == [(80,)]
+    db.executescript("""
+        CREATE TABLE TooStrict(Sno TEXT UNIQUE, Cno TEXT UNIQUE);
+        INSERT INTO TooStrict VALUES('230001','1');
+    """)
+    fails(db, "INSERT INTO TooStrict VALUES('230001','2')")
+    fails(db, "INSERT INTO TooStrict VALUES('230002','1')")
+
 # Example 5.1 and Q2–Q3: primary key checks and the p.15 B+ tree.
 with closing(db_open()) as db:
     db.executescript("""
@@ -55,6 +85,7 @@ def locate(tree, key):
 
 assert locate(bplus, 25) == (((51,), (12, 30), (15, 20, 25)), True)
 assert locate(bplus, 35) == (((51,), (12, 30), (30, 41)), False)
+assert locate(bplus, 30) == (((51,), (12, 30), (30, 41)), True)
 
 # Examples 5.2–5.3 and Q4–Q6.
 def sc_database(policy):
@@ -124,6 +155,23 @@ for action, exists, expected in (
             fails(db, "DELETE FROM Major WHERE id=12")
         assert rows(db, "SELECT dno FROM Stu WHERE id IN ('s1','s2') ORDER BY id") == [(expected,), (expected,)]
 
+# Textbook comparison: one blocked dependency must not leave a partial delete.
+for policy, remain in (("CASCADE", (0, 0, 0)), ("NO ACTION", (1, 1, 2))):
+    with closing(db_open()) as db:
+        db.executescript(f"""
+            CREATE TABLE Major(id INT PRIMARY KEY);
+            CREATE TABLE Student(sno TEXT PRIMARY KEY, major INT REFERENCES Major(id) ON DELETE CASCADE);
+            CREATE TABLE SC(sno TEXT REFERENCES Student(sno) ON DELETE {policy}, cno INT);
+            INSERT INTO Major VALUES(12);
+            INSERT INTO Student VALUES('甲',12);
+            INSERT INTO SC VALUES('甲',1),('甲',2);
+        """)
+        if policy == "CASCADE":
+            db.execute("DELETE FROM Major WHERE id=12")
+        else:
+            fails(db, "DELETE FROM Major WHERE id=12")
+        assert tuple(rows(db, f"SELECT COUNT(*) FROM {table}")[0][0] for table in ("Major","Student","SC")) == remain
+
 # Examples 5.4–5.5 and Q7–Q8.
 with closing(db_open()) as db:
     db.executescript("""
@@ -161,6 +209,9 @@ with closing(db_open()) as db:
     fails(db, "INSERT INTO Grade1 VALUES(NULL)")
     fails(db, "INSERT INTO Grade1 VALUES(101)")
     fails(db, "INSERT INTO Grade2 VALUES(101)")
+    db.execute("INSERT INTO Grade2 VALUES(0)")
+    assert rows(db, "SELECT Grade FROM Grade2 WHERE Grade BETWEEN 0 AND 100 ORDER BY Grade") == [(0,), (100,)]
+    assert rows(db, "SELECT Grade BETWEEN 0 AND 100 FROM Grade2 WHERE Grade IS NULL") == [(None,)]
     fails(db, "INSERT INTO NameCheck VALUES(4,'Ms.张','男')")
     assert rows(db, "SELECT Sname,Ssex FROM NameCheck ORDER BY Sno") == [
         ("Ms.李", "女"), ("Mr.赵", "男"), ("Ms.陈", None),
@@ -172,6 +223,8 @@ with closing(db_open()) as db:
     fails(db, "INSERT INTO StudentNew VALUES(999999,40)")
     db.execute("INSERT INTO StudentNew VALUES(999999,39)")
     db.execute("INSERT INTO Student VALUES(90000,'甲',29,'女')")
+    fails(db, "INSERT INTO Student VALUES(90000,'乙',28,'男')")
+    db.execute("INSERT INTO StudentNew VALUES(900003,29)")
     fails(db, "INSERT INTO StudentNew SELECT Sno,Sage FROM Student")
 
 # Example 5.6 and Q9.
@@ -209,7 +262,7 @@ with closing(db_open()) as db:
     db.executescript("""
         CREATE TABLE CL(cno TEXT,semester TEXT,"limit" INT,PRIMARY KEY(cno,semester));
         CREATE TABLE TS(
-            sno TEXT,cno TEXT,semester TEXT,grade INT,
+            sno TEXT NOT NULL,cno TEXT NOT NULL,semester TEXT NOT NULL,grade INT,
             PRIMARY KEY(sno,cno,semester),FOREIGN KEY(cno,semester) REFERENCES CL(cno,semester)
         );
         INSERT INTO CL VALUES('1','F2026',2),('1','F2027',1);
@@ -227,6 +280,10 @@ with closing(db_open()) as db:
     assert rows(db, "SELECT semester,COUNT(*) FROM TS GROUP BY semester ORDER BY semester") == [
         ("F2026", 2), ("F2027", 1),
     ]
+    # An INSERT trigger cannot detect a transfer by UPDATE.
+    fails(db, "INSERT INTO TS VALUES('s3','1','F2026',87)")
+    db.execute("UPDATE TS SET semester='F2026' WHERE sno='s3'")
+    assert rows(db, "SELECT COUNT(*) FROM TS WHERE cno='1' AND semester='F2026'") == [(3,)]
 
 # Example 5.8.
 with closing(db_open()) as db:
@@ -279,6 +336,13 @@ with closing(db_open()) as db:
         UPDATE SC SET Grade=Grade WHERE Sno='no such row';
     """)
     assert rows(db, "SELECT COUNT(*) FROM Hit") == [(5,)]
+    db.execute("DELETE FROM Hit")
+    db.execute("DELETE FROM SC_U")
+    db.executemany("INSERT INTO SC VALUES(?,'2',?)", [("甲", 70), ("乙", 80), ("丙", 90)])
+    assert db.execute("UPDATE SC SET Grade=Grade+8 WHERE Cno='2'").rowcount == 3
+    assert rows(db, "SELECT COUNT(*) FROM Hit") == [(3,)]
+    assert rows(db, "SELECT Sno,Grade FROM SC WHERE Cno='2' ORDER BY Grade") == [("甲",78),("乙",88),("丙",98)]
+    assert rows(db, "SELECT Sno,OldGrade,NewGrade FROM SC_U ORDER BY OldGrade") == [("甲",70,78),("乙",80,88)]
 
 # Example 5.10 and Q13.
 with closing(db_open()) as db:

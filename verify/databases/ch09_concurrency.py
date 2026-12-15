@@ -108,7 +108,10 @@ def check_anomalies():
     reserve = {(t, "A"): lambda values: values["A"] - 1 for t in "12"}
     result, reads, _ = replay({"A": 16}, schedule("r1A r2A w1A w2A"), reserve)
     assert reads == [("1", "A", 16), ("2", "A", 16)] and result == {"A": 15}
-    result, reads, _ = replay({"A": 16}, schedule("r1A w1A c1- r2A w2A c2-"), reserve)
+    booked = schedule("r1A w1A c1- r2A w2A c2-")
+    result, reads, history = replay({"A": 16}, booked, reserve)
+    assert [row["A"] for row in history] == [16, 16, 15, 15, 15, 14, 14]
+    assert precedence(booked) == {("1", "2")}
     assert reads[-1] == ("2", "A", 15) and result == {"A": 14}
 
     doubled = {("2", "B"): lambda values: values["B"] * 2}
@@ -129,11 +132,34 @@ def check_anomalies():
         locks = Locks()
         assert locks.request("1", item, "X") == set()
         assert locks.request("2", item, mode) == {"1"}
+        assert locks.wait_edges() == {("2", "1")}
         locks.release("1", item)
         assert locks.request("2", item, mode) == set()
+        assert not locks.wait_edges()
+    locks = Locks()
+    assert not locks.request("1", "A", "S")
+    assert locks.request("2", "A", "X") == {"1"}
+    assert locks.request("3", "B", "X") == set()
 
 
 def check_serialization():
+    add_or_double = {("1", "A"): lambda row: row["A"] + 2, ("2", "A"): lambda row: row["A"] * 2}
+    assert replay({"A": 3}, schedule("r1A w1A r2A w2A"), add_or_double)[0]["A"] == 10
+    assert replay({"A": 3}, schedule("r2A w2A r1A w1A"), add_or_double)[0]["A"] == 8
+    for spec, expected in (
+        ("r1A r2A", set()), ("r1A w2A", {("1", "2")}),
+        ("w1A r2A", {("1", "2")}), ("w1A w2A", {("1", "2")}),
+    ):
+        assert precedence(schedule(spec)) == expected
+    independent_writes = schedule("w1A w2B r3A r3B")
+    edges = precedence(independent_writes)
+    assert edges == {("1", "3"), ("2", "3")}
+    orders = {
+        "".join(order) for order in permutations("123")
+        if all(order.index(left) < order.index(right) for left, right in edges)
+    }
+    assert orders == {"123", "213"}
+    assert set(conflict_pairs(independent_writes)) == set(conflict_pairs(schedule("w2B w1A r3A r3B")))
     computations = {("1", "A"): lambda row: row["B"] + 1, ("2", "B"): lambda row: row["A"] + 1}
     initial = {"A": 2, "B": 2}
     for spec, values, edges, order in (
@@ -172,6 +198,28 @@ def check_serialization():
 def check_two_phase_and_deadlock():
     assert follows_two_phase(("SA", "SB", "XC", "UB", "UA", "UC"))
     assert not follows_two_phase(("LA", "LB", "UB", "LC", "UA", "UC"))
+    assert not follows_two_phase(("SA", "SB", "UB", "XC"))
+    # 9.3: requests on different rows succeed until the wait edges close a cycle.
+    locks = Locks()
+    assert not locks.request("1", "A", "X")
+    assert not locks.request("2", "B", "X")
+    assert not locks.wait_edges()
+    assert locks.request("1", "B", "X") == {"2"}
+    assert locks.wait_edges() == {("1", "2")}
+    assert locks.request("2", "A", "X") == {"1"}
+    assert locks.wait_edges() == {("1", "2"), ("2", "1")}
+    locks.abort("2")
+    assert not locks.wait_edges()
+    assert not locks.request("1", "B", "X")
+    # Basic 2PL can release X before commit, letting another transaction read too soon.
+    locks = Locks()
+    assert not locks.request("1", "A", "X")
+    assert locks.request("2", "A", "S") == {"1"}
+    locks.release("1", "A")
+    assert not locks.request("2", "A", "S")
+    assert follows_two_phase(("XA", "UA"))
+    final, reads, _ = replay({"A": 80}, schedule("w1A r2A a1-"), {("1", "A"): lambda row: 90})
+    assert reads == [("2", "A", 90)] and final == {"A": 80}
     assert serial_order("1234", {("1", "2"), ("2", "3"), ("3", "4"), ("4", "1")}) is None
     assert serial_order("1234", {("1", "2"), ("2", "3"), ("3", "4")}) == tuple("1234")
     nested = {("1", "2"), ("2", "3"), ("3", "4"), ("4", "1"), ("3", "2")}
@@ -248,11 +296,17 @@ def check_granularity():
                 assert locks.request("2", node, mode) == set()
 
     database = sqlite3.connect(":memory:")
-    database.execute("CREATE TABLE User(SID TEXT PRIMARY KEY, Phone TEXT)")
-    database.executemany("INSERT INTO User VALUES(?,?)", (
-        ("78001", "7634333"), ("78002", "7534333"), ("07810", "7624333"),
+    database.execute("CREATE TABLE User(SID TEXT PRIMARY KEY, UName TEXT, Address TEXT, Phone TEXT)")
+    database.executemany("INSERT INTO User VALUES(?,?,?,?)", (
+        ("78001", "李飞", "中北路3-1-2", "7634333"), ("78002", "张军", "中南路3-1-2", "7534333"),
+        ("07810", "王红", "中北路3-1-3", "7624333"),
     ))
-    database.execute("UPDATE User SET Phone = '8' || Phone")
+    database.execute("UPDATE User SET Address='中南路3-1-3' WHERE SID='78002'")
+    assert database.execute("SELECT UName FROM User WHERE Address='中南路3-1-3'").fetchall() == [("张军",)]
+    if sqlite3.sqlite_version_info >= (3, 44, 0):
+        database.execute("UPDATE User SET Phone=CONCAT('8',Phone)")
+    else:
+        database.execute("UPDATE User SET Phone = '8' || Phone")
     assert database.execute("SELECT Phone FROM User ORDER BY SID").fetchall() == [
         ("87624333",), ("87634333",), ("87534333",),
     ]
