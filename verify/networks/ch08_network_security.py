@@ -122,6 +122,16 @@ def check_symmetric_examples():
     assert feistel_states((5, 3), (2, 7)) == [(5, 3), (3, 0), (0, 4)]
     assert feistel_recover((0, 4), (2, 7)) == (5, 3)
 
+    # Trace the first round backward, then follow four AES rows by position.
+    value = (9 + 3) % 16
+    assert [format(n, "04b") for n in (9, value, 6 ^ value, (6 ^ value) ^ value)] == [
+        "1001", "1100", "1010", "0110"
+    ]
+    rows = [list(range(i, 16, 4)) for i in range(4)]
+    shifted = [row[i:] + row[:i] for i, row in enumerate(rows)]
+    assert shifted == [[0, 4, 8, 12], [5, 9, 13, 1], [10, 14, 2, 6], [15, 3, 7, 11]]
+    assert [row[0] for row in shifted] == [0x00, 0x05, 0x0A, 0x0F]
+
     assert aes_substitute(0x53) == 0xED
     row = (0x10, 0x20, 0x30, 0x40)
     assert row[2:] + row[:2] == (0x30, 0x40, 0x10, 0x20)
@@ -179,6 +189,14 @@ def check_elliptic_curve_examples():
         (7, 2), (7, 9), (8, 3), (8, 8), (10, 2), (10, 9),
     ]
     assert len(finite_points) + 1 == 13
+    assert (-4) % 11 == pow(8, -1, 11) == 7
+    assert elliptic_add((2, 4), (2, 7), 1, 11) is None
+    numerator, denominator = (3 * 2**2 + 1) % 11, 2 * 4
+    slope = numerator * pow(denominator, -1, 11) % 11
+    x3 = (slope**2 - 2 * 2) % 11
+    y_crossing = (4 + slope * (x3 - 2)) % 11
+    assert (numerator, denominator, slope, x3, y_crossing, -y_crossing % 11) == (2, 8, 3, 5, 2, 9)
+
     assert elliptic_add((2, 4), (2, 4), 1, 11) == (5, 9)
     assert elliptic_add((2, 4), (5, 9), 1, 11) == (8, 8)
     assert elliptic_add((8, 8), (8, 3), 1, 11) is None

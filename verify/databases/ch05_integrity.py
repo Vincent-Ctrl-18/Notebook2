@@ -87,6 +87,10 @@ assert locate(bplus, 25) == (((51,), (12, 30), (15, 20, 25)), True)
 assert locate(bplus, 35) == (((51,), (12, 30), (30, 41)), False)
 assert locate(bplus, 30) == (((51,), (12, 30), (30, 41)), True)
 
+assert locate(bplus, 86) == (((51,), (66, 78), (79, 84, 93)), False)
+leaves = [leaf[0] for branch in bplus[1] for leaf in branch[1]]
+assert [key for keys in leaves for key in keys if 20 <= key <= 41] == [20, 25, 30, 41]
+
 # Examples 5.2–5.3 and Q4–Q6.
 def sc_database(policy):
     db = db_open()
@@ -154,6 +158,34 @@ for action, exists, expected in (
         else:
             fails(db, "DELETE FROM Major WHERE id=12")
         assert rows(db, "SELECT dno FROM Stu WHERE id IN ('s1','s2') ORDER BY id") == [(expected,), (expected,)]
+
+# The twelve policy/action pairs in the figure. Each starts in a fresh database.
+for strategy in ("RESTRICT", "CASCADE", "SET NULL"):
+    for operation, statement in {
+        "rename": "UPDATE Student SET Sno='230123' WHERE Sno='230001'",
+        "duplicate": "UPDATE Student SET Sno='230002' WHERE Sno='230001'",
+        "delete": "DELETE FROM Student WHERE Sno='230001'",
+        "unused": "DELETE FROM Student WHERE Sno='230002'",
+    }.items():
+        with closing(sc_database(strategy)) as db:
+            if operation == "unused":
+                db.execute(statement)
+                expected = {"230001"}
+            elif operation == "duplicate" or strategy != "CASCADE":
+                fails(db, statement)
+                expected = {"230001", "230002"}
+            elif operation == "delete":
+                db.execute(statement)
+                expected = {"230002"}
+            else:
+                db.execute(statement)
+                expected = {"230123", "230002"}
+            assert {r[0] for r in rows(db, "SELECT Sno FROM Student")} == expected
+            owner = "230123" if "230123" in expected else "230001"
+            assert rows(db, "SELECT * FROM SC ORDER BY Cno") == [
+                (owner, str(i), grade) for i, grade in enumerate([90, 80, 75, 86], 1) if owner in expected
+            ]
+            assert len(rows(db, "SELECT * FROM Course")) == 4
 
 # Textbook comparison: one blocked dependency must not leave a partial delete.
 for policy, remain in (("CASCADE", (0, 0, 0)), ("NO ACTION", (1, 1, 2))):
@@ -343,6 +375,24 @@ with closing(db_open()) as db:
     assert rows(db, "SELECT COUNT(*) FROM Hit") == [(3,)]
     assert rows(db, "SELECT Sno,Grade FROM SC WHERE Cno='2' ORDER BY Grade") == [("甲",78),("乙",88),("丙",98)]
     assert rows(db, "SELECT Sno,OldGrade,NewGrade FROM SC_U ORDER BY OldGrade") == [("甲",70,78),("乙",80,88)]
+
+# Q15. Log every invocation as well as the rows that meet the condition.
+with closing(sc_database("RESTRICT")) as db:
+    db.executescript("""
+        CREATE TABLE Calls(course, previous, current_value);
+        CREATE TABLE Crossed(course);
+        CREATE TABLE LargeChange(course);
+        CREATE TRIGGER Adjust AFTER UPDATE ON SC BEGIN
+          INSERT INTO Calls VALUES(OLD.Cno,OLD.Grade,NEW.Grade);
+          INSERT INTO Crossed SELECT OLD.Cno WHERE OLD.Grade < 80 AND NEW.Grade >= 80;
+          INSERT INTO LargeChange SELECT OLD.Cno WHERE NEW.Grade - OLD.Grade > 5;
+        END;
+        UPDATE SC SET Grade=Grade+5 WHERE Grade<85;
+    """)
+    assert rows(db, "SELECT Grade FROM SC ORDER BY Cno") == [(90,), (85,), (80,), (86,)]
+    assert rows(db, "SELECT * FROM Calls ORDER BY course") == [("2", 80, 85), ("3", 75, 80)]
+    assert rows(db, "SELECT * FROM Crossed") == [("3",)]
+    assert not rows(db, "SELECT * FROM LargeChange")
 
 # Example 5.10 and Q13.
 with closing(db_open()) as db:

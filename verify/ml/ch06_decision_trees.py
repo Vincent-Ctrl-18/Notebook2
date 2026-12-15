@@ -210,5 +210,39 @@ def main():
     print("Chapter 6 tree verification passed.")
 
 
+def check_reader_examples():
+    for groups, gain, mistakes in [([[1, 0], [4, 5]], .10803155, 4),
+                                    ([[4, 1], [1, 4]], .27807191, 2)]:
+        cond = sum(sum(row)*entropy(row) for row in groups) / 10
+        assert_allclose(1-cond, gain, atol=1e-7)
+        assert sum(min(row) for row in groups) == mistakes
+    assert_allclose(entropy([4, 5])/2, .4955, atol=.00005)
+    def classify(length, width):
+        return 0 if length <= 2.45 else (1 if width <= 1.75 else 2)
+    assert [classify(4.8, 1.6), classify(4.8, 1.8), classify(2.4, 1.8)] == [1, 2, 0]
+    assert [classify(2.45, 2), classify(4, 1.75), classify(4, 1.76)] == [0, 1, 2]
+    assert round(4900/54, 2) == 90.74
+    # Table 4.2, ordered by fruit number. Root ties are resolved as good.
+    train = {1: (0, 1), 2: (0, 1), 3: (0, 1), 6: (1, 1), 7: (1, 1),
+             10: (2, 0), 14: (0, 0), 15: (1, 0), 16: (2, 0), 17: (1, 0)}
+    counts = np.zeros((3, 2), dtype=int)
+    for navel, answer in train.values():
+        counts[navel, 1-answer] += 1
+    assert counts.tolist() == [[3, 1], [2, 2], [0, 2]]
+    labels = {4: 1, 5: 1, 8: 1, 9: 0, 11: 0, 12: 0, 13: 0}
+    root = {i: 1 for i in labels}
+    stump = {**root, 11: 0, 12: 0}
+    by_color = {**stump, 5: 0}
+    full = {**by_color, 8: 0}
+    def correct(tree):
+        return sum(tree[i] == truth for i, truth in labels.items())
+    assert list(map(correct, [root, stump, by_color, full])) == [3, 5, 4, 3]
+    assert list(map(correct, [full, by_color, by_color, stump, stump, root])) == [3, 4, 4, 5, 5, 3]
+    assert [round(100*k/7, 1) for k in (3, 4, 5)] == [42.9, 57.1, 71.4]
+    known = np.array([5., 3.])
+    assert_allclose(known+2*known/known.sum(), [6.25, 3.75])
+
+
 if __name__ == "__main__":
+    check_reader_examples()
     main()

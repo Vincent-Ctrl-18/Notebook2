@@ -1,0 +1,62 @@
+% xelatex -no-pdf cmp02-prefix.tex, then dvisvgm --no-fonts --bbox=papersize.
+\def\pgfsysdriver{pgfsys-dvisvgm.def}
+\PassOptionsToPackage{dvisvgm}{xcolor}
+\documentclass[tikz,border=5pt]{standalone}
+\usepackage{xeCJK}
+\setCJKmainfont{FandolHei-Regular.otf}
+\setCJKsansfont{FandolHei-Regular.otf}
+\definecolor{ink}{HTML}{183C5A}
+\definecolor{teal}{HTML}{066854}
+\definecolor{amber}{HTML}{994911}
+\definecolor{edge}{HTML}{627788}
+\newcommand{\panel}[2]{
+  \node[ink] at (2.5,4.15) {#1};
+  \draw[edge!38] (-.45,3.78) -- (5.45,3.78);
+  \foreach \k/\t in {0/-,1/-,2/a,3/-,4/b,5/c}{
+    \ifnum\k=#2
+      \node[terminal,fill=amber!13,draw=amber,text=amber] (t\k) at (\k,0) {$\t$};
+    \else
+      \node[terminal] (t\k) at (\k,0) {$\t$};
+    \fi
+  }
+}
+\newcommand{\edges}[1]{\foreach \a/\b in {#1}{\draw[edge,semithick] (\a)--(\b);}}
+\newcommand{\operand}[3]{\draw[edge,semithick] (#1) -- (#2 |- #3) -- (#2);}
+\begin{document}
+\begin{tikzpicture}[font=\sffamily, x=.69cm, y=1cm, nt/.style={circle,draw=ink!70,text=ink,fill=ink!4,inner sep=1.8pt},
+  unary/.style={nt,draw=amber,text=amber,fill=amber!13},terminal/.style={inner sep=2pt,rounded corners=2pt,text=teal,fill=teal!7,minimum size=4.8mm}]
+  \begin{scope}
+    \panel{第一个负号只带一个式子}{0}
+    \node[unary] (r) at (1.45,3.35) {$E$};
+    \node[nt] (q) at (2.65,2.53) {$E$};
+    \node[nt] (a) at (2,1.61) {$E$};
+    \node[nt] (p) at (4,1.61) {$E$};
+    \node[nt] (b) at (4,.79) {$E$};
+    \node[nt] (c) at (5,.79) {$E$};
+    \edges{r/q,q/a,q/p,a/t2,p/b,p/c,b/t4,c/t5}
+    \operand{r}{t0}{q}\operand{q}{t1}{a}\operand{p}{t3}{b}
+  \end{scope}
+  \begin{scope}[xshift=4.53cm]
+    \panel{第二个负号只带一个式子}{1}
+    \node[nt] (r) at (2.45,3.35) {$E$};
+    \node[unary] (q) at (1.5,2.15) {$E$};
+    \node[nt] (p) at (4,2.15) {$E$};
+    \node[nt] (a) at (2,.79) {$E$};
+    \node[nt] (b) at (4,.79) {$E$};
+    \node[nt] (c) at (5,.79) {$E$};
+    \edges{r/q,r/p,q/a,a/t2,p/b,p/c,b/t4,c/t5}
+    \operand{r}{t0}{q}\operand{q}{t1}{a}\operand{p}{t3}{b}
+  \end{scope}
+  \begin{scope}[xshift=9.06cm]
+    \panel{第三个负号只带一个式子}{3}
+    \node[nt] (r) at (2.55,3.35) {$E$};
+    \node[nt] (q) at (2.2,2.53) {$E$};
+    \node[nt] (a) at (2,1.61) {$E$};
+    \node[unary] (p) at (3.5,1.61) {$E$};
+    \node[nt] (b) at (4,.79) {$E$};
+    \node[nt] (c) at (5,2.53) {$E$};
+    \edges{r/q,r/c,q/a,q/p,a/t2,p/b,b/t4,c/t5}
+    \operand{r}{t0}{q}\operand{q}{t1}{a}\operand{p}{t3}{b}
+  \end{scope}
+\end{tikzpicture}
+\end{document}

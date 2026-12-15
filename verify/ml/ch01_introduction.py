@@ -82,4 +82,35 @@ for k, expected in ((3, 8), (1, 4)):
 pupils = np.array([30000, 50000, 40000])
 np.testing.assert_allclose(4.91e-5 * pupils, [1.473, 2.455, 1.964])
 np.testing.assert_allclose(4.85 + 4.91e-5 * pupils, [6.323, 7.305, 6.814])
+
+
+def check_visual_examples():
+    # Three mail records, and the order of pixels under each flip.
+    records = np.array([[1, 0], [4, 3], [2, 1]])
+    assert records.shape == (3, 2) and records[1, 0] == 4
+    pixels = np.arange(1, 7).reshape(2, 3)
+    np.testing.assert_array_equal(pixels[:, ::-1], [[3, 2, 1], [6, 5, 4]])
+    np.testing.assert_array_equal(pixels[::-1], [[4, 5, 6], [1, 2, 3]])
+    # Textbook table 1.1 with one value or a wildcard in each position.
+    from itertools import product
+
+    rules = list(product(["青绿", "乌黑", "浅白", "*"], ["蜷缩", "稍蜷", "硬挺", "*"],
+                         ["清脆", "沉闷", "浊响", "*"]))
+    observations = [
+        (("青绿", "蜷缩", "浊响"), True),
+        (("乌黑", "蜷缩", "浊响"), True),
+        (("青绿", "硬挺", "清脆"), False),
+        (("乌黑", "稍蜷", "沉闷"), False),
+    ]
+    for (fruit, good), count in zip(observations, [8, 4, 3, 3], strict=True):
+        rules = [r for r in rules if matches(r, fruit) == good]
+        assert len(rules) == count
+    assert set(rules) == {("*", "蜷缩", "*"), ("*", "*", "浊响"), ("*", "蜷缩", "浊响")}
+    assert sum(matches(r, sample) for r in rules) == 1
+    e = np.array([[0, 4], [2, 2]])
+    np.testing.assert_allclose(np.abs(e).mean(axis=1), [2, 2])
+    np.testing.assert_allclose((e**2).mean(axis=1), [8, 4])
+
+
+check_visual_examples()
 print("Lecture 1: tensor axes, one-hot, loss and risk, kNN and predictions passed.")

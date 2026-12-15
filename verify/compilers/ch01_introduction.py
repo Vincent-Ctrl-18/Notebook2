@@ -130,6 +130,9 @@ class Diagram(NamedTuple):
 
 
 def check_interpretation():
+    # Same program on two inputs, followed by a source change and recompilation.
+    assert [interpret(f"b := {b}; a := b + {addend}; write a;")[1][0]
+            for b, addend in ((75, 2), (80, 2), (80, 3))] == [77, 82, 83]
     # Example 1.1 and Q2, including every visible state change.
     assert interpret("b := 2; a := b + 2; write a;") == (
         [{"b": 2}, {"b": 2, "a": 4}, {"b": 2, "a": 4}],
@@ -145,6 +148,19 @@ def check_interpretation():
 
 
 def check_tokens():
+    assert scan("position := initial + rate * 60")[0][:3] == [
+        ("id", 1), (":=",), ("id", 2),
+    ]
+    changed, symbols = scan("position := position + rate * 60")
+    assert len("position") == 8 and len(changed) == 7
+    assert changed[0] == changed[2] == ("id", 1)
+    assert symbols == (("position", 1), ("rate", 2), ("60", 3))
+    tokens, entries = scan("position := initial + rate * 60")
+    tokens[4] = ("id", 2)
+    by_index = {i: word for word, i in entries}
+    assert " ".join(by_index[t[1]] if len(t) == 2 else t[0] for t in tokens) == (
+        "position := initial + initial * 60"
+    )
     # Example 1.2, Q4, Q5 and the identifier example in the text.
     assert scan("position := initial + rate * 60") == (
         [("id", 1), (":=",), ("id", 2), ("+",), ("id", 3), ("*",), ("number", 4)],
@@ -161,6 +177,14 @@ def check_tokens():
 
 
 def check_codegen():
+    for rate, expected in [(0.25, 25.0), (0.5, 40.0)]:
+        values = {"id2": 10.0, "id3": rate}
+        assert quadruple_trace(UNOPTIMIZED, values)[:2] == [
+            ("t1", 60.0), ("t2", expected - 10.0),
+        ]
+        assert quadruple_trace(OPTIMIZED, values)[-1] == ("id1", expected)
+        assert register_trace(values)[-1][2] == expected
+    assert expected - 25.0 == 15.0
     # Examples 1.3 and 1.4.
     values = {"id2": 10.0, "id3": 0.25}
     assert quadruple_trace(UNOPTIMIZED, values) == [

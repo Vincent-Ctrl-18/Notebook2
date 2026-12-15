@@ -192,6 +192,13 @@ assert basic_rows == [
 assert basic_rows[3:6] == [
     ("#aA", "bcde#", "aAbcde"), ("#aAb", "cde#", "aAbcde"), ("#aA", "cde#", "aAcde"),
 ]
+wrong_b = stack_trace(
+    "abbcde",
+    ["shift", "shift", ("A", "b"), "shift", ("A", "b"), "shift", "shift", ("B", "d"), "shift"],
+    basic,
+)
+assert [s for s, _, _ in wrong_b[5:]] == ["#aAA", "#aAAc", "#aAAcd", "#aAAcB", "#aAAcBe"]
+assert all(not wrong_b[-1][0].endswith(rhs) for rules in basic.values() for rhs in rules)
 assert [right for alternatives in basic.values() for right in alternatives if "aAb".endswith(right)] == ["b", "Ab"]
 one_b = stack_trace(
     "abcde", ["shift", "shift", ("A", "b"), "shift", "shift", ("B", "d"), "shift", ("S", "aAcBe")], basic
@@ -229,6 +236,10 @@ assert phrase_intervals(short_tree)[0] == [
     ("A", 1, 2, "ba", False), ("B", 2, 2, "a", True), ("B", 4, 4, "a", True),
 ]
 partial_tree = derive_rightmost(phrases, "S", forms[:-1])
+for reductions, handle in enumerate([("B", 2, 2, "a"), ("A", 1, 2, "bB"), ("A", 1, 2, "Aa"), ("B", 3, 3, "a")]):
+    current = derive_rightmost(phrases, "S", forms[:len(forms)-reductions])
+    direct = [entry for entry in phrase_intervals(current)[0] if entry[-1]]
+    assert min(direct, key=lambda item: item[1])[:4] == handle
 assert [entry for entry in phrase_intervals(partial_tree)[0] if entry[-1]] == [
     ("A", 1, 2, "bB", True), ("B", 5, 5, "a", True), ("B", 6, 6, "a", True),
 ]
@@ -244,6 +255,14 @@ list_augmented = simple_precedence({**list_rules, "Z": ("#S#",)})
 assert all(len(values) == 1 for values in list_augmented.values())
 list_relations = {pair: next(iter(values)) for pair, values in list_augmented.items()}
 list_reverse = {rhs: lhs for lhs, alternatives in list_rules.items() for rhs in alternatives}
+assert precedence_trace("(a)", list_relations, list_reverse, "S")[2:] == [
+    ("#(a", ")#", "a>)", "reduce", "a"),
+    ("#(S", ")#", "S>)", "reduce", "S"),
+    ("#(T", ")#", "T>)", "reduce", "T"),
+    ("#(R", ")#", "R=)", "shift", ")"),
+    ("#(R)", "#", ")>#", "reduce", "(R)"),
+    ("#S", "#", "", "accept", ""),
+]
 assert len(list_reverse) == sum(map(len, list_rules.values()))
 assert precedence_trace("((a),a)", list_relations, list_reverse, "S") == [
     ("#", "((a),a)#", "#<(", "shift", "("),
@@ -283,6 +302,12 @@ assert sorted(left for left, alternatives in same_right.items() if "b" in altern
 
 # 6.4–6.5 and Q9–Q12. Check prime phrases, both matrices' distinctions, and traces.
 expressions = dict(E=("E+T", "T"), T=("T*F", "F"), F=("(E)", "i"))
+times = "E T T*F T*i F*i i*i".split()
+derive_rightmost(expressions, "E", times)
+times_rows = stack_trace("i*i", [
+    "shift", ("F", "i"), ("T", "F"), "shift", "shift", ("F", "i"), ("T", "T*F"), ("E", "T"),
+], expressions)
+assert list(dict.fromkeys(row[2] for row in times_rows)) == times[::-1]
 conflicts = simple_precedence(expressions)
 assert {pair: values for pair, values in conflicts.items() if len(values) > 1} == {
     ("+", "T"): {"<", "="}, ("(", "E"): {"<", "="},
@@ -310,6 +335,15 @@ op_augmented = operator_precedence({**expressions, "Z": ("#E#",)})
 assert all(len(values) == 1 for values in op_augmented.values())
 op_relations = {pair: next(iter(values)) for pair, values in op_augmented.items()}
 op_reverse = {rhs: "N" for rhs in ("i", "(N)", "N+N", "N*N")}
+for word, expected in [
+    ("i+i*i", ("#N+N", "*i#", "+<*", "shift", "*")),
+    ("i*i+i", ("#N*N", "+i#", "*>+", "reduce", "N*N")),
+    ("i+i+i", ("#N+N", "+i#", "+>+", "reduce", "N+N")),
+    ("(i)", ("#(N", ")#", "(=)", "shift", ")")),
+    ("ii", ("#i", "i#", "i?i", "error", "")),
+]:
+    trace = precedence_trace(word, op_relations, op_reverse, "N", operator=True)
+    assert expected in trace
 assert precedence_trace("(i+i)*i", op_relations, op_reverse, "N", operator=True) == [
     ("#", "(i+i)*i#", "#<(", "shift", "("),
     ("#(", "i+i)*i#", "(<i", "shift", "i"),
@@ -347,6 +381,15 @@ assert precedence_trace("i*+i", op_relations, op_reverse, "N", operator=True) ==
     ("#i", "*+i#", "i>*", "reduce", "i"),
     ("#N", "*+i#", "#<*", "shift", "*"),
     ("#N*", "+i#", "*>+", "error", "N*"),
+]
+assert precedence_trace("i+*i", op_relations, op_reverse, "N", operator=True) == [
+    ("#", "i+*i#", "#<i", "shift", "i"),
+    ("#i", "+*i#", "i>+", "reduce", "i"),
+    ("#N", "+*i#", "#<+", "shift", "+"),
+    ("#N+", "*i#", "+<*", "shift", "*"),
+    ("#N+*", "i#", "*<i", "shift", "i"),
+    ("#N+*i", "#", "i>#", "reduce", "i"),
+    ("#N+*N", "#", "*>#", "error", "*N"),
 ]
 
 # 6.6. Treat the multiword Pascal grammar categories as individual symbols.

@@ -164,7 +164,35 @@ def check_regression_and_tests():
     assert statistic == 64 / 15 and statistic > chi2.ppf(0.95, df=1)
 
 
+def check_reader_examples():
+    # Ten matching folds for three candidates, then one full fit.
+    fold = np.arange(10)
+    train = [np.delete(fold, i) for i in fold[::-1]]
+    assert sum(9 in row for row in train) == 9
+    assert len(train) * 3 + 1 == 31
+    values = np.array([1, 3, 20])
+    centers = np.array([np.delete(values, i).mean() for i in range(3)])
+    np.testing.assert_allclose(centers, [11.5, 10.5, 2])
+    np.testing.assert_allclose(values - centers, [-10.5, -7.5, 18])
+    assert values[-1] - values.mean() == 12
+    p, r = 3/5, 3/4
+    for b, expected in [(2, 9/13), (4, 5/7)]:
+        assert isclose((1 + b) * p * r / (b * p + r), expected)
+    scores = np.array([77, 65, 56, 56, 50, 30, 20, 15])
+    bad = np.array([1, 0, 1, 0, 1, 1, 0, 0], dtype=bool)
+    selected = scores[None, :] >= np.arange(101)[:, None]
+    counts = selected.sum(axis=1)
+    detected = (selected & bad).sum(axis=1)
+    assert not any(counts == 3)
+    assert max(detected[counts <= 3]) == 1
+    np.testing.assert_array_equal(counts[[77,65,56]], [1,2,4])
+    np.testing.assert_array_equal(detected[[77,65,56]], [1,1,2])
+    np.testing.assert_allclose(detected[[77,65]] / counts[[77,65]], [1,1/2])
+    np.testing.assert_allclose(detected[[77,65]] / bad.sum(), [1/4,1/4])
+
+
 if __name__ == "__main__":
+    check_reader_examples()
     check_neighbors_and_bias()
     check_validation()
     check_metrics()

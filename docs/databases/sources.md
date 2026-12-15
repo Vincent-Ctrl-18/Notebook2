@@ -31,6 +31,22 @@ search:
 
 两本书给出的具体数据和图示约定有差异。第 1 章在菱形两条线上标 `1`、`m` 或 `n`。英文书的图 6.11 用指向“一”端的箭头，图 6.13 写的是每个对象允许参与联系的次数。第 7 章把两种问题并排比较。下列各章的编号角标仍对应课堂资料。
 
+## 课件和教材原图索引 { #original-figures }
+
+下列链接直接回到图中的问题。括号内的 p. 是 PDF 的物理页。中文教材和英文教材分别指上面列出的第 5 版《数据库系统概论》和第 7 版《Database System Concepts》。正文中的实验和演算表使用图中读出的规则，另设数据时会单独说明。
+
+| 章 | 课件中的图 | 教材中的图 |
+| --- | --- | --- |
+| 1 | [同一类学生和四条记录](ch01-introduction.md#db01-student-records)（p.36）· [一次读请求的往返](ch01-introduction.md#db01-read-request)（p.95） | 英文教材第 253 页[图 6.9](ch01-introduction.md#db01-match-one)、[图 6.10](ch01-introduction.md#db01-match-many)（p.282），从具体对象认出一对多与多对多 |
+| 2 | [自然连接合并哪一列](ch02-relational-model.md#db02-merge-attribute)（p.43） | 英文教材第 744 页[图 16.1](ch02-relational-model.md#db02-pushdown)（p.773），筛选条件如何沿树向下推 |
+| 3 上、下 | [课程表里的两个角色](ch03-sql.md#db03-two-roles)（p.66）· [游标指向哪一行](ch03b-sql-updates-views.md#db03b-cursor)（p.155） | 对照上表中的分组和视图示例 |
+| 4 | [角色权限图](ch04-security.md#db04-roles)（p.32）· [教务和财务视图](ch04-security.md#db04-views)（p.36） | 英文教材第 171 页[图 4.11](ch04-security.md#db04-grants)（p.200），同一项授权的两条来源 |
+| 5 | 查重路径与 p.15 的例子对照 | 中文教材第 159 页[图 5.2](ch05-integrity.md#db05-unique)（p.171），沿 B+ 树定位主码 |
+| 6 | 分解判定见本章索引 | 英文教材第 306 页[图 7.3](ch06-relational-design-theory.md#db06-kim)（p.335），同名员工的两行怎样变四行 |
+| 7 | [由订货单倒查数据流](ch07-database-design.md#db07-order-flow)（p.21） | 中文教材第 216 页[图 7.6](ch07-database-design.md#db07-pairs)（p.228），英文教材第 256 页[图 6.13](ch07-database-design.md#db07-limits)（p.285），对照基数和参与次数 |
+| 8 | [数据页与日志盘](ch08-recovery.md#db08-persistent-log)（p.69），注意后像在前 | 英文教材第 911 页[图 19.1](ch08-recovery.md#db08-blocks)（p.940），内存和磁盘之间的数据块传送 |
+| 9 | [被占用和正申请的资源](ch09-concurrency.md#db09-deadlock)（p.23）· [锁覆盖的子树](ch09-concurrency.md#db09-lock-tree)（p.51） | 英文教材第 818 页[图 17.12](ch09-concurrency.md#db09-orderings)（p.847），一张优先图的两个串行顺序 |
+
 ## 第1章 绪论 { #ch01-introduction }
 
 [返回本章](ch01-introduction.md) · 课件：数据库系统-第1章 绪论（数据库系统概论）.pdf（共 109 页）

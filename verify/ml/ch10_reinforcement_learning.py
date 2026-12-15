@@ -133,4 +133,39 @@ assert_allclose(np.dot([0.5, 2], x), -1)
 assert_allclose(np.dot([0.5, 2, 0.1, 0.4, -0.2], features), -0.6)
 assert len(np.concatenate([np.zeros(4), np.eye(3)[0]])) == 7
 
+
+
+def check_reader_examples():
+    immediate = np.array([sum(p*r for p,r in row) for row in transitions]).reshape(4, 2)
+    assert_allclose(immediate, [[0, -60.4], [1., -.2], [-40.6, .2], [-100., -100.]])
+    policy = np.array([.8, .2])
+    joint = [policy[k]*p for k, row in enumerate(transitions[:2]) for p, _ in row]
+    assert_allclose(joint, [.4,.4,.08,.12])
+    assert_allclose([joint[0]+joint[2], immediate[0] @ policy], [.48,-12.08])
+    best = immediate.max(axis=1)
+    assert_allclose(best, [0.,1.,.2,-100.])
+    def backup(continuation):
+        return np.array([sum(p*(r+continuation[state])/2 for (p,r),state in zip(row,states))
+                         for row,states in zip(transitions[:2], ((0,1),(0,3)))])
+    assert_allclose(backup(best), [.25, -60.2])
+    terminal = best.copy()
+    terminal[-1] = 0.
+    assert_allclose(backup(terminal), [.25, -30.2])
+    assert_allclose((backup(terminal)-backup(best))[1], 30.)
+    for actual, greedy in ((1,4), (4,4), (0,0)):
+        for gamma in np.arange(10)/10:
+            for alpha in np.arange(11)/10:
+                a = td(2,1,actual,gamma,alpha)[2]
+                q = td(2,1,greedy,gamma,alpha)[2]
+                assert_allclose(q-a, alpha*gamma*(greedy-actual), atol=1e-12)
+    params = np.array([.5, 2.])
+    test_x = np.array([2., -1.])
+    gradient = (params @ test_x - 1.) * test_x
+    updated = params - .1*gradient
+    assert_allclose(gradient, [-4.,2.])
+    assert_allclose(updated, [.9,1.8])
+    assert_allclose([updated @ test_x,params[0],updated[0]], [0.,.5,.9])
+
+
+check_reader_examples()
 print("Lecture 10: MDP transitions, bandit, Bellman, policy iteration, MC, TD, and features passed.")

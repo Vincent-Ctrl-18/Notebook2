@@ -21,6 +21,8 @@
 | 秩、自由变量、行最简阶梯形 | Rank, Free Variable, Reduced Row Echelon Form (RREF) | 主元数为秩，非主元列对应自由变量，最简形便于读解。 |
 | 线性相关、线性无关、基、维数 | Linear Dependence, Linear Independence, Basis, Dimension | 判断向量是否冗余，独立且张成的向量组是基，基向量数为维数。 |
 | 零空间、列空间、行空间 | Null Space, Column Space, Row Space | 分别对应方程的齐次解和列、行向量张成的空间。 |
+| 直和、投影、幂等 | Direct Sum, Projection, Idempotence | 直和给出唯一分解，投影取出指定分量。投影一次就已落在目标空间，再投仍是原结果。 |
+| 正交投影、斜投影 | Orthogonal Projection, Oblique Projection | 两者可投向同一子空间，残差方向不同。正交投影按垂直方向落下，投影结果离原向量最近。 |
 | 齐次方程的解空间、基础解系 | Solution Space, Basis of the Solution Space | 解空间包含全部解，基础解系给出一组能生成全部解的线性无关向量。 |
 | 内积、单位向量、投影 | Inner Product, Unit Vector, Projection | 内积刻画方向关系，归一化得到长度 1 的向量，正交投影给出子空间的最近点。 |
 | 正交、正交矩阵、酉矩阵、厄米矩阵 | Orthogonality, Orthogonal Matrix, Unitary Matrix, Hermitian Matrix | 实正交矩阵逆等于转置，酉矩阵对应共轭转置，厄米矩阵等于自身共轭转置。 |
@@ -98,6 +100,8 @@
 | 判别函数、判决规则、判决面、决策区、超平面、拒识 | Discriminant Function, Decision Rule, Decision Boundary, Decision Region, Hyperplane, Rejection | 先评分再判类，等分条件形成边界，各侧是决策区，可按规则拒绝判类。 |
 | 线性可分、凸包、样本规范化 | Linear Separability, Convex Hull, Sample Normalization | 异类凸包分离时可找到线性界，感知器可对负类取反统一约束。 |
 | 感知器、阶跃函数、固定增量 | Perceptron, Step Function, Fixed Increment | 符号或阶跃给类别，用错分样本修正权向量。 |
+| 几率 | Odds | 正类概率除以负类概率。几率为 4 比 1，正类概率便是五份中的四份。 |
+| 残差平方和 | Sum of Squared Errors (SSE) | 固定输入，逐个计算预测与实测之差，平方后相加。梯度问题还要弄清残差的符号约定。 |
 | 对数几率、Sigmoid、对数几率回归 | Log-odds, Sigmoid, Logistic Regression | 对数几率为线性函数，经 Sigmoid 转成正类概率。 |
 | 自信息、信息熵、交叉熵 | Self-information, Entropy, Cross-entropy | 分别衡量单事件惊异、分布不确定性和用预测分布编码的平均损失。 |
 | 二元／多类交叉熵、Softmax、Logit | Binary / Categorical Cross-entropy, Softmax, Logit | 二分类以 Bernoulli 形式写，多类用独热目标和归一化指数概率。 |
@@ -243,6 +247,7 @@
 | 完全观测、部分观测 | Fully Observed, Partially Observed | 智能体能直接看到足够状态信息，或只看到不完全的观测。 |
 | 价值型、策略型、演员–评论员 | Value-based, Policy-based, Actor–critic | 直接估价值、参数化策略或用二者配合。 |
 | 监督微调、基于人类反馈的强化学习、奖励模型 | Supervised Fine-tuning (SFT), Reinforcement Learning from Human Feedback (RLHF), Reward Model | 先用示范拟合，再把人偏好映射为优化信号。 |
+| 词元 | Token | 文本分割后的一个单元。逐步生成时，每次选下一个词元就是一次动作。 |
 | 有帮助、真实、无害 | Helpfulness, Honesty, Harmlessness | 本节列出的偏好评估取向。 |
 | 近端策略优化、广义优势估计、KL 散度 | Proximal Policy Optimization (PPO), Generalized Advantage Estimation (GAE), Kullback–Leibler Divergence | 限制策略步幅，估动作相对基准的增益，度量分布偏离。 |
 
@@ -258,6 +263,7 @@
 | 线性整流、漏线性整流、最大输出单元 | Rectified Linear Unit (ReLU), Leaky ReLU, Maxout | 负区输出零或小斜率，Maxout 取多个仿射量的最大值。 |
 | 输入层、隐藏层、输出层 | Input Layer, Hidden Layer, Output Layer | 按层传递特征、中间表示与任务输出。 |
 | 前馈神经网络、多层感知机 | Feedforward Neural Network, Multilayer Perceptron (MLP) | 信息沿层前传，非线性隐藏层扩展表示能力。 |
+| 异或 | Exclusive OR (XOR) | 两个二值输入不相同时输出 1。单个仿射阈值单元不能分开正方形两条对角线上的两组点。 |
 | 赫布学习、Delta 规则 | Hebbian Learning, Delta Rule | 前者按共同活动修改权重，后者按预测误差及梯度修正。 |
 | 反向传播、误差信号、链式法则 | Backpropagation (BP), Error Signal, Chain Rule | 利用输出误差沿网络逆向传递，得到各层梯度。 |
 | 计算图、自动微分 | Computation Graph, Automatic Differentiation | 表达运算依赖并复用局部导数计算完整梯度。 |

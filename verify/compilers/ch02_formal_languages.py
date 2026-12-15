@@ -168,6 +168,14 @@ assert concatenate({"", "a"}, {"", "a"}) == {"", "a", "aa"}
 assert language({"A": ("A", "")}, "A", 4) == {""}
 assert language({"A": ("aA", "")}, "A", 4) == {"", "a", "aa", "aaa", "aaaa"}
 assert concatenate(set(), {""}) == set()
+assert {"abc"[i:j] for i in range(4) for j in range(i, 4)} == {
+    "", "a", "b", "c", "ab", "bc", "abc",
+}
+assert not "abc".startswith("b") and not "abc".endswith("b")
+assert "a1b"[1:] == "1b" and "a1b"[2:] == "b" and "a1b"[3:] == ""
+derivation({"S": ("aSb", "ab")}, ["S", "aSb", "aabb"])
+assert language(dict(S=("aA",), A=("bB",), B=("c",)), "S", 6) == {"abc"}
+assert grammar_type([("S", "abc")]) == 3
 
 g0 = (("S", "ACaB"), ("Ca", "aaC"), ("CB", "DB"), ("CB", "E"),
       ("aD", "Da"), ("AD", "AC"), ("aE", "Ea"), ("AE", ""))
@@ -244,6 +252,20 @@ assert prefix_shapes("--a-bc") == {
     "-[-[a,-[b,c]]]", "-[-[a],-[b,c]]", "-[-[a,-[b]],c]",
 }
 assert prefix_shapes("-ab") == {"-[a,b]"}
+for unary in (0, 1, 3):
+    pending = 1
+    need = []
+    for pos, symbol in enumerate("--a-bc"):
+        pending -= 1
+        if symbol == "-":
+            pending += 1 if pos == unary else 2
+        need.append(pending)
+    assert all(x > 0 for x in need[:-1]) and need[-1] == 0
+    if unary == 1:
+        assert need == [2, 2, 1, 2, 1, 0]
+two_trees = parse_trees({"S": ("S+S", "S-S", "9", "5", "2")}, "S", "9-5+2")
+assert {expression_shape(t) for t in two_trees} == {"((9-5)+2)", "(9-(5+2))"}
+assert (9-5, 5+2, (9-5)+2, 9-(5+2)) == (4, 7, 6, 2)
 assert prefix_shapes("---abc") == {"-[-[-[a,b],c]]", "-[-[-[a,b]],c]", "-[-[-[a],b],c]"}
 ambiguous = {"S": ("SaS", "SbS", "cSd", "eS", "f")}
 left_nested = "S SaS Saf SaSaf Safaf fafaf".split()
@@ -277,6 +299,14 @@ tree, = parse_trees(fixed_if, "stmt", tokens)
 outer, = tree[1]
 inner, = outer[1][-1][1]
 assert (outer[0], inner[0]) == ("unmatched_stmt", "matched_stmt")
+for x, y, expected_left, expected_right in [
+    (-1, 7, (-1, 0), (-1, 7)),
+    (1, -7, (1, -7), (1, 0)),
+    (1, 7, (0, 7), (0, 7)),
+]:
+    left = ((0, y) if y > 0 else (x, y)) if x > 0 else (x, 0)
+    right = ((0, y) if y > 0 else (x, 0)) if x > 0 else (x, y)
+    assert (left, right) == (expected_left, expected_right)
 ambiguous_expr = {"E": ("E+E", "E-E", "E*E", "E/E", "(E)", "i")}
 fixed_expr = dict(E=("E+T", "E-T", "T"), T=("T*F", "T/F", "F"), F=("(E)", "i"))
 assert {expression_shape(tree) for tree in parse_trees(ambiguous_expr, "E", "i+i*i")} == {
@@ -304,6 +334,14 @@ nullable = dict(A=("aBbD",), B=("DD",), D=("b", ""))
 empty_free = {"A": {"aBbD", "aBb", "abD", "ab"}, "B": {"DD", "D"}, "D": {"b"}}
 assert eliminate_empty(nullable) == empty_free
 assert language(nullable, "A", 8) == language(empty_free, "A", 8)
+derivation(nullable, "A aBbD aDDbD aDbD abD ab".split(), "left")
+assert language(nullable, "A", 8) == {"ab", "abb", "abbb", "abbbb"}
+for start_rule, words in [
+    ("ab", {"ab"}), ("abD", {"abb"}), ("aBb", {"abb", "abbb"}), ("aBbD", {"abbb", "abbbb"}),
+]:
+    assert language(empty_free | {"A": {start_rule}}, "A", 8) == words
+assert language(empty_free | {"B": {"DD", "b"}}, "A", 8) == language(nullable, "A", 8)
+assert language(nullable | {"D": ("b",)}, "A", 8) == {"abbbb"}
 
 left_s = {"S": ("Sa", "b", "c")}
 right_s = dict(S=("bX", "cX"), X=("aX", ""))

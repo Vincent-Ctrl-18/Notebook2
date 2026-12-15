@@ -2,7 +2,7 @@
 
 老师说“胡伟得了 95 分”，你准备把这个分数写进学生名单。这时又来一张成绩条，“胡伟得了 90 分”。该把 95 改成 90 吗？只要补问一句“哪门课”，就会发现两个分数都该留下。这门课从怎样记清一笔成绩开始。
 
-<div class="chapter-meta">9 章 10 页｜建议学习 44 h｜107 道例题｜130 道自测</div>
+<div class="chapter-meta">9 章 10 页｜建议学习 44 h｜107 道例题｜147 道自测</div>
 
 **从头学就从[第 1 章](ch01-introduction.md)开始。** 如果已经读到了图和符号，却说不出它们和实际记录有什么关系，可以先走下面这几步。每一步都能在正文中看到数据和原因。
 
@@ -12,12 +12,29 @@
 
 随后可以追踪一条成绩从录入到保存的全过程。谁能改分？误填 105 分能拦住吗？[把一张大表拆开](ch06-relational-design-theory.md#what-is-lost)再拼回来，会不会多出从来没发生过的选课？最后两章再追问，保存中途断电或两个人同时动手时，系统怎样保证结果可信。
 
-全课按课堂记号组织，另有 24 处“拓展阅读”，结合《数据库系统概论》第 5 版和《Database System Concepts》第 7 版讲解反例和不同写法。[教材章页对照](sources.md#textbooks)可供查阅。可执行 SQL 用 SQLite 核对，方言差异在相应题旁说明。
+全课按课堂记号组织，另有 30 处“拓展阅读”，结合《数据库系统概论》第 5 版和《Database System Concepts》第 7 版讲解反例和不同写法。可按[图和出处](sources.md#original-figures)或[教材章页](sources.md#textbooks)查阅。可执行 SQL 用 SQLite 核对，方言差异在相应题旁说明。
 
 - [术语表](glossary.md) · 查中英术语、缩写和易混定义
 - [考前速查](cheatsheet.md) · 回忆关系代数、SQL、闭包、日志和并发的写法
 - [闭卷考点分析（推断）](exam-analysis.md) · 了解代表题型
 - [100 分闭卷模拟卷](mock-exam.md) · 逐题折叠详解和评分点
+
+## 带着一个问题看图 { #picture-route }
+
+每章开头的“图解目录”可以直接跳到图和旁边的讲解。原图中的字太小时，点图打开大图，再点想细看的地方。做下面的小实验时，每次只改一项，先预测会变化的那一格，再对照输出。
+
+| 手里有什么疑问 | 在笔记里试一次 |
+| --- | --- |
+| 一班有两个人，班级旁边怎么会写 `1`？ | [点一班，再点张春](ch01-introduction.md#db01-follow)。每次沿线走到对面，数一数，再试着把同一个人登记到两个班。 |
+| 一名学生只有一位导师，为何导师旁标 `0..*`？ | 先[对照两本教材](ch07-database-design.md#db07-pairs)，再[换一个人作为起点](ch07-database-design.md#db07-cardinality)。比较“能有几个对方”和“自己参与几次”。 |
+| 一门课都没选的人，有可能符合全部要求吗？ | 在[选课方格](ch02-relational-model.md#db02-division)里清空要求，再切换候选来源。去 SQL 里[把缺项单独列出来](ch03-sql.md#sql-missing-pairs)。 |
+| 先筛分数再算均分，和先算均分再筛，有多大区别？ | [重排六条成绩](ch03-sql.md#db03-groups)，只改条件的位置，观察分母与分子。 |
+| 两行结果为什么要取三次？ | [跟游标走一遍](ch03b-sql-updates-views.md#db03b-fetch)，换成没有匹配课号的学期再试。 |
+| 撤销经理的一项角色后，他还能查询吗？ | 从[两条角色路径](ch04-security.md#db04-roles)向下追，和[独立授权](ch04-security.md#db04-grants)比较。 |
+| 一个学生改号时，四条选课会一起变吗？ | [切换外码策略](ch05-integrity.md#db05-references)，再让新学号与已有学号重复。 |
+| 两张小表里都有姓名，怎么还会接错工资？ | 给[两名员工](ch06-relational-design-theory.md#db06-rejoin)改成同名，试着用工号接回。再学[多表追赶法](ch06-relational-design-theory.md#chase-tableau)。 |
+| 断电时账户少了一千元，该补给谁？ | [前后移动断电时刻](ch08-recovery.md#db08-crash)，对照提交已经持久化和还在内存的两步。 |
+| 图上有环，说明现在有人在等锁吗？ | [撤去一个等待者](ch09-concurrency.md#wait-cycle)，再读[同一张优先图的两种顺序](ch09-concurrency.md#db09-orderings)，分清两类箭头。 |
 
 ## 学习路线
 

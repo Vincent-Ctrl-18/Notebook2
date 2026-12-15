@@ -133,6 +133,7 @@ def main():
     identifiers = {name: 10 + i * 4 for i, name in enumerate(("position", "initial", "rate"))}
     reals = {number: 100 + i * 4 for i, number in enumerate((Fraction("3.14"), Fraction("0.005")))}
     assert (21, identifiers["position"]) == (21, 10)
+    assert (21, identifiers["initial"]) == (21, 14)
     assert (21, identifiers["rate"]) == (21, 18)
     assert (22, reals[Fraction("0.314") * 10]) == (22, 100)
     assert (22, reals[Fraction("0.5") / 100]) == (22, 104)
@@ -142,6 +143,18 @@ def main():
     assert list(token_pairs("x<y", LOOKAHEAD_RULES)) == [("id", "x"), ("cmp", "<"), ("id", "y")]
     assert list(token_pairs("5.EQ.M", LOOKAHEAD_RULES)) == [("num", "5"), ("cmp", ".EQ."), ("id", "M")]
     assert list(token_pairs("5.E08", LOOKAHEAD_RULES)) == [("num", "5.E08")]
+    # Figure 3.13. States 4 and 8 keep the lookahead character for the next token.
+    relop = {0: {"<": 1, "=": 5, ">": 6}, 1: {"=": 2, ">": 3}, 6: {"=": 7}}
+    accepts = {2: "LE", 3: "NE", 4: "LT", 5: "EQ", 7: "GE", 8: "GT"}
+    for spelling, code in [("<", "LT"), ("<=", "LE"), ("<>", "NE"), ("=", "EQ"), (">=", "GE"), (">", "GT")]:
+        text = spelling + "y"
+        state = 0
+        for cursor, ch in enumerate(text, 1):
+            state = relop[state].get(ch, {1: 4, 6: 8}.get(state))
+            if state in accepts:
+                break
+        end = cursor - int(state in (4, 8))
+        assert (text[:end], accepts[state], text[end:]) == (spelling, code, "y")
 
     # Example 4.4 and Q6: p.17 traces and the language recognized by the given graph.
     assert process_dfa(1, BINARY_DFA, "0110") == [1, 1, 2, 3, 4]
@@ -162,10 +175,32 @@ def main():
     ]
     assert re.fullmatch(IDENTIFIER, "9ab") is None
     assert list(token_pairs("9ab", NORMAL_RULES)) == [("number", "9"), ("id", "ab")]
+    tokens = list(token_pairs("x9:=60+1", NORMAL_RULES))
+    assert tokens == [("id", "x9"), ("punct", ":="), ("number", "60"), ("punct", "+"), ("number", "1")]
+    assert ["".join(s for _, s in tokens[i:]) for i in range(1, len(tokens)+1)] == [
+        ":=60+1", "60+1", "+1", "1", "",
+    ]
     assert read_numeral("60") == ([0, 6, 60], "111100")
     assert read_numeral("37") == ([0, 3, 37], "100101")
 
     # Example 4.7 and Q8–Q9: compare the slide DFA against rule-based prefix matching.
+    edges = {(1, "a"): 2, (3, "a"): 4, (4, "b"): 5, (5, "b"): 6,
+             (7, "a"): 7, (7, "b"): 8, (8, "b"): 8}
+    states = {1, 3, 7}
+    for ch, subset in zip("abbb", ("247", "58", "68", "8")):
+        states = {edges[s, ch] for s in states if (s, ch) in edges}
+        assert states == set(map(int, subset))
+    assert longest_by_dfa("abbb") == ((4, "A3"), ["S137", "247", "58", "68", "8"])
+    text = "aaabbaac"
+    pos = 0
+    for start, expected, action, route in [
+        (1, "aaabb", "A3", ["247", "7", "7", "8", "8"]),
+        (6, "a", "A1", ["247", "7"]), (7, "a", "A1", ["247"]), (8, "", None, []),
+    ]:
+        (length, found), trace = longest_by_dfa(text[pos:])
+        assert pos + 1 == start and text[pos:pos+length] == expected and found == action
+        assert trace == ["S137", *route, None]
+        pos += length
     cases = {
         "abbc": ((3, "A2"), ["S137", "247", "58", "68", None]),
         "aac": ((1, "A1"), ["S137", "247", "7", None]),

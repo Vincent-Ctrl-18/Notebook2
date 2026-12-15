@@ -140,6 +140,10 @@ def check_fourier():
     assert round(sine, 5) == 0.22508
     assert round(cosine, 5) == 0.09323
 
+    # Each high-level subinterval spans one complete period of harmonic 8.
+    for fn in (sin, cos):
+        assert abs(sum(a * fn(16 * pi * t) for a, t in zip(waves, times)) / samples) < 1e-12
+
 
 def check_decisions():
     # 穷举异常位置，沿每次检测的真实结果收缩候选。
@@ -242,6 +246,9 @@ def check_multiplexing():
     useful = sum(map(len, statistical))
     assert (total, useful, Fraction(useful, total)) == (16, 7, Fraction(4375, 10000))
 
+    assert divmod(useful, 2) == (3, 1)
+    assert (useful + 1) // 2 == 4
+
 
 def check_cdma():
     a = (-1, -1, -1, 1, 1, -1, 1, 1)
@@ -268,6 +275,21 @@ def check_cdma():
 def check_examples():
     assert 300_000_000 / 15_000_000 == 20
     check_fourier()
+
+    # A disturbance shared by the two conductors cancels exactly.
+    def delta(a, b):
+        return (1 + a) - (-1 + b)
+
+    assert delta(Fraction("0.3"), Fraction("0.3")) == 2
+    assert delta(Fraction("0.3"), Fraction("0.1")) == Fraction("2.2")
+    echo_us = Fraction(300, 300_000_000) * 10**6
+    assert echo_us == 1 and echo_us / 10 == Fraction(1, 10)
+    assert channel_limits(3000, 32, 30)[1] == 30_000
+    assert round(channel_limits(3000, 32, 30)[3], 2) == 29901.68
+    # Course slide p.91 orders QPSK by quadrant, not by time.
+    qpsk = {(1, 1): "00", (-1, 1): "01", (-1, -1): "11", (1, -1): "10"}
+    assert "".join(qpsk[pt] for pt in [(1, 1), (-1, 1), (-1, 1)]) == "000101"
+    assert 4 * 4 == 2**4
     ratio, nyquist, shannon, joint = channel_limits(3000, 16, 30)
     assert (ratio, nyquist, round(shannon, 2), joint) == (1000, 24000, 29901.68, 24000)
     check_decisions()

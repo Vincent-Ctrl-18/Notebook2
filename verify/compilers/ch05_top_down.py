@@ -295,6 +295,29 @@ def check_rewrites():
 
 
 def check_sets_and_tables():
+    optional = rules(S="A B", A="a|", B="b|")
+    assert finite_language(optional, "S", 4) == {"", "a", "b", "ab"}
+    first, follow = first_and_follow(optional, "S")
+    assert first == {"A": {"a", EPSILON}, "B": {"b", EPSILON}, "S": {"a", "b", EPSILON}}
+    assert follow == {"A": {"b", END}, "B": {END}, "S": {END}}
+    select, _ = select_and_table(optional, "S")
+    assert select == {
+        ("S", ("A", "B")): {"a", "b", END}, ("A", ("a",)): {"a"},
+        ("A", ()): {"b", END}, ("B", ("b",)): {"b"}, ("B", ()): {END},
+    }
+    assert predictive_trace(optional, "S", "b") == [
+        ("S#", "b#", "S→AB"), ("AB#", "b#", "A→ε"), ("B#", "b#", "B→b"),
+        ("b#", "b#", "match b"), ("#", "#", "accept"),
+    ]
+    assert predictive_trace(optional, "S", "aa")[-1] == ("B#", "a#", "error M[B,a]")
+    same_head = rules(S="A B", A="a|", B="a|")
+    assert first_and_follow(same_head, "S")[1]["A"] == {"a", END}
+    assert predictive_trace(same_head, "S", "a")[-1] == ("AB#", "a#", "conflict M[A,a]")
+    repeated = rules(S="A B A", A="a|", B="b|")
+    first, follow = first_and_follow(repeated, "S")
+    assert first_of(("B", "A"), first) == {"a", "b", EPSILON}
+    assert follow == {"S": {"#"}, "A": {"a", "b", "#"}, "B": {"a", "#"}}
+    assert {"aba", "aa", "a"} <= finite_language(repeated, "S", 3)
     # Example 5.6 and the p.34/p.38 table.
     first, follow = first_and_follow(EXPRESSION, "E")
     assert first == {
@@ -370,6 +393,17 @@ def check_sets_and_tables():
 
 
 def check_predictive_traces():
+    assert [r[2] for r in predictive_trace(EXPRESSION, "E", "i*i+i") if r[0][0:2] in ("E′", "T′")] == [
+        "T′→*FT′", "T′→ε", "E′→+TE′", "T′→ε", "E′→ε"
+    ]
+    paren = predictive_trace(EXPRESSION, "E", "(i)")
+    assert paren[4] == ("E)T′E′#", "i)#", "E→TE′")
+    assert paren[-6:] == [
+        ("T′E′)T′E′#", ")#", "T′→ε"), ("E′)T′E′#", ")#", "E′→ε"),
+        (")T′E′#", ")#", "match )"), ("T′E′#", "#", "T′→ε"),
+        ("E′#", "#", "E′→ε"), ("#", "#", "accept")
+    ]
+    assert predictive_trace(EXPRESSION, "E", "(i")[-1] == (")T′E′#", "#", "error expected )")
     # Example 5.9 and Q10. Every tuple is (stack, remaining input, action).
     def opening(word):
         return [
@@ -429,7 +463,30 @@ def check_recursive_traces():
     assert trace[-1] == ("#", "#", "accept")
 
 
+def check_operator_position():
+    # Dragon Book fig. 2.24, with the print action before or after the next rest.
+    def emit(expr, delayed):
+        if len(expr) == 1:
+            return expr
+        a, op, b, *tail = expr
+        more = emit(b + "".join(tail), delayed)
+        return a + more + op if delayed else a + b + op + more[1:]
+
+    for delayed, expected, value in [(False, "95-2+", 6), (True, "952+-", 2)]:
+        postfix = emit("9-5+2", delayed)
+        assert postfix == expected
+        values = []
+        for symbol in postfix:
+            if symbol.isdigit():
+                values.append(int(symbol))
+            else:
+                right, left = values.pop(), values.pop()
+                values.append(left - right if symbol == "-" else left + right)
+        assert values == [value]
+
+
 if __name__ == "__main__":
+    check_operator_position()
     check_derivations()
     check_rewrites()
     check_sets_and_tables()

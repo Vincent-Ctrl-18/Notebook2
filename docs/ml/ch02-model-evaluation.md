@@ -9,6 +9,7 @@
 - **了解（推断）**　t 检验与 McNemar 检验的用途。
 - **前置知识**　[范数、概率和期望](ch00-math-foundations.md)、[训练样本和预测](ch01-introduction.md)。
 - **读图**　从[近邻投票](#knn-neighbors)到[偏差与方差](#bias-variance-targets)，再看[同一阈值在 ROC 和 P–R 上的位置](#roc-pr-threshold)。
+- **动手判断**　[给三个点贴标签](#ml02-shatter) · [追踪一条样本在哪折验证](#ml02-folds) · [调阈值数漏报和误报](#ml02-threshold)
 
 ~~~mermaid
 flowchart LR
@@ -46,12 +47,12 @@ flowchart LR
 
     \(p=1\) 是曼哈顿距离（Manhattan distance），累加各轴差的绝对值。\(p=2\) 是**欧氏距离**（Euclidean distance），平方和开根。\(p\to\infty\) 时取最大坐标差，称 \(L_\infty\) 距离。以原点为中心、距离固定为 1 的二维轮廓依次为菱形、圆和正方形。离群点会不会影响结果取决于距离、位置和 \(K\)，较大近邻数的稳健性不能推广到 \(K=1\)。
 
-<figure class="lesson-visual study-jump-target" id="distance-contours">
+<figure class="lesson-visual study-jump-target" id="distance-contours" data-figure-title="三种距离的等距线各是什么形状？">
   <img src="../assets/figs/ml02-evaluation-1.svg" alt="相同坐标刻度下的菱形、圆和正方形，三处圆点位于各自的对角线边界">
   <figcaption>沿任一坐标轴走 1，各图都恰好到边界。沿虚线对角方向向外走，菱形最早截住这条射线，正方形最晚。</figcaption>
 </figure>
 
-<figure class="lesson-visual study-jump-target" id="knn-neighbors">
+<figure class="lesson-visual study-jump-target" id="knn-neighbors" data-figure-title="换一个 k，最近邻投票怎样改变？">
   <img src="../assets/figs/ml02-evaluation-2.svg" alt="以 q 为圆心，实线圈内两枚红三角和一枚蓝方块，虚线圈再纳入两枚蓝方块">
   <figcaption>每个样本只投一票。沿半径从小到大扩大范围，先数实线圈内的三票，再数虚线圈内的五票。</figcaption>
 </figure>
@@ -74,6 +75,19 @@ flowchart LR
 
         非负数开根保持大小顺序，比较平方即可。\(K=3\) 得红，\(K=5\) 得蓝。\(K\) 是控制复杂度的超参数。小 \(K\) 容易受局部噪声影响。大 \(K\) 平均更多样本，边界更平滑，过大时可能忽略局部真实结构。
 
+### 为什么三点要试八次
+
+刚才的近邻题给定训练数据，问新点会被判成哪一类。现在反过来，把三个点的位置固定，你来随意指定每个点的正负。允许我重新放置一条直线并选择哪一侧为正。我能不能保证每次都答对你给的全部标签？
+
+<figure class="lesson-visual source-figure" id="ml02-shatter" data-figure-title="三点的八种标记能否都用直线分开？">
+<img src="../assets/slides/ml/ml02-shatter.webp" alt="三个位置固定的点，上排四种直线分法，下排交换同一条分界线两侧的正负号" width="1000" height="493" loading="lazy">
+<figcaption>逐列比较上下两格。先定直线，再用直线两侧的小加号和减号读出标签。课件 ch2 p.16</figcaption>
+</figure>
+
+用第一行从左往右读。第一格里三个点都在正侧。第二格把右下角的 $x_3$ 单独放在负侧。第三格的负侧只剩 $x_2$，第四格则让 $x_1$ 单独为正。再看每格正下方，分界线没动，但两边正负号都对调了。上下一共给出八种不同的答卷。
+
+有一条线就能得到无数条线。比如第一格把线稍稍往下挪，三个点仍然都在正侧。我们想量的是能实现多少种**不同的标签组合**，只要没改变某个点的标签，这次移动就没有产生新组合。
+
 !!! abstract "定义：对分、增长函数与 VC 维"
 
     对固定 \(m\) 个点，一个假设 \(h\in H\) 在这 \(m\) 点上产生一个正负标记向量，叫对分（dichotomy）。两条直线的参数虽不同，只要在这批点上标记完全相同，就属于同一个有效对分。最多有 \(2^m\) 个。
@@ -81,6 +95,8 @@ flowchart LR
     **增长函数**（growth function）\(\Pi_H(m)\) 是在所有大小为 \(m\) 的点集中，\(H\) 能产生的对分数量的最大值。如果某组点的 \(2^m\) 种标记都可实现，就称 \(H\) 散列（shatter）这组点。第一个 \(\Pi_H(k)<2^k\) 的 \(k\) 为中断点（break point），**VC 维**（Vapnik–Chervonenkis dimension）是 \(k-1\)。若对任意有限 \(m\) 都能找出被散列的 \(m\) 个点，VC 维为无穷。
 
 增长函数数的是某组点能实现多少种标签。要证明它达到全体标注数，关键是构造一组位置合适的点，而不是替模型多列几个参数。
+
+还缺一步才能断定最大数目是三。说“三点行”，只要找出一组能做到的就够了。说“四点都不行”，却必须排除每一种摆法。四点围成凸四边形，就给对角顶点涂相同颜色。两条对角线在内部相交，交点不可能同时严格在分界线两侧。若有一点落在另三点组成的三角形里或边上，就把它单独涂成异色。只要三个外点都在直线的同一侧，三角形中每一点也在那一侧。若四点共线，沿线依次指定正、负、正、负，一次切分同样做不到。这样才从特定图形推广到任意四点。
 
 !!! example "例题 2.2｜直线、矩形和超平面能散列多少点"
 
@@ -130,7 +146,7 @@ flowchart LR
 
 先固定同一位顾客的特征 $x$，例如年龄和月消费记录。每次换一批训练顾客，重新用相同配置训练，再预测这位顾客的下月消费。预测若总偏低，换数据也改不了这种偏差。假如这些预测平均接近真值，但有时过高、有时过低，变化较大的是方差。下图把每次训练所得预测画成一个弹着点。靶心是真值，所以先看弹着点的中心离靶心多远，再看点在中心附近散得多开。即使真值相同，每次观测也可能带有噪声。
 
-<figure class="lesson-visual study-jump-target" id="bias-variance-targets">
+<figure class="lesson-visual study-jump-target" id="bias-variance-targets" data-figure-title="从打靶图拆开偏差与方差">
   <img src="../assets/figs/ml02-evaluation-3.svg" alt="四个靶面按相同尺度标出真值十字、五次预测蓝点和平均预测空心环">
   <figcaption>先比较空心环和十字的距离，判断偏差；再看五个蓝点围着各自的平均位置散得有多开，判断方差。</figcaption>
 </figure>
@@ -185,6 +201,17 @@ flowchart LR
 
 分解式里最难直接观察的是训练集变化带来的预测波动。改动近邻数，可以在同一个查询点上看到这种效应。
 
+先找左图靠近左上角、夹在几枚红三角下方的蓝色圆点。它的标签在三幅图里一直是蓝色，为什么它周围的底色却会改变？
+
+<figure class="lesson-visual source-figure" id="ml02-knn-fit" data-figure-title="近邻数怎样改变分类边界？">
+<img src="../assets/slides/ml/ml02-knn-fit.webp" alt="同一批红三角和蓝圆点，近邻数为一时边界弯向孤立点，近邻数为三和九时边界更平滑" width="1000" height="368" loading="lazy">
+<figcaption>符号表示已有标签，底色表示落在该处会得到的预测。三幅图从左至右取 1、3、9 个邻居。课件 ch2 p.42</figcaption>
+</figure>
+
+在训练点本身作查询，若这个点没有重合的矛盾样本，最近的邻居就是它自己，距离为零。因此左图蓝点脚下保留了一小片蓝色。中图改成三人投票，它附近的几个红三角可以取得多数，于是蓝点落到了粉色底上。另一处对称的例子在中图偏右下，一个红三角落在蓝底上。改变 $K$ 会改变**谁的意见参与了预测**，训练数据的标签没有被修改。
+
+只看边界更平滑，能否推出右图一定最好？如果孤立蓝点是被标错的，平滑可以避免跟着错误走。如果那里真有一个小群体，平滑也会漏掉它。要区分这两种可能，就要到未参与训练的同一区域再收集样本。
+
 !!! example "例题 2.4｜近邻个数与拟合深度"
 
     沿用例题 2.1 的红蓝点。分别思考最近的一个点、三个点及更大范围共同投票时，移动或错标一个样本会怎样影响分界。若某分类器在训练集近乎全对，为什么更大的 \(K\) 还可能获得更好的独立测试表现？
@@ -214,7 +241,7 @@ flowchart LR
 
     奥卡姆剃刀（Occam's razor）用于比较泛化表现相近的模型。简单模型通常计算更省、解释更直接。若简单到不能表达任务规律，就需补上表达能力。
 
-<figure class="lesson-visual study-jump-target" id="learning-curves">
+<figure class="lesson-visual study-jump-target" id="learning-curves" data-figure-title="读训练曲线和验证曲线之间的距离">
   <img src="../assets/figs/ml02-evaluation-5.svg" alt="两组概念性学习曲线，随训练样本增多，左侧仍有明显间距，右侧两条曲线靠近但误差较高">
   <figcaption>先看每组右端的训练误差，再看两线之间的距离。左图训练误差已低，验证误差仍高；右图训练和验证都停在较高水平。两轴示意变化趋势。</figcaption>
 </figure>
@@ -248,6 +275,31 @@ flowchart LR
     分层采样（stratified sampling）按真实类别先分组，再从各组按近似相同的比例采样，使正负类分布相近。少数类样本太少时，应根据少数类的大小选折数。
 
     \(k\) 折交叉验证（\(k\)-fold cross-validation）把数据划成 \(k\) 个互斥、大小相近的子集。每轮留一个折，其余训练。用 <code>KFold(n_splits=5, shuffle=True, random_state=3407)</code> 产生索引，分类要保持类比例则用 <code>StratifiedKFold</code>。选配置后用全部开发数据重训，再对独立测试集评估。留一法（leave-one-out，LOO）每折一条，共拟合 \(m\) 次，每次训练 \(m-1\) 条，计算量大。
+
+### 盯住一个样本看完十轮
+
+把近邻数 $K$ 和折数 $k$ 分开。前者问多少人参加一次投票，后者问数据怎样轮流留出。先沿图中的 $D_{10}$ 往下找，它在第一轮和第二轮分别做什么？
+
+<figure class="lesson-visual source-figure" id="ml02-folds" data-figure-title="十折交叉验证怎样轮流留出样本？">
+<img src="../assets/slides/ml/ml02-folds.webp" alt="数据 D 分为十个互斥子集。第一轮单独留出 D10，第二轮留出 D9，最后一轮留出 D1" width="1000" height="477" loading="lazy">
+<figcaption>图 2.2 中红色框是当轮单独留出的部分，右侧把各轮评估结果取平均。周志华《机器学习》第 1 版，第 26 页，PDF p.42</figcaption>
+</figure>
+
+!!! info "拓展（非课件）"
+
+    按《机器学习》第 26 页图 2.2，把一封通知放进 $D_{10}$。第一轮拟合时看不到这封通知，要用它检查预测。第二轮留出 $D_9$，通知随 $D_{10}$ 一起回到左边，可以参与拟合。十轮下来它参与了九次训练，一次检查。图里的“测试集”指当轮留出的子集。如果用这些结果选 $K$，它对整次选模起的是验证作用，最后的独立测试集应当另留。
+
+    若比较 $K=1,3,9$，三个候选都用相同的十折划分，就能在同一批验证邮件上逐轮比较。先有 $3\times10=30$ 次拟合。选好 $K$ 后再拿全部开发邮件拟合一次，一共 31 次。右侧平均的是分数，不能把其中一次运气最好的模型拿去代替重训。
+
+拿三折的小例子看看为什么均值也得在折内重算。设只有一个特征，分别为 1、3、20，每次留一条验证。训练时要做的是每个数减去**训练部分**的均值。
+
+| 轮次 | 训练值 | 本轮均值 | 验证值减均值 |
+| --- | --- | ---: | ---: |
+| 1 | 3、20 | 11.5 | $1-11.5=-10.5$ |
+| 2 | 1、20 | 10.5 | $3-10.5=-7.5$ |
+| 3 | 1、3 | 2 | $20-2=18$ |
+
+若先在三条数据上求出 8，再分折，第三轮的验证值就只剩 $20-8=12$。此时参与求均值的 20 恰好是这一轮原本不该看到的值。即使什么标签都没看，数据也已经泄漏。
 
 !!! example "例题 2.5｜三折分层评估"
 
@@ -317,6 +369,12 @@ flowchart LR
 
     本例的公式直接用 \(b\) 加权。常见 \(F_\beta=(1+\beta^2)PR/(\beta^2P+R)\) 对应 \(b=\beta^2\)。分母为零时说明该指标未定义，或按题设约定取值。计算 \(F_1\) 无需先使 \(P=R\)。
 
+!!! info "拓展（非课件）"
+
+    **同一个下标 2 可能指不同的权重。** 取查准率 $P=3/5$、查全率 $R=3/4$。按本讲公式直接代 $b=2$，得 $F_b=9/13$。周志华《机器学习》第 32 页式 (2.11) 把 $\beta$ 平方后作权重，若该书写 $\beta=2$，这里应代 $b=4$，算出 $F_\beta=5/7$。看出题人给的是哪条式子，比只记一个下标更可靠。
+
+多类时仍能沿用两类的读法。假如只关心猫，就把所有非猫合并为反类，再在真猫那一行数漏掉了几只，在预测为猫那一列数错认了几只。
+
 !!! example "例题 2.7｜读取多类混淆矩阵"
 
     先用猫狗二分类理解行列。若有 102 只真猫被判成狗，应在“真猫、预测狗”格记 102。若有 105 只真狗被判成猫，应在“真狗、预测猫”格记 105。
@@ -361,14 +419,62 @@ flowchart LR
 
     FPR 相同的垂直段宽为 0。用 <code>roc_curve(y_true, y_scores)</code> 得坐标，再用 <code>auc(fpr, tpr)</code>。传入固定阈值生成的 0/1 标签会丢掉原始排序信息。
 
-<figure class="lesson-visual study-jump-target" id="roc-pr-threshold">
+### 从一台设备追到曲线上的一点
+
+假设设备编号为 $s_1$ 至 $s_8$。先看 $s_3$ 和 $s_4$，两者得分相同但真值不同。若阈值定在 0.65，两台都不送检，一个是漏报，一个是判断正确的正常设备。降到 0.56 后会各自搬到矩阵的哪一格？
+
+<link rel="stylesheet" href="../assets/css/ml-experiments.css">
+<figure class="ml-lab study-jump-target" id="ml02-threshold" data-figure-title="改变送检阈值，误报和漏报怎样变？" aria-labelledby="ml02-title">
+  <figcaption><strong id="ml02-title">降一档阈值，哪些设备会被送检？</strong>八台设备按分数从高到低排列，＋ 代表真故障，− 代表正常。分数达到阈值就送检。把滑块向右移，可依次纳入分数更低的设备。</figcaption>
+  <div class="ml-controls" hidden>
+    <div class="ml-range"><label for="ml02-slider">阈值</label><output for="ml02-slider">0.56</output><input type="range" id="ml02-slider" min="0" max="7" step="1" value="3" aria-label="从高到低选择送检阈值"></div>
+    <button type="button" data-raise>升一档</button>
+    <button type="button" data-lower>降一档</button>
+    <button type="button" data-reset>回到 0.56</button>
+  </div>
+  <div class="ml-roc-values">
+    <span data-score="0.77" data-positive data-detected><b>s₁ ＋</b>0.77<em>TP</em></span>
+    <span data-score="0.65" data-detected data-error><b>s₂ −</b>0.65<em>FP</em></span>
+    <span data-score="0.56" data-positive data-detected><b>s₃ ＋</b>0.56<em>TP</em></span>
+    <span data-score="0.56" data-detected data-error><b>s₄ −</b>0.56<em>FP</em></span>
+    <span data-score="0.50" data-positive data-error><b>s₅ ＋</b>0.50<em>FN</em></span>
+    <span data-score="0.30" data-positive data-error><b>s₆ ＋</b>0.30<em>FN</em></span>
+    <span data-score="0.20"><b>s₇ −</b>0.20<em>TN</em></span>
+    <span data-score="0.15"><b>s₈ −</b>0.15<em>TN</em></span>
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    <p data-selection>阈值为 0.56，送检 4 台，漏报 2 台，误报 2 台。</p>
+    <div class="ml-roc-comparison">
+      <table aria-label="当前阈值的混淆矩阵">
+        <thead><tr><th scope="col">实际</th><th scope="col">送检</th><th scope="col">不送检</th></tr></thead>
+        <tbody><tr><th scope="row">故障</th><td data-count="TP" class="ml-correct">TP 2</td><td data-count="FN" class="ml-incorrect">FN 2</td></tr>
+        <tr><th scope="row">正常</th><td data-count="FP" class="ml-incorrect">FP 2</td><td data-count="TN" class="ml-correct">TN 2</td></tr></tbody>
+      </table>
+      <div class="ml-metrics"><strong data-roc>ROC (0.5, 0.5)</strong>　<strong data-pr>P–R (0.5, 0.5)</strong><br><span data-precision>查准率看送检的 4 台，其中 2 台确实故障。</span></div>
+    </div>
+  </div>
+</figure>
+<script src="../assets/js/ml-roc.js"></script>
+
+沿着“故障”这一行，$s_3$ 从 FN 移到 TP。另一行的 $s_4$ 从 TN 移到 FP。于是两行的合计仍各是 4，第一列却一次多了 2 台。这也解释了为何只靠改阈值，无法让得分相同的两台设备一台送检、一台留下。
+
+把阈值再从 0.56 降到 0.50。这次只有真故障 $s_5$ 被送检。第一行的 TP 增加，第二行的 FP 仍为 2，故左图的横坐标不动，纵坐标升到 $3/4$。右图横坐标也变为 $3/4$，纵坐标要用新的送检总数计算，得到 $3/5$。下面用圆环标出了移动前的 0.56，分别在两幅图中找到环的下一站。
+
+<figure class="lesson-visual study-jump-target" id="roc-pr-threshold" data-figure-title="同一阈值在 ROC 和 P–R 上落在哪里？">
   <img src="../assets/figs/ml02-evaluation-4.svg" alt="同一组八样本的 ROC 与 P–R，阈值 0.56 对应两图带圆环的一点">
   <figcaption>阈值降到 0.56 时，一正一负两个同分样本同时进入，两个坐标系都走到 (0.5, 0.5)。P–R 左上角 (0, 1) 是预设的绘图端点，此时还没有预测正例。</figcaption>
 </figure>
 
 !!! example "例题 2.8｜八样本的 ROC 与 AUC"
 
-    本例的顺序为 \((s_1,.77,+),(s_2,.65,-),(s_3,.56,+),(s_4,.56,-),(s_5,.50,+),(s_6,.30,+),(s_7,.20,-),(s_8,.15,-)\)。正反各 4 个。逐阈值求指标与面积。
+    八台设备的检测结果如下。真实故障标为正，正常标为负。规定分数达到阈值就送检。从高到低移动阈值，逐档写出混淆矩阵四项、ROC 坐标和查准率，再求 AUC。
+
+    | 设备 | 分数 | 真实类别 | 设备 | 分数 | 真实类别 |
+    | --- | --- | --- | --- | --- | --- |
+    | $s_1$ | 0.77 | 正 | $s_5$ | 0.50 | 正 |
+    | $s_2$ | 0.65 | 负 | $s_6$ | 0.30 | 正 |
+    | $s_3$ | 0.56 | 正 | $s_7$ | 0.20 | 负 |
+    | $s_4$ | 0.56 | 负 | $s_8$ | 0.15 | 负 |
 
     ??? success "解答"
 
@@ -467,6 +573,8 @@ flowchart LR
     | McNemar 检验 | 两模型在同一批样本上对错成对比较。行模型 B，列模型 A，0 为对，1 为错 | 本例的连续性校正量 \(\tau_{\chi^2}=(\lvert e_{01}-e_{10}\rvert-1)^2/(e_{01}+e_{10})\)，按一自由度卡方近似查上尾 |
 
     \(e_{01}\) 表示 B 对 A 错，\(e_{10}\) 对应 B 错 A 对。卡方近似针对统计量，绝对差本身不是卡方。差别样本少时近似不稳。若 \(e_{01}+e_{10}=0\)，两模型在这些样本上的对错完全一致，无需代入该分母为零的公式。交叉验证的训练集合有重叠，逐折误差一般相关，应用本节的 t 检验时需考虑独立近似前提。
+
+配对比较为什么只用两格？想象在同一批答卷上核对 A 与 B 的判分。两者同时答对一题，各得一分，分差不变。两者都错也一样。B 对 A 错时 B 多一分，A 对 B 错时 A 多一分。于是“谁占优”要看两种单独答对的次数之差，“有多少次机会观察到差异”则看两者之和。把两类错误数直接拿去比较，却不保留哪一道题上谁对谁错，就无法恢复这一配对信息。
 
 !!! example "例题 2.11｜带星检验的两组计算"
 
@@ -621,3 +729,17 @@ flowchart LR
     ??? success "答案"
 
         只用不一致的 12、3。 \(\tau_{\chi^2}=(|12-3|-1)^2/(12+3)=64/15\approx4.267\)。若取 5% 显著性水平，临界值约 3.841，按该近似检验拒绝边际同质的原假设。
+
+??? question "Q15. 值班组最多检查三台设备"
+
+    八台设备按 $s_1$ 至 $s_8$ 排列，故障分数为 0.77、0.65、0.56、0.56、0.50、0.30、0.20、0.15，真故障为 $s_1,s_3,s_5,s_6$。只能按统一规则“分数不低于阈值就送检”，不得另设打破平局的条件。能恰好送检三台吗？容量上限为三台时，最多找出几台真故障？写出一个可行阈值及其查准率、查全率。
+
+    ??? success "答案"
+
+        | 阈值 | 送检情况 | 真故障数 |
+        | --- | --- | ---: |
+        | 0.77 | 只有 $s_1$ | 1 |
+        | 0.65 | $s_1,s_2$ | 1 |
+        | 0.56 | 再加入 $s_3,s_4$ 两台，超出容量 | 2 |
+
+        没有阈值能把同分的两台拆开，因此送检数从 2 跳到 4，容量以内最多找出一台。选 0.65 时，查准率为 $1/2$，查全率为 $1/4$。若还想少报正常设备，可取 0.77，查准率升到 1，查全率仍为 $1/4$。

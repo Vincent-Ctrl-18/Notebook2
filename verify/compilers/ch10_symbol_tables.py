@@ -49,6 +49,16 @@ class ScopeStack:
 
 
 def check_offsets_and_structure():
+    assert 2.5 + 1 == 3.5 and 35 + 1 == 36
+    assert [base + 16 for base in (1200, 1400)] == [1216, 1416]
+    assert [base + 3 for base in (100, 200)] == [103, 203]
+    # Length-prefixed representation of i, max and weight in the note.
+    buf, starts = [], []
+    for word in ("i", "max", "weight"):
+        starts.append(len(buf))
+        buf.extend([str(len(word)), *word])
+    assert starts == [0, 2, 6] and "".join(buf) == "1i3max6weight"
+    assert ["".join(buf[k+1:k+1+int(buf[k])]) for k in starts] == ["i", "max", "weight"]
     # Example 10.1: level relative to LEV, displacement relative to each DX.
     assert variable_rows(0, 0, "CDE") == {"C": (0, 0), "D": (0, 1), "E": (0, 2)}
     assert variable_rows(1, 0, "G") == {"G": (1, 0)}
@@ -63,9 +73,58 @@ def check_offsets_and_structure():
         "b": (None, None),
     }
     assert lookup_tree(tree, "temp") == ["sum", "x", "temp"]
+    assert lookup_tree(tree, "b") == ["sum", "a", "b"]
+    names = "sum x y temp z a b".split()
+    ordered = sorted(names)
+    for query, counts, expected in [("temp", (4, 1, 3), ["temp"]), ("sum", (1, 3, 1), ["temp", "b", "sum"])]:
+        lo, hi, checked = 0, len(ordered) - 1, []
+        while lo <= hi:
+            mid = (lo + hi) // 2
+            checked.append(ordered[mid])
+            if ordered[mid] == query:
+                break
+            if ordered[mid] < query:
+                lo = mid + 1
+            else:
+                hi = mid - 1
+        assert checked == expected
+        assert (names.index(query) + 1, len(checked), len(lookup_tree(tree, query))) == counts
+    shifted = sorted(names + ["c"])
+    assert sum(ordered.index(x) != shifted.index(x) for x in names) == 5
+    assert ordered[3] == "temp" and shifted[3] == "sum"
+    buckets = [[] for _ in range(4)]
+    for word in names:
+        buckets[len(word) % 4].append(word)
+    assert buckets == [["temp"], list("xyzab"), [], ["sum"]]
+    assert buckets[1].index("z") == 2 and "c" not in buckets[1]
+
+    descriptors = {17: ([(1, 2), (-1, 2)], 4, 600)}
+    def name2(indices):
+        dims, width, base = descriptors[17]
+        if len(indices) != len(dims):
+            return "arity"
+        offset = 0
+        for index, (low, high) in zip(indices, dims):
+            if not low <= index <= high:
+                return "range"
+            offset = offset * (high - low + 1) + index - low
+        return base + width * offset
+    assert [name2(ix) for ix in [(2,), (2, 3), (2, 1)]] == ["arity", "range", 624]
 
 
 def check_scope_traces():
+    pair = ScopeStack()
+    pair.enter("main", "abxp")
+    pair.enter("p", "uv")
+    assert "x" not in pair.names[pair.scopes[-1][1]:]
+    pair.declare("x")
+    pair.declare("y")
+    assert pair.snapshot() == ((1, 5), 8)
+    assert pair.lookup("x", with_row=True) == ("p", 1, 7)
+    assert pair.lookup("a", with_row=True) == ("main", 0, 1)
+    pair.leave()
+    assert pair.snapshot() == ((1,), 4)
+    assert pair.lookup("x", with_row=True) == ("main", 0, 3)
     # Example 10.3 and Q8.
     scopes = ScopeStack()
     scopes.enter("main", ("a", "b", "c", "d", "e", "p"))

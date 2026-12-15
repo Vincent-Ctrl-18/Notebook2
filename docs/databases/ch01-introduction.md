@@ -8,7 +8,7 @@
 - **理解（推断）** 能从业务需求识别实体与联系，说明三级模式两级映像如何维持独立性，并按步骤描述数据库管理系统的读记录过程。
 - **了解** 本节要求了解数据管理的发展。本章另简述第 1–6 页的应用背景与第 98–107 页的技术演进。
 - **前置知识** 会读一张表，能按编号找到一条记录即可。第一次读时，可以先跳过章末的技术发展史。
-- **读图练习**　[一个班有很多学生，为什么“1”写在班级旁？](#er-cardinality) 学会后，试着[改一条选课规则](#enrollment-rules)。
+- **读图练习**　[为什么“1”写在班级旁？](#er-cardinality) · [从一班出发，再从张春出发](#db01-follow) · [试着改一条选课规则](#enrollment-rules) · [比较两本教材的标法](ch07-database-design.md#db07-pairs) · [固定一名学生，看看读哪端](ch07-database-design.md#db07-cardinality)
 - **知识地图**
 
 ~~~mermaid
@@ -162,6 +162,19 @@ flowchart LR
 
 同一份资料怎样变成计算机里的数据？把胡伟这名学生单独登记成 `(9801, 胡伟)`，这一整条是**记录**（Record），记录里放学号、姓名的各个位置叫**字段**（Field）。填一名新生的资料，增加的是记录。如果学校今后还要登记籍贯，需要改的是大家共用的结构。
 
+**拿到一张表，先问一行在记什么。** 下面换用教务处的一份学生名册。这里的学号有六位，和前面的成绩条是两组独立的示例。先横着读第二行，再竖着读年龄一列。
+
+<figure class="lesson-visual source-figure" id="db01-student-records" data-figure-title="从四行名册区分实体型、实体和属性">
+  <img src="../assets/slides/databases/db01-student-records.webp" alt="学生名册上方是学号、姓名、年龄、性别、籍贯五个属性，下方是胡伟、张春、程军、王翠四人的记录" width="1000" height="393" loading="lazy">
+  <figcaption>一类学生的描述与四条具体记录。课件 ch1 p.36。</figcaption>
+</figure>
+
+横着读，从 `990652` 开始，后面四格都在回答“这名学生是什么情况”。张春、24、男、湖北合在这一个学号下，记录才有了明确的对象。竖着读，22、24、23、22 都是不同学生的年龄。你可以问“哪些人 22 岁”，凭 22 却无法判断指的是胡伟还是王翠。图左边的“学生 1”“学生 2”只是给读者指路。把表按年龄排一遍，这些位置就可能变，学号仍然跟着本人走。
+
+试着把所有学生毕业后的名册想成一张空表。表头还在，你仍然知道新生入学时要填什么，这就是“型”可以在没有任何具体对象时先确定下来的意思。再放进第一条记录，五个属性各有了一个值。到第四条记录时，仍是五个属性。以后若要给每个人加上“入学日期”，就算没人新入学，表头也得变。
+
+回看前面的三张成绩条，若把它们粘进这份名册，会马上遇到一个问题。胡伟有两门成绩，该占一行还是两行？在学生名册里，一个学号出现两次会让人怀疑重复登记。在成绩单里，这是同一个人参加了两门不同课程的正常表现。判断“重复”之前，先把“这一行代表一个学生”或“这一行代表一名学生的一次选课”写清楚。第 2 章从这里引出[关系的码](ch02-relational-model.md)。
+
 属性分类取决于要怎样使用它。拿到一个属性，可以依次问三个不同的问题。
 
 - **内部还要分开用吗？** 若只按全名显示，姓名可以当简单属性（Simple Attribute）。若需要分别检索姓和名，就按复合属性（Composite Attribute）处理。
@@ -199,6 +212,72 @@ flowchart LR
 
 现在一班如果恰好只来了胡伟一个人，班级对学生会变成一对一吗？只要规定仍允许张春加入，就仍是一对多。再看另一种容易混淆的情况，一张床暂时空着，和“每张床至多住一人”并不矛盾。**最多一个**和**必须有一个**是两个问题。第 7 章会用[最小、最大基数](ch07-database-design.md#min-max-cardinality)把它们分别写出来。
 
+**换一种画法，把每个人和每个班都画出来。** 左边一列写班名，右边一列写人名，每登记一次归属就连一根线。若一班有胡伟和张春，线会从“一班”分成两支。为什么分成两支的地方反而要写 `1`？因为这两支到达的是两名**学生**，它们说明学生一端能取多个。要判断班级端的数，得换到某一个学生那里出发。
+
+取名册上的前三个人来试。让胡伟和张春进一班，程军进二班。先用手指从一班沿两根线分别走到右边，再从张春往回走。每次只走一根线，到了对面就停。如果从张春走到一班后又去找胡伟，那是在找同班同学，已经换了问题。
+
+<link rel="stylesheet" href="../assets/css/database-labs.css">
+<figure class="lesson-visual db-lab" id="db01-follow" data-figure-title="点一个班或一个人，沿线数另一边" aria-labelledby="db01-follow-title">
+  <figcaption><strong id="db01-follow-title">一班有两名学生，为什么班级旁写 1？</strong>每根实线是一条登记。上方的 1 和 n 是校规，方框标出这次应该读哪一端。</figcaption>
+  <div class="db-controls" hidden>
+    <span>点班名或人名切换起点。</span>
+    <label><input type="checkbox" data-extra>试着让张春同时登记到二班</label>
+    <button type="button" data-reset>复原</button>
+  </div>
+  <div class="db-roster" role="group" aria-label="选择一个班级或一名学生作为起点">
+    <b data-side="class">班级　1</b><b data-side="student" class="db-count">学生　n</b>
+    <div class="db-roster-map">
+      <button type="button" data-id="c1" aria-pressed="true" disabled>一班</button>
+      <button type="button" data-id="c2" aria-pressed="false" disabled>二班</button>
+      <svg viewBox="0 0 120 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path d="M0 30 L120 20" data-edge="c1 s1" class="db-path"/>
+        <path d="M0 30 L120 60" data-edge="c1 s2" class="db-path"/>
+        <path d="M0 90 L120 100" data-edge="c2 s3"/>
+        <path d="M0 90 L120 60" data-edge="c2 s2" class="db-trial"/>
+      </svg>
+      <button type="button" data-id="s1" aria-pressed="false" class="db-connected" disabled>胡伟</button>
+      <button type="button" data-id="s2" aria-pressed="false" class="db-connected" disabled>张春</button>
+      <button type="button" data-id="s3" aria-pressed="false" disabled>程军</button>
+    </div>
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    <p class="db-result">固定一班，能找到胡伟、张春，共 2 名学生。校规允许一个班有多名学生，在学生旁读 n。</p>
+    <p data-decision>现在从张春出发，只能回到一班。一名学生至多属于一个班，所以班级旁写 1。</p>
+  </div>
+</figure>
+<script defer src="../assets/js/db-follow.js"></script>
+
+二班现在只有程军，仍然可以接收新同学。要检验“班级旁能不能写 `1`”，试着保留张春在一班的登记，再让他进二班。此时两班都没超过人数限制，违规的是**张春一个人同时有两个班**。如果他是转班，就得同时撤去旧的归属。名册变了，校规仍然是 `1:n`。
+
+!!! info "拓展（非课件）"
+
+    下面两幅图里，每个小方框都是一个**具体对象**。`A`、`B` 是两组对象的名字，`a₁` 就是左边的第一个对象。线没有方向，读完一个方向，要从对面再读回来。图中没有写限制条件，我们先数看得见的线，再判断这幅图能说明什么。
+
+    <figure class="lesson-visual source-figure" id="db01-match-one" data-figure-title="固定一个对象，分清一对一和一对多">
+      <img src="../assets/slides/databases/db01-match-one.webp" alt="左图各点至多连一个对方，右图从 a₁ 可以走到 b₁ 和 b₂，每个 b 只连一个 a" width="1000" height="506" loading="lazy">
+      <figcaption>图 6.9 的两组实例。先看同一行左右两幅图里的 a₁。《Database System Concepts》第 7 版，印刷页 253，PDF p.282。</figcaption>
+    </figure>
+
+    左图里，沿 `a₁` 只能到 `b₁`，沿 `b₁` 回来也只能到 `a₁`。每个方框最多接一根线，所以这份名单符合一对一的上限。`a₄` 空着也符合。右图里，`a₁` 对应 `b₁` 和 `b₂`。如果 `a₁` 是一班，`b₁`、`b₂` 是胡伟、张春，这正是上面的情形。现在试着再连一根 `a₂—b₂`，就等于给张春同时登记了二班。找到同一个 `b₂` 上的两根线，就能说明哪条校规被破坏了。
+
+    <figure class="lesson-visual source-figure" id="db01-match-many" data-figure-title="把视线移到另一侧，分清多对一和多对多">
+      <img src="../assets/slides/databases/db01-match-many.webp" alt="左图 a₁ 和 a₂ 都连到 b₁，右图 a₁ 连到两个 b，同时 b₁ 也连到两个 a" width="1000" height="519" loading="lazy">
+      <figcaption>图 6.10 的两组实例。注意同一个 b₁ 周围的连线。《Database System Concepts》第 7 版，印刷页 253，PDF p.282。</figcaption>
+    </figure>
+
+    第二幅的左图把分叉挪到了右边。`a₁`、`a₂` 都连着 `b₁`，从 `A` 到 `B` 就出现了多对一。若坚持先说班级、后说学生，可以把右边的 `B` 当班级，左边的 `A` 当学生，先从右往左读。考试时把“谁对谁”写在冒号两侧，比背图形朝向可靠。
+
+    看最后一小图。只需找出两处证据就够了。
+
+    | 要排除的限制 | 从谁出发 | 找到的反例 |
+    | --- | --- | --- |
+    | 每个 `A` 最多配一个 `B` | `a₁` | 它同时配了 `b₁`、`b₂` |
+    | 每个 `B` 最多配一个 `A` | `b₁` | 它同时配了 `a₁`、`a₂` |
+
+    两个方向的“至多一个”都被实际记录推翻了，模型必须容得下多对多。图上还有一个孤立的 `b₄`。把它想成尚未开放选课的课程，就能理解多对多为什么也能有零人选的课。这里数的是线的两个端点，纸面上两线交叉的位置不用添加新对象。
+
+把每个人和每个班都画出来，可以看清**今天登记了什么**。如果要请教务处确认**今后允许怎样登记**，就可以把所有班级合成一个框，把所有学生合成另一个框，只保留联系名和已经确认的限制。这样新招来一届学生也不必重画规则。
+
 ### E-R 图怎样表达联系
 
 把刚才纸上的“班级”和“学生”各圈进一个矩形，中间写上“属于”，用菱形把这个动词圈住，再把三者连起来。这就是一幅最简单的**实体联系图**（Entity–Relationship Diagram，E-R 图）。它用实体联系模型（Entity–Relationship Model）把业务规定画出来。
@@ -222,7 +301,7 @@ flowchart LR
 回到胡伟和张春的三张成绩条。固定胡伟，沿学号 `9801` 找到数据库和数学两门课。固定数据库课，沿课程号 `1` 找到胡伟和张春两个人。两边都允许多个，所以用 `m:n`。这里恰巧两次都数出了两个，字母并不要求它们相等，也不要求每个人至少选两门。
 
 <link rel="stylesheet" href="../assets/css/enrollment-rules.css">
-<figure class="lesson-visual study-jump-target db-rules" id="enrollment-rules" aria-labelledby="rules-title">
+<figure class="lesson-visual study-jump-target db-rules" id="enrollment-rules" data-figure-title="改一条选课规则，判断两端的基数" aria-labelledby="rules-title">
   <figcaption><strong id="rules-title">改一条选课规则</strong>假设刚开始报名，目前只有一条记录“胡伟选了数据库”。先猜一猜，如果每人限选一门，图上哪一边会变成 1？</figcaption>
   <div class="db-rule-inputs" hidden>
     <label>一名学生能选几门课？<select id="rules-courses"><option value="n">可选多门</option><option value="1">限选一门</option></select></label>
@@ -361,6 +440,16 @@ flowchart LR
 数据的组织方式还可以适应不同的对象。例如一篇文章由章、节、段组成，适合用树状 XML（Extensible Markup Language）表示。人与人之间错综复杂的关注关系可以用图来表示。NoSQL 中还有键值、列式和文档等模型。
 
 其他形式包括面向对象（Object-oriented）、逻辑谓词（Predicate）、对象–关系（Object–Relational）模型，以及面向时序、时空、流数据和多媒体的模型。下面着重比较三种基本模型。
+
+### 从一句选课规定分出结构、操作和约束
+
+教务老师说“请给胡伟补登数学课的成绩，找不到选课记录就退回”。把这句话放在屏幕上，程序设计者可能会先想到一个写着“补登”的按钮。按钮背后至少要把下面三件事说清楚。
+
+1. **凭什么找？** 先用学号找到人，用课号找到课，在选课记录中用这两个编号定位一格成绩。学生、课程、选课各有哪些字段和联系，属于数据结构。
+2. **找到以后做什么？** 有了这条记录，把空着的成绩改成 90。查询和修改是两个动作，属于数据操作。给一个已经选课的学生补分，不用再创建一个学生。
+3. **哪些结果不允许留下？** 如果按这对编号找不到记录，直接新建一行就相当于替他选了课，已经改变了原来的业务。补登流程应报告未选课。如果记录确实存在，填成 900 也得拒绝，因为课程限定满分 100。
+
+最后一步里还藏着一层区别。“每条选课记录都要指向已登记的学生和课程”可以检查最后表里留下了什么。“补登时不许顺便替人选课”则要看执行了什么操作。一张结果表上出现一条合法的选课记录，无法单凭它判断是学生本人刚选的，还是一次补登记错的。后面会分开学习[谁能进行某种操作](ch04-security.md)和[哪些数据值能保存](ch05-integrity.md)。
 
 ### 层次、网状和关系
 
@@ -552,6 +641,23 @@ flowchart LR
     C["并发和安全管理"] --- E
 ~~~
 
+### 交回一个名字，为什么中途搬了一页数据？ { #read-one-record }
+
+假设学生科的窗口只需要显示学号 `9801` 和姓名。先认图上的三个位置。左上是应用能直接使用的工作区，左下的圆柱体代表外存，中间是替应用解释请求的 DBMS。右边几张写着“模式”的纸说明怎样找、怎样翻译，那里没有存放胡伟本人的全部成绩。
+
+<figure class="lesson-visual source-figure" id="db01-read-request" data-figure-title="查一次分，应用、DBMS 和磁盘各做什么？">
+  <img src="../assets/slides/databases/db01-read-request.webp" alt="应用 A 向 DBMS 发请求，按外模式、概念模式、内模式查找，操作系统读外存到缓冲区，DBMS 返回外部记录和状态" width="1000" height="646" loading="lazy">
+  <figcaption>一次读记录请求的去路和回程。先沿 ① 到 ⑥ 找数据，再循 ⑦、⑧ 回到应用。课件 ch1 p.95。</figcaption>
+</figure>
+
+**沿图走到 ④ 为止，问的是要找什么、能不能给。** 应用发出的是“学生、9801”。假如外模式允许这个窗口看学号和姓名，DBMS 再确定它们来自哪张表，要在怎样组织的存储记录中寻找。若窗口根本无权读这类记录，就可以在检查权限时返回失败，无须先把全班资料交给应用再遮掉几列。
+
+**⑤、⑥ 搬运的是存储内容。** 磁盘读写通常按一块数据进行。一块里可能还有张春等人的记录。先把含有所需记录的数据块放进内存中的系统缓冲区，DBMS 才便于在里面找出胡伟。如果需要的块已经留在缓冲区，这次就能省去实际读盘。于是“应用查了一次”和“磁盘恰好读了一次”是两种不同的计数。
+
+**⑦、⑧ 分别带回数据和执行情况。** 找到时，DBMS 按窗口需要的顺序把学号、姓名放到工作区。若下一次查不存在的学号，应用不能把工作区里上一次的“胡伟”继续当答案。图上的 ⑩ 要求先看状态再显示数据。第 3 章的[游标取下一行](ch03b-sql-updates-views.md#db03b-cursor)还会遇到这个问题。
+
+再看右下角的 ⑨。一次纯查询没有改变胡伟的成绩，通常无须为它记一条“原来几分、现在几分”的更新日志。如果把查询改成录入分数，发生断电时就需要这类信息。第 8 章把[内存中的数据和磁盘上的日志](ch08-recovery.md#db08-persistent-log)分开画，能看到为什么要分别保存它们。
+
 !!! example "例题 1.5｜DBMS 如何读取学生记录"
 
     应用 `A` 给出记录类型名和一个码值，请求读一条学生记录。谁检查权限、何时接触外存？用户什么时候能接到逻辑记录？
@@ -719,3 +825,17 @@ flowchart LR
     ??? success "答案"
 
         按“数据库、数学”的顺序，`(95, 90)` 与 `(90, 95)` 总分都是 185，但第一门课的分数不同。仅凭保留的数据无法判断原来是哪种，修改映像也无法补回已经丢失的区别。
+
+??? question "Q15. 两条限制，最少几条记录能同时推翻"
+
+    甲说“每名同学最多借一本书”，乙说“每本书最多借给一名同学”。这里的“一本书”用馆藏复本号标识，讨论的是整个学期**曾借过**的不同人和书。列出尽量少的借阅记录，同时推翻甲和乙的说法。说明这些记录能否证明同一时刻发生了冲突。
+
+    ??? success "答案"
+
+        | 加入的记录 | 新得到的证据 |
+        | --- | --- |
+        | 小林借过书 A | 只看到一对，两个上限都还可能成立 |
+        | 小林借过书 B | 同一人借过两本，甲的说法被推翻 |
+        | 小赵借过书 A | 同一本被两人借过，乙的说法也被推翻 |
+
+        两条记录若要推翻甲，就得是同一人借两本不同的书。这两条里没有两个人，推翻不了乙。因此三条已经最少。从全学期的“曾借过”看，人和书是多对多。若小林先还 A，小赵再借 A，就没有两人同时占用它。时间范围改变，问题也随之改变。

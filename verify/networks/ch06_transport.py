@@ -116,7 +116,54 @@ def reno_recovery(window, subsequent_rounds):
     return [threshold + 3, *normal_rounds(threshold, threshold, subsequent_rounds)]
 
 
+def verify_figures_and_streams():
+    # Kurose & Ross figure 3.5: different projections of the same connections.
+    flows = [("C", 7532, "B", 80), ("C", 26145, "B", 80), ("A", 26145, "B", 80)]
+    assert len({flow[2:] for flow in flows}) == 1
+    assert len({flow[0] for flow in flows}) == len({flow[1] for flow in flows}) == 2
+    assert len(set(flows)) == 3
+
+    data = b"cat\ngo\n"
+    assert len(data) == 7 and 500 + len(data) - 1 == 506
+    assert (data[:5], data[5:]) == (b"cat\ng", b"o\n")
+    partial = b""
+    words = []
+    for piece in (b"ca", b"t\ng", b"o\n"):
+        partial += piece
+        while b"\n" in partial:
+            word, partial = partial.split(b"\n", 1)
+            words.append(word)
+    assert words == [b"cat", b"go"] and not partial
+
+    assert 180 + 4 * 24 == 276 > 244
+    estimate, dev, timer = update_rtt(Fraction(180), Fraction(24), 244)
+    assert (estimate, dev, timer) == (188, 32, 316)
+    assert update_rtt(estimate, dev, 188) == (188, 24, 284)
+
+    # The delivery boundary belongs to the entire MPTCP stream, or to each
+    # independent QUIC stream. Overlapping retransmissions are delivered once.
+    def deliver(events):
+        received, expected = {}, {}
+        for stream, start, last in events:
+            pending = received.setdefault(stream, set())
+            first = expected.setdefault(stream, 0)
+            pending.update(i for i in range(start, last + 1) if i >= first)
+            while expected[stream] in pending:
+                pending.remove(expected[stream])
+                expected[stream] += 1
+            yield expected[stream] - first, len(pending)
+
+    blocks = [(5, 10), (1, 2), (11, 16), (3, 4)]
+    arrivals = [("connection", begin - 1, end - 1) for begin, end in blocks]
+    assert list(deliver(arrivals)) == [(0, 6), (2, 6), (0, 12), (14, 0)]
+    packets = {20: ("A", 0, 3), 21: ("B", 0, 3), 22: ("A", 4, 7)}
+    packets[23] = packets[20]
+    arrivals = [packets[number] for number in [21, 22, 23, 20]]
+    assert list(deliver(arrivals)) == [(4, 0), (0, 4), (8, 0), (0, 0)]
+
+
 def main():
+    verify_figures_and_streams()
     # Ex 6.2: exact demultiplexing keys for the two simultaneous connections.
     endpoints = [("192.0.2.10", 51000), ("192.0.2.11", 51000)]
     connections = {(*end, "192.0.2.80", 80) for end in endpoints}

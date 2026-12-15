@@ -18,6 +18,9 @@ def on_page_content(html, page, **_):
         return html
 
     html = html.replace(">拓展（非课件）<", ">拓展阅读<")
+    # Python-Markdown can wrap raw block HTML inside an admonition in an
+    # extra paragraph. A figure must be a sibling of a paragraph in HTML.
+    html = re.sub(r'(?s)<p>(<figure\b(?:(?!</figure>).)*</figure>)</p>', r'\1', html)
     prefix = f"sources.html#{chapter.stem}"
     numbers = count(1)
 

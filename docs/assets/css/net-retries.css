@@ -1,0 +1,74 @@
+.md-typeset .net-retries {
+  text-align: left;
+  border: 1px solid var(--study-line);
+  border-radius: .4rem;
+  padding: .75rem .85rem;
+  color: var(--study-ink);
+  font-size: .76rem;
+}
+.md-typeset .net-retries figcaption { text-align: left; margin: 0 0 .65rem; }
+.net-retries figcaption strong { display: block; font-size: .92rem; }
+.net-retries [data-live][hidden] { display: none; }
+.net-retries [data-live]:not([hidden]) + .net-retry-fallback { display: none; }
+.net-retry-controls, .net-retry-scrub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem;
+}
+.net-retry-controls label { margin-right: auto; }
+.net-retry-controls select, .net-retry-controls button {
+  color: var(--study-accent);
+  background-color: var(--study-note);
+  border: 1px solid var(--study-note-line);
+  border-radius: .24rem;
+  font: inherit;
+  padding: .19rem .42rem;
+  cursor: pointer;
+}
+.net-retry-controls button:disabled { cursor: default; opacity: .5; }
+.net-retries :is(button, select, input):focus-visible {
+  outline: 2px solid var(--study-accent);
+  outline-offset: 2px;
+}
+.net-retry-scrub { margin-block: .5rem .35rem; }
+.net-retry-scrub input { min-width: 0; flex: 1; cursor: pointer; accent-color: var(--study-accent); }
+.net-retry-scrub [data-progress] { font-variant-numeric: tabular-nums; min-width: 3rem; text-align: right; }
+.net-retry-line {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0,1fr);
+  align-items: center;
+  margin-block: .26rem;
+}
+.net-retry-line > div { display: grid; grid-template-columns: repeat(7, 1fr); gap: .16rem; }
+.net-retry-line span {
+  background: var(--study-panel);
+  color: var(--study-muted);
+  font-size: .68rem;
+  border-radius: .2rem;
+  border: 1px solid var(--study-line);
+  padding: .18rem 0;
+  line-height: 1.45;
+  text-align: center;
+}
+.net-retry-line span strong { display: block; color: inherit; font-size: .78rem; }
+.net-retry-line [data-state="交付"] { background: var(--study-note); color: var(--study-accent); }
+.net-retry-line [data-state="暂存"] { background: var(--study-guide); color: var(--study-guide-ink); }
+.net-retry-line :is([data-state="丢弃"], [data-state="丢失"]) {
+  border-style: dashed;
+  border-color: var(--study-muted);
+  color: var(--study-ink);
+}
+.net-retries [data-event] { min-height: 3.3em; margin-top: .5rem; }
+.net-retries [data-counts] { color: var(--study-accent); font-weight: 600; }
+@media screen and (max-width: 30rem) {
+  .net-retry-controls label { flex-basis: 100%; }
+  .net-retry-controls button { flex: 1 0 auto; }
+}
+@media screen and (max-width: 23rem) {
+  .net-retry-line { grid-template-columns: minmax(0, 1fr); gap: .12rem; }
+}
+@media print {
+  .net-retries [data-live] { display: none; }
+  .net-retries [data-live]:not([hidden]) + .net-retry-fallback { display: block; }
+}

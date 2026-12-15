@@ -325,4 +325,10 @@ import cacheLab from "../docs/assets/js/cache-lab.js";
 }
 
 await import("./test_lesson_figures.mjs");
+await import("./test_figure_reader.mjs");
+await import("./test_database_labs.mjs");
+await import("./test_net_retries.mjs");
+await import("./test_ml_experiments.mjs");
+await import("./test_cmp_lr.mjs");
+await import("./test_cmp_acc.mjs");
 console.log("离线工具和章节交互图用例全部通过。");

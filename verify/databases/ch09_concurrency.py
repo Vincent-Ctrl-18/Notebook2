@@ -274,6 +274,38 @@ def check_two_phase_and_deadlock():
     assert not locks.request("1", "A", "X")
 
 
+def check_illustrations():
+    # Figure 17.12 and Q15. Enumerate all orders independently of the greedy sorter.
+    edges = precedence(schedule("wiA wiB rjA rkB wjC wkD rmC rmD"))
+    assert edges == {("i", "j"), ("i", "k"), ("j", "m"), ("k", "m")}
+
+    def orders(required):
+        return {"".join(seq) for seq in permutations("ijkm")
+                if all(seq.index(a) < seq.index(b) for a, b in required)}
+
+    assert orders(edges) == {"ijkm", "ikjm"}
+    assert orders(edges | {("k", "j")}) == {"ikjm"}
+    assert orders(edges | {("m", "i")}) == set()
+
+    # Resource drawing on p.23: the same requests only block for incompatible modes.
+    for mode in ("X", "S"):
+        locks = Locks()
+        assert not locks.request("1", "R1", mode)
+        assert not locks.request("2", "R2", mode)
+        locks.request("1", "R2", mode)
+        assert locks.wait_edges() == ({("1", "2")} if mode == "X" else set())
+        locks.request("2", "R1", mode)
+        assert locks.wait_edges() == ({("1", "2"), ("2", "1")} if mode == "X" else set())
+
+    locks = Locks()
+    for node, mode in [("DB", "IX"), ("R1", "X")]:
+        assert not locks.request("1", node, mode)
+    assert not locks.request("2", "DB", "IS")
+    assert locks.request("2", "R1", "IS") == {"1"}
+    assert not locks.request("3", "DB", "IX")
+    assert not locks.request("3", "Rn", "IX")
+    assert not locks.request("3", "Rn.row", "X")
+
 def check_granularity():
     order = ("S", "X", "IS", "IX", "SIX", "-")
     matrix = ("YNYNNY", "NNNNNY", "YNYYYY", "NNYYNY", "NNYNNY", "YYYYYY")
@@ -346,6 +378,8 @@ if __name__ == "__main__":
     check_anomalies()
     check_serialization()
     check_two_phase_and_deadlock()
+    check_illustrations()
+
     check_granularity()
     check_homework()
     print("DB-09 checks passed: read/write histories, lock waits, precedence graphs, and homework")

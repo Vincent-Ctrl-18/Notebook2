@@ -5,11 +5,46 @@ search:
 
 # 计算机网络参考资料
 
-正文和题目可以独立阅读。下表按章节记录可选出处。p. 指 PDF 从封面开始数的物理页，§ 指教材节号。
+课程范围按计算机网络 A 班 PPT 3.2 文件夹内的九份 PDF 核对。第 1–7 章的文件版本为 3.2，第 8、9 章在同一文件夹中标为 2.1。课件 p. 从封面开始数 PDF 物理页。第 1 章 p.7 解释红字与右下角范围标记，p.6 写有机考的课程安排。练习按闭卷准备，[真题统计](exam-analysis.md)另行说明样本和归类办法。
 
-计算机网络 A 班 PPT 3.2。第 8–9 章采用本地课程发放的对应版本。真题来源另见本课程统计页。
+## 教材插图对照 { #textbook-figures }
 
-前七章使用 A 班 PPT3.2。第 1 章 p.7 解释红字与右下角范围标记，p.6 的原材料写明期末采用机考。模拟练习按闭卷组织。第 8、9 章按当地发放版本的各章内容核对。
+采用 James F. Kurose 与 Keith W. Ross 的 *Computer Networking: A Top-Down Approach* 第 8 版。教材从应用层向下讲，章号与本课件不同。下表按本课程的先后排列，左列直接跳到讲解。每条都列出书上印的页码和本地英文 PDF 的物理页，便于按手边版本查找。
+
+| 课程与读图问题 | 教材图号 | 印刷页 | PDF 页 |
+| --- | --- | ---: | ---: |
+| [第 1 章 · 光纤到户与分光器](ch01-introduction.md#net01-pon) | 1.7 | 16 | 44 |
+| [第 5 章上 · 优先级调度的到达与服务顺序](ch05-network-layer.md#net05-priority) | 4.14 | 327 | 355 |
+| [第 5 章上 · 路由器和子网的边界](ch05-network-layer.md#net05-subnets) | 4.20 | 337 | 365 |
+| [第 5 章下 · 输入队列发生队头阻塞](ch05b-routing-ipv6.md#net05b-hol) | 4.8 | 321 | 349 |
+| [第 6 章 · 按 TCP 四元组分用](ch06-transport-layer.md#net06-demux) | 3.5 | 193 | 221 |
+| [第 6 章 · 实测 RTT 和平滑估计](ch06-transport-layer.md#net06-samples) | 3.32 | 238 | 266 |
+| [第 6 章 · 两个 TCP 连接与带宽均分](ch06-transport-layer.md#net06-aimd) | 3.57 | 278 | 306 |
+| [第 7 章 · 客户服务器与对等架构](ch07-application-layer.md#net07-roles) | 2.2 | 85 | 113 |
+| [第 7 章 · 邮件待发送队列和用户邮箱](ch07-application-layer.md#net07-mail) | 2.14 | 117 | 145 |
+| [第 7 章 · 播放器获取清单和视频分段](ch07-application-layer.md#net07-dash) | 2.26 | 150 | 178 |
+| [第 7 章 · 通过 DNS 选择内容服务器](ch07-application-layer.md#net07-cdn) | 2.25 | 148 | 176 |
+| [第 8 章 · 认证机构签发公钥证书](ch08-network-security.md#net08-cert) | 8.14 | 634 | 662 |
+| [第 8 章 · 把签名与加密用于同一封信](ch08-network-security.md#net08-mail) | 8.21 | 642 | 670 |
+
+课堂原图的具体 PDF 页码写在各图下。第 7 章的域与区、FTP 连接图还沿用课件所注的谢希仁《计算机网络》来源。教材配图后的拓展阅读帮助理解同一原理，练习仍采用本课程的记号、参数和算法步骤。
+
+## 课件原图与读图步骤 { #original-figures }
+
+按 A 班课件的章号和 PDF 页序查图。括号内是从封面数起的页码。点图名可以回到原图和读图步骤，第 5 章上下两篇沿用同一个文件的页码。
+
+| 章 | 课件里的图（PDF 页） |
+| --- | --- |
+| 1 | [胖树的三层交换机](ch01-introduction.md#net01-fat-tree)（25） · [SDU、PDU 与封装](ch01-introduction.md#net01-envelope)（73） · [hello 的逐跳首部](ch01-introduction.md#net01-hello)（87） · [路由器排队](ch01-introduction.md#net01-queue)（97） |
+| 2 | [双绞线屏蔽层](ch02-physical-layer.md#net02-pairs)（16） · [电波的多条路径](ch02-physical-layer.md#net02-paths)（32） · [谐波与方波](ch02-physical-layer.md#net02-spectrum)（60） · [PCM 的三个步骤](ch02-physical-layer.md#net02-pcm)（75） · [星座图与比特数](ch02-physical-layer.md#net02-qam)（91） · [固定时隙](ch02-physical-layer.md#net02-slots)（121） · [FDM 与 OFDM](ch02-physical-layer.md#net02-ofdm)（131） |
+| 3 | [字节计数出错](ch03-data-link-layer.md#net03-byte-count)（16） · [数据丢失与确认丢失](ch03-data-link-layer.md#net03-stop-wait)（73） · [REJ 触发的重传](ch03-data-link-layer.md#net03-hdlc)（123） · [PPPoE 封装](ch03-data-link-layer.md#net03-pppoe)（155） |
+| 4 | [预约位图](ch04-mac.md#net04-reservation)（41） · [网卡与主机](ch04-mac.md#net04-adapter)（68） · [服务集间的转发](ch04-mac.md#net04-sta)（124） · [OFDMA 分配频率](ch04-mac.md#net04-ru)（142） · [蓝牙微微网](ch04-mac.md#net04-bluetooth)（153） · [集线器与网桥](ch04-mac.md#net04-bridge)（179） · [VLAN 干道](ch04-mac.md#net04-trunk)（225） |
+| 5 上 | [广播分组复制](ch05-network-layer.md#net05-broadcast)（60） · [负载与吞吐量](ch05-network-layer.md#net05-load)（79） · [校园子网划分](ch05-network-layer.md#net05-campus)（129） · [跨网段的 ARP](ch05-network-layer.md#net05-arp)（145） · [NAPT 端口转换](ch05-network-layer.md#net05-napt)（148） |
+| 5 下 | [OSPF 与骨干区域](ch05b-routing-ipv6.md#net05b-areas)（166） · [MPLS 标签](ch05b-routing-ipv6.md#net05b-label)（191） · [隧道封装](ch05b-routing-ipv6.md#net05b-tunnel)（215） · [VLAN 间路由](ch05b-routing-ipv6.md#net05b-vlan)（240） · [移动后的分组交付](ch05b-routing-ipv6.md#net05b-mobile)（261） |
+| 6 | [TCP 字节流](ch06-transport-layer.md#net06-stream)（89） · [关闭连接的状态](ch06-transport-layer.md#net06-close)（143） · [带宽时延积与排队](ch06-transport-layer.md#net06-bdp)（170） · [多路径乱序与交付](ch06-transport-layer.md#net06-paths)（203） |
+| 7 | [DNS 的域与区](ch07-application-layer.md#net07-zone)（34） · [Web 缓存](ch07-application-layer.md#net07-cache)（126） · [播放缓冲](ch07-application-layer.md#net07-play)（144） · [FTP 的两条连接](ch07-application-layer.md#net07-ftp)（178） |
+| 8 | [Feistel 的子密钥顺序](ch08-network-security.md#net08-feistel)（47） · [椭圆曲线加法](ch08-network-security.md#net08-ec)（78） · [BB84 测量基](ch08-network-security.md#net08-bb84)（193） · [物联网分层](ch08-network-security.md#net08-iot)（197） |
+| 9 | [射频标签与传感器](ch09-modern-networks.md#net09-tags)（12） · [TSN 实时设备](ch09-modern-networks.md#net09-tsn)（24） · [SDN 三层架构](ch09-modern-networks.md#net09-sdn)（47） · [B4 数据中心互联](ch09-modern-networks.md#net09-b4)（55） · [视频码率调整](ch09-modern-networks.md#net09-abr)（62） · [图神经网络与性能预测](ch09-modern-networks.md#net09-predict)（74） · [四种对等网络](ch09-modern-networks.md#net09-peers)（83） |
 
 ## 第1章 引言 { #ch01-introduction }
 

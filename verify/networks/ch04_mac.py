@@ -140,6 +140,17 @@ def two_switch_vlan_path(source_vid, target_vid, trunk_vlans):
 
 
 def verify_access_and_ethernet():
+    # Three reservations in the figure on slide 41 with 24-bit frames.
+    reservations = ["01010001", "01000100", "00100000"]
+    elapsed = []
+    payload = 0
+    for slot_map, expected in zip(reservations, [(1, 3, 7), (1, 5), (2,)], strict=True):
+        order = tuple(i for i, bit in enumerate(slot_map) if bit == "1")
+        assert order == expected
+        payload += 24 * len(order)
+        elapsed.append(payload + len(slot_map) * (len(elapsed) + 1))
+    assert elapsed == [80, 136, 168] and payload / elapsed[-1] == 6 / 7
+
     # Example 4.1 and Q1: rate units and per-channel sharing.
     assert queue_delay_ms(1_000_000, 1000, 800) == 5
     assert queue_delay_ms(1_000_000, 1000, 800, 4) == 20
@@ -219,6 +230,10 @@ def verify_access_and_ethernet():
 
 
 def verify_wireless():
+    # Q14: the AP bridges both directions of the same wireless LAN.
+    assert wireless_addresses(1, 0, "X", "Y", "AP") == ("AP", "X", "Y")
+    assert wireless_addresses(0, 1, "X", "Y", "AP") == ("Y", "AP", "X")
+
     # Example 4.8 and Q6: carrier sense freezes the remaining slots.
     progress, busy_end, resume, second = access_times_two_stations((2, 4), 9, 10, 100, 30)
     assert progress == [(28, (2, 4)), (37, (1, 3)), (46, (0, 2))]
@@ -251,6 +266,18 @@ def verify_wireless():
 
 
 def verify_switches():
+    # The hub repeats B's signal locally even when the bridge filters its copy.
+    ports = {1: 1, 2: 1}
+    assert bridge_frames(ports, [(1, "A", "D"), (1, "B", "A")])[0][-1] == ()
+    assert bridge_frames(ports, [(1, "B", "A")])[0] == [(2,)]
+
+    # Q13: learn a moved source on receipt; never flood across VLANs.
+    outputs, addresses = bridge_frames({1: 10, 2: 10, 3: 10, 4: 20}, (
+        (1, "A", "B"), (2, "B", "A"), (3, "A", "B"), (2, "B", "A")
+    ))
+    assert outputs == [(2, 3), (1,), (2,), (3,)]
+    assert addresses == {(10, "A"): 3, (10, "B"): 2}
+
     # Example 4.11: only repeaters/hubs unify collision domains.
     collision_segments = [{1, 2, 3}, {4}]
     broadcast_segments = [set.union(*collision_segments)]

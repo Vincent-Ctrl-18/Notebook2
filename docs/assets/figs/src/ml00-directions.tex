@@ -1,0 +1,62 @@
+% xelatex -no-pdf, then dvisvgm --no-fonts --exact --page=1- --output=<stem>-%p.svg
+\def\pgfsysdriver{pgfsys-dvisvgm.def}
+\documentclass[tikz,multi=tikzpicture,border=5pt]{standalone}
+\usepackage{xeCJK}
+\setCJKsansfont{Microsoft YaHei}
+\usetikzlibrary{arrows.meta,backgrounds}
+\definecolor{ink}{HTML}{203734}
+\definecolor{blue}{HTML}{205E86}
+\definecolor{green}{HTML}{176450}
+\definecolor{red}{HTML}{A43B25}
+\tikzset{
+  every picture/.style={font=\sffamily\large,text=ink,>=Stealth,show background rectangle,
+    background rectangle/.style={fill=white}},
+  axis/.style={ink!60,line width=.7pt,->},
+  faint/.style={ink!14,thin}, vec/.style={->,line width=1.6pt},
+  title/.style={font=\sffamily\bfseries\large}
+}
+\begin{document}
+\begin{tikzpicture}[x=1.76cm,y=1.76cm]
+  \foreach \a/\title in {0/输入向量,4.35/作用后的向量}{
+    \begin{scope}[xshift=\a*1.76cm]
+      \node[title] at (1,1.72) {\title};
+      \draw[faint,step=.5] (-.5,-1.2) grid (2.5,1.25);
+      \draw[axis] (-.6,0)--(2.68,0);
+      \draw[axis] (0,-1.28)--(0,1.35);
+      \node[below left] at (0,0) {$O$};
+    \end{scope}
+  }
+  \draw[vec,blue] (0,0)--(1,0) node[below] {$u=(1,0)$};
+  \draw[vec,red] (0,0)--(0,1) node[above right] {$v=(0,1)$};
+  \draw[vec,green] (0,0)--(1,1) node[right] {$s=(1,1)$};
+  \draw[vec,ink!70] (2.9,.41)--(3.49,.41) node[above,midway] {$A$};
+  \begin{scope}[xshift=4.35*1.76cm]
+    \draw[vec,blue] (0,0)--(2,0) node[above] {$Au=(2,0)$};
+    \draw[vec,red] (0,0)--(0,-1) node[below,fill=white,inner sep=2.5pt] {$Av=(0,-1)$};
+    \draw[vec,green] (0,0)--(2,-1) node[below] {$As=(2,-1)$};
+    \draw[green!65,dashed] (0,-1)--(2,-1)--(2,0);
+  \end{scope}
+\end{tikzpicture}
+\begin{tikzpicture}[x=1.78cm,y=1.78cm]
+  \foreach \a/\title in {0/竖直移动,4.2/垂直于目标直线移动}{
+    \begin{scope}[xshift=\a*1.78cm]
+      \node[title] at (1.1,2.95) {\title};
+      \draw[faint,step=.5] (0,0) grid (2.5,2.5);
+      \draw[axis] (-.27,0)--(2.84,0);
+      \draw[axis] (0,-.24)--(0,2.61);
+      \node[below left] at (0,0) {$O$};
+      \draw[blue,line width=1.15pt] (0,0)--(2.46,2.46) node[right] {$L$};
+      \fill[ink] (2,0) circle[radius=2.4pt] node[below] {$x=(2,0)$};
+    \end{scope}
+  }
+  \draw[red,line width=1.2pt,dashed] (2,0)--(2,2);
+  \fill[blue] (2,2) circle[radius=2.4pt] node[above left] {$(2,2)$};
+  \node[red,right] at (2,1) {$2$};
+  \begin{scope}[xshift=4.2*1.78cm]
+    \draw[red,line width=1.2pt,dashed] (2,0)--(1,1);
+    \draw[red,line width=.85pt] (1.13,1.13)--(1.26,1)--(1.13,.87);
+    \fill[blue] (1,1) circle[radius=2.4pt] node[above left] {$(1,1)$};
+    \node[red,right] at (1.55,.55) {$\sqrt{2}$};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

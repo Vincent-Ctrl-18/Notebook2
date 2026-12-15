@@ -9,6 +9,17 @@ from ch06_relational_design_theory import closure, fds, minimal_cover
 
 
 def check_conceptual_model():
+    # Read the order-flow example and the two participation diagrams.
+    assert max(0, 12 - 5) == 7
+    for lower, upper, role in [(1, 1, "1:n"), (0, 1, "1:n"), (1, 2, "m:n")]:
+        legal = [count for count in range(4) if lower <= count <= upper]
+        assert (0 in legal) == (lower == 0)
+        assert ("m:n" if 2 in legal else "1:n") == role
+        assert 3 not in legal
+    double = [("S1", "T1"), ("S1", "T2"), ("S2", "T1")]
+    assert len(double) == len(set(double))
+    assert max(Counter(s for s, _ in double).values()) == max(Counter(t for _, t in double).values()) == 2
+
     # The p.50–51 integration in Q3 and the p.37 checks in Q4.
     fields = set()
     counts = []

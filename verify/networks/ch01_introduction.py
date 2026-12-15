@@ -51,6 +51,19 @@ def verify():
     expected_quarter_seconds = [(1, 2, 3), (2, 3, 4), (3, 4, 5), (4, 5, 6)]
     assert [tuple(t * 4 for t in packet) for packet in timeline] == expected_quarter_seconds
 
+    # The middle link is half as fast. Compare arrival and link-ready times.
+    slow = store_and_forward([3_000] * 4, [12_000, 6_000, 12_000])
+    assert [tuple(4 * t for t in row) for row in slow] == [
+        (1, 3, 4), (2, 5, 6), (3, 7, 8), (4, 9, 10),
+    ]
+    assert [row[1] - Fraction(1, 2) - row[0] for row in slow] == [
+        Fraction(i, 4) for i in range(4)
+    ]
+    assert 60 + 4 == 64 and 60 + 8 == 68 and 64 + 8 == 72
+    # Each pair of hosts shares its access switch in one group of four.
+    paths = [0 if (i - 1) // 2 == 0 else 1 if (i - 1) // 4 == 0 else 2 for i in (2, 3, 5)]
+    assert paths == [0, 1, 2]
+
     # Examples 1.3 and 1.4. Course slide p.58 and encapsulation.
     forwarding_table = {"0100": 3, "0101": 2, "0111": 2, "1001": 1}
     assert forwarding_table["0111"] == 2
@@ -96,6 +109,22 @@ def verify():
     assert receiver_rates(200, 190, 1200, 1000, 2) == (
         114_000, 95_000, Fraction(5, 100)
     )
+
+    # Example 1.8. A packet that arrives on its deadline is usable.
+    sent = [0, 20, 40]
+    for delays, arrivals, late in [
+        ([30, 30, 30], [30, 50, 70], []), ([10, 50, 30], [10, 70, 70], [2])
+    ]:
+        assert sum(delays) / len(delays) == 30
+        assert [t + d for t, d in zip(sent, delays)] == arrivals
+        assert [i + 1 for i, (s, a) in enumerate(zip(sent, arrivals)) if a > s + 40] == late
+        assert all(a <= s + 50 for s, a in zip(sent, arrivals))
+
+    # Q14 and Q15.
+    assert (500 + 6, 500 + 12) == (506, 512)
+    queue = Fraction(9_000, 6_000_000)
+    tx = Fraction(3_000, 6_000_000)
+    assert (queue * 1000, tx * 1000, (queue + tx) * 1000 + 1) == (1.5, .5, 3)
 
     # 2017–2018 Computer Science final, I.4.
     rates = [10_000_000] * 2

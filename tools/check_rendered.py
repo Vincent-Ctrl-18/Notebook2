@@ -7,6 +7,7 @@ import sys
 from urllib.parse import unquote, urlsplit
 
 from check_notes import VOID_ELEMENTS
+from check_illustrations import check_illustrations
 from pdf_inputs import ROOT
 
 RAW_MARKUP = re.compile(r"\\[()\[\]]|\$\$|\*\*\S[^\n*]*?\*\*|(?<!\x60)\x60[^\x60\n]+\x60(?!\x60)")
@@ -18,12 +19,19 @@ class Page(HTMLParser):
         self.ids = set()
         self.links = []
         self.raw_markup = []
+        self.illustrations = []
+        self.source_figure = None
         self.elements = []
         self.feed(html)
         self.close()
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "figure" and "source-figure" in attrs.get("class", "").split():
+            self.source_figure = (attrs, {}, [])
+            self.illustrations.append(self.source_figure)
+        if tag == "img" and self.source_figure:
+            self.source_figure[1].update(attrs)
         if identifier := attrs.get("id"):
             self.ids.add(identifier)
         if tag == "a" and (href := attrs.get("href")):
@@ -39,12 +47,16 @@ class Page(HTMLParser):
         self.handle_endtag(tag)
 
     def handle_endtag(self, tag):
+        if tag == "figure":
+            self.source_figure = None
         for index in range(len(self.elements) - 1, -1, -1):
             if self.elements[index][0] == tag:
                 del self.elements[index:]
                 break
 
     def handle_data(self, data):
+        if self.source_figure and any(tag == "figcaption" for tag, _, _ in self.elements):
+            self.source_figure[2].append(data)
         if not any(article for _, article, _ in self.elements):
             return
         if any(literal for _, _, literal in self.elements):
@@ -61,7 +73,7 @@ def main(site: Path) -> int:
         path: Page(path.read_text(encoding="utf-8"))
         for path in sorted(site.rglob("*.html"))
     }
-    errors = 0
+    errors = check_illustrations(site, pages)
     anchors = 0
     for path, page in pages.items():
         rel = path.relative_to(site).as_posix()

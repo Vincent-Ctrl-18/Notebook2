@@ -248,7 +248,45 @@ def check_lda_and_softmax():
     assert_allclose(-np.log(p[-1]), np.log(2))
 
 
+def check_reader_examples():
+    x, y = np.array([-1., 0., 1.]), np.array([2., 2., 5.])
+    X = design(x)
+    assert_allclose(np.linalg.lstsq(X, y, rcond=None)[0], [1.5, 3.])
+    for slope in np.arange(-.5, 3.51, .25):
+        r = x * slope + 3 - y
+        assert_allclose([r.sum(), r @ r], [0., 2*(slope-1.5)**2 + 1.5])
+        for shift in (1., -2.):
+            assert_allclose((r+shift) @ (r+shift) - r @ r, 3*shift**2)
+    for slope, sse in zip((0., 1., 1.5, 2.), (6., 2., 1.5, 2.)):
+        r = x * slope + 3 - y
+        assert_allclose(r @ r, sse)
+    for step, trace in ((1., [1., 4/3]), (3., [3., 0.])):
+        slope = 0.
+        for nxt in trace:
+            slope -= step * x @ (x*slope + 3 - y) / len(y)
+            assert_allclose(slope, nxt)
+    assert_allclose(np.linalg.solve(X.T @ X + np.diag([1., 0.]), X.T @ y), [1., 3.])
+    for slope, cost in ((1.5, 3.75), (1., 3.)):
+        assert_allclose(np.sum((slope*x + 3 - y)**2) + slope**2, cost)
+    signs = {(1, 2): -1, (1, 3): 1, (2, 3): -1}
+    winners = [i if score > 0 else j for (i, j), score in signs.items()]
+    assert winners == [2, 1, 3]
+    p = np.array([.5, .8])
+    updated = 1 / (1 + np.exp(-(np.log(p/(1-p)) + np.log(2.))))
+    assert_allclose(updated, [2/3, 8/9])
+    assert_allclose(updated-p, [1/6, 4/45])
+    assert_allclose(np.log(p/(1-p)), [0., np.log(4.)])
+    for delta in (0., 10.):
+        numerators = np.exp(np.array([0., 0., np.log(2.)]) + delta)
+        assert_allclose(numerators/numerators.sum(), [.25, .25, .5])
+    for intercept, errors, total, sse in ((3, [-.5, 1, -.5], 0., 1.5), (4, [.5, 2, .5], 3., 4.5)):
+        r = x*1.5 + intercept - y
+        assert_allclose(r, errors)
+        assert_allclose([r.sum(), r @ r], [total, sse])
+
+
 if __name__ == "__main__":
+    check_reader_examples()
     check_regression()
     check_discriminants()
     check_logistic()

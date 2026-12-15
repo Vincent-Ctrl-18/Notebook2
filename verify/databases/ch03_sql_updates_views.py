@@ -181,6 +181,36 @@ with closing(student_book(cascade=True)) as db:
     db.execute("DROP TABLE Course")
     rejects(db, "SELECT * FROM Course", sqlite3.OperationalError)
 
+# Grade correction, missing mark or withdrawal. Q12 and Q13.
+for action, expected in [
+    ("", (3, 3, 242 / 3)),
+    ("UPDATE SC SET grade=0", (3, 3, 53)),
+    ("UPDATE SC SET grade=NULL", (3, 2, 79.5)),
+    ("DELETE FROM SC", (2, 2, 79.5)),
+]:
+    with closing(student_book()) as db:
+        condition = " WHERE sno='200101' AND cno='001'"
+        if action:
+            db.execute(action + condition)
+        assert query(db, "SELECT COUNT(*),COUNT(grade),AVG(grade) FROM SC WHERE sno='200101'") == [expected]
+        fetched = db.execute("SELECT sno,grade FROM SC" + condition)
+        if expected[:2] == (3, 2):
+            assert [fetched.fetchone(), fetched.fetchone()] == [("200101", None), None]
+        if expected[:2] == (2, 2):
+            assert fetched.fetchone() is None
+
+# Q14: a second insert would conflict with the existing primary key.
+with closing(student_book()) as db:
+    db.execute(INSERT_GROUPS, (90,))
+    db.execute("CREATE VIEW StudentMean(sno, gavg) AS SELECT sno,AVG(grade) FROM SC GROUP BY sno")
+    db.execute("UPDATE SC SET grade=88 WHERE sno='200103' AND cno='008'")
+    assert query(db, "SELECT * FROM StudentMean WHERE gavg>=90 ORDER BY sno") == [
+        ("200102", 93), ("200103", 90)
+    ]
+    assert query(db, "SELECT gno FROM st1_grade") == [("200102",)]
+    rejects(db, INSERT_GROUPS.replace("?", "90"), sqlite3.IntegrityError)
+    assert sum((97, 92, 96)) == sum((95, 96, 94)) == 285
+
 # Examples 3.17–3.18 and questions 5–7.
 with closing(student_book()) as db:
     db.execute(INSERT_GROUPS, (90,))
@@ -268,6 +298,10 @@ with closing(connection()) as db:
     result.close()
     result = db.execute(yobo, {"HCno": "CS315", "HSemester": "F2024"})
     assert [result.fetchone(), result.fetchone()] == [("5555555555", "B"), None]
+
+    result.close()
+    result = db.execute(yobo, {"HCno": "CS315", "HSemester": "F2025"})
+    assert result.fetchone() is None
     result.close()
 
 with closing(student_book()) as db:

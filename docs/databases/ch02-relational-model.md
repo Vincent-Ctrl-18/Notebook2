@@ -324,7 +324,7 @@ $$
 
 用下面这几行看一次自然连接。两表只共享列 \(B\)，先找 \(B\) 相等的行，再把配好的两行拼到一起。
 
-<figure class="lesson-visual" markdown="1">
+<figure class="lesson-visual" id="db02-natural-join" data-figure-title="自然连接时，一条 b3 怎么匹配出两行？" markdown="1">
 ![左表的一条 b3 分别连到右表的两条 b3，输出两行。左表的 b4 和右表的 b5 都没有配对](../assets/figs/db02-natural-join.svg)
 <figcaption markdown="span">从左边那条 `b3` 沿两条箭头走，右表两行都满足条件，所以产生两个不同的四元组。结果中只保留一个 \(B\) 列。没有对手的行在自然连接中不出现。</figcaption>
 </figure>
@@ -363,6 +363,27 @@ $$
         | a2 | b3 | 8 | 10 |
         | a2 | b3 | 8 | 2 |
 
+### 划掉同名的一列，最后两行为什么还在？ { #natural-join-columns }
+
+把例题 2.6 的两份结果摆在一起。先用一张纸挡住右侧，试着在左表上用笔划掉你认为可以省略的内容。若你划掉的是最后一行，先读完那一行再判断。
+
+<figure class="lesson-visual source-figure" id="db02-merge-attribute" data-figure-title="等值连接与自然连接相差哪一列？">
+  <img src="../assets/slides/databases/db02-merge-attribute.webp" alt="等值连接有 R.B 和 S.B 两列，红叉只划去 S.B。右边的自然连接保留四行，末两行的 E 分别为 10 和 2" width="1000" height="396" loading="lazy">
+  <figcaption>同一组配对从五列变成四列。黄色标出核对过的两列。课件 ch2 p.43。</figcaption>
+</figure>
+
+左表第三行里的两个 `b3` 在回答同一件事。刚刚已经用相等条件比过它们，保留一个就能恢复另一个。沿竖直方向读，第三、四行却分别来自 `S` 中两条不同的记录，末列 `E` 一个是 10，一个是 2。划掉 `S.B` 后，这个区别还在，结果仍有四行。
+
+现在题目再加一句“只要 `A,B,C`”。右表最后两行都变成 `(a2,b3,8)`，关系代数的投影只把它放进结果集一次，这时才剩三行。若换成 SQL 的普通 `SELECT A,B,C`，重复行通常还在，要写 `DISTINCT` 才有这里的去重效果。做这类题可以连续问三个问题。
+
+| 正在做哪件事 | 需要检查哪里 | 这一步的结果 |
+| --- | --- | --- |
+| 给左行找同伴 | 比较两张原表的 `B` | `b3` 配中两个，`b4` 配不中 |
+| 合并相同含义的列 | 同一行中的 `R.B` 与 `S.B` | 每个配对都能少写一格 |
+| 只保留指定属性 | 比较投影后每一整行 | 两个 `(a2,b3,8)` 只留一个 |
+
+**两个表里都叫“姓名”怎么办？** 假设学生表一行是 `(9801, 胡伟, D1)`，列名为学号、姓名、系号。系表一行是 `(D1, 林老师)`，列名为系号、姓名，后一处姓名指系主任。直接自然连接会同时核对系号和姓名。系号相等，胡伟却不叫林老师，这一行就消失了。先把“姓名”分别改叫“学生姓名”和“主任姓名”，两边就只共用系号。题目要求的那条对应关系才会出现。遇到自然连接，务必把左右表头都写出来，圈出**全部**同名列。
+
 ### 关系除法三步表格法 { #relational-division }
 
 教务处列出三门毕业必修课，要找的是三门都已经选过的学生。甲修完这三门，又多选了一门选修课，仍应通过。乙只缺其中一门，即使总共选了十门，也应排除。要比较的是每人已有的课程能否**至少覆盖**要求，选课总数在这里并不起作用。
@@ -393,6 +414,52 @@ $T\subseteq Y_{x_i}$ 可以从左往右读成“要求的每一项，都在这�
 | (S4, LI) | C2 操作系统、C4 管理信息系统 | 满足 $T_1$ 和 $T_2$，$T_3$ 缺 C1 |
 
 所以三次关系除依次返回四名学生、S1 和 S4、仅 S1，输出同时带对应姓名。S1 多选的 C3 不影响覆盖。若目标集为空，没有任何课可成为缺项，$R\div S$ 返回所有 $\pi_X(R)$ 中的候选。这里从 $R$ 取候选，从未选课的人不会出现在结果里。如需从全校名册判断每位学生，先从名册取候选，再逐个排除缺课者。
+
+### 在方格中找出第一门缺课 { #find-missing-courses }
+
+在纸上画四格，一格代表一门课。先把 S2 已选的 C1、C2 填进去，再用笔圈出要求中的 C2、C4。**从圈出的格子里挑空格**，就得到了这个人的缺课清单。没圈的 C3 虽然也空着，教务处没要求它，不能因此淘汰 S2。下面保留上面四个人的选课记录，另加一位刚注册、还没选任何课的新生 S5 作比较。
+
+<link rel="stylesheet" href="../assets/css/database-labs.css">
+<figure class="lesson-visual db-lab" id="db02-division" data-figure-title="关系除法，改必修清单看谁选齐了" aria-labelledby="db02-division-title">
+  <figcaption><strong id="db02-division-title">改必修清单，找出谁选齐了</strong>“已选”是已有事实，“缺”表示这门课被要求却没有选。先取消 C4，再取消 C2。</figcaption>
+  <div class="db-controls" hidden>
+    <fieldset><legend>必修课</legend>
+      <label><input type="checkbox" value="C1">C1</label>
+      <label><input type="checkbox" value="C2" checked>C2</label>
+      <label><input type="checkbox" value="C3">C3</label>
+      <label><input type="checkbox" value="C4" checked>C4</label>
+    </fieldset>
+    <label>从哪里找人<select><option value="R">选课记录 R</option><option value="all">全校名册（含 S5）</option></select></label>
+    <button type="button" data-reset>复原</button>
+  </div>
+  <div class="db-scroll"><table aria-label="逐人核对必修课">
+    <thead><tr><th scope="col">候选</th><th scope="col">C1</th><th scope="col" class="db-key">C2</th><th scope="col">C3</th><th scope="col" class="db-key">C4</th><th scope="col">结果</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">S1 · BAO</th><td>已选</td><td class="db-hit">已选</td><td>已选</td><td class="db-hit">已选</td><td class="db-hit">通过</td></tr>
+      <tr><th scope="row">S2 · GU</th><td>已选</td><td class="db-hit">已选</td><td>—</td><td class="db-miss">缺</td><td>缺 C4</td></tr>
+      <tr><th scope="row">S3 · AN</th><td>—</td><td class="db-hit">已选</td><td>—</td><td class="db-miss">缺</td><td>缺 C4</td></tr>
+      <tr><th scope="row">S4 · LI</th><td>—</td><td class="db-hit">已选</td><td>—</td><td class="db-hit">已选</td><td class="db-hit">通过</td></tr>
+      <tr hidden><th scope="row">S5 · 新生</th><td>—</td><td>—</td><td>—</td><td>—</td><td></td></tr>
+    </tbody>
+  </table></div>
+  <p class="db-result" aria-live="polite">要求 C2、C4。选课记录中的 4 人，符合条件的是 S1、S4。</p>
+</figure>
+<script defer src="../assets/js/db-division.js"></script>
+
+取消 C4 后，原来缺这一门的 S2 和 S3 会重新入选。再取消 C2，必修清单空了。此时拿 S3 问一句“你能指出哪门必修课他没选吗？”一门也指不出，所以他通过。**没有要求时，人人通过，前提是他已经在候选名单里。**
+
+把候选来源切换成全校名册。S5 也出现了，而且在清单为空时同样能通过。勾回任何一门课，S5 就会因为缺那门课而落选。整个过程中，选课表一行也没有增加。变的是要检查哪几门、检查哪些人。这里用名册的那一档相当于向名册中的每个人发问，不能直接写成 `R ÷ S`，因为后者只能从 `R` 里取人。
+
+把“找空格”翻译成关系代数，就能自己推导公式。仍取 C2、C4 为要求，只列学号和课号，把姓名和课程名暂时省略。设 `P` 是从选课记录取出的学号集合，`T` 是要求，`E` 是实际选课配对。
+
+| 步骤 | 要构造的东西 | 具体得到什么 |
+| --- | --- | --- |
+| 1 | 每人理应具备的配对 $P\times T$ | 4 人各配 2 门，得到 8 对 |
+| 2 | 从应有配对里扣掉已有配对 $(P\times T)-E$ | 只剩 `(S2,C4)` 和 `(S3,C4)` |
+| 3 | 把缺项投影到学号 | S2、S3 需要排除 |
+| 4 | 从候选中划掉这些人 | 剩下 S1、S4 |
+
+第 2 步做差时，必须把“应有”放在左边。反过来算会得到 S1 的 C1、C3 和 S2 的 C1，那是多选的课。第 3 章的[双重 NOT EXISTS](ch03-sql.md#double-not-exists)就是在问“这个人有没有上表第 2 步留下的配对”。
 
 !!! example "例题 2.7｜用象集与除法判断覆盖"
 
@@ -768,6 +835,29 @@ flowchart LR
 
 物理优化（physical optimization）选择访问路径和底层算法，例如用索引连接或排序合并。集中式的查询成本包括读写块数、CPU 和内存，下面主要估算 I/O。分布式还计通信代价。优化器可以依据规则、代价或语义。它先构造语法树并生成等价形式，再根据访问路径和数据分布选择底层算法，最后生成执行计划。
 
+!!! info "拓展（非课件）"
+
+    **把手指放在树叶上，再往上读。** 教务处要查音乐系教师的姓名和他们教的课名。一门别的系开设的课，只要是音乐系教师来教，也应当计入。图中 `instructor` 记教师，`teaches` 记授课，`course` 记课程。先只看左图，猜猜系统要等哪几张表拼好才会检查系名。
+
+    <figure class="lesson-visual source-figure" id="db02-pushdown" data-figure-title="选择下推能省掉哪些连接？">
+      <img src="../assets/slides/databases/db02-pushdown.webp" alt="左树把三表连接好才选择音乐系，右树将同一选择移到教师表上；两树都先从课程表取出课号和标题" width="1000" height="485" loading="lazy">
+      <figcaption>图 16.1 的两棵查询树。沿教师表向上找 σ，比较它与连接符的相对位置。《Database System Concepts》第 7 版，印刷页 744，PDF p.773。</figcaption>
+    </figure>
+
+    假设教师 `I1` 林老师属于音乐系，`I2` 吴老师属于数学系。`I1` 教音乐系开的 `M1` 乐理和计算机系开的 `C1` 音频编程。`I2` 也教 `C1`。把这三条授课记录分别从两棵树下方送进去。
+
+    | 读到的位置 | 左树 | 右树 |
+    | --- | --- | --- |
+    | 课程表上一层的 $\pi$ | 留下 `(M1,乐理)`、`(C1,音频编程)` | 相同 |
+    | 把课名接到授课表 | `I1` 有两行，`I2` 有一行 | 相同 |
+    | 教师表向上的分支 | 两位教师都参加连接 | 先用 $\sigma$ 选出音乐系的 `I1` |
+    | 把教师与授课记录连接 | 形成三行，再筛掉吴老师的一行 | 只有林老师能配上，直接得到两行 |
+    | 树根的 $\pi$ | 林老师教乐理、音频编程 | 同样两行 |
+
+    为什么右树可以提前看系名？仔细看两棵树最右边的 $\pi_{\text{course\_id},\text{title}}$。课程表虽然也有开课系名 `dept_name`，这列早已被投影去掉了。上层用到的同名字段只能来自教师表，林老师教什么课都不会改变她所属的系。若省去这一投影，让两张表的 `dept_name` 一直传到自然连接处，就会多要求教师所在系与开课系相同，林老师的音频编程会被误删。
+
+    再试着把投影继续缩小，只留下课名。这样虽然仍有“乐理”两个字，却没有 `M1` 可以和授课表核对了。判断一列能否提早删去时，从树根往下倒查一次。凡是稍后还要比较、连接或输出的列，都要留到最后一次用完它为止。
+
 !!! example "例题 2.14｜把选择下推有何收益"
 
     查王林选课中成绩至少 85 的课程号。`Student` 有 $10^3$ 行，`SC` 有 $10^4$ 行，平均每位学生选 10 门课。令 $F_1$ 为学号相等、$F_2$ 为姓名王林、$F_3$ 为成绩至少 85。比较先做乘积、先按学号连接、先在两边各自筛选的工作量。
@@ -992,3 +1082,16 @@ flowchart LR
         | 2 | 只取学号，得到 9801、9802 | 两份学号名单做差，只剩 9802 |
 
         第一式找出至少有一笔旧选课消失的人，9801 退了 2 号课，所以也会出现。第二式才回答完全没再选课的人。这也说明投影不能随意越过差运算。
+
+??? question "Q15. 必修要求放宽，合格人数会减少吗"
+
+    S1 选了 C1、C2，S2 只选 C2，S3 只选 C3。候选来自这三人的选课记录。原要求为 C1、C2，改成只要求 C2。分别求出两份合格名单，再说明“减少一门要求，合格人数一定增加”哪里不严谨。
+
+    ??? success "答案"
+
+        | 要求 | S1 | S2 | S3 | 结果 |
+        | --- | --- | --- | --- | --- |
+        | C1、C2 | 无缺项 | 缺 C1 | 两门都缺 | S1 |
+        | C2 | 无缺项 | 无缺项 | 缺 C2 | S1、S2 |
+
+        在候选和选课记录不变时，旧要求全部满足的人一定也满足留下的要求，所以合格人数不会减少。但若原来缺 C1 的人都还缺 C2，删掉 C1 就没有人能由不合格变合格。例如把题中的 S2 去掉，两次都只有 S1。准确的说法是人数可能增加，也可能不变。

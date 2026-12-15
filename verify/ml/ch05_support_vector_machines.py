@@ -170,7 +170,33 @@ def check_experiment():
     assert len(train_y) == 105 and matrix[1, 1] / matrix[1].sum() == 7 / 13
 
 
+def check_reader_examples():
+    check = np.testing.assert_allclose
+    X = np.array([[-1., 0.], [1., 0.], [3., 1.], [-3., 1.], [.5, 0.]])
+    y = np.array([-1, 1, 1, -1, 1])
+    additions = np.array([[2., 0.], [1., 0.], [.5, 0.], [-1., 0.]])
+    check(additions @ np.array([1., 0.]), [2., 1., .5, -1.])
+    w1, bias = np.linalg.solve([[-1., 1.], [.5, 1.]], [-1., 1.])
+    check([w1, bias, -bias/w1, 1/w1], [4/3, 1/3, -.25, .75])
+    check(y * (X[:, 0]*w1 + bias), [1., 5/3, 13/3, 11/3, 1.])
+    z = np.array([-.5, .5, 1.5])
+    check(np.maximum(0., 1-z), [1.5, .5, 0.])
+    assert (z < 0).tolist() == [True, False, False]
+    gram = np.array([[1., 2.], [2., 1.]])
+    c = np.array([1., -1.])
+    check(gram @ c, [-1., 1.])
+    check(c @ gram @ c, -2.)
+    assert (np.linalg.eigvalsh(np.outer(c, c)) >= 0).all()
+    xs = labels = np.array([-1., 1., 1.])
+    for a in (np.array([.5, .5, 0.]), np.array([.5, .25, .25])):
+        w = (a * labels) @ xs
+        check([a @ labels, w], [0., 1.])
+        check(labels * (w * xs), np.ones(3))
+        check(a.sum() - w**2/2, .5*w**2)
+
+
 if __name__ == "__main__":
+    check_reader_examples()
     check_distance_and_hard_margin()
     check_soft_margin()
     check_kernel()

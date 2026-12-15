@@ -5,9 +5,50 @@ search:
 
 # 编译原理参考资料
 
-正文和题目可以独立阅读。下表按章节记录可选出处。p. 指 PDF 从封面开始数的物理页，§ 指教材节号。
+正文和题目可以独立阅读。课件的 p. 指 PDF 从封面开始数的物理页，第 10–12 章按同一合册连续编号。龙书另外标出书页上印的页码，便于拿不同版本核对。
 
-本地编译原理章节 PDF。第 10–12 章对应同一合册，页码按合册 PDF 编号。
+## 课件原图与读图练习 { #original-figures }
+
+每个链接都回到所在章节，括号内为课件页码。第 7 章和第 12 章可以逐步检查查表与执行过程。第 2、9、12 章的三幅重绘图用同一份输入并排比较不同解释或方案。
+
+| 章 | 课件里的图 |
+| --- | --- |
+| 1 | [单词和表项](ch01-introduction.md#cmp01-scanner)（19）· [补入类型转换](ch01-introduction.md#cmp01-coercion)（26）· [单遍扫描](ch01-introduction.md#cmp01-single-pass)（39）· [编译器移植](ch01-introduction.md#cmp01-retarget)（53） |
+| 2 | [标识符的语法图](ch02-formal-languages.md#cmp02-name)（18）· [一元与二元减号](ch02-formal-languages.md#cmp02-prefix)（54，重绘）· [两种 if 配对](ch02-formal-languages.md#cmp02-dangling)（61） |
+| 3 | [非确定的转移](ch03-finite-automata.md#cmp03-branch)（15）· [空移有环](ch03-finite-automata.md#cmp03-epsilon)（40）· [比较状态](ch03-finite-automata.md#cmp03-split)（47）· [从路径写规则](ch03-finite-automata.md#cmp03-to-grammar)（56）· [消去状态](ch03-finite-automata.md#cmp03-eliminate)（69） |
+| 4 | [指向符号表的属性字](ch04-lexical-analysis.md#cmp04-pointer)（12）· [扫描器的多条分支](ch04-lexical-analysis.md#cmp04-multi)（20） |
+| 5 | [消去左递归](ch05-top-down-parsing.md#cmp05-rewrite)（15）· [else 所在的冲突格](ch05-top-down-parsing.md#cmp05-else)（32） |
+| 6 | [从栈顶找句柄](ch06-bottom-up-parsing.md#cmp06-split)（6）· [简单优先表](ch06-bottom-up-parsing.md#cmp06-simple)（14）· [算符优先表](ch06-bottom-up-parsing.md#cmp06-operators)（19） |
+| 7 上 | [句柄与活前缀](ch07-lr-parsing.md#cmp07-prefix)（22）· [两个 d 的去处](ch07-lr-parsing.md#cmp07-branches)（32）· [空产生式](ch07-lr-parsing.md#cmp07-empty)（39）· [乘号列冲突](ch07-lr-parsing.md#cmp07-dual)（45）· [LR 查表练习](ch07-lr-parsing.md#lr-walkthrough) |
+| 7 下 | [展望符与同心集](ch07b-lr1-lalr.md#cmp07-context)（73）· [合并后的状态编号](ch07b-lr1-lalr.md#cmp07-renumber)（77）· [报错时机](ch07b-lr1-lalr.md#cmp07-delay)（91）· [移进 else](ch07b-lr1-lalr.md#cmp07-if)（106） |
+| 8 | [综合属性](ch08-syntax-directed-translation.md#cmp08-synth)（20）· [继承属性](ch08-syntax-directed-translation.md#cmp08-inherit)（23）· [后缀式](ch08-syntax-directed-translation.md#cmp08-postfix)（32）· [循环中的两条回边](ch08-syntax-directed-translation.md#cmp08-loop)（63） |
+| 9 | [数据区](ch09-runtime-storage.md#cmp09-areas)（7）· [声明嵌套](ch09-runtime-storage.md#cmp09-scope)（13）· [活动记录](ch09-runtime-storage.md#cmp09-record)（20）· [数组单块与多块](ch09-runtime-storage.md#cmp09-rows)（24，重绘） |
+| 10 | [变长名字](ch10-symbol-tables.md#cmp10-lexemes)（7）· [按种属看表项](ch10-symbol-tables.md#cmp10-fields)（9）· [查找树](ch10-symbol-tables.md#cmp10-index)（12）· [数组信息向量](ch10-symbol-tables.md#cmp10-array)（15）· [子表入口](ch10-symbol-tables.md#cmp10-display)（20） |
+| 11 | [求余循环](ch11-code-optimization.md#cmp11-remainder)（34）· [不可达指令](ch11-code-optimization.md#cmp11-gap)（35）· [优化前后的回边](ch11-code-optimization.md#cmp11-loop)（46） |
+| 12 | [四元式与寄存器](ch12-code-generation.md#cmp12-lowering)（51）· [ACC 结果栏](ch12-code-generation.md#cmp12-acc)（64）及[指令纠错](ch12-code-generation.md#acc-repair) · [取数路径](ch12-code-generation.md#cmp12-addresses)（66，重绘）· [编译全过程](ch12-code-generation.md#cmp12-phases)（70） |
+
+## 龙书图号和页码 { #textbook-figures }
+
+采用 Alfred V. Aho、Monica S. Lam、Ravi Sethi 与 Jeffrey D. Ullman 的 *Compilers: Principles, Techniques, and Tools* 英文第 2 版，共 1,038 个 PDF 页面。表中第 1 章比较两种记号，其余各行可直接打开对应的教材插图。课内推导和填表仍采用老师的记法。
+
+| 课程与读图问题 | 教材图号 | 印刷页 | PDF 页 |
+| --- | --- | ---: | ---: |
+| [第 1 章 · 常量直接写值和查表两种记法](ch01-introduction.md#cmp01-coercion) | 1.7 | 7 | 30 |
+| [第 2 章 · 9−5+2 为什么有两个结果](ch02-formal-languages.md#cmp02-two-trees) | 2.6 | 48 | 71 |
+| [第 3 章 · 只接受以 abb 结尾的串](ch03-finite-automata.md#cmp03-ending) | 3.24 | 148 | 171 |
+| [第 4 章 · 比较符号究竟占几个字符](ch04-lexical-analysis.md#cmp04-relop) | 3.13 | 131 | 154 |
+| [第 4 章 · 三个识别器合并后怎样选动作](ch04-lexical-analysis.md#cmp04-lex) | 3.52 | 169 | 192 |
+| [第 5 章 · 在递归调用前还是返回后输出减号](ch05-top-down-parsing.md#cmp05-emit) | 2.24 | 71 | 94 |
+| [第 5 章 · 从一棵子树找首符号与后继](ch05-top-down-parsing.md#cmp05-sides) | 4.15 | 221 | 244 |
+| [第 6 章 · 移进和归约怎样拼出树](ch06-bottom-up-parsing.md#cmp06-grow) | 4.25 | 234 | 257 |
+| [第 8 章 · 属性求值要等齐哪些输入](ch08-syntax-directed-translation.md#cmp08-order) | 5.9 | 316 | 339 |
+| [第 8 章 · 四元式的空栏和结果栏](ch08-syntax-directed-translation.md#cmp08-quads) | 6.10 | 367 | 390 |
+| [第 9 章 · 二维数组按行或按列展开](ch09-runtime-storage.md#cmp09-order) | 6.21 | 382 | 405 |
+| [第 9 章 · 变长数组和下一次调用各放在哪](ch09-runtime-storage.md#cmp09-arrays) | 7.8 | 439 | 462 |
+| [第 11 章 · 快速排序中能否复用偏移量](ch11-code-optimization.md#cmp11-quick) | 9.3 | 587 | 610 |
+| [第 11 章 · 两个名字共用一个减法结点](ch11-code-optimization.md#cmp11-labels) | 8.12 | 534 | 557 |
+| [第 11 章 · 数组写入使旧读取失效](ch11-code-optimization.md#cmp11-kill) | 8.14 | 538 | 561 |
+| [第 12 章 · 在寄存器和内存之间跟踪当前值](ch12-code-generation.md#cmp12-descriptors) | 8.16 | 546 | 569 |
 
 ## 第1章 引论 { #ch01-introduction }
 
@@ -147,6 +188,8 @@ search:
 - <span id="ch07b-lr1-lalr-r2">[2]</span> 7.5 LALR(1) 分析表的构造 · 📄 课件 ch7 p.72–81
 - <span id="ch07b-lr1-lalr-r3">[3]</span> 7.6 几个结论 · 📄 课件 ch7 p.82–99
 - <span id="ch07b-lr1-lalr-r4">[4]</span> 7.7 二义文法的 LR 分析 · 📄 课件 ch7 p.100–107
+
+**合并后的编号。** 课件第 77 页把第 5、12 行合成 512，把第 4、11 行合成 411。图中个别移进动作仍写旧目标。查表时按[合并后的转移](ch07b-lr1-lalr.md#redirect-edges)统一改为 `S512`、`S411`，避免进入已无单独行号的状态。
 
 原正文逐项定位：p.54、p.59、p.61–67、p.62、p.67、p.71、p.78–79、p.73、p.75、p.77、p.75、p.79、p.81、p.83、p.85–90、p.91–93、p.99、p.104、p.105、p.106。
 

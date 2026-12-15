@@ -43,6 +43,23 @@ def check_control_flow():
     result, trace = gcd_trace(48, 18)
     assert result == gcd(48, 18) == 6
     assert trace == [(48, 18, 12), (18, 12, 6), (12, 6, 0)]
+    assert gcd_trace(24, 6) == (6, [(24, 6, 0)])
+    # p.35: one real path suffices to disprove the unreachability of (12).
+    i, j, k = 50, 49, 100
+    t1 = i + j
+    tests, path = [], [1, 2, 3]
+    while True:
+        path.extend([4, 5])
+        tests.append(k > t1)
+        if not tests[-1]:
+            break
+        k -= 1
+        path.extend([6, 7])
+    t3, t4 = i * 2, j * 2
+    k, j, i = t3 - t4, 0, 0
+    path.extend(range(9, 15))
+    assert (t1, tests, t3, t4, k, j, i) == (99, [True, False], 100, 98, 2, 0, 0)
+    assert path == [1, 2, 3, 4, 5, 6, 7, 4, 5, 9, 10, 11, 12, 13, 14]
     assert partition(1, 14, {5: 9}, {7: 4, 8: 12}, {14}) == (
         [(1, 3), (4, 5), (6, 7), (9, 11), (12, 14)],
         {1: {4}, 4: {6, 9}, 6: {4}, 9: {12}, 12: set()}, {8},
@@ -126,12 +143,48 @@ def optimized_swap(array, i, j):
 
 
 def check_local_optimization():
+    u, v, s_old = 2, 3, 8
+    s = u + v
+    p, merged_p = s, u + v
+    assert (s, p, s_old, merged_p) == (5, 5, 8, 5)
+    assert p + 1 == merged_p + 1 == 6 and s != s_old
+
     # Example 11.3 includes the aliasing case i == j.
     array = {0: 5, 4: 7, 8: 9}
     assert original_swap(array, 1, 2) == optimized_swap(array, 1, 2) == (
         {0: 5, 4: 9, 8: 7}, 7,
     )
     assert original_swap(array, 1, 1) == optimized_swap(array, 1, 1) == (array, 7)
+    wrong = array.copy()
+    wrong[4] = wrong[8]
+    wrong[8] = wrong[4]
+    assert (wrong[4], wrong[8]) == (9, 9)
+    # Dragon Book Fig. 9.3, B₂ to B₅. Vary the two scan lengths independently.
+    for left in range(1, 5):
+        for right in range(1, 5):
+            a = [0] * (left - 1) + [9, 7] + [10] * (right - 1) + [8]
+            i, j, pivot = -1, len(a) - 1, a[-1]
+            while True:
+                i += 1
+                t2 = 4 * i
+                if a[t2 // 4] >= pivot:
+                    break
+            while True:
+                j -= 1
+                t4 = 4 * j
+                if a[t4 // 4] <= pivot:
+                    break
+            assert i < j and (t2, t4) == (4 * i, 4 * j)
+            a[i], a[j] = a[j], a[i]
+            assert t2 != 4 * (i + 1)
+
+    # Same syntax, different b; the two a - d expressions still share a node.
+    inputs = {"b": 2, "c": 7, "d": 4}
+    first = [("a", "+", "b", "c"), ("b", "-", "a", "d"), ("c", "+", "b", "c")]
+    code = first + [("d", "-", "a", "d")]
+    assert dag(code)[1] == [2, 4, 5, 4]
+    assert run(code, inputs) == run(first + [("d", ":=", "b", None)], inputs) == [9, 5, 12, 5]
+    assert run([first[0], code[-1], ("c", "+", "d", "c")], inputs) == [9, 5, 12]
     # Example 11.4 and Q5.
     nodes, trace = dag(DAG_STATEMENTS)
     assert trace == [2, 5, 6, 8, 5, 2, 6, 10, 11]
@@ -238,6 +291,29 @@ def check_loops():
         (60, 62, 63), (70, 72, 73), (80, 82, 83), (90, 92, 93), (100, 102, 103),
     ]
     assert (k, t1) == (11, 110)
+    repetitions = len(old_trace)
+    assert [(repetitions * m + init, repetitions * a)
+            for m, init, a in [(2, 0, 1), (1, 0, 1), (0, 1, 2), (0, 1, 1)]] == [
+        (20, 10), (10, 10), (1, 20), (1, 10)]
+    assert [10 * k for k in range(1, 12, 2)] == list(range(10, 111, 20)) == [
+        10, 30, 50, 70, 90, 110]
+    t = 10
+    for _ in range(20):
+        t = 10 * 1  # Bug: the back edge runs the initialization again.
+        assert t <= 100
+        t += 10
+    # The unguarded preheader traps on a zero-trip loop. A guard preserves behavior.
+    for count, y in [(0, 0), (0, 5), (1, 5), (5, 2)]:
+        expected = sum(10 // y for _ in range(count))
+        quotient = 10 // y if count > 0 else None
+        assert expected == sum(quotient for _ in range(count))
+        if y == 0:
+            try:
+                10 // y
+            except ZeroDivisionError:
+                assert count == 0
+            else:
+                raise AssertionError("Expected premature division to trap")
     # Example 11.6 and Q9, plus a negative invariant.
     for j, expected in [(2, 5350), (0, 5150), (-20, 3150)]:
         old_result, old_terms = assignment_original(j)

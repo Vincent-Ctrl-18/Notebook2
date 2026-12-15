@@ -101,6 +101,30 @@ def ber_integer(hex_bytes):
     return int.from_bytes(value, byteorder="big", signed=True)
 
 
+def check_illustrated_cases():
+    from urllib.parse import urljoin, urlsplit
+
+    page = "http://course.example:8000/net/index.html"
+    parts = urlsplit(page)
+    assert (parts.hostname, parts.port, parts.path) == ("course.example", 8000, "/net/index.html")
+    assert urlsplit(urljoin(page, "figs/map.webp")).path == "/net/figs/map.webp"
+
+    # Small objects hit, large objects miss. Count requests and volume independently.
+    hits = [Fraction(1, 4)] * 8
+    misses = [4, 4]
+    assert Fraction(len(hits), len(hits + misses)) == Fraction(4, 5)
+    assert sum(hits + misses) == 10 and sum(misses) == 8
+    assert sum(hits) / sum(hits + misses) == Fraction(1, 5)
+
+    # One segment, two possible choices. Playback stops when the buffer empties.
+    for rate, size, download, stall, remaining in [(3, 12, 6, 1, 4), (1, 4, 2, 0, 7)]:
+        assert 4 * rate == size and size / 2 == download
+        assert max(0, download - 5) == stall and max(0, 5 - download) + 4 == remaining
+
+    commands = ["LIST", "RETR first", "RETR second"]
+    assert 1 + len(commands) == 4 and 1 + min(1, len(commands)) == 2
+
+
 def check_dns():
     # 例题 7.2，查询与响应是两条独立报文。
     recursive = recursive_trace()
@@ -214,6 +238,7 @@ def check_other_examples():
 
 
 if __name__ == "__main__":
+    check_illustrated_cases()
     check_dns()
     check_http()
     check_other_examples()

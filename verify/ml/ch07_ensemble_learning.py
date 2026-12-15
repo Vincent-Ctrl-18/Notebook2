@@ -198,4 +198,55 @@ assert_allclose(metrics, [0.30, 0.35634832, 2 / 3, 0.70, 0.54, 0.34782609])
 assert abs(metrics[1]) < abs(metrics[2])
 assert_allclose(diversity(10, 10, 10, 10), [0.5, 0, 0, 0.5, 0.5, 0])
 
+
+
+def check_reader_examples():
+    for table, per_sample, correct in [
+            ([[1,1,0], [0,1,1], [1,0,1]], [2,2,2], 3),
+            ([[1,1,0]]*3, [3,3,0], 2), (np.eye(3), [1,1,1], 0)]:
+        counts = np.array(table).sum(axis=0)
+        assert_array_equal(counts, per_sample)
+        assert (counts >= 2).sum() == correct
+    # The four columns in slide 25 pool identical prediction histories.
+    n = np.array([2, 3, 4, 2])
+    y = np.array([1, 1, -1, -1])
+    G = np.array([[-1,1,-1,-1], [1,-1,-1,-1], [1,1,1,-1]])
+    weights = np.ones(4)/n.sum()
+    expected = [[1/11]*4, [1/4, 1/18, 1/18, 1/18], [3/20, 1/6, 1/30, 1/30]]
+    final = np.zeros_like(weights)
+    for t, g in enumerate(G):
+        assert_allclose(weights, expected[t])
+        err = ((y != g) * weights) @ n
+        assert_allclose(err, [2/11, 1/6, 2/15][t])
+        alpha = .5 * np.log((1-err)/err)
+        assert round(alpha, 4) == [.7520, .8047, .9359][t]
+        weights *= np.exp(-alpha*g*y)
+        weights /= weights @ n
+        final += alpha*g
+    assert_allclose(final, [.9886, .8832, -.6209, -2.4927], atol=.00005)
+    assert_array_equal(np.sign(final), y)
+    data = np.array([5.56, 5.7, 5.91, 6.4, 6.8, 7.05, 8.9, 8.7, 9., 9.05])
+    base = np.repeat([data[:6].mean(), data[6:].mean()], [6, 4])
+    d = data-base
+    next_prediction = base+np.repeat([d[:3].mean(), d[3:].mean()], [3, 7])
+    assert_allclose(next_prediction, np.repeat([5.7233, 6.4567, 9.1325], [3, 3, 4]), atol=.00005)
+    assert_allclose(next_prediction - base, np.repeat([-.5133, .22], [3, 7]), atol=.00005)
+    # Slides 44 and 46 recompute SSE with the printed, rounded predictions.
+    printed_2 = np.repeat([5.72, 6.46, 9.13], [3, 3, 4])
+    printed_6 = np.repeat([5.63, 5.82, 6.56, 6.83, 8.95], [2, 1, 1, 2, 4])
+    assert_allclose([np.square(data - pred).sum() for pred in (printed_2, printed_6)],
+                    [.7905, .1703])
+    assert_allclose([data[:3].mean(), data[3:6].mean(), data[6:].mean()],
+                    [5.7233, 6.75, 8.9125], atol=.00005)
+    assert_allclose(next_prediction[[0, 3, 6]], [5.7233, 6.4567, 9.1325], atol=.00005)
+    assert_allclose([-d[6], next_prediction[6]-data[6]], [.0125, .2325])
+    assert ((next_prediction-data)**2).sum() < d @ d
+    new_weights = np.array([1/6]*3 + [1/14]*7)
+    errors = [new_weights[:2].sum(), new_weights[3:6].sum(), new_weights[:3].sum()]
+    assert_allclose(errors, [1/3, 3/14, .5])
+    assert np.argmin(errors) == 1
+    assert_allclose(.5*np.log((1-errors[2])/errors[2]), 0.)
+
+
+check_reader_examples()
 print("Lecture 7: majority, AdaBoost, boosting trees, Bagging, Stacking and diversity passed.")

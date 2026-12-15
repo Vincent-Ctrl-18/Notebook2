@@ -144,12 +144,21 @@ def check_main_queries(database, sql):
         "not_enrolled": [("200107", "张宁")],
         "covers_peer": [("200101", "王迎"), ("202601", "王萧虎")],
         "courses_except": [("200101",), ("200103",)],
+        "missing_peer": [("008",)],
         "derived_avg": [("200101", "001", 90, 79), ("200101", "005", 92, 79)],
     }
     for name, expected_result in expected.items():
         assert rows(database, sql[name]) == expected_result, name
 
     # Trace the same input through different projections and groupings.
+    missing = sql["missing_peer"]
+    assert rows(database, missing.replace("z.cno = y.cno", "z.cno = y.cno AND z.grade>=60")) == [
+        ("001",), ("008",)
+    ]
+    assert rows(database, missing.replace("y.sno = '200101'", "y.sno = '200101' AND y.grade>=60")) == []
+    for expression, empty in (("1", True), ("NULL", True), ("COUNT(*)", False)):
+        test = f"SELECT NOT EXISTS (SELECT {expression} FROM SC WHERE sno='200107')"
+        assert rows(database, test) == [(empty,)]
     at_least_90 = sql["first_scores"].replace("cno, grade", "sno").split("ORDER BY")[0]
     assert rows(database, at_least_90) == [("200101",)] * 2
     assert rows(database, at_least_90.replace("SELECT sno", "SELECT DISTINCT sno")) == [("200101",)]
@@ -274,6 +283,10 @@ def check_slide_queries(sql):
             ("c1", 87.5), ("c2", 80), ("c3", 80)
         ]
         assert rows(db, "SELECT sno FROM SC GROUP BY sno HAVING AVG(grade)>88") == []
+        assert rows(db, sql.pop("one_high_full_avg")) == [("000101", 85)]
+        for key, first in (("cno", "c1"), ("sno", "000101")):
+            assert rows(db, f"SELECT {key},AVG(grade) FROM SC WHERE grade>88 GROUP BY {key}") == [(first, 90)]
+            assert not rows(db, f"SELECT {key},AVG(grade) FROM SC GROUP BY {key} HAVING AVG(grade)>88")
         db.execute("DELETE FROM SC")
         db.executemany("INSERT INTO SC VALUES (?,?,?)", SLIDE_63)
         db.execute("CREATE TABLE Student(sno TEXT,sname TEXT,sex TEXT,age INTEGER,dept TEXT)")

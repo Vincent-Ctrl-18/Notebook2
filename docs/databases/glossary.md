@@ -223,6 +223,7 @@
 | 等价／覆盖 | Equivalence / Cover | 两依赖集互相蕴涵，或一个蕴涵另一个。 |
 | 最小依赖集 | Minimal Cover | 同原集等价，要求右部单项、无多余左部属性和冗余规则。 |
 | 关系分解／无损连接 | Relation Decomposition / Lossless Join | 拆表后按应有属性接回原关系，无虚假元组。 |
+| 伪元组（虚假元组） | Spurious Tuple | 连接时把不同原行的片段误配，产生[原表从来没有的整行](ch06-relational-design-theory.md#two-kims)。 |
 | 函数依赖保持 | Dependency Preservation | 在各子模式分别检验就能保证原依赖。 |
 | 追赶表 | Chase Tableau | 建符号表、按依赖合并符号以验分解无损。 |
 | 3NF 合成／BCNF 分解 | 3NF Synthesis / BCNF Decomposition | 由最小集建关系并补码，或沿违例依赖反复分解。 |
@@ -306,6 +307,7 @@
 | 冲突操作／冲突可串行化 | Conflicting Operations / Conflict Serializability | 不同事务访问同项且至少一写会冲突；若保持所有冲突的顺序可排成串行，就满足冲突可串行。 |
 | 冲突优先图 | Precedence Graph | 跨事务冲突按先后连边，无环时可拓扑排序取串行顺序。 |
 | 环／拓扑序 | Cycle / Topological Order | 顺着有向边能走回起点，就有环。拓扑序要求每条边都从排在前面的结点指向后面的结点。 |
+| 入度／拓扑排序 | In-degree / Topological Sort | 入度是当前指向该点的边数。反复取入度为零的点，并删去它发出的边。[同一张图可能有多种排法](ch09-concurrency.md#db09-orderings)。 |
 | 扩展阶段／收缩阶段 | Growing / Shrinking Phase | 两段锁协议中，先申请锁而不释放，开始释放后不得再申请新锁。 |
 | 锁点 | Lock Point | 事务取得最后一个锁的时刻。满足两段锁协议时，可按锁点先后给出等价串行顺序。 |
 | 两段锁协议 | Two-Phase Locking，2PL | 扩展阶段加锁，收缩阶段解锁，首次解锁后不可再加锁。 |

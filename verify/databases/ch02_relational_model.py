@@ -112,6 +112,11 @@ assert natural == {("a1", "b1", 5, 3), ("a1", "b2", 6, 7), ("a2", "b3", 8, 10), 
 assert (len(cross(r_join, s_join)), len(equi), len(natural)) == (20, 4, 4)
 assert [{len(row) for row in rows} for rows in (cross(r_join, s_join), equi, natural)] == [{5}, {5}, {4}]
 
+assert len(project(natural, 0, 1, 2)) == 3
+student_row, chief_row = ("9801", "胡伟", "D1"), ("D1", "林老师")
+assert not join({student_row}, {chief_row}, lambda a, b: a[2] == b[0] and a[1] == b[1])
+assert join({student_row}, {chief_row}, lambda a, b: a[2] == b[0]) == {student_row + chief_row}
+
 # 2.7 and question 7.
 r_div = {
     ("a1", "b1", "c2"), ("a1", "b2", "c3"), ("a1", "b2", "c1"),
@@ -153,6 +158,29 @@ for requirements, expected in (
 with_grades = {("x", "b1", 90), ("x", "b2", 88), ("y", "b1", 80), ("y", "b2", 80), ("z", "b2", 92)}
 assert divide(project(with_grades, 0, 1), (0,), (1,), {("b1",), ("b2",)}) == {("x",), ("y",)}
 assert divide(with_grades, (0, 2), (1,), {("b1",), ("b2",)}) == {("y", 80)}
+
+# All 32 states in the coverage grid. Quantify over explicitly chosen people.
+selected = project(classes, 0, 2)
+for choose in product((False, True), repeat=4):
+    wanted = {(c,) for c, on in zip(courses, choose) if on}
+    for domain in (project(selected, 0), project(selected, 0) | {("S5",)}):
+        missing = cross(domain, wanted) - selected
+        result = domain - project(missing, 0)
+        assert result == {(s,) for s, in domain if all(c in enrollment.get(s, ()) for c, in wanted)}
+        assert result & project(selected, 0) == divide(selected, (0,), (1,), wanted)
+        assert (("S5",) in result) == (("S5",) in domain and not wanted)
+required_pairs = cross(project(selected, 0), {("C2",), ("C4",)})
+assert len(required_pairs) == 8
+assert required_pairs - selected == {("S2", "C4"), ("S3", "C4")}
+assert selected - required_pairs == {("S1", "C1"), ("S1", "C3"), ("S2", "C1")}
+
+# Q15: weakening the requirement may add nobody.
+q15 = {("S1", "C1"), ("S1", "C2"), ("S2", "C2"), ("S3", "C3")}
+for rows in [q15, q15 - {("S2", "C2")}]:
+    before = divide(rows, (0,), (1,), {("C1",), ("C2",)})
+    after = divide(rows, (0,), (1,), {("C2",)})
+    assert before == {("S1",)} and before <= after
+    assert after == ({("S1",), ("S2",)} if rows == q15 else before)
 
 # 2.8–2.10 and questions 6, 8–9.
 students = {("95001", "李勇", "男", 20), ("95002", "刘晨", "女", 19), ("95003", "王敏", "女", 18), ("95004", "张立", "男", 19)}
@@ -259,6 +287,18 @@ assert merge_trace == [
     (121, 122, 2, False), (122, 122, 2, True), (122, 122, 3, True),
 ]
 assert {row for row in sc_rows if row[0] in buckets[row[0] % 2]} == set(sc_rows)
+# Fig. 16.1: project the course department away before the natural join.
+instructors = {("I1", "林老师", "Music"), ("I2", "吴老师", "Math")}
+teaches = {("I1", "M1"), ("I1", "C1"), ("I2", "C1")}
+catalog = {("M1", "乐理", "Music"), ("C1", "音频编程", "CS")}
+named = join(teaches, project(catalog, 0, 1), lambda t, c: t[1] == c[0])
+late = join(instructors, named, lambda i, t: i[0] == t[0])
+early = join({i for i in instructors if i[2] == "Music"}, named, lambda i, t: i[0] == t[0])
+assert (len(named), len(late), len(early)) == (3, 3, 2)
+assert {row for row in late if row[2] == "Music"} == early
+assert project(early, 1, 6) == {("林老师", "乐理"), ("林老师", "音频编程")}
+assert {name for _, name, dep in catalog if dep == "Music"} == {"乐理"}
+
 students_n = 10**3
 courses_n = students_n * 10
 full = students_n * courses_n

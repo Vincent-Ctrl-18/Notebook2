@@ -7,7 +7,55 @@ search:
 
 正文和题目可以独立阅读。下表按章节记录可选出处。p. 指 PDF 从封面开始数的物理页，§ 指教材节号。
 
-本地机器学习章节 PDF。
+## 教材章页对照 { #textbooks }
+
+配合各讲阅读的是周志华《机器学习》，清华大学出版社，2016 年 1 月第 1 版、第 1 次印刷。下表的**印刷页**是书页角上的数字，**PDF 页**是从文件封面开始数的页序。这里使用的《机器学习.pdf》共 441 页，正文和附录的 PDF 页序比印刷页码大 16。以下按课程讲次排列，书中支持向量机、决策树、神经网络的次序与课件不同。
+
+| 讲次与回读入口 | 教材位置 | 印刷页 | PDF 页 | 对照时留意 |
+| --- | --- | --- | --- | --- |
+| [0 方向和投影](ch00-math-foundations.md#ml00-directions) | 附录 A.2–A.3 | 401–402 | 417–418 | 迹的两种导数、奇异值分解。书中的 $\Sigma$ 是课件中的 $D$ |
+| [1 哪条规则能解释样本](ch01-introduction.md#ml01-two-fits) | §1.3–1.4，表 1.1、图 1.4 | 4–8 | 20–24 | 通配符会留下多条规则。两条拟合曲线在已知点上相合，新点上的表现仍可不同 |
+| [2 交叉验证怎样轮换](ch02-model-evaluation.md#ml02-folds) | §2.2.2 图 2.2，§2.3.2 式 (2.11) | 26、32 | 42、48 | 课件 $F_b$ 直接使用权重 $b$，教材 $F_\beta$ 用 $\beta^2$，代数对应为 $b=\beta^2$ |
+| [3 线性判别分析](ch03-linear-models.md#ml03-projection) | §3.4，图 3.3 与式 (3.32)–(3.35) | 60–61 | 76–77 | 类内散度按各类离均差外积求和，和第 8 讲按类取均值再按先验加权的量区分开 |
+| [4 贝叶斯分类](ch04-bayesian-classifiers.md#43) | §7.3，“测 1”与拉普拉斯修正 | 151–153 | 167–169 | 离散属性数频率，连续属性算密度。书中类别记作 $c$，本讲也用 $\omega_i$ |
+| [5 分对仍可能有损失](ch05-support-vector-machines.md#ml05-loss) | §6.1 图 6.2，§6.4 图 6.5 | 122、130–131 | 138、146–147 | 教材的间隔从一侧支持面量到另一侧，本讲几何间隔从最近点量到判决面 |
+| 6 七个瓜怎样决定[预剪枝](ch06-decision-trees.md#ml06-preprune)和[后剪枝](ch06-decision-trees.md#ml06-postprune) | §4.3，表 4.2、图 4.5–4.7 | 80–83 | 96–99 | 预剪枝要求划分后更准。图 4.7 的后剪枝要求剪后更准才剪，打平的处理影响树形 |
+| [6 缺失属性的权重](ch06-decision-trees.md#64) | §4.4.2，式 (4.9)–(4.12) | 86–87 | 102–103 | 评分用已知覆盖率，分支上的缺失样本按各支已知权重比例继续参与 |
+| [7 三人投票](ch07-ensemble-learning.md#ml07-votes) | §8.1，图 8.2 | 172 | 188 | 每列是一条样本，投票沿列数。个体错误相关时不能套独立投票的概率式 |
+| [8 为什么降维](ch08-dimensionality-reduction.md#pca-axis) | §10.2–10.3，式 (10.14)–(10.16) | 226–227、230 | 242–243、246 | 书中用中心化 $XX^T$ 表示散布，本讲按 $1/m$ 求协方差，主轴相同但特征值相差 $m$ 倍 |
+| [8 展开弯曲的点带](ch08-dimensionality-reduction.md#ml08-manifold) | §10.5.1，图 10.7 | 234–235 | 250–251 | 近邻图上的路径近似沿曲面的距离，不能直接连通相邻两层 |
+| [9 密度可达与相连](ch09-clustering.md#ml09-paths) | §9.5，图 9.8–9.9 | 211–213 | 227–229 | “$x_j$ 由 $x_i$ 密度直达”从 $x_i$ 检查核心条件。邻域计入样本自己 |
+| [10 瓜苗的状态转移](ch10-reinforcement-learning.md#ml10-watering) | §16.1 图 16.2，§16.4.1 | 372、383 | 388、399 | 图中用 $s$，正文也用 $x$ 表状态。免模型时记录动作值，便于直接比较动作 |
+| [11 异或与反向传播](ch11-neural-networks.md#ml11-xor) | §5.2 图 5.5，§5.3 式 (5.10)–(5.14) | 100、102–103 | 116、118–119 | 书中平方损失的 $g_j$ 是负梯度，本讲例 11.5 的 $\delta_j$ 是梯度。加更新量和减梯度的方向要一致 |
+
+### 对着教材复算时容易遇到的四处差异
+
+- **附录 A.2 的矩阵形状。** 第 402 页式 (A.32) 末行印作 $2AW(Ax-b)$。在 $x$ 为列向量、$W$ 对称且维数相容时，列梯度应为 $2A^TW(Ax-b)$。可先取一个行列数不同的 $A$ 核对乘法是否成立。第 0、3 讲的普通最小二乘均可用 $W=I$ 检查。
+- **西瓜属性的两个频数。** 第 152 页与课件 ch4 p.89 都出现了 $5/8=0.375$，正确小数为 $0.625$。好瓜中脐部凹陷的有 1–5 号，共 5 个。例 4.8 的数据表和逐列计数可复算得到约 $0.05238$，沿用印刷数值则约 $0.038$，判类相同。
+- **浇水后的奖赏。** 第 372 页图 16.2 和课件 ch10 p.16 把健康时浇水、随后溢水的箭头标成 $+1$。书中图下注释按溢水状态概括为 $-1$。第 10 讲按图上的转移奖赏逐条计算。
+- **异或的四个角与内部。** 第 100 页图 5.5 左图按两条差值连线实现异或，右图用一条斜带示意正类。两边在四个二值组合上对应相同标签。对连续输入，两图给出的划分可能不同，网络计算按左图的权重和阈值。
+
+## 课件原图与读图步骤 { #original-figures }
+
+括号内是各讲课件的 PDF 页码。点图名回到讲解，可以对着同一张图检查坐标、样本和每一步的计算。第 0 讲另有两幅按例题数据绘制的图，分别比较[变换前后的方向](ch00-math-foundations.md#ml00-directions)和[两种投影的落点](ch00-math-foundations.md#ml00-projections)。
+
+| 讲 | 课件里的图（PDF 页） |
+| --- | --- |
+| 1 | [遥感图像分组](ch01-introduction.md#ml01-remote-groups)（13） · [翻转与数据增强](ch01-introduction.md#ml01-flip)（40） · [高阶曲线过拟合](ch01-introduction.md#ml01-overfit)（79） |
+| 2 | [三点的八种标记](ch02-model-evaluation.md#ml02-shatter)（16） · [近邻数与分类边界](ch02-model-evaluation.md#ml02-knn-fit)（42） |
+| 3 | [循环投票](ch03-linear-models.md#ml03-votes)（36） · [从 Logistic 到 Softmax](ch03-linear-models.md#ml03-softmax)（96） |
+| 4 | [误判面积](ch04-bayesian-classifiers.md#ml04-error-area)（24） · [密度曲面与等高线](ch04-bayesian-classifiers.md#ml04-contours)（48） · [先验与协方差](ch04-bayesian-classifiers.md#ml04-boundaries)（54） · [多个高斯成分](ch04-bayesian-classifiers.md#ml04-components)（106） |
+| 5 | [鸢尾花与最大间隔](ch05-support-vector-machines.md#ml05-iris-gap)（9） · [双月数据上的 γ 与 C](ch05-support-vector-machines.md#ml05-rbf)（64） |
+| 6 | [树的分支与决策区域](ch06-decision-trees.md#ml06-regions)（56） · [回归树的阶梯](ch06-decision-trees.md#ml06-stairs)（82） |
+| 7 | [AdaBoost 的错分样本](ch07-ensemble-learning.md#ml07-adaptive)（25） · [随机森林投票](ch07-ensemble-learning.md#ml07-forest)（73） · [折外预测](ch07-ensemble-learning.md#ml07-folds)（76） |
+| 8 | [投影方向](ch08-dimensionality-reduction.md#ml08-rotate)（17） · [PCA 与 LDA 的轴](ch08-dimensionality-reduction.md#ml08-two-axes)（74） · [核 PCA](ch08-dimensionality-reduction.md#ml08-curves)（79） |
+| 9 | [簇数的影响](ch09-clustering.md#ml09-counts)（34） · [相似度矩阵](ch09-clustering.md#ml09-similarity)（46） |
+| 10 | [PPO 的回复、奖励与价值](ch10-reinforcement-learning.md#ml10-ppo)（92） |
+| 11 | [生物神经元](ch11-neural-networks.md#ml11-neuron)（8） · [前向计算](ch11-neural-networks.md#ml11-network)（47） · [两个输出与隐层梯度](ch11-neural-networks.md#ml11-branches)（52） |
+
+## 课件与考核说明
+
+每讲的页码对应下方列出的课件 PDF。
 
 概论 p.6 的原考核表记录期末开卷并占总评 50%，另有实验 40%、考勤与作业 10%。站内闭卷练习用于训练。实际考试方式以教师通知为准。
 

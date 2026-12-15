@@ -175,6 +175,9 @@ assert lexical_lookup(frames[3], "f", 16) == ([1300, 1200], 1216)
 assert lexical_lookup(frames[3], "e", 24) == ([1300, 1200, 1000], 1024)
 assert lexical_lookup(frames[5], "f", 16) == ([1500, 1400], 1416)
 assert lexical_lookup(frames[5], "e", 24) == ([1500, 1400, 1000], 1024)
+assert frames[5].dynamic is frames[5].static
+assert frames[5].dynamic.dynamic.base + 24 == 1324
+assert frames[5].static.static.base + 24 == frames[5].display[2] + 24 == 1024
 display_after_returns = []
 for expected in range(6, 1, -1):
     recovered, address = runtime.leave()
@@ -187,6 +190,7 @@ runtime = Runtime()
 runtime.enter("main", 1220)
 p = runtime.enter("p", 1250, 5040)
 assert p.dynamic.base == 1220
+assert p.static.base == 1220 and p.base == 1250
 restored_frame, instruction = runtime.leave()
 assert (restored_frame.base, instruction) == (1220, 5040)
 
@@ -222,6 +226,13 @@ assert shared_display == list(reversed(q1.display)) == [1000, 1100, 1200]
 assert runtime.global_display_address == caller_display_address
 
 # Data area addresses, examples 9.2–9.4 and questions 2–5.
+for index, final in [(3, 1000), (4, 1004), (6, 1012)]:
+    details = array_details(((3, 6),), (index,), 1000, 4)
+    assert details[2:] == (988, index * 4, final)
+rows = [(r, c) for r in (1, 2) for c in (1, 2, 3)]
+columns = [(r, c) for c in (1, 2, 3) for r in (1, 2)]
+for element, places in [((2, 1), (612, 604)), ((1, 2), (604, 608))]:
+    assert tuple(600 + 4 * order.index(element) for order in (rows, columns)) == places
 assert [offset_address(base, 24) for base in (1200, 1800)] == [1224, 1824]
 assert [offset_address(base, 16) for base in (2048, 4096)] == [2064, 4112]
 assert array_details(((1, 2), (-2, 0), (3, 6)), (2, 0, 5), 1000, 4) == (
@@ -238,6 +249,10 @@ assert short_layout == [(501, 501, 0, 502), (502, 504, 2, 508), (508, 512, 4, 52
 assert sum(entry[2] for entry in short_layout) == 6 and short_layout[-1][-1] - 501 == 19
 bounds = ((1, 2), (-1, 2))
 row_bases = {1: 600, 2: 900}
+for i, flat, separate in [(1, [600, 604, 608, 612], [600, 604, 608, 612]),
+                          (2, [616, 620, 624, 628], [900, 904, 908, 912])]:
+    assert [array_details(bounds, (i, col), 600, 4)[-1] for col in range(-1, 3)] == flat
+    assert [array_details((bounds[1],), (col,), row_bases[i], 4)[-1] for col in range(-1, 3)] == separate
 for row, col, flat_address, row_address in ((2, 1, 624, 908), (1, 2, 612, 612)):
     assert array_details(bounds, (row, col), 600, 4)[-1] == flat_address
     assert array_details((bounds[1],), (col,), row_bases[row], 4)[-1] == row_address
@@ -251,6 +266,8 @@ assert [pass_a(4, 2, 10, mode) for mode in modes] == [
     ((6, 6), (16, 16), 16), ((6, 4), (6, 14), 14), ((6, 4), (6, 14), 6),
 ]
 lecture_calls = [(2, lambda _: 5), (3, lambda index: index - 1)]
+assert [array_details(((0, 6),), (2 * j,), 800, 4)[-1] for j, _ in lecture_calls] == [816, 824]
+assert array_details(((0, 6),), (4,), 800, 4)[-1] == 816
 assert pass_array(2, lecture_calls, by_name=True) == [(2, 5, 13), (3, 5, 2)]
 assert pass_array(2, lecture_calls, by_name=False) == [(2, 5, 13), (3, 2, 13)]
 changed = [(3, lambda index: index + 4), (2, lambda index: index + 1)]

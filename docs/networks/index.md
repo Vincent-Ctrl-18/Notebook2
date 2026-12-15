@@ -1,8 +1,8 @@
 # 计算机网络
 
-网线或无线电怎样承载比特、路由器怎样把分组送出、浏览器怎样拿到网页，可以沿这三个问题开始。本课程从相邻设备之间传输比特讲到跨网转发和应用通信，再回看各层的安全与新技术。
+浏览器刚显示出这段话，下面的图却还没出现。可能是浏览器还没请求图片，也可能是图片已经传了一半，某一段数据尚未到达。要分清是哪种情况，得知道页面怎样找对象，传输层怎样排字节，路由器和交换机怎样把数据送过来。第一次学可以从[第 1 章的封装过程](ch01-introduction.md#net01-hello)开始，先把这一路连起来。
 
-<div class="chapter-meta">9 章 10 页｜建议学习 50 h｜116 道例题｜137 道自测</div>
+<div class="chapter-meta">9 章 10 页｜建议学习 50 h｜118 道例题｜149 道自测</div>
 - [考前速查](cheatsheet.md) · 默写公式、重画时序和对照易混协议
 - [术语表](glossary.md) · 按章查含义、英文和缩写
 - [历年真题分析](exam-analysis.md) · 看已核对的期末卷、闭卷子样本与逐题归类口径
@@ -21,7 +21,16 @@ flowchart TB
     SAFE --> MODERN
 ```
 
-用一个网页请求串联前七章。先让浏览器借助 DNS 查到目标地址。接下来，主机的网络层决定是直接发给目标还是交给网关。下一跳的帧通过链路发送。服务器收到请求后，沿相应的应用和传输协议处理并回复。读完各章回来看这个问题，试着指出每一步看到的是主机名、IP 地址、MAC 地址还是端口。
+## 先跟着一张图片走一遍
+
+假定你在学校用笔记本访问一个远端网站，页面中有一张尚未缓存的插图。这里先按普通 HTTP、TCP 和 IPv4 讨论。每走一步，只追问一件事。
+
+1. **网页和图片要分开取吗？** 浏览器读到 HTML 里的引用后，才知道要请求哪个图片对象。若它来自另一个域名，先看[谁能回答这个名字](ch07-application-layer.md#net07-zone)，再看[为什么实际送图的可能是另一个站点](ch07-application-layer.md#net07-cdn)。
+2. **远端服务器不在教学楼里，电脑第一帧交给谁？** 先用掩码判断目的地是否在本地。去外网就先交给网关。[沿无线连线找接收者](ch04-mac.md#net04-sta)，再对照[两个局域网之间的 MAC 和 IP](ch05-network-layer.md#net05-arp)。
+3. **排队或丢失发生在哪里？** [在路由器上分清四种时延](ch01-introduction.md#net01-queue)，再看[空闲出口为什么也可能拿不到包](ch05b-routing-ipv6.md#net05b-hol)。如果某一跳使用可靠链路协议，可以[选一帧让它丢失，比较两种恢复过程](ch03-data-link-layer.md#net03-retries)。
+4. **图的数据已经抵达一部分，浏览器能读多少？** [把 TCP 接收缓存里的字节排回原位](ch06-transport-layer.md#tcp-window-scale)。先到的后半段可能暂时交不出去。前一个步骤的链路确认只管一跳，TCP 的确认由通信端点处理，两套编号也不同。
+
+读到后面再给这个情景换一个条件。把静态插图改成视频，便要看[吞吐量波动和播放器的选择](ch09-modern-networks.md#net09-abr)。把传输方式改成 HTTPS，还要追问[服务器的证书能证明什么](ch08-network-security.md#net08-cert)。
 
 ## 章节与建议学时
 
@@ -40,6 +49,25 @@ flowchart TB
 | [8 网络安全](ch08-network-security.md) | 3 h | ★★☆☆☆ | 5 | 判定需要的安全属性，读懂签名、证书和安全通道 |
 | [9 新型网络与技术](ch09-modern-networks.md) | 3 h | ★☆☆☆☆ | 0 | 用表追踪 NDN、SDN 等新技术，选择网络测量方法 |
 | 合计 | 50 h | | | |
+
+## 图里哪一步容易卡住
+
+第一次读一张图时，可以先遮住下面的讲解，用手指沿着线找到下一个位置，再核对预测。表里的两列各给一道读图任务，适合学完一章后脱离答案试一遍。
+
+| 章 | 找出图里标的对象 | 改一个条件再判断 |
+| --- | --- | --- |
+| 1 | [三户人家在哪里共用光纤](ch01-introduction.md#net01-pon) | [多经过一台交换机，哪些首部会跟着走](ch01-introduction.md#net01-hello) |
+| 2 | [一根网线里哪两根导线成对](ch02-physical-layer.md#net02-pairs) | [星座图从 4 点变成 16 点，每个码元多带几位](ch02-physical-layer.md#net02-qam) |
+| 3 | [少读一个长度会从哪儿开始错位](ch03-data-link-layer.md#net03-byte-count) | [切换丢失的帧，逐步比较 GBN 和 SR](ch03-data-link-layer.md#net03-retries) |
+| 4 | [网桥丢弃的究竟是哪个副本](ch04-mac.md#net04-bridge) | [两组用户改用同一根干道，广播范围怎么定](ch04-mac.md#net04-trunk) |
+| 5 上 | [三台路由器之间藏着几个子网](ch05-network-layer.md#net05-subnets) | [一个系拆成两个实验室，哪些地址要留出来](ch05-network-layer.md#net05-campus) |
+| 5 下 | [区分区域边界和自治系统边界](ch05b-routing-ipv6.md#net05b-areas) | [中途只认 IPv6，要给哪个包再加一层头](ch05b-routing-ipv6.md#net05b-tunnel) |
+| 6 | [同一个 80 端口如何认出三条连接](ch06-transport-layer.md#net06-demux) | [一条路径先送完，应用能否先拿到这部分](ch06-transport-layer.md#net06-paths) |
+| 7 | [发件人关机后，信还可能停在哪里](ch07-application-layer.md#net07-mail) | [起播晚一点，哪几个分组能赶上播放](ch07-application-layer.md#net07-play) |
+| 8 | [椭圆曲线上的交点为什么还要取反](ch08-network-security.md#net08-ec) | [收到带签名的加密邮件，第一步用谁的密钥](ch08-network-security.md#net08-mail) |
+| 9 | [网络控制器和交换机各做什么](ch09-modern-networks.md#net09-sdn) | [第二个请求晚一点到，查哪张表](ch09-modern-networks.md#net09-ndn) |
+
+手边有 A 班课件时，可以从[课件原图索引](sources.md#original-figures)按页码回到讲解。读英文教材时，可按[教材图号、印刷页和 PDF 页](sources.md#textbook-figures)查找。
 
 ## 怎样使用本笔记
 

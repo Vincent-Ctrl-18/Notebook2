@@ -127,6 +127,44 @@ def compile_lecture_while():
 
 
 def main():
+    # Dragon fig. 5.9. The numbered write actions need both entry and type.
+    dependencies = {5: (4,), 6: (5, 3), 7: (5,), 8: (7, 2), 9: (7,), 10: (9, 1)}
+    for order in [(5, 6, 7, 8, 9, 10), (5, 7, 9, 10, 8, 6)]:
+        ready = {1: "id1", 2: "id2", 3: "id3", 4: "real"}
+        symbols = {}
+        for node in order:
+            kind, *entry = (ready[x] for x in dependencies[node])
+            ready[node] = kind
+            if entry:
+                symbols[entry[0]] = kind
+        assert symbols == {"id1": "real", "id2": "real", "id3": "real"}
+
+    subexpressions = []
+    joined = []
+    for c in "abc*de-/+":
+        if c.isalpha():
+            subexpressions.append(c)
+        else:
+            right, left = subexpressions.pop(), subexpressions.pop()
+            subexpressions.append(f"({left}{c}{right})")
+        joined.append(",".join(subexpressions))
+    assert joined == [
+        "a", "a,b", "a,b,c", "a,(b*c)", "a,(b*c),d", "a,(b*c),d,e", "a,(b*c),(d-e)",
+        "a,((b*c)/(d-e))", "(a+((b*c)/(d-e)))",
+    ]
+    repeated = {
+        0: ("-", "c", "_", "t1"), 1: ("*", "b", "t1", "t2"), 2: ("-", "c", "_", "t3"),
+        3: ("*", "b", "t3", "t4"), 4: ("+", "t2", "t4", "t5"), 5: (":=", "t5", "_", "a"),
+    }
+    _, result = run(repeated, {"b": 3, "c": 2}, 0)
+    assert [result[key] for key in "t1 t2 t3 t4 t5 a".split()] == [-2, -6, -2, -6, -12, -12]
+    assert result["t2"] * 2 == result["a"]
+
+    if_else = {1: ("j>", "x", 2, 4), 2: (":=", 1, "_", "y"), 3: ("j", "_", "_", 5), 4: (":=", 2, "_", "y")}
+    for x, way, expected in [(2, [1, 2, 3], 1), (4, [1, 4], 2)]:
+        path, out = run(if_else, {"x": x}, 1)
+        assert path == way and out["y"] == expected
+    assert run(if_else | {3: ("j", "_", "_", 4)}, {"x": 2}, 1)[1]["y"] == 2
     # Ex 8.1–8.4, Q2–Q4: source ordering and attributes.
     exp_conversion = {
         1: ("inttoreal", 60, "_", "t1"), 2: ("*", "id3", "t1", "t2"),
@@ -204,7 +242,17 @@ def main():
     example_if.gen(":=", "T2", target="A")
     example_if.patch([skip_else], example_if.nextquad)
     assert skip_else == 7 and example_if.nextquad == 10
+    assert list(example_if.rows.values()) == [
+        ("j>", "A", "B", 5), ("j", "_", "_", 3), ("jnz", "C", "_", 5), ("j", "_", "_", 8),
+        ("+", "B", 1, "T1"), (":=", "T1", "_", "B"), ("j", "_", "_", 10),
+        ("*", "A", "B", "T2"), (":=", "T2", "_", "A"),
+    ]
+    without_jump = {idx if idx < 7 else idx - 1: row for idx, row in example_if.rows.items() if idx != 7}
+    without_jump[4] = ("j", "_", "_", 7)
+    wrong_path, wrong = run(without_jump, {"A": 2, "B": 3, "C": True}, 1)
+    assert wrong_path == [1, 2, 3, 5, 6, 7, 8] and (wrong["A"], wrong["B"]) == (8, 4)
     for initial, expected_path, expected_ab in [
+        ({"A": 2, "B": 3, "C": True}, [1, 2, 3, 5, 6, 7], (2, 4)),
         ({"A": 4, "B": 3, "C": False}, [1, 5, 6, 7], (4, 4)),
         ({"A": 2, "B": 3, "C": False}, [1, 2, 3, 4, 8, 9], (6, 3)),
     ]:
@@ -227,7 +275,8 @@ def main():
     common = {"e": 4, "f": 3, "y": 7, "z": 9, "x": 0}
     trace, env = one_iteration(dict(common, a=0, b=1, c=0, d=1))
     assert trace == [106, 108, 109, 110] and env["x"] == 16
-    assert one_iteration(dict(common, a=0, b=1, c=3, d=2))[0] == [106, 107]
+    trace, env = one_iteration(dict(common, a=0, b=1, c=3, d=2))
+    assert trace == [106, 107] and env["x"] == 0
     trace, env = one_iteration(dict(common, a=2, b=1, c=0, d=1))
     assert trace == [101, 102, 104, 105, 111] and env["x"] == 1
 

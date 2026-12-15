@@ -209,4 +209,36 @@ assert_allclose(likelihood, [0.36, 0.25])
 responsibility_a = likelihood[0] / likelihood.sum()
 assert_allclose([responsibility_a, 2 * responsibility_a], [36 / 61, 72 / 61])
 
+
+
+def check_reader_examples():
+    likelihood = np.array([.75, .05])
+    for spam, target_counts, post in [(20, [15, 49], 15/64), (200, [150, 40], 15/19)]:
+        population = np.array([spam, 1000-spam])
+        hit = population * likelihood
+        assert_allclose(hit, target_counts)
+        assert_allclose(posterior(population/1000, likelihood)[1][0], post)
+        if spam == 20:
+            assert_allclose(population-hit, [5, 931])
+            risk = np.array([[0, 1], [4, 0]]) @ hit / hit.sum()
+            assert_allclose(risk, [49/64, 60/64])
+            assert post > 1/5 and risk.argmin() == 0
+            assert_allclose(posterior(population/1000, likelihood**2)[1][0], 225/274)
+    covariance = np.diag([9, 1])
+    for point in (np.array([3, 0]), np.array([0, 1])):
+        assert_allclose(point @ np.linalg.inv(covariance) @ point, 1.)
+    pair = nominal_matches[:8, [1, 4]]
+    assert_allclose(pair.prod(axis=1).mean(), 5/8)
+    assert_allclose(pair.mean(axis=0).prod(), 25/64)
+    params = np.array([.5, .5])
+    for _ in range(2):
+        like = coin_likelihood(heads, tails, params)
+        resp = like / like.sum(axis=1, keepdims=True)
+        assert_allclose(resp, .5)
+        assert_allclose([heads @ resp, tails @ resp], [[16.5]*2, [8.5]*2])
+        params = (heads @ resp) / ((heads+tails) @ resp)
+        assert_allclose(params, [.66, .66])
+
+
+check_reader_examples()
 print("Lecture 4: Bayesian decisions, Gaussian estimates, naive Bayes, smoothing and coin EM passed.")

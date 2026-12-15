@@ -144,8 +144,13 @@ def verify_formal_models():
                 "1100": [1, 2, 3, 4, 4], "10101": [1, 2, 1, 2, 1, 2]}
     for word, trace in expected.items():
         assert dfa_trace(binary, 1, word) == trace
+    compact = {(1, "0"): 1, (1, "1"): 2, (2, "0"): 1, (2, "1"): 3,
+               (3, "0"): 3, (3, "1"): 3}
+    assert dfa_trace(binary, 1, "110") == [1, 2, 3, 4]
+    assert [dfa_trace(compact, 1, word)[-1] for word in ("11", "101")] == [3, 2]
     for word in words("01", 6):
         assert (dfa_trace(binary, 1, word)[-1] in {3, 4}) == ("11" in word)
+        assert (dfa_trace(compact, 1, word)[-1] == 3) == ("11" in word)
 
     # Q2: p.13 equivalence includes the empty word accepted by both initial states.
     first = {(0, "a"): 1, (1, "b"): 0}
@@ -172,6 +177,7 @@ def verify_formal_models():
         ("123", "013", "123"), ("0123", "0123", "0123"),
     ]
     covered = {frozenset(group) for count in range(1, 5) for group in combinations(range(4), count)}
+    assert len(covered | {frozenset()}) == 2 ** 4 == 16
     assert {frozenset(map(int, row)) for row, _, _ in data} == covered
     for current, x, y in data:
         subset = {int(state) for state in current}
@@ -228,6 +234,10 @@ def verify_epsilon_and_minimization():
              ("A", "a"): {"D"}, ("D", "a"): {"A"}, ("C", "a"): {"C"},
              ("C", "b"): {"C"}, ("B", "b"): {"Z"}}
     initial, dfa = determinize(slide, ["S"], "ab")
+    active = {"S"}
+    for expected in (set("SA"), set("SABC"), set("SABC")):
+        active |= step(slide, active, EPSILON)
+        assert active == expected
     a, b = map(frozenset, ("ABCD", "ABCZ"))
     assert initial == set("SABC")
     assert [step(slide, subset, letter) for subset in (initial, a, b) for letter in "ab"] == [
@@ -264,6 +274,9 @@ def verify_epsilon_and_minimization():
     for word in words("01", 7):
         assert (dfa_trace(slides_47, "F", word)[-1] in "IJ") == (dfa_trace(minimized, "F", word)[-1] == "K")
     assert dfa_trace(slides_47, "G", "0")[-1] == "I" and dfa_trace(slides_47, "H", "0")[-1] == "G"
+    assert [slides_47[q, "0"] for q in "FGH"] == list("GIG")
+    assert [slides_47[q, "1"] for q in "FH"] == list("HJ")
+    assert all(slides_47["I", x] == slides_47["J", x] for x in "01")
 
 
 def verify_regular_conversions():
@@ -325,6 +338,8 @@ def verify_regular_conversions():
                  ("D", "a"): {"D"}, ("D", "b"): {"D"}}
     for epsilon_form in (False, True):
         rules = ndfa_to_grammar(recurring, "S", {"C", "D"}, epsilon_form)
+        for q, x, dest in zip("SSAC", "baab", "SACC"):
+            assert dest in recurring[q, x]
         edges, final = grammar_to_ndfa(rules, "fresh")
         assert_regex_language(edges, ["S"], final, "[ab]*(aa|bb)[ab]*", "ab", 7)
         assert ndfa_trace(edges, ["S"], "baab")[-1] & final
@@ -337,6 +352,16 @@ def verify_regular_conversions():
         assert not ndfa_trace(edges, ["S"], "")[-1] & final
 
     # p.59/p.60 and Q10: boundary strings and equality of the two regular expressions.
+    ending = {(0, "a"): {0, 1}, (0, "b"): {0}, (1, "b"): {2}, (2, "b"): {3}}
+    assert ndfa_trace(ending, [0], "aabbb") == [{0}, {0, 1}, {0, 1}, {0, 2}, {0, 3}, {0}]
+    assert_regex_language(ending, [0], {3}, "[ab]*abb", "ab", 8)
+    with_tail = ending | {(3, "a"): {3}, (3, "b"): {3}}
+    assert_regex_language(with_tail, [0], {3}, "[ab]*abb[ab]*", "ab", 8)
+    current = {"b"}
+    for suffixes in ({"b", "ab"}, {"b", "ab", "aab"}):
+        current = {"b"} | {"a" + word for word in current}
+        assert current == suffixes
+    assert re.fullmatch("a*b", "ab") and not re.fullmatch("ba*", "ab")
     tail = r"0[01]*0|1[01]*1|0|1"
     assert [bool(re.fullmatch(tail, word)) for word in ("", "0", "01", "0110")] == [False, True, False, True]
     for word in words("ab", 8):
@@ -369,6 +394,9 @@ def verify_regular_conversions():
     assert reduced == {("S0", "Z"): "(?:ab|d)(?:cb)*"}
     p69 = {("S", "a"): {"A"}, ("S", "d"): {"B"}, ("A", "b"): {"B"}, ("B", "c"): {"A"}}
     assert_regex_language(p69, ["S"], {"B"}, reduced["S0", "Z"], "abcd", 6)
+    assert ndfa_trace(p69, ["S"], "dcbcb") == [{"S"}, {"B"}, {"A"}, {"B"}, {"A"}, {"B"}]
+    assert ndfa_trace(p69, ["S"], "dc")[-1] == {"A"}
+    assert re.fullmatch(reduced["S0", "Z"], "d") and not re.fullmatch("(ab|d)cb*", "d")
     assert "B" in ndfa_trace(p69, ["S"], "dcb")[-1] and "B" not in ndfa_trace(p69, ["S"], "dbc")[-1]
     q12 = eliminate_state({("S", "M"): "a", ("M", "M"): "b", ("M", "Z"): "c", ("S", "Z"): "d"}, "M")
     assert q12 == {("S", "Z"): "(?:a(?:b)*c|d)"}

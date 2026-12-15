@@ -230,7 +230,68 @@ def check_definiteness():
     assert x @ np.diag([2, -1]) @ x == -1
 
 
+def check_reading_diagrams():
+    # 0.1: two bills, and a proportional replacement for the second.
+    w = np.array([4, 2])
+    a = np.array([[1, 2], [3, 1]])
+    assert_allclose(a @ w, [8, 14])
+    assert np.linalg.matrix_rank(a) == 2
+    a[1] = 2 * a[0]
+    assert_allclose(a @ w, [8, 16])
+    assert_allclose(a @ [2, -1], 0)
+    # 0.2: rescaling the first basis vector changes the coefficient only.
+    for u, expected in [(np.array([1, 1]), 2), (np.array([2, 2]), 1)]:
+        y = np.array([3, 1])
+        t = (u @ y) / (u @ u)
+        assert t == expected
+        assert_allclose(t * u, [2, 2])
+        assert u @ (y - t * u) == 0
+    # The first figure is reused in the SVD section.
+    a = np.diag([2, -1])
+    vectors = np.array([[1, 0], [0, 1], [1, 1]]).T
+    assert_allclose(a @ vectors, [[2, 0, 2], [0, -1, -1]])
+    assert_allclose(np.diag([1, -1]) @ np.diag(np.linalg.svd(a, compute_uv=False)), a)
+    a = np.array([[1, 2], [-3, 4]])
+    assert_allclose(a @ [-1, 1], [1, 7])
+    assert np.linalg.norm(a, np.inf) == 7
+    a = np.diag([1.0, 0.01])
+    assert_allclose(np.linalg.cond(a), 100)
+    assert_allclose(np.linalg.solve(a, [[1, 1, 1.01], [0.01, 0.02, 0.01]]),
+                    [[1, 1, 1.01], [1, 2, 1]])
+    # Distances in the second figure, with actual projection matrices checked above.
+    p = np.array([2, 0])
+    for target, d2 in [([2, 2], 4), ([1, 1], 2)]:
+        r = p - target
+        assert r @ r == d2
+
+
+def check_matrix_appendix():
+    b = np.array([[1, 3], [7, 2]])
+    x = np.arange(4).reshape(2, 2)
+    y = x + [[0, 1], [0, 0]]
+    assert np.trace(y @ b) - np.trace(x @ b) == 7
+    assert np.trace(y.T @ b) - np.trace(x.T @ b) == 3
+    a = np.array([[3, 0, 0], [0, 2, 0]])
+    first = np.array([[3, 0, 0], [0, 0, 0]])
+    assert_allclose(first @ [2, 2, 0], [6, 0])
+    assert_allclose([np.linalg.norm(a-first), np.linalg.norm(first)], [2, 3])
+
+
+def check_bill_question():
+    a = np.array([[1, 2], [2, 4], [2, 1]])
+    b = np.array([8, 16, 10])
+    assert np.linalg.matrix_rank(a[:2]) == 1
+    for x in ([4, 2], [6, 1]):
+        assert_allclose(a[:2] @ x, b[:2])
+    assert np.linalg.matrix_rank(a) == 2
+    assert_allclose(np.linalg.lstsq(a, b, rcond=None)[0], [4, 2])
+    assert_allclose(a @ [4, 2], b)
+
+
 if __name__ == "__main__":
+    check_bill_question()
+    check_matrix_appendix()
+    check_reading_diagrams()
     check_null_spaces()
     check_orthogonality_and_eigenvalues()
     check_norms()

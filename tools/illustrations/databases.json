@@ -1,0 +1,23 @@
+[
+  {"file": "db01-student-records.webp", "pdf": "数据库/数据库系统-第1章 *.pdf", "page": 36, "clip": [24, 192, 718, 465]},
+  {"file": "db01-match-one.webp", "pdf": "Database System Concepts.pdf", "page": 282, "clip": [148, 66, 460, 224]},
+  {"file": "db01-match-many.webp", "pdf": "Database System Concepts.pdf", "page": 282, "clip": [148, 421, 460, 583]},
+  {"file": "db01-read-request.webp", "pdf": "数据库/数据库系统-第1章 *.pdf", "page": 95, "clip": [0, 75, 720, 540]},
+  {"file": "db02-merge-attribute.webp", "pdf": "数据库/数据库系统-第2章 *.pdf", "page": 43, "clip": [12, 130, 707, 405]},
+  {"file": "db02-pushdown.webp", "pdf": "Database System Concepts.pdf", "page": 773, "clip": [106, 63, 442, 226]},
+  {"file": "db03-two-roles.webp", "pdf": "数据库/数据库系统-第3章 *.pdf", "page": 66, "clip": [243, 233, 687, 501], "width": 800},
+  {"file": "db03b-cursor.webp", "pdf": "数据库/数据库系统-第3章 *.pdf", "page": 155, "clip": [28, 239, 682, 477]},
+  {"file": "db04-roles.webp", "pdf": "数据库/数据库系统-第4章 *.pdf", "page": 32, "clip": [32, 84, 700, 392]},
+  {"file": "db04-views.webp", "pdf": "数据库/数据库系统-第4章 *.pdf", "page": 36, "clip": [71, 213, 686, 495]},
+  {"file": "db04-grants.webp", "pdf": "Database System Concepts.pdf", "page": 200, "clip": [220, 438, 390, 585], "width": 610},
+  {"file": "db05-unique.webp", "pdf": "数据库系统概论.pdf", "page": 171, "clip": [98, 77, 404, 227], "width": 880},
+  {"file": "db06-kim.webp", "pdf": "Database System Concepts.pdf", "page": 335, "clip": [86, 256, 461, 600], "width": 810},
+  {"file": "db07-order-flow.webp", "pdf": "数据库/数据库系统-第7章 *.pdf", "page": 21, "clip": [8, 84, 682, 530]},
+  {"file": "db07-pairs.webp", "pdf": "数据库系统概论.pdf", "page": 228, "clip": [119, 278, 385, 398], "width": 800},
+  {"file": "db07-limits.webp", "pdf": "Database System Concepts.pdf", "page": 285, "clip": [118, 63, 428, 135], "width": 870},
+  {"file": "db08-persistent-log.webp", "pdf": "数据库/数据库系统-第8章 *.pdf", "page": 69, "clip": [30, 204, 719, 456]},
+  {"file": "db08-blocks.webp", "pdf": "Database System Concepts.pdf", "page": 940, "clip": [184, 430, 425, 600], "width": 725},
+  {"file": "db09-deadlock.webp", "pdf": "数据库/数据库系统-第9章 *.pdf", "page": 23, "clip": [345, 173, 642, 408], "width": 625},
+  {"file": "db09-lock-tree.webp", "pdf": "数据库/数据库系统-第9章 *.pdf", "page": 51, "clip": [141, 243, 638, 534], "width": 890},
+  {"file": "db09-orderings.webp", "pdf": "Database System Concepts.pdf", "page": 847, "clip": [182, 63, 365, 363], "width": 485}
+]

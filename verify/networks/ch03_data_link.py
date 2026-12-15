@@ -210,6 +210,23 @@ def check_framing_and_detection():
     assert parse_counted_frames(damaged[:13]) == [5, 8]
     assert damaged[13] == 3 and frames[10] == 8
 
+    offset, trace = 0, []
+    while offset < len(damaged):
+        length = damaged[offset]
+        trace.append((offset + 1, length))
+        offset += length
+    assert trace == [(1, 5), (6, 8), (14, 3), (17, 6), (23, 4)]
+    assert len(damaged) == 24 < offset
+    assert sum(a != b for a, b in zip("01", "00")) == 1
+    assert sum(a != b for a, b in zip("01", "11")) == 1
+    for matrix, row_errors, col_errors in [
+        (((0, 1), (0, 0)), [1], [2]),
+        (((1, 1), (0, 0)), [], [1, 2]),
+        (((1, 1), (1, 1)), [], []),
+    ]:
+        assert [i for i, row in enumerate(matrix, 1) if sum(row) % 2] == row_errors
+        assert [i for i, col in enumerate(zip(*matrix), 1) if sum(col) % 2] == col_errors
+
     flag, esc = 0x7E, 0x7D
     generic = (0x41, esc, flag, 0x42)
     encoded = (0x41, esc, esc, esc, flag, 0x42)
@@ -344,6 +361,19 @@ def check_protocols():
     assert cyclic_window(6, (1 - 6) % 8, 8) == [6, 7, 0]
     assert receive_frames([3, 5, 4, 5, 6], 1, expected=3)[-1][2] == (3, 4, 5, 6)
 
+    assert [cyclic_window(base, 4, 8) for base in (6, 0, 1)] == [
+        [6, 7, 0, 1], [0, 1, 2, 3], [1, 2, 3, 4],
+    ]
+    assert [(ack - base) % 8 for base, ack in [(6, 0), (0, 0), (0, 1)]] == [2, 0, 1]
+    for missing in (2, 3, 4):
+        arrivals = [i for i in range(7) if i != missing]
+        slow = receive_frames([*arrivals, *range(missing, 7)], 1, modulus=16)
+        fast = receive_frames([*arrivals, missing], 5, modulus=16)
+        assert slow[5][1] == () and fast[5][1] == tuple(range(missing + 1, 7))
+        assert slow[6][0] == missing + 1 and fast[6][0] == 7
+        assert len(slow) - len(fast) == 6 - missing
+        assert slow[-1][2] == fast[-1][2] == tuple(range(7))
+
     ppp = (0x7E, 0x7D, 0x03, 0x11, 0x13, 0x91, 0x93)
     escaped_ppp = (0x7D, 0x5E, 0x7D, 0x5D, 0x7D, 0x23, 0x7D, 0x31, 0x7D, 0x33, 0x7D, 0xB1, 0x7D, 0xB3)
     assert escape_bytes(ppp, set(ppp), 0x20) == escaped_ppp
@@ -352,6 +382,8 @@ def check_protocols():
     assert stuff_bits("01001111110001010") == ("010011111010001010", [9])
     assert unstuff_bits("010011111010001010") == "01001111110001010"
     assert sum((4, 4, 8, 16, 16)) // 8 == 6
+
+    assert (1500 - 6, 1500 - 6 - 2) == (1494, 1492)
 
     assert 4_000 * 2 * Fraction(20, 1000) == 160
     assert link_utilization(160, 4_000, Fraction(20, 1000))[1] == Fraction(1, 2)

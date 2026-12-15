@@ -116,7 +116,45 @@ def nat_round_trip(local, remote, external):
             (remote, external), (remote, reverse[external]))
 
 
+def verify_distribution_and_queues():
+    # Slide 60: a rooted spanning tree, with the server-to-R1 link counted separately.
+    reached, sent = {1}, 0
+    branches = {1: (2, 4), 2: (3, 5), 4: (6, 7)}
+    for parent, children in branches.items():
+        assert parent in reached and reached.isdisjoint(children)
+        reached.update(children)
+        sent += len(children)
+    assert reached == set(range(1, 8)) and (sent, sent + 1) == (6, 7)
+
+    trace = []
+    queued = 0
+    for arrivals in (3, 3, 3, 0):
+        lost = max(0, queued + arrivals - 4)
+        queued += arrivals - lost
+        sent = min(queued, 2)
+        queued -= sent
+        trace.append((lost, sent, queued))
+    assert trace == [(0, 2, 1), (0, 2, 2), (1, 2, 2), (0, 2, 0)]
+    assert sum(row[0] + row[1] for row in trace) == 9
+
+    # Figure 4.14: only the arrival intervals matter for packets 2–4.
+    def timeline(priority):
+        pending = {1: 0, 2: 1.5, 3: 2.5, 4: 7.25, 5: 13}
+        now = 0
+        while pending:
+            now = max(now, min(pending.values()))
+            ready = [packet for packet, time in pending.items() if time <= now]
+            chosen = min(ready, key=lambda p: (priority and p not in {1, 3, 4}, pending[p]))
+            yield chosen, now, now + 3
+            now += 3
+            del pending[chosen]
+
+    assert list(timeline(True)) == [(1, 0, 3), (3, 3, 6), (2, 6, 9), (4, 9, 12), (5, 13, 16)]
+    assert list(timeline(False))[:3] == [(1, 0, 3), (2, 3, 6), (3, 6, 9)]
+
+
 def verify_network_services_and_routing():
+    verify_distribution_and_queues()
     # Examples 5.1–5.2 and Q1: local forwarding keys, demand, and delay.
     assert {"A": 1, "B": 3}["B"] == 3
     tables = [{(1, 11): (4, 22)}, {(1, 22): (3, 33)}, {(1, 33): (4, 44)}]
@@ -233,6 +271,24 @@ def verify_ipv4():
     assert not remaining
     assert claimed == ["206.0.68.0/23", "206.0.70.0/24", "206.0.71.0/25", "206.0.71.128/25"]
     assert [IPv4Network(block).num_addresses - 2 for block in claimed] == [510, 254, 126, 126]
+    # Figure 4.20: remove routers, then count the remaining connected segments.
+    attachments = [
+        ("H11", "H14", "R1"), ("H21", "H22", "R2"), ("H31", "H32", "R3"),
+        ("R1", "R2"), ("R1", "R3"), ("R2", "R3")
+    ]
+    assert len(attachments) == 6 and sum("R1" in group for group in attachments) == 3
+
+    # Two /26 LANs in department 3 have their own reserved addresses. Also Q14.
+    dept = IPv4Network(claimed[2])
+    small = list(dept.subnets(new_prefix=26))
+    assert [str(network) for network in small] == ["206.0.71.0/26", "206.0.71.64/26"]
+    assert sum(len(list(network.hosts())) for network in small) == 124
+    assert small[0].broadcast_address in dept.hosts()
+    assert str(small[0].broadcast_address) == "206.0.71.63"
+    address = IPv4Address("206.0.71.100")
+    assert address in IPv4Network("206.0.68.0/22") and address in dept
+    assert address in small[1].hosts() and address not in small[0]
+
     assert IPv4Network("172.16.0.0/12").broadcast_address == IPv4Address("172.31.255.255")
     subnet = IPv4Interface("192.168.20.70/27").network
     assert str(subnet.netmask) == "255.255.255.224" and IPv4Address("192.168.20.96") not in subnet
@@ -252,6 +308,18 @@ def verify_ipv4():
     assert [longest_prefix(routes, ip) for ip in destinations] == [3, 2, 1, 5, 4]
     assert next_hop("223.1.1.1/24", "223.1.2.2", "223.1.1.4") == "223.1.1.4"
     assert next_hop("223.1.2.9/24", "223.1.2.2", None) == "223.1.2.2"
+    assert next_hop("223.1.1.1/24", "223.1.1.2", "223.1.1.4") == "223.1.1.2"
+    # Q15: first hop is shared. Final unicast frames differ.
+    for host, target in (("223.1.1.2/24", "223.1.2.1"), ("223.1.1.1/24", "223.1.2.2")):
+        assert next_hop(host, target, "223.1.1.4") == "223.1.1.4"
+        assert next_hop("223.1.2.9/24", target, None) == target
+
+    inside = [("10.0.0.1", 3345), ("10.0.0.2", 3345)]
+    outside = [("138.76.29.7", 5001), ("138.76.29.7", 5002)]
+    inbound = dict(zip(outside, inside, strict=True))
+    assert [inbound[endpoint] for endpoint in reversed(outside)] == inside[::-1]
+    assert len({ip: endpoint for (ip, _), endpoint in inbound.items()}) == 1
+
     assert next_hop("209.0.0.5/24", "209.0.0.6", None) == "209.0.0.6"
     local, remote, external = "10.0.0.1:3345", "128.119.40.186:80", "138.76.29.7:5001"
     assert nat_round_trip(local, remote, external) == (
@@ -297,7 +365,42 @@ def srv6_trace(segments, node_sids):
     return trace
 
 
+def verify_interface_examples():
+    # MPLS: one tag throughout the domain, independent of label values.
+    tags = [(), (1024,), (1029,), (1039,), ()]
+    assert [100 + 4 * len(stack) for stack in tags] == [100, 104, 104, 104, 100]
+
+    def schedule(inputs, allow_bypass):
+        """First listed input wins a tie. One transfer per input and output per slot."""
+        queues = [list(items) for items in inputs]
+        while any(queues):
+            used = set()
+            for queue in queues:
+                choices = queue if allow_bypass else queue[:1]
+                winner = next((port for port in choices if port not in used), None)
+                if winner is not None:
+                    used.add(winner)
+                    queue.remove(winner)
+            yield sorted(used)
+
+    # Book figure 4.8 and Q13.
+    inputs = [[1, 1], [3], [1, 2]]
+    assert next(schedule(inputs, False)) == [1, 3]
+    assert next(schedule(inputs, True)) == [1, 2, 3]
+    assert list(schedule([[1], [1, 2]], False)) == [[1], [1], [2]]
+    assert list(schedule([[1], [1, 2]], True)) == [[1, 2], [1]]
+
+    # IPv4 inside IPv6, first without and then with an extension header (Q14).
+    for ext, total, fits, upper in [(0, 1500, 1460, 1440), (8, 1508, 1452, 1432)]:
+        assert ipv6_sizes(ext, 1460)[1] == total
+        assert 1500 - ipv6_sizes(ext, 0)[1] == fits and fits - 20 == upper
+    assert next_hop("192.168.1.20/24", "192.168.2.30", "192.168.1.1") == "192.168.1.1"
+    assert next_hop("192.168.2.1/24", "192.168.2.30", None) == "192.168.2.30"
+    assert IPv4Address("192.168.2.1") not in IPv4Interface("192.168.1.20/24").network
+
+
 def verify_routing_protocols_and_ipv6():
+    verify_interface_examples()
     # Example 5.14 and Q3: all RIP update branches, including bad news.
     initial = {"N1": (2, "X"), "N2": (3, "Y"), "N3": (4, "Y")}
     updates = {"N1": 5, "N2": 2, "N3": 1, "N4": 15, "N5": 2}

@@ -77,6 +77,18 @@ def check_named_data_forwarding():
     assert router.pending == {}
     assert router.interest(name, 1) == ("cached", (1,))
 
+    # Q15: the second request arrives while pending, after caching, or after eviction.
+    for phase, count, result in [("pending", 1, "aggregated"), ("stored", 1, "cached"),
+                                 ("evicted", 2, "forwarded")]:
+        node = ContentRouter({"/course/net": 7})
+        sent = int(node.interest(name, 1)[0] == "forwarded")
+        if phase != "pending":
+            node.data(name)
+        if phase == "evicted":
+            node.content_store.remove(name)
+        action, _ = node.interest(name, 2)
+        assert action == result and sent + int(action == "forwarded") == count
+
     router = ContentRouter({"/class": 5, "/class/net": 6})
     name = "/class/networks/p1"
     assert router.interest(name, 2) == ("forwarded", (5,))
@@ -124,6 +136,22 @@ def check_openflow():
 
 
 def check_distance_and_measurement():
+    # Timeliness, video-buffer occupancy and systematic sampling.
+    for delays, mean, latest, on_time in [([1, 1, 1, 9], 3, 9, 3), ([4] * 4, 4, 4, 4)]:
+        assert sum(delays) / len(delays) == mean and max(delays) == latest
+        assert sum(delay <= 5 for delay in delays) == on_time
+    duration, rate, throughput = 4, 3, 2
+    download = duration * rate / throughput
+    assert download == 6
+    assert [(max(0, download - b), max(0, b - download) + duration)
+            for b in (2, 8)] == [(4, 4), (0, 6)]
+    sizes = [100, 100, 100, 100, 1000] * 6
+    for sample, ratio, mean in [(sizes, Fraction(1, 5), 280), (sizes[4::5], 1, 1000),
+                                (sizes[0::5], 0, 100)]:
+        assert Fraction(sample.count(1000), len(sample)) == ratio
+        assert sum(sample) / len(sample) == mean
+    assert list(range(1, len(sizes) + 1, 5)) == [1, 6, 11, 16, 21, 26]
+
     # Examples 9.6–9.7 and Q9, Q11–Q12.
     peers = ("1000", "1011", "0110")
     assert [distance("1010", peer) for peer in peers] == [2, 1, 12]

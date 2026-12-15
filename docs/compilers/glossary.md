@@ -94,6 +94,7 @@
 | 有穷自动机 | Finite automaton（FA）/ Finite-state automaton（FSA） | 用有限状态和状态转换识别正规语言。 |
 | 确定的有穷自动机 | Deterministic finite automaton（DFA） | 状态和输入符号确定唯一后继。 |
 | 非确定的有穷自动机 | Nondeterministic finite automaton（NDFA、NFA） | 可选多个后继。课程常写 NDFA，并用含空移的图作转换。 |
+| 幂集 | Power set | 把集合的每个子集都当成一个成员，包含空集。四个状态共有 16 种子集，未必都能走到。 |
 | 初态／终态、接受态 | Initial state / Final state, accepting state | 起始位置，以及读完符号串后决定接受的状态。 |
 | 状态转换图／状态转换表 | State transition diagram / Transition table | 分别用带标号弧和行列交叉格表示转移。 |
 | 空移／空移闭包 | Epsilon transition / Epsilon closure | 空移不读字符。闭包含本集合及只沿空弧可到达的状态。 |
@@ -115,6 +116,7 @@
 | 中文 | 英文与缩写 | 关键含义 |
 | --- | --- | --- |
 | 单词符号／词素 | Token / Lexeme | token 带类别和属性，词素是被识别的实际字符片段。 |
+| 关系运算符 | Relational operator（relop） | 比较两个量，常用 LT、LE、EQ、NE、GT、GE 区分小于、小于等于、等于、不等于、大于、大于等于。 |
 | 关键字／保留字 | Keyword / Reserved word | 关键字有特殊语法意义。保留字被语言规定不可用作一般标识符。 |
 | 标识符 | Identifier | 用于命名变量、过程或其他声明对象。 |
 | 常量／无符号整数 | Constant / Unsigned integer | 写明的固定量，以及由一位或多位数字组成且不带符号的整数词素。 |
@@ -174,7 +176,7 @@
 | --- | --- | --- |
 | LR 分析器 | LR parser | 从左向右读入，作最右推导的逆过程。 |
 | 总控程序 | Driver | 读取 ACTION 与 GOTO，并按表驱动状态栈、符号栈和输入。 |
-| 活前缀 | Viable prefix | 规范句型不越过句柄右端的前缀。 |
+| 活前缀 | Viable prefix | 规范句型不越过句柄右端的前缀。恰好到句柄末尾的一个称为[可归前缀](ch07-lr-parsing.md#viable-prefix)。 |
 | 项目 | Item | 在产生式右部插入圆点，记录某个推导候选的识别位置。 |
 | 拓广文法 | Augmented grammar | 增设唯一新开始规则，以完整识别原开始符号作为接受条件。 |
 | 项目闭包／转移 | Item closure / GOTO | 闭包补出点后非终结符的起始项目。转移沿同一符号移动圆点，再取闭包。 |
@@ -202,12 +204,14 @@
 | 语法制导定义 | Syntax-directed definition（SDD） | 把属性及其语义规则附在产生式上。 |
 | 语法制导翻译方案 | Syntax-directed translation scheme（SDTS） | 在产生式右部用动作位置指定执行次序。 |
 | 附注语法分析树 | Annotated parse tree | 在分析树结点上写上求出的属性值。 |
+| 属性依赖图 | Dependency graph | 箭头从提供属性的一方指向需要它的一方，按入边可检查求值次序。 |
 | 综合属性／继承属性 | Synthesized / Inherited attribute | 综合属性从子结点向上计算，继承属性可从父结点或兄弟结点取得。 |
 | 说明语句／可执行语句 | Declaration / Executable statement | 前者登记属性和布局，后者产生运行时动作。 |
 | 目标代码结构 | Target code structure | 赋值的计算与存储、条件的分支、循环的回边等执行结构。 |
 | 抽象语法树 | Abstract syntax tree（AST）, tree representation | 用运算与操作数等关键结构表示程序，去掉不影响语义的语法结点。 |
 | 逆波兰式／后缀表示 | Reverse Polish notation（RPN）/ Postfix notation | 先写各操作数，再写运算符。表达式可通过 AST 后序遍历得到。 |
 | 中缀式 | Infix notation | 二元运算符放在左右操作数之间。 |
+| 三地址代码 | Three-address code | 常见形式是 `x := y op z`，把嵌套运算拆成若干条简单指令，临时名串起中间结果。 |
 | 三元式／四元式 | Triple / Quadruple | 三元式普通计算以行号供引用，四元式显式写结果栏。 |
 | 临时变量 | Temporary variable | 引用求出的中间值或保存后续需要使用的结果。 |
 | 条件跳转／无条件跳转 | Conditional / Unconditional jump | 前者按条件值决定是否改变下一指令位置，后者总执行转移。 |
@@ -233,6 +237,7 @@
 | 数据区／首地址／位移 | Data area / Base address / Offset | 一段连续空间。区内位置便于写成其首址加相对位移。 |
 | 数组属性字／数组信息向量 | Attribute word / Array descriptor, information vector | 数组等对象可借描述项获得运行时首地址、范围、维长与地址公式的字段。 |
 | 行优先存放 | Row-major order | 多维数组连续排列时，最后一维下标变化最快。 |
+| 列优先存放 | Column-major order | 按列排列时第一维下标变化最快。用来[对照课件的行优先公式](ch09-runtime-storage.md#cmp09-order)。 |
 | 过程活动／活动记录 | Procedure activation / Activation record | 过程的一次执行，以及为这次执行分配的记录，也称栈帧（stack frame）。 |
 | 生存期／生存区间 | Lifetime / Live interval | 分别用于过程活动的执行时段及临时值从定值到最后使用的区间。 |
 | 连接数据 | Linkage data | 活动记录中用来维护外层访问、返回位置及调用者记录的信息。 |
@@ -282,6 +287,7 @@
 | 基本块 | Basic block | 只有入口可从外部进入、离开时经过块尾的直顺指令段。 |
 | 程序流图 | Control flow graph（CFG） | 以基本块为节点，按可能的转移或顺序执行连边。 |
 | 不可达代码 | Unreachable code | 从程序入口没有可行控制流到达的代码。 |
+| 快速排序 | Quicksort | 选一个基准值划分待排序的区间，再对各段排序。第11章借其中的交换片段解释如何复用数组偏移量。 |
 | 消除公共子表达式 | Common subexpression elimination（CSE） | 若运算和当前操作数值一致，可使用已有计算结果。 |
 | 删除无用代码 | Dead code elimination（DCE） | 移除结果无后续用途、执行也无可观察影响的代码。 |
 | 复写传播 | Copy propagation | 被复制的原值仍有效时，在使用处以它替代副本。 |
@@ -301,6 +307,7 @@
 | 绝对指令代码／可重定位指令代码／汇编指令代码 | Absolute machine code / Relocatable object module / Assembly code | 分别可直接执行、需定位装配、需先经汇编处理。 |
 | 宏机制 | Macro mechanism | 在汇编时以一组预定义或参数化的指令展开宏调用。 |
 | 目标指令 | Target instruction | 落实中间表示动作的目标机指令。 |
+| 立即数 | Immediate | 直接写在指令中的数值，比如 `mulf #60.0,R2` 中的 `60.0`。 |
 | 寄存器／累加器 | Register / Accumulator（ACC） | 存放操作数和中间值的硬件单元。课程假想机的运算结果写回 ACC。 |
 | 载入／存储 | Load（LD）/ Store（ST） | LD 将某存储单元的值读入 ACC，ST 把 ACC 值保存到存储单元。 |
 | 换号／取绝对值 | Change sign（CHS）/ Absolute value（ABS） | 分别对 ACC 中的数作取负和取绝对值操作。 |

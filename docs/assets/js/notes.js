@@ -115,6 +115,7 @@ function addStudyActions(article) {
     jump.textContent = "前往自测";
     actions.append(jump);
     meta.after(actions);
+    addFigureIndex(article, actions);
   }
 
   const examSolutions = [...article.querySelectorAll(":scope > details.success")]
@@ -175,6 +176,7 @@ function addExampleRecalls(article, questions) {
           if (!child.matches(".admonition-title, script, style, link")) fragment.append(child.cloneNode(true));
         }
         fragment.querySelectorAll("details, button, script, .cg-toolbar").forEach(node => node.remove());
+        fragment.querySelectorAll(".study-zoomable").forEach(node => node.classList.remove("study-zoomable"));
         // Graphs can carry SVG markers and accessible titles. Rebase those
         // references so the copy remains valid even if several questions open.
         const prefix = "recall-" + index + "-" + id.replace(".", "-") + "-";
@@ -201,38 +203,129 @@ function addExampleRecalls(article, questions) {
   }
 }
 
-function addFigurePreviews(article) {
-  const figures = [...article.querySelectorAll('img[src*="/assets/figs/"][src$=".svg"]')];
+// Index the visible teaching figures, never a worked answer or self-test.
+function addFigureIndex(article, actions) {
+  const figures = [...article.querySelectorAll("[data-figure-title][id]")]
+    .filter(item => !item.closest("details") && item.dataset.figureTitle.trim());
   if (!figures.length) return;
+  const nav = document.createElement("nav");
+  nav.className = "study-figure-index";
+  nav.id = "study-figure-index";
+  nav.hidden = true;
+  nav.setAttribute("aria-label", "本章图解目录");
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.setAttribute("aria-controls", nav.id);
+  toggle.setAttribute("aria-expanded", "false");
+  toggle.textContent = "图解目录（" + figures.length + "）";
+  toggle.addEventListener("click", () => {
+    nav.hidden = !nav.hidden;
+    toggle.setAttribute("aria-expanded", String(!nav.hidden));
+    if (nav.childElementCount) return;
+    for (const item of figures) {
+      const link = document.createElement("a");
+      const image = item.querySelector("img");
+      link.href = "#" + encodeURIComponent(item.id);
+      if (image) {
+        const thumb = document.createElement("img");
+        thumb.alt = "";
+        thumb.loading = "lazy";
+        thumb.src = image.src;
+        link.append(thumb);
+      } else {
+        const type = document.createElement("span");
+        type.textContent = !item.matches("figure") || item.querySelector("input, select, button") ? "动手试" : "图解";
+        link.append(type);
+      }
+      link.append(item.dataset.figureTitle);
+      nav.append(link);
+    }
+  });
+  actions.append(toggle);
+  actions.after(nav);
+}
+
+function addFigurePreviews(article) {
+  const figures = article.querySelectorAll('.source-figure img, img[src*="/assets/figs/"][src$=".svg"]');
+  if (!figures.length || !window.HTMLDialogElement?.prototype.showModal) return;
 
   const dialog = document.createElement("dialog");
   dialog.className = "study-figure-dialog";
   dialog.setAttribute("aria-labelledby", "study-figure-caption");
   dialog.innerHTML = '<div class="study-figure-dialog-bar">' +
-    '<p id="study-figure-caption"></p><button type="button">关闭大图</button></div>' +
-    '<img alt="">';
+    '<p id="study-figure-caption"></p><button type="button" data-zoom>放大细节</button>' +
+    '<button type="button" data-close>关闭大图</button></div>' +
+    '<div class="study-figure-window" tabindex="0" role="region" aria-label="图片，可放大后滚动查看">' +
+    '<img alt=""></div>';
+  const viewport = dialog.querySelector(".study-figure-window");
   const preview = dialog.querySelector("img");
   const caption = dialog.querySelector("p");
-  const close = dialog.querySelector("button");
+  const close = dialog.querySelector("[data-close]");
+  const zoom = dialog.querySelector("[data-zoom]");
   let opener;
+  let enlarged = false;
+
+  // Keep the selected part in view, including when the fitted image is a
+  // narrow portrait centered in a much wider dialog.
+  function resizePreview(x = 0.5, y = 0.5) {
+    if (!dialog.open || !preview.naturalWidth) return;
+    const room = Math.max(100, window.innerHeight - caption.parentElement.offsetHeight - 96);
+    const fit = Math.min(viewport.clientWidth, room * preview.naturalWidth / preview.naturalHeight);
+    const width = enlarged ? Math.max(2 * fit, Math.min(1250, preview.naturalWidth)) : fit;
+    viewport.style.maxHeight = room + "px";
+    preview.style.width = width + "px";
+    viewport.scrollLeft = preview.offsetWidth * x - viewport.clientWidth / 2;
+    viewport.scrollTop = preview.offsetHeight * y - viewport.clientHeight / 2;
+  }
+
+  function setZoom(active, x, y) {
+    enlarged = active;
+    zoom.textContent = enlarged ? "适合窗口" : "放大细节";
+    viewport.classList.toggle("is-enlarged", enlarged);
+    resizePreview(x, y);
+  }
+
+  const onResize = () => resizePreview();
+  preview.addEventListener("load", onResize);
+  zoom.addEventListener("click", () => setZoom(!enlarged));
+  preview.addEventListener("click", event => {
+    const rect = preview.getBoundingClientRect();
+    setZoom(!enlarged, (event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
+  });
 
   close.addEventListener("click", () => dialog.close());
-  dialog.addEventListener("close", () => opener?.focus({ preventScroll: true }));
+  dialog.addEventListener("click", event => {
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+  });
+  dialog.addEventListener("close", () => {
+    window.removeEventListener("resize", onResize);
+    opener?.focus({ preventScroll: true });
+  });
 
   for (const figure of figures) {
+    if (figure.closest("a, button")) continue;
     const button = document.createElement("button");
     button.type = "button";
     button.className = "study-figure-enlarge";
     button.textContent = "查看大图";
     button.setAttribute("aria-label", "查看大图，" + figure.alt);
     button.setAttribute("aria-haspopup", "dialog");
-    button.addEventListener("click", () => {
+    const open = () => {
       opener = button;
-      caption.textContent = figure.alt;
+      caption.textContent = figure.closest(".source-figure")?.querySelector("figcaption")?.textContent.trim() || figure.alt;
+      preview.alt = figure.alt;
       preview.src = figure.currentSrc || figure.src;
       dialog.showModal();
+      setZoom(false);
+      window.addEventListener("resize", onResize);
       close.focus();
-    });
+    };
+    button.addEventListener("click", open);
+    figure.addEventListener("click", open);
+    figure.classList.add("study-zoomable");
     figure.after(button);
   }
   document.body.append(dialog);

@@ -187,5 +187,39 @@ def main():
     print("Chapter 9 clustering verification passed.")
 
 
+def check_reader_examples():
+    ref = [1, 1, 2, 2]
+    assert_allclose(pair_counts([2, 2, 1, 1], ref), [2, 0, 0, 4])
+    assert_allclose(pair_counts([1, 2, 3, 4], ref), [0, 0, 2, 4])
+    x = np.array([0., 2., 3., 9.])
+    def error(x, centers, labels):
+        return ((x - centers[labels])**2).sum()
+    def step(x, centers, expected):
+        label = np.argmin(abs(x[:, None]-centers), axis=1)
+        updated = np.array([x[label==i].mean() for i in range(len(centers))])
+        assert_allclose(updated, expected)
+        assert_allclose(np.argmin(abs(x[:, None]-updated), axis=1), label)
+        return error(x, centers, label), error(x, updated, label)
+    start = np.array([0., 10.])
+    assert_allclose(error(x, start, [0, 0, 1, 1]), 54.)
+    assert_allclose(step(x, start, [5/3, 9.]), [14., 14/3])
+    weighted = np.array([.8, .2]) * np.exp(-.5 * (np.array([0., 4.])-2)**2)
+    gamma = weighted/weighted.sum()
+    assert_allclose([gamma[0], 2*gamma[0]], [.8, 1.6])
+    points = np.array([0, 1, 2, 3, 5, 7, 8, 9, 10])
+    assert_allclose((abs(points-points[:, None]) <= 2).sum(axis=1), [3,4,4,4,3,4,4,4,3])
+    core, clusters, noise = dbscan(points, 2, 4)
+    assert core == {1, 2, 3, 5, 6, 7} and not noise
+    assert clusters == [set(range(5)), set(range(5,9))]
+    _, backwards, _ = dbscan(points[::-1], 2, 4)
+    assert [set(points[::-1][list(g)]) for g in backwards] == [{5,7,8,9,10}, {0,1,2,3}]
+    assert dbscan(points, 2, 3) == (set(range(9)), [set(range(9))], set())
+    assert dbscan(points, 1, 3) == ({1, 2, 6, 7}, [set(range(4)), set(range(5,9))], {4})
+    x = np.array([0.,1.,5.,6.,8.])
+    assert_allclose(step(x, np.array([0.,6.]), [.5,19/3]), [6.,31/6])
+    assert_allclose(np.mean([.5,19/3]), 41/12)
+
+
 if __name__ == "__main__":
+    check_reader_examples()
     main()

@@ -205,4 +205,44 @@ gram, value, z = mds(np.array([[0,4],[4,0]]))
 assert_allclose(gram, [[4,-4],[-4,4]])
 assert_allclose(value,8)
 assert_allclose(z, [-2,2])
+
+
+def check_reader_examples():
+    points = np.array([[3, 1], [5, 3], [1, 3], [3, 5]])
+    assert_allclose(points @ np.array([-1., 1.])/np.sqrt(2.), np.sqrt(2.)*np.array([-1, -1, 1, 1]))
+    assert_allclose(1000/10**6, .001)
+    X = np.array([[10., 10.], [-1., 1.]])
+    mean = X.mean(axis=1, keepdims=True)
+    centered = X-mean
+    assert_allclose(X @ X.T/2, np.diag([100., 1.]))
+    assert_allclose(centered @ centered.T/2, np.diag([0., 1.]))
+    assert_allclose(mean + np.diag([0., 1.]) @ centered, X)
+    X = np.array([(x,y) for y in (-2.,-1.,1.,2.) for x in (-4.,4.)]).T
+    covariance = X @ X.T / 8
+    assert_allclose(covariance, np.diag([16., 2.5]))
+    assert_allclose(X[:, :4].mean(axis=1), [0., -1.5])
+    assert_allclose(X[:, 4:].mean(axis=1), [0., 1.5])
+    assert round(100 * 16/np.trace(covariance), 2) == 86.49
+    for v in (-4.,4.):
+        assert (X[1, X[0] == v] > 0).sum() == 2
+    x = np.array([2.,4.])
+    H = np.eye(2)-np.ones((2, 2))/2
+    K0 = np.outer(x, x)
+    assert_allclose(K0.mean(axis=1), [6., 12.])
+    assert_allclose(H @ K0 @ H, [[1.,-1.], [-1.,1.]])
+    k0 = 5*x
+    kc = H @ (k0-K0.mean(axis=1))
+    alpha = np.array([-.5,.5])
+    assert_allclose(kc, [-2., 2.])
+    assert_allclose([alpha @ kc, alpha @ k0], [2., 5.])
+    base = np.diag([4., 1.])
+    scale = np.diag([1., 100.])
+    scaled = scale @ base @ scale
+    assert_allclose(scaled, np.diag([4.,10000.]))
+    for matrix in (base, scaled):
+        inv_std = np.diag(np.diag(matrix)**(-.5))
+        assert_allclose(inv_std @ matrix @ inv_std, np.eye(2))
+
+
+check_reader_examples()
 print("ML-08: scatter, K-L, PCA, KPCA, graph paths, LLE and MDS verified.")

@@ -1,0 +1,45 @@
+% xelatex -no-pdf cmp12-addresses.tex, then dvisvgm --no-fonts --bbox=papersize.
+\def\pgfsysdriver{pgfsys-dvisvgm.def}
+\PassOptionsToPackage{dvisvgm}{xcolor}
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{xeCJK}
+\setCJKmainfont[BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}
+\setCJKsansfont[BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}
+\setCJKmonofont{FandolHei-Regular.otf}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{163E5B}
+\definecolor{teal}{HTML}{006651}
+\definecolor{amber}{HTML}{994610}
+\definecolor{edge}{HTML}{54748C}
+\begin{document}
+\begin{tikzpicture}[font=\sffamily, x=1cm, y=1cm, text=ink,
+ cell/.style={rounded corners=2pt,minimum width=3.16cm,minimum height=.78cm},
+ reg/.style={cell,draw=teal,fill=teal!7,text=teal},
+ mem/.style={cell,draw=amber,fill=amber!8,text=amber},
+ arrow/.style={-Stealth,line width=.83pt,edge}]
+  \foreach \x/\txt in {0/操作数,2.9/取出 $240$,7.2/把 $240$ 当地址,10.28/用到的值,12.31/访存次数}{
+    \node at (\x,4.8) {\textbf{\txt}};
+  }
+  \draw[edge] (-.85,4.45)--(13.15,4.45);
+  \foreach \y/\op/\val/\n in {3.8/Ri/240/0,2.65/M/240/1,1.5/*Ri/7/1,.35/*M/7/2}{
+    \node at (0,\y) {\texttt{\op}};
+    \node at (10.28,\y) {\textbf{\val}};
+    \node[text=amber] at (12.31,\y) {\textbf{\n} 次};
+  }
+  \foreach \y in {3.8,1.5}{
+    \node[reg] at (2.9,\y) {寄存器 \texttt{Ri} 存 $240$};
+  }
+  \foreach \y in {2.65,.35}{
+    \node[mem] at (2.9,\y) {主存 $[120]$ 存 $240$};
+  }
+  \foreach \y in {3.8,2.65}{
+    \draw[arrow] (4.55,\y)-- node[midway,fill=white,inner sep=3pt,text=ink] {直接取值} (9.7,\y);
+  }
+  \foreach \y in {1.5,.35}{
+    \draw[arrow] (4.55,\y)--(5.55,\y);
+    \node[mem] at (7.2,\y) {主存 $[240]$ 存 $7$};
+    \draw[arrow] (8.84,\y)--(9.7,\y);
+  }
+  \draw[edge!45] (-.85,2.08)--(13.15,2.08);
+\end{tikzpicture}
+\end{document}

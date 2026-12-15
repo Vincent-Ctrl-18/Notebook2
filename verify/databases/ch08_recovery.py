@@ -108,6 +108,26 @@ def check_transfer_crashes():
     assert sum(original.values()) == sum(completed.values()) == 33000
     assert completed["A"] + original["B"] + 100 != 33000
     transfer = [("begin", "T"), ("write", "T", "A", 19000), ("write", "T", "B", 14000)]
+    # Moving the crash point across three legal page/log orderings.
+    confirmed = transfer + [("commit", "T")]
+    for steps in ("pcAB", "ABpc", "ApcB"):  # p appends to volatile buffer, c flushes
+        disk, durable = original.copy(), list(transfer)
+        for index, step in enumerate("-" + steps):
+            if step in "AB":
+                disk[step] = completed[step]
+            elif step == "c":
+                durable = confirmed
+            undo, redo, balances, trace = recover(original, durable, disk_at_crash=disk)
+            assert balances == (completed if index > steps.index("c") else original)
+            if step == "p":
+                assert undo == {"T"} and not redo
+            if steps == "ApcB" and index in (2, 3):
+                assert disk == only_a and sum(disk.values()) == 32000
+    trace = recover(original, confirmed, disk_at_crash=original)[3]
+    assert trace == [original, only_a, completed]
+    assert recover(original, confirmed, disk_at_crash=trace[1])[3] == [only_a, only_a, completed]
+    assert only_a["A"] - 1000 == 18000 and only_a["A"] - 1000 + completed["B"] == 32000
+
     for persisted in (only_a, completed, mixed_backup):
         before = recover(original, transfer, disk_at_crash=persisted)
         after = recover(original, transfer + [("commit", "T")], disk_at_crash=persisted)
@@ -221,7 +241,8 @@ def main():
 
     _, _, _, trace = recover({"X": 4}, [("begin", "T"), ("write", "T", "X", 8), ("write", "T", "X", 10)])
     assert [row["X"] for row in trace] == [10, 8, 4]
-    print("DB-08 verified: SQL transfers, mixed backup, WAL, isolated rollback, checkpoints, 14 crash positions")
+    print("DB-08 verified: SQL transfers, mixed backup, WAL, isolated rollback, checkpoints, "
+          "15 transfer crash cases and 14 lecture log prefixes")
 
 
 if __name__ == "__main__":

@@ -13,6 +13,9 @@
 | TTL | [第5章上](ch05-network-layer.md) IP 的逐跳限制 ／ [第7章](ch07-application-layer.md) DNS 记录的缓存存活时间 |
 | AS | [第5章](ch05-network-layer.md) 的自治系统 ／ [第8章](ch08-network-security.md) 无线接入中的认证服务器 |
 | SID | [第5章下](ch05b-routing-ipv6.md) 的段标识符 ／ [第7章](ch07-application-layer.md) Web 的会话标识 |
+| FTP | [第2章](ch02-physical-layer.md#net02-pairs) 金属箔屏蔽双绞线的标记 ／ [第7章](ch07-application-layer.md#net07-ftp) 文件传输协议 |
+| ABR | [第5章下](ch05b-routing-ipv6.md#net05b-areas) OSPF 区域边界路由器 ／ [第9章](ch09-modern-networks.md#net09-abr) 自适应码率 |
+| HOL | [第5章下](ch05b-routing-ipv6.md#net05b-hol) 输入队首挡住后续分组 ／ [第6章](ch06-transport-layer.md#tcp-window-scale) 字节流缺口挡住按序交付 |
 
 ## 1 引言
 
@@ -22,6 +25,7 @@
 | --- | --- | --- |
 | 计算机网络 | Computer Network | 由互联节点和通信链路组成。协议让各端按共同规则交换数据。 |
 | 路由器 | Router | 按三层转发表选择下一跳或出接口。 |
+| 跳 | Hop | 沿一条链路到达下一台相邻设备。画路径时区分链路数和中间路由器数。 |
 | 个域网 | Personal Area Network，PAN | 个人附近的设备互连。比 LAN 覆盖范围小。 |
 | 局域网 | Local Area Network，LAN | 局部范围的网络。地理分类与拓扑分类是不同维度。 另见 [4](ch04-mac.md)。 |
 | 接入网 | Access Network | 把终端接到运营侧或机构侧网络。 另见 [4](ch04-mac.md)。 |
@@ -30,6 +34,7 @@
 | 光纤到户 | Fiber to the Home，FTTH | 光纤延伸至用户家中。与光纤到楼区分。 |
 | 局端光线路终端 | Optical Line Terminal，OLT | PON 的局端设备。用户侧设备可称 ONU 或 ONT。 |
 | 无源光网络 | Passive Optical Network，PON | 光分配网络中间可用无源分光。PON 一条光路可服务多用户。 |
+| 无源分光器 | Passive Optical Splitter | 将局端的一条光路分至多户，图中在局端 OLT 和用户侧 ONT 之间。[看连接](ch01-introduction.md#net01-pon)。 |
 | 数字用户线 | Digital Subscriber Line，DSL | 利用既有铜质电话线接入。局端 DSLAM 汇聚多条线。 |
 | 分组 | Packet | 网络层传递的基本单元。交换方式题还可泛指被交换的数据单元。 |
 | 网络协议 | Network Protocol | 同层对等实体交换消息的规则，常考语法、语义、时序。 另见 [6](ch06-transport-layer.md)、[7](ch07-application-layer.md)。 |
@@ -127,6 +132,9 @@
 | 导引型介质 | guided | 信号随固体介质形成的路径传播，光纤属于这一类。 |
 | 非导引型介质 | unguided | 信号经自由空间传播，例如无线微波。 |
 | 双绞线 | twisted pair | 两根绝缘铜线绕绞以减小外部干扰。 |
+| 差分接收 | Differential Reception | 接收器判断两根导线上的信号之差，两根线受到相同影响时差值不变。 |
+| 近端串扰 | Near-End Crosstalk，NEXT | 一对线的发送信号干扰同端另一对线的接收。 |
+| 箔屏蔽双绞线 | Foiled Twisted Pair，FTP | 用金属箔屏蔽线对。图中 SFTP 还组合了编织屏蔽层。[看线缆断面](ch02-physical-layer.md#net02-pairs)。 |
 | 光纤 | optical fiber | 以光在纤芯内传播，区分多模路径与单模路径。 |
 | 衰减 | attenuation | 信号能量沿途变弱。 |
 | 色散 | dispersion | 不同传播成分到达不同时使脉冲展宽。 |
@@ -158,6 +166,9 @@
 | 频移键控 | Frequency Shift Keying，FSK | 让频率状态表示码元。 |
 | 相移键控 | Phase Shift Keying，PSK | 让相位状态表示码元。 |
 | 正交幅度调制 | Quadrature Amplitude Modulation，QAM | 用正交分量组成多个状态。16QAM 每码元携带 4 bit。 |
+| 星座图 | Constellation Diagram | 每个允许的载波状态对应平面上一个点。看点数判断每码元可带的位数。[对照三幅星座图](ch02-physical-layer.md#net02-qam)。 |
+| 同相分量 | In-phase Component，I | 图中横坐标，表示在参考载波方向上的分量。 |
+| 正交分量 | Quadrature Component，Q | 图中纵坐标，所用载波和同相载波相差四分之一个周期。 |
 | 误比特率 | Bit Error Rate，BER | 错误比特数除以总比特数。多进制要与误码元率分开。 另见 [3](ch03-data-link-layer.md)。 |
 | 地球静止轨道 | geostationary orbit，GEO | 赤道顺行圆轨道，卫星相对地面方向固定。 |
 | 频分复用 | Frequency Division Multiplexing，FDM | 同一时间给各路不同频带。间隔题按相邻信道对数计算。 另见 [4](ch04-mac.md)。 |
@@ -527,6 +538,7 @@
 | 随机早期检测 | Random Early Detection，RED | 用平均队列长度判断是否提前丢弃或标记。 |
 | 显式拥塞通知 | Explicit Congestion Notification，ECN | 网络节点标记拥塞。端点反馈并调整发送。 另见 [6](ch06-transport-layer.md)。 |
 | 服务质量 | Quality of Service，QoS | 对带宽、时延、丢失等给出质量目标。 |
+| 非抢占式优先级调度 | Non-preemptive Priority Scheduling | 先把当前包发完，再从等待者中选最高优先级的包。[按时刻读队列](ch05-network-layer.md#net05-priority)。 |
 | 综合服务 | Integrated Services，IntServ | 按流说明需求与资源预留，RSVP 为例。 |
 | 区分服务 | Differentiated Services，DiffServ | 按流量类别规定转发行为，状态通常不必逐条流维护。 |
 | 软件定义网络 | Software-Defined Networking，SDN | 将形成规则的控制逻辑和执行规则的数据面分离。 另见 [9](ch09-modern-networks.md)。 |
@@ -699,7 +711,7 @@
 | 拥塞控制标识 | Congestion Control Identifier，CCID | 区分、协商 DCCP 各方向采用的拥塞控制机制。 |
 | 子流 | Subflow | 多路径连接里各自具有传输状态的一条路径。 |
 | 耦合拥塞控制 | Coupled Congestion Control | 多路径发送联动调节，以兼顾单流公平与路径容量。 |
-| 队头阻塞（队首阻塞） | Head-of-line Blocking，HOL Blocking | 前部缺失或延误使已经抵达的后续数据无法交付。 另见 [7](ch07-application-layer.md)。 |
+| 队头阻塞（队首阻塞） | Head-of-Line Blocking，HOL Blocking | 前部缺失或等待，连带挡住后续数据。对照[路由器输入队列](ch05b-routing-ipv6.md#net05b-hol)和[应用接收的字节流](ch06-transport-layer.md#net06-stream)。 |
 | QUIC 传输协议 | QUIC Transport | 基于 UDP，提供安全传输及连接内多流，支持经验证的路径变化。 |
 | 连接标识符 | Connection ID | 用标识识别 QUIC 连接，地址或端口改变后可经验证继续。 |
 | 包号 | Packet Number | QUIC 重发的数据可使用新的包号，原流内偏移保持。 |

@@ -1,6 +1,8 @@
 """Check database chapter 1 examples, including the shared enrollment data."""
 
 from bisect import bisect_right
+from itertools import combinations, product
+
 from statistics import mean
 
 
@@ -30,6 +32,41 @@ def check_enrollment():
         assert (target[i], target[j]) in {(t[i], t[j]) for t in supplied}
 
 
+def check_cardinalities():
+    rows = [("990927", "胡伟", 22, "男", "湖南"), ("990652", "张春", 24, "男", "湖北"),
+            ("991091", "程军", 23, "男", "山西"), ("990676", "王翠", 22, "女", "四川")]
+    assert len({r[0] for r in rows}) == len(rows) == 4
+    assert [r[1] for r in rows if r[2] == 22] == ["胡伟", "王翠"]
+
+    def multiplicity(pairs):
+        # Counts next to A, B respectively: how many As share a B, and vice versa?
+        columns = list(zip(*pairs))
+        return tuple(max(col.count(v) for v in col) for col in reversed(columns))
+
+    graphs = [
+        [(1, 1), (2, 2), (3, 3)],
+        [(1, 1), (1, 2), (2, 3), (2, 4), (3, 5)],
+        [(1, 1), (2, 1), (3, 2), (4, 3), (5, 3)],
+        [(1, 1), (1, 2), (2, 1), (3, 3), (4, 3)],
+    ]
+    assert [multiplicity(g) for g in graphs] == [(1, 1), (1, 2), (2, 1), (2, 2)]
+    assert multiplicity(graphs[1] + [(2, 2)]) == (2, 3)
+    # Reading an existing pair from each end, and trying a second registration.
+    roster = [("一班", "胡伟"), ("一班", "张春"), ("二班", "程军")]
+    assert [s for c, s in roster if c == "一班"] == ["胡伟", "张春"]
+    assert [s for c, s in roster if c == "二班"] == ["程军"]
+    assert [c for c, s in roster if s == "张春"] == ["一班"]
+    attempted = roster + [("二班", "张春")]
+    assert [c for c, s in attempted if s == "张春"] == ["一班", "二班"]
+    transferred = [pair for pair in attempted if pair != ("一班", "张春")]
+    assert [multiplicity(r) for r in (roster, attempted, transferred)] == [(1, 2), (2, 2), (1, 2)]
+    # Q15. Two records cannot have both a shared reader and differing readers.
+    options = list(product("林赵", "AB"))
+    assert min(n for n in range(1, 5)
+               if any(min(multiplicity(g)) > 1 for g in combinations(options, n))) == 3
+    assert multiplicity([("林", "A"), ("林", "B"), ("赵", "A")]) == (2, 2)
+
+
 def execute_ticket_schedule(balance, quantities, schedule):
     local = {}
     trace = []
@@ -52,6 +89,7 @@ def insert_record(rows, row, key):
 
 
 if __name__ == "__main__":
+    check_cardinalities()
     check_enrollment()
     # p.18 example 1.1 and Q3, including serial control.
     actions = ("read", "reserve", "write")

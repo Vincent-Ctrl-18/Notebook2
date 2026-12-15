@@ -47,12 +47,14 @@
 
 ## 阅读与自测 { #_3 }
 
+课内章节开头有“图解目录”。展开后可以按缩略图找回刚才的例子。点原图或“查看大图”后，再点图中某处放大细节。按 Esc 或点“关闭大图”回到原文。第一次读时，可以在下表挑一个实验，先猜下一步会变什么，再动手核对。
+
 | 课程 | 可以动手读的图 |
 | --- | --- |
-| 计算机网络 | [分开发送和传播时延](networks/ch01-introduction.md#link-delay) · [对照线路编码波形](networks/ch02-physical-layer.md#manchester-waveform) · [逐步选最短路](networks/ch05-network-layer.md#dijkstra-route) · [改变 BGP 出口偏好](networks/ch05b-routing-ipv6.md#bgp-preference) · [滑动 TCP 窗口](networks/ch06-transport-layer.md#tcp-window-scale) |
-| 编译原理 | [看表达式树生成四元式](compilers/ch08-syntax-directed-translation.md#typed-expression-tree) · [逐步操作 LL(1) 分析栈](compilers/ch05-top-down-parsing.md#ll1-walkthrough) |
-| 数据库系统 | [逐格追赶，判断分解是否无损](databases/ch06-relational-design-theory.md#chase-tableau) · [撤销事务，观察等待环](databases/ch09-concurrency.md#wait-cycle) |
-| 机器学习 | [自由变量与解空间](ml/ch00-math-foundations.md#free-variable) · [决策树分组](ml/ch06-decision-trees.md#shop-split) · [旋转 PCA 投影轴](ml/ch08-dimensionality-reduction.md#pca-axis) · [移动切线读聚类](ml/ch09-clustering.md#dendrogram-cut) · [比较输出和斜率](ml/ch11-neural-networks.md#sigmoid-tangent) |
+| 计算机网络 | [分开发送和传播时延](networks/ch01-introduction.md#link-delay) · [对照线路编码波形](networks/ch02-physical-layer.md#manchester-waveform) · [同一帧丢失，谁要重传](networks/ch03-data-link-layer.md#net03-retries) · [逐步选最短路](networks/ch05-network-layer.md#dijkstra-route) · [改变 BGP 出口偏好](networks/ch05b-routing-ipv6.md#bgp-preference) · [滑动 TCP 窗口](networks/ch06-transport-layer.md#tcp-window-scale) |
+| 编译原理 | [逐步操作 LL(1) 分析栈](compilers/ch05-top-down-parsing.md#ll1-walkthrough) · [跟着 LR 分析栈查 ACTION 和 GOTO](compilers/ch07-lr-parsing.md#lr-walkthrough) · [看表达式树生成四元式](compilers/ch08-syntax-directed-translation.md#typed-expression-tree) · [找出第一条算错的 ACC 指令](compilers/ch12-code-generation.md#acc-repair) |
+| 数据库系统 | [沿线数班级和学生](databases/ch01-introduction.md#db01-follow) · [基数要读哪一端](databases/ch07-database-design.md#db07-cardinality) · [改变必修课清单](databases/ch02-relational-model.md#db02-division) · [先筛单科还是先算均分](databases/ch03-sql.md#db03-groups) · [逐格追赶，判断分解是否无损](databases/ch06-relational-design-theory.md#chase-tableau) · [改变断电时刻](databases/ch08-recovery.md#db08-crash) · [撤销事务，观察等待环](databases/ch09-concurrency.md#wait-cycle) · [按问题找图](databases/index.md#picture-route) |
+| 机器学习 | [自由变量与解空间](ml/ch00-math-foundations.md#free-variable) · [阈值怎样改变误报和漏报](ml/ch02-model-evaluation.md#ml02-threshold) · [改变斜率看残差](ml/ch03-linear-models.md#ml03-residuals) · [决策树分组](ml/ch06-decision-trees.md#shop-split) · [旋转 PCA 投影轴](ml/ch08-dimensionality-reduction.md#pca-axis) · [移动切线读聚类](ml/ch09-clustering.md#dendrogram-cut) · [两簇共享一个边界点](ml/ch09-clustering.md#ml09-border) · [Sarsa 与 Q-学习的下一步](ml/ch10-reinforcement-learning.md#ml10-step) · [比较输出和斜率](ml/ch11-neural-networks.md#sigmoid-tangent) |
 | 操作系统 | [比较两条磁头路径](os/ch11-mass-storage.md#disk-head-scan) · [逐级查页表](os/ch09-main-memory.md#two-level-address) |
 | 计算机组成原理 | [寄存器和 PC 各自怎么更新](architecture/ch04-processor.md#load-branch-loops) · [逐拍跟踪流水线前递](architecture/ch04b-pipeline.md#pipeline-hazard) · [缓存缺失和缺页](architecture/ch05-memory-hierarchy.md#load-cache-path) · [改变块长，比较 Cache 缺失](architecture/practice.md#cache-controls) |
 

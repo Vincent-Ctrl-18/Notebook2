@@ -1,11 +1,13 @@
 # 机器学习
 
-如果你担心线性代数学得不够好，可以先读[垃圾邮件过滤器的例子](ch01-introduction.md#12)，接着用[八个样本的评分](ch02-model-evaluation.md#roc-pr-threshold)练习判断模型好不好用。遇到矩阵、向量和导数时，再回到第 0 讲做对应的小题。做题前先看清样本按行还是按列放、对数用什么底、求和后有没有除以样本数。
+如果你担心线性代数学得不够好，可以先读[垃圾邮件过滤器的例子](ch01-introduction.md#12)，接着[调整八台设备的送检阈值](ch02-model-evaluation.md#ml02-threshold)，看看少漏报一台需要多检查几台。遇到矩阵、向量和导数时，再回到第 0 讲做对应的小题。做题前先看清样本按行还是按列放、对数用什么底、求和后有没有除以样本数。
 
-<div class="chapter-meta">12 讲｜建议学习 60.5 h｜112 道例题｜151 道自测</div>
+<div class="chapter-meta">12 讲｜建议学习 60.5 h｜112 道例题｜163 道自测</div>
 
-可以先动手试试[自由变量](ch00-math-foundations.md#free-variable)、[决策树分组](ch06-decision-trees.md#shop-split)、[PCA 投影](ch08-dimensionality-reduction.md#pca-axis)和 [Sigmoid 的切线](ch11-neural-networks.md#sigmoid-tangent)。每次只改一个条件，先猜结果，再看图上的变化。
+第一次读公式时，先写一句话说明在算什么。比如“降低阈值，原来排在边缘的两台设备会一起送检”，再去算查准率和召回率。推导卡住时，可以从下面对应的图回到这个问题。
 
+- [课件原图索引](sources.md#original-figures) · 从课件页码回到原图和读图步骤
+- [教材章页对照](sources.md#textbooks) · 周志华《机器学习》第 1 版的印刷页、PDF 页序、公式记号和例题勘误
 - [术语表](glossary.md) · 回查中英术语、缩写和符号
 - [考前速查](cheatsheet.md) · 练默写公式和算法
 - [考点分析（推断）](exam-analysis.md) · 按代表例题定位训练重点
@@ -41,6 +43,25 @@ flowchart TB
 | [10 强化学习](ch10-reinforcement-learning.md) | 5.5 h | ★★★★☆ | 分状态、动作、回报并做 Bellman、MC、TD、Sarsa、Q 学习更新 |
 | [11 神经网络](ch11-neural-networks.md) | 8 h | ★★★★★ | 列感知机更新表、前向中间值及输出与隐层的 BP 梯度 |
 | 合计 | 60.5 h | | |
+
+## 一讲读懂一幅图
+
+下表中的链接直接打开正文相应位置。带操作的图可以复位，打印或关闭脚本后仍能对照题面和计算表阅读。
+
+| 讲次 | 先试着回答 | 再检查哪一步 |
+| --- | --- | --- |
+| 0 | [同一个向量为什么可以有两种投影？](ch00-math-foundations.md#ml00-projections) | 看被丢掉的方向。再调[自由变量](ch00-math-foundations.md#free-variable)，检查为何仍满足原方程 |
+| 1 | [两条曲线都穿过已知点，哪条能预测新点？](ch01-introduction.md#ml01-two-fits) | 用左右两幅图的新点检验同一选择 |
+| 2 | [同分设备一起送检，四个格子怎样变？](ch02-model-evaluation.md#ml02-threshold) | 降一档阈值，同时看送检台数、漏报数和 ROC 坐标 |
+| 3 | [拟合线没穿过任何样本，也能最好吗？](ch03-linear-models.md#ml03-residuals) | 调斜率，追踪左图三条残差和右图一个点 |
+| 4 | [一千封邮件里，看到“中奖”后要数哪一摞？](ch04-bayesian-classifiers.md#email-counts) | 算完后验再看[两块错分面积](ch04-bayesian-classifiers.md#ml04-error-area)，分清错误次数与错一次的代价 |
+| 5 | [花瓣测量稍有偏差，哪条线更稳？](ch05-support-vector-machines.md#ml05-iris-gap) | 先圈限制间隔的两个点，再看[函数间隔和损失](ch05-support-vector-machines.md#ml05-loss) |
+| 6 | [一条从根到叶的路径占平面上哪块区域？](ch06-decision-trees.md#ml06-regions) | 在[购物树上换一次提问](ch06-decision-trees.md#shop-split)，检查叶中有多少买与不买的顾客 |
+| 7 | [三个分类器各错一题，投票能全对吗？](ch07-ensemble-learning.md#ml07-votes) | 接着跟踪[两颗变大的圆点](ch07-ensemble-learning.md#ml07-adaptive)，分清样本权重和分类器票重 |
+| 8 | [旋转主轴，为什么方差和重构误差此消彼长？](ch08-dimensionality-reduction.md#pca-axis) | 再看[两类点的投影](ch08-dimensionality-reduction.md#ml08-two-axes)，判断投影后还剩多少类别信息 |
+| 9 | [两簇都碰到点 5，会合成一簇吗？](ch09-clustering.md#ml09-border) | 先换扩张方向，再降核心门槛。比较[树形图切割](ch09-clustering.md#dendrogram-cut)怎样改变分组 |
+| 10 | [收到同一次奖赏，为什么一边调高、一边调低？](ch10-reinforcement-learning.md#ml10-step) | 切换后继动作、折扣和步长，对照 Sarsa 与 Q-学习 |
+| 11 | [一根输入边影响两个输出，要把哪两项相加？](ch11-neural-networks.md#ml11-branches) | 先在 [Sigmoid 曲线上看局部斜率](ch11-neural-networks.md#sigmoid-tangent)，再沿两条路径反传 |
 
 ## 怎样练
 

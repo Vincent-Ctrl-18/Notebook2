@@ -393,6 +393,39 @@ def test_examples():
 
 
 def test_decompositions():
+    rules = fds("AB>C", "AB>D", "CD>B", "BD>E")
+    assert set(keys("ABCDEF", rules)) == {frozenset("ABF"), frozenset("ACDF")}
+    for seed in ["ABF", "ACDF", "ABCF", "ABDF", "ABCDF"]:
+        assert closure(seed, rules) == set("ABCDEF")
+    assert closure("ACF", rules) == set("ACF")
+
+    # Fig. 7.3: do both projections and join. The four tuples are all distinct.
+    for surname in ("Kim", "Lee"):
+        records = {("57766", "Kim", "Main", "Perryridge", 75000),
+                   ("98776", surname, "North", "Hampton", 67000)}
+        for column in [0, 1]:
+            left = {(r[0], r[1]) for r in records}
+            right = {(r[column], *r[2:]) for r in records}
+            rejoined = {pair + address[1:] for pair in left for address in right
+                        if pair[column] == address[0]}
+            if column == 1 and surname == "Kim":
+                assert len(rejoined) == 4 and rejoined - records == {
+                    ("57766", "Kim", "North", "Hampton", 67000),
+                    ("98776", "Kim", "Main", "Perryridge", 75000),
+                }
+            else:
+                assert rejoined == records
+
+    # Q15: a repeated join column need only determine one side.
+    for staff, size in [
+        ({("S1", "D1", "张"), ("S2", "D1", "张"), ("S3", "D2", "李")}, 3),
+        ({("S1", "D1", "张"), ("S2", "D1", "李")}, 4),
+    ]:
+        sd, dm = {r[:2] for r in staff}, {r[1:] for r in staff}
+        result = {(s, d, m) for s, d in sd for k, m in dm if k == d}
+        assert len(result) == size
+        assert (result == staff) == (len({d for d, _ in dm}) == len(dm))
+
     # SNO=S, SD=D, MN=M.
     dependencies = fds("S>D", "D>M")
     original = {("S1", "D1", "张老师"), ("S2", "D2", "李老师")}

@@ -222,6 +222,20 @@ def verify():
     ]
     assert actions(ARITHMETIC, arithmetic, "i+") == ["S5", "r6", "r4", "r2", "S6", "ERROR"]
     assert actions(ARITHMETIC, arithmetic, "i") == ["S5", "r6", "r4", "r2", "acc"]
+    for word, trace in (
+        ("i+i*i", "S5 r6 r4 r2 S6 S5 r6 r4 S7 S5 r6 r3 r1 acc"),
+        ("(i+i)*i", "S4 S5 r6 r4 r2 S6 S5 r6 r4 r1 S11 r5 r4 S7 S5 r6 r3 r2 acc"),
+        ("i+*i", "S5 r6 r4 r2 S6 ERROR"),
+        ("(i+i", "S4 S5 r6 r4 r2 S6 S5 r6 r4 r1 ERROR"),
+    ):
+        assert actions(ARITHMETIC, arithmetic, word) == trace.split()
+    assert parse(ARITHMETIC, arithmetic, "i*i+i")[5:10] == [
+        ((0, 2, 7, 5), "#T*i", "+i#", "r6"), ((0, 2, 7, 10), "#T*F", "+i#", "r3"),
+        ((0, 2), "#T", "+i#", "r2"), ((0, 1), "#E", "+i#", "S6"),
+        ((0, 1, 6), "#E+", "i#", "S5"),
+    ]
+    assert parse(ARITHMETIC, arithmetic, "i+*i")[-1] == ((0, 1, 6), "#E+", "*i#", "ERROR")
+    assert {c for c in "i+*()#" if (6, c) in arithmetic} == set("i(")
 
     nfa_states, nfa_edges = collection(NFA, NFA_PATHS)
     nd_state = {(0, 0): 1, (0, 1): 2, (1, 0): 3, (1, 1): 4, (1, 2): 5, (2, 0): 6, (2, 1): 7}
@@ -230,11 +244,27 @@ def verify():
     ]
     assert nfa_edges == {(0, "A"): 1, (0, "a"): 2, (0, "b"): 3,
                          (2, "a"): 2, (2, "A"): 4, (2, "b"): 3}
+    nfa_table = make_table(NFA, nfa_states, nfa_edges, "LR0")
+    for i, expected in enumerate(["S2 S3 - 1", "- - acc -", "S2 S3 - 4", "r2 r2 r2 -", "r1 r1 r1 -"]):
+        assert [str(next(iter(nfa_table.get((i, c), {"-"})))) for c in "ab#A"] == expected.split()
+    assert parse(NFA, nfa_table, "aab") == [
+        ((0,), "#", "aab#", "S2"), ((0, 2), "#a", "ab#", "S2"), ((0, 2, 2), "#aa", "b#", "S3"),
+        ((0, 2, 2, 3), "#aab", "#", "r2"), ((0, 2, 2, 4), "#aaA", "#", "r1"),
+        ((0, 2, 4), "#aA", "#", "r1"), ((0, 1), "#A", "#", "acc"),
+    ]
     simple = make_table(SIMPLE, *collection(SIMPLE, SIMPLE_PATHS), "LR0")
     assert not conflicts(simple)
     assert actions(SIMPLE, simple, "ad") == ["S2", "S6", "r4", "r1", "acc"]
     assert actions(SIMPLE, simple, "bcd") == ["S3", "S8", "S9", "r6", "r5", "r2", "acc"]
     assert actions(SIMPLE, simple, "ac") == ["S2", "S5", "ERROR"]
+    for word, tops, moves in [
+        ("accd", [0, 2, 5, 5, 6, 10, 10, 4, 1], "S2 S5 S5 S6 r4 r3 r3 r1 acc"),
+        ("bccd", [0, 3, 8, 8, 9, 11, 11, 7, 1], "S3 S8 S8 S9 r6 r5 r5 r2 acc"),
+    ]:
+        trace = parse(SIMPLE, simple, word)
+        assert [row[0][-1] for row in trace] == tops
+        assert trace[4][0] == tuple(tops[:5])
+        assert [row[-1] for row in trace] == moves.split()
     handles = make_table(HANDLES, *collection(HANDLES, HANDLES_PATHS), "LR0")
     assert [stack[-1] for _, stack, _, act in parse(HANDLES, handles, "abbcde") if act.startswith("r")] == [
         "b", "b", "d", "e",
@@ -259,10 +289,21 @@ def verify():
     bracket_lalr = make_table(BRACKETS, *merge_cores(*bracket_lr1_data, {5: 2, 6: 3, 7: 4}), "LR1")
     assert actions(BRACKETS, bracket_lr0, "") == ["r2", "acc"]
     assert actions(BRACKETS, bracket_lr0, "()") == ["r2", "S2", "r2", "S4", "r1", "acc"]
+    assert parse(BRACKETS, bracket_lr0, "()") == [
+        ((0,), "#", "()#", "r2"), ((0, 1), "#S", "()#", "S2"),
+        ((0, 1, 2), "#S(", ")#", "r2"), ((0, 1, 2, 3), "#S(S", ")#", "S4"),
+        ((0, 1, 2, 3, 4), "#S(S)", "#", "r1"), ((0, 1), "#S", "#", "acc"),
+    ]
     assert actions(BRACKETS, bracket_lr1, "())") == ["r2", "S2", "r2", "S4", "ERROR"]
     assert actions(BRACKETS, bracket_lalr, "())") == ["r2", "S2", "r2", "S4", "r1", "ERROR"]
     assert actions(BRACKETS, bracket_lr1, "(()") == ["r2", "S2", "r2", "S5", "r2", "S7", "ERROR"]
     assert actions(BRACKETS, bracket_lalr, "(()") == ["r2", "S2", "r2", "S2", "r2", "S4", "r1", "ERROR"]
+    for invalid, canon_state, merged_state, left in [("())", 4, 1, ")#"), ("(()", 7, 3, "#")]:
+        canon = parse(BRACKETS, bracket_lr1, invalid)
+        merged = parse(BRACKETS, bracket_lalr, invalid)
+        assert canon[-1][0][-1] == canon_state
+        assert [step[0][-1] for step in merged[-2:]] == [4, merged_state]
+        assert canon[-1][2] == merged[-2][2] == merged[-1][2] == left
     assert actions(BRACKETS, bracket_lr0, ")") == ["r2", "ERROR"]
     assert actions(BRACKETS, bracket_lalr, ")") == actions(BRACKETS, bracket_lr1, ")") == ["ERROR"]
 
@@ -291,6 +332,27 @@ def verify():
     assert assignment[4, "L"] == {8} and assignment[6, "L"] == {10}
     assert assignment[8, "="] == {"r3"} and (10, "=") not in assignment
     assert actions(ASSIGNMENT, assignment, "i=i") == ["S5", "r5", "S6", "S12", "r5", "r3", "r1", "acc"]
+    assert parse(ASSIGNMENT, assignment, "i=*i") == [
+        ((0,), "#", "i=*i#", "S5"), ((0, 5), "#i", "=*i#", "r5"),
+        ((0, 2), "#L", "=*i#", "S6"), ((0, 2, 6), "#L=", "*i#", "S11"),
+        ((0, 2, 6, 11), "#L=*", "i#", "S12"), ((0, 2, 6, 11, 12), "#L=*i", "#", "r5"),
+        ((0, 2, 6, 11, 10), "#L=*L", "#", "r3"), ((0, 2, 6, 11, 13), "#L=*R", "#", "r4"),
+        ((0, 2, 6, 10), "#L=L", "#", "r3"), ((0, 2, 6, 9), "#L=R", "#", "r1"),
+        ((0, 1), "#S", "#", "acc"),
+    ]
+    assert parse(ASSIGNMENT, assignment, "i=*i=")[-1] == ((0, 2, 6, 11, 12), "#L=*i", "=#", "ERROR")
+    assert actions(ASSIGNMENT, assignment, "i") == ["S5", "r5", "r3", "r2", "acc"]
+    assert [(r[0], r[1], r[2]) for r in parse(ASSIGNMENT, assignment, "*i=i")] == [
+        ((0,), "#", "*i=i#"), ((0, 4), "#*", "i=i#"), ((0, 4, 5), "#*i", "=i#"),
+        ((0, 4, 8), "#*L", "=i#"), ((0, 4, 7), "#*R", "=i#"), ((0, 2), "#L", "=i#"),
+        ((0, 2, 6), "#L=", "i#"), ((0, 2, 6, 12), "#L=i", "#"),
+        ((0, 2, 6, 10), "#L=L", "#"), ((0, 2, 6, 9), "#L=R", "#"), ((0, 1), "#S", "#"),
+    ]
+    for source in (0, 6, 411):
+        assert lalr_assignment[source, "i"] == {"S512"}
+        assert lalr_assignment[source, "*"] == {"S411"}
+    for source, target in [(512, "r5"), (713, "r4"), (810, "r3")]:
+        assert lalr_assignment[source, "="] == {target}
     assert actions(ASSIGNMENT, assignment, "*i=i") == [
         "S4", "S5", "r5", "r3", "r4", "S6", "S12", "r5", "r3", "r1", "acc",
     ]
@@ -314,6 +376,9 @@ def verify():
     assert conflicts(swap_lalr) == {(69, "d"): {"r5", "r6"}, (69, "e"): {"r5", "r6"}}
     assert swap_table[6, "d"] == swap_table[9, "e"] == {"r5"}
     assert swap_table[6, "e"] == swap_table[9, "d"] == {"r6"}
+    for word, reduction in [("acd", "r5"), ("bcd", "r6"), ("ace", "r6"), ("bce", "r5")]:
+        moves = actions(SWAP, swap_table, word)
+        assert moves[2] == reduction and moves[-1] == "acc"
 
     else_table = make_table(ELSE, *collection(ELSE, ELSE_PATHS), "SLR")
     assert conflicts(else_table) == {(4, "e"): {"S5", "r2"}}

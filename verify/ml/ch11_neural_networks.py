@@ -210,4 +210,38 @@ mean, var, z, transformed = normalize_batch([2, 4], 3, -1)
 assert_allclose([mean, var], [3, 1])
 assert_allclose(z, [-1, 1])
 assert_allclose(transformed, [-4, 2])
+
+
+def check_reader_examples():
+    assert_allclose(.6*np.array([2.,-1.]), [1.2,-.6])
+    inputs = np.array([[0,0],[1,0],[0,1],[1,1],[.5,.5]])
+    net = inputs @ np.array([[1.,-1.],[-1.,1.]]) - .5
+    assert_allclose(net, [[-.5,-.5],[.5,-1.5],[-1.5,.5],[-.5,-.5],[-.5,-.5]])
+    result = (net>=0).sum(axis=1) >= .5
+    assert result.tolist() == [False, True, True, False, False]
+    assert (inputs[:4,0] != inputs[:4,1]).tolist() == result[:4].tolist()
+    assert (2+1)*2+(2+1)*2 == 12
+    def loss_parts_at(w1):
+        vh = np.array([[w1,.25],[.2,.3]])
+        wo = np.array([[.4,.5],[.45,.55]])
+        pred = sigmoid(sigmoid(np.array([.05,.1]) @ vh + .35) @ wo + .6)
+        return (pred-np.array([.01,.99]))**2 / 2
+    checks = np.stack([loss_parts_at(w1) for w1 in (.149,.151)])
+    assert_allclose(checks, [[.274810414777, .023560255414], [.274811751569,.023559795758]],
+                    atol=5e-13, rtol=0)
+    assert_allclose(checks.sum(axis=1), [.298370670191, .298371547326], atol=5e-13, rtol=0)
+    assert_allclose(central_diff(lambda z: loss_parts_at(z).sum(), .15, .001), .000438568,
+                    atol=5e-10)
+    p = .01
+    logit = np.log(p/(1-p))
+    derivatives = [central_diff(lambda t: .5*(sigmoid(t)-1)**2, logit),
+                   central_diff(lambda t: -np.log(sigmoid(t)), logit)]
+    assert_allclose(derivatives, [-.009801, -.99])
+    assert_allclose(.99-np.array([1.,.95]), [-.01,.04])
+    local = np.array([0.,2.,1.,-1.])
+    assert_allclose(-.3*local, [0.,-.6,-.3,.3])
+    assert_allclose(-.1*(-.3*local), [0.,.06,.03,-.03])
+
+
+check_reader_examples()
 print("ML-11: activation, all numeric examples and self-tests verified.")

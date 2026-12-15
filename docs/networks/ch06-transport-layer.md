@@ -8,7 +8,7 @@
 - **理解**传输服务原语、延迟重复和崩溃恢复、理想的带宽分配。**了解**套接字接口和传输协议的发展。接收窗口和拥塞窗口的计算是本章的主要练习。
 - **前置知识** [第1章 引言](ch01-introduction.md)中的分层与往返时延，[第3章 数据链路层](ch03-data-link-layer.md)中的确认、检错和滑动窗口，[第5章 网络层](ch05-network-layer.md)中的寻址、尽力交付与路由。
 - 第一次学习按 6.1→6.6 的顺序。做计算题时先写明单位，再画窗口或列逐轮表。6.7 和 6.8 用来比较不同环境下的设计取舍。
-- **读图** · [按字节序号对照 TCP 窗口](#tcp-window-scale)
+- **读图** · [同一端口怎样区分三条连接](#net06-demux) → [两次写入会读几次](#net06-stream) → [为什么要平滑 RTT](#net06-samples) → [按字节序号对照 TCP 窗口](#tcp-window-scale) → [沿纵线读出 BDP](#net06-bdp)。
 
 ```mermaid
 flowchart LR
@@ -37,7 +37,7 @@ flowchart LR
 
 服务器先创建 `SOCK_STREAM` 类型的套接字，用 `bind` 绑定本地地址和端口，再用 `listen` 开启监听。`listen` 返回后，程序通过 `accept(listenfd)` 等待一条已建立的连接。这些调用实现了课件中等待连接的 `LISTEN(local)` 原语。在图中，客户端甲用 `socket` 得到 `fdA`，再调用 `connect` 发起三次握手，对应主动建连的 `CONNECT(local,remote)`。握手由 TCP 完成。能取到建立好的连接时，服务端的 `accept` 返回新的已连接描述符 `connA`。
 
-<figure class="lesson-visual" id="net06-socket-lifecycle">
+<figure class="lesson-visual" id="net06-socket-lifecycle" data-figure-title="服务器怎样区分监听和已连接套接字？">
   <img src="../assets/figs/net06-socket-lifecycle.svg" alt="TCP 服务器用 listenfd 监听，客户端甲用 fdA 发起三次握手。服务端 accept 返回 connA，双方用已连接的套接字读写，释放 connA 后 listenfd 还能接收乙。">
   <figcaption>顺着时间轴看清谁发起握手，以及各次调用使用哪个描述符。课件 ch6 p.11–12、p.28–37</figcaption>
 </figure>
@@ -91,6 +91,26 @@ flowchart LR
 
 设 A 为 192.0.2.10:51000，B 为 192.0.2.80:80。第二台电脑 192.0.2.11 恰好也用 51000 来连接，服务器在 TCP 80 收到两条流，却可以按不同源地址找到各自的连接状态。如果 A 上另一个程序独立新建连接，操作系统可为它分配另一个临时端口。即使两个程序的源 IP 相同，源端口也能把这两条连接分开。服务器留一个套接字接收初始请求，给已建立连接维护各自的字节序号和接收缓冲。
 
+试着遮住下图各小框的左半边，只留下目的 IP 和目的端口。服务器能靠剩下的内容把三条蓝线分开吗？
+
+<figure class="lesson-visual source-figure" id="net06-demux" data-figure-title="服务器用同一个端口怎样区分三条连接？">
+  <img src="../assets/slides/networks/net06-demux.webp" alt="主机 C 用端口 7532 和 26145 同时访问服务器 B 的 80 端口，另一台 A 也用 26145 连 B 的 80 端口" width="1000" height="628" loading="lazy">
+  <figcaption>教材图 3.5。从三个报文头读出左边的来源、右边的目的，再跟到服务器 B 的三个接收端点。Kurose 与 Ross 第 8 版，印刷页 193，PDF p.221。</figcaption>
+</figure>
+
+!!! info "拓展（非课件）"
+
+    教材用 A、B、C 代替三台机器各自的 IP。把遮住的字段一个个放回来，就能看出四元组中各项的用处。
+
+    | 服务器能看见哪些字段 | 能否唯一识别这三条已建立的 TCP 连接 |
+    | --- | --- |
+    | 目的 `B:80` | 三条都一样。它能说明找哪个服务 |
+    | 再看源 IP | A 与 C 分开了，C 自己的两条仍分不开 |
+    | 改成只补看源端口 | 7532 的那条认出来了，A 和 C 却都用了 26145 |
+    | 两个源字段都看 | `C:7532`、`C:26145`、`A:26145` 分别对应三条连接 |
+
+    若 C 的 7532 那条连接正在等字节 120，另一条正在等 900，收到一个序号 120 并不能用来猜属于哪条连接。两个连接甚至可以碰巧都在等 120。**先用端点信息找连接，再用该连接的序号判断数据位置**。图中每条线分别交给进程只是一种服务器组织方式，同一个进程也能同时处理多条连接。
+
 网页、SSH 和音乐程序的连接可以共用同一 IP 通路，这体现传输连接向上复用。反过来，多路径 TCP 可让同一个应用连接同时使用 Wi-Fi 和移动数据的底层路径，这是向下复用的实例。
 
 ### 连接从何时有效
@@ -99,7 +119,7 @@ flowchart LR
 
 三次握手给 B 多一次检查机会。首先 A 报出它本方向的初始序号 $x$。B 确认 $x$ 的同时，新提出自己方向的初始序号 $y$。只有正在参与本次握手的 A 才会返回对 $y$ 的确认。A 已离开时没有这条确认，旧 ACK 也只知道旧的 $y$，因此 B 不会把连接交给应用。这依赖序号与连接状态的管理；协议要避免旧段尚可存活时复用对应的序号空间。
 
-<figure class="lesson-visual" id="net06-old-cr-handshake">
+<figure class="lesson-visual" id="net06-old-cr-handshake" data-figure-title="迟到的旧连接请求能否通过三次握手？">
   <img src="../assets/figs/net06-old-cr-handshake.svg" alt="迟到的旧请求不能产生新序号 y 的确认，旧数据中的 Ack 也只确认上一次的 y">
   <figcaption>左图观察 A 没有当前连接时怎样回应，右图比较两次握手使用的服务端初始序号。课件 ch6 p.42–65</figcaption>
 </figure>
@@ -159,7 +179,7 @@ sequenceDiagram
 
     最大–最小公平性（Max-min Fairness）逐步照顾得到较少的流。在一种这样的分配中，若还想增加一条流的分配量，就必须减少某条分得比它少或与它相同的流。给定各流经过的链路时，可以从零开始让所有未锁定的流加相同的量。每轮找最早满载的链路，把经过它的相关流锁定，再让剩余流继续增量。
 
-<figure class="lesson-visual" id="net06-maxmin-fairness">
+<figure class="lesson-visual" id="net06-maxmin-fairness" data-figure-title="最大最小公平如何分配共享瓶颈？">
   <img src="../assets/figs/net06-maxmin-fairness.svg" alt="六节点拓扑中 R4 到 R5 共享 B、C、D，R2 到 R3 共享 A、B">
   <figcaption>先找同时服务三条流的链路。锁定共用它的流后，再把未锁定的 A 放回第二条容量约束中。课件 ch6 p.67–78</figcaption>
 </figure>
@@ -196,7 +216,7 @@ UDP 让应用把一整份消息直接交给传输层。每次发送独立标注�
 
 DNS 解析器先问一次域名，一条查询通常能放进一个 UDP 数据报。若数据报送错了进程，光靠 IP 地址没法发现，因此 UDP 用目的端口分用；若 IP 地址或数据传输中有位出错，接收端用校验和检查。把 IP 地址也带入计算能覆盖一部分错误交付。为此临时拼接 IPv4 伪首部，不增加实际发送的 UDP 首部长度。
 
-<figure class="lesson-visual" id="net06-udp-pseudo-header">
+<figure class="lesson-visual" id="net06-udp-pseudo-header" data-figure-title="UDP 伪首部参与哪些校验？">
   <img src="../assets/figs/net06-udp-pseudo-header.svg" alt="UDP 校验和拼接 12 字节 IPv4 伪首部、8 字节 UDP 首部与数据，奇数字节补零">
   <figcaption>绿色三行是求和时临时加入的伪首部。每条 32 位横行从中间拆成两个 16 位加数。课件 ch6 p.80–86</figcaption>
 </figure>
@@ -266,13 +286,30 @@ DNS 解析器先问一次域名，一条查询通常能放进一个 UDP 数据�
 
 如果客户端先写一段文件名，再写一段文件内容，服务端可能在同一次读取中收到两段，也可能分几次才读到完整文件名。因为 TCP 交给应用的是有序字节流，连接两端还须由应用协议约定怎样找回文件名与内容的边界。TCP 根据分段、窗口和调度安排发送，接收端可先缓存乱序字节，等缺口填上后再把连续的数据交给应用。连接建立后，服务端可以同时发送自己的响应，这是全双工（Full Duplex）。
 
+看图左边的紫色数据块、底部的蓝色报文段、右边的浅蓝色数据块。三排方块之间为什么没有画一条一一对应的连线？
+
+<figure class="lesson-visual source-figure" id="net06-stream" data-figure-title="TCP 字节流为什么不保留写入边界？">
+  <img src="../assets/slides/networks/net06-stream.webp" alt="左侧应用分块写入发送缓存，TCP 形成报文段传向右侧，接收进程从接收缓存读取，读写两侧的块大小可不同" width="1000" height="451" loading="lazy">
+  <figcaption>先沿左边向下，再沿底边向右，最后从右边向上。三个位置分别对应写入、上网传输和读出。课件 ch6 p.89。</figcaption>
+</figure>
+
+假设要送两个短消息 `cat` 和 `go`，约定末尾加换行符，每个字母和换行都占 1 B。为看清边界，下表用 `↵` 代表真实的单个换行字节。这里假设首个数据字节的 TCP 序号是 500。
+
+| 在哪里看 | 本例一次可能的分块 | 合起来能读到什么 |
+| --- | --- | --- |
+| 发送应用写两次 | `cat↵`、`go↵` | 共 7 B |
+| 两个 TCP 报文段 | `cat↵g`、`o↵` | 500–504 和 505–506 |
+| 接收应用读三次 | `ca`、`t↵g`、`o↵` | 按序得到 `cat↵go↵` |
+
+第一次读到 `ca`，先留着。第二次接上 `t↵g`，遇到第一个换行，取出完整的 `cat`，剩下 `g` 不能丢。等第三次再接上 `o↵`，才得到 `go`。如果应用直接把每次读取当成一个词，就会拆坏消息。第 7 章 HTTP 首部的空行和消息体长度也在解决这一类边界问题。
+
 把 A→B 和 B→A 的字节流想成两排格子，一格是 1 B，两排各自编号。看一个 A→B 的数据段，发送序号（Sequence Number，Seq）从 A→B 这排取，填本段第一个数据字节的编号。确认号（Acknowledgment Number，Ack）在课件里也叫确认序号，从 B→A 这排取，填 A 接下来期待收到的字节编号。
 
 对不带 SYN 或 FIN 的数据段，设首字节编号为 $a$，本段有 $L$ 个数据字节，则末字节编号是 $a+L-1$，末字节后面一格是 $a+L$。接收端原本正等 $a$，且该段之后没有紧接的已缓存字节时，回包填 $\mathrm{Ack}=a+L$。
 
 先用后面的重传例校验端点。若 A 发 Seq 92、长度 8 B，八个连续编号是 92 到 99。B 先前正等 92，收齐后下一个期待编号才变成 100。这时填 ACK 100 表示已收齐至 99。如果 B 还缺一个更早的字节，确认号就会停在那个缺口。
 
-<figure class="lesson-visual" id="net06-tcp-header">
+<figure class="lesson-visual" id="net06-tcp-header" data-figure-title="逐行读 TCP 首部">
   <img src="../assets/figs/net06-tcp-header.svg" alt="TCP 基本首部五行含源和目的端口、Seq、Ack、数据偏移、六个标志、窗口与校验和">
   <figcaption>先找相邻的两行 Seq 和 Ack，分别对应两个方向的序号空间。窗口与 Ack 合用，表示接收者当前还愿意接收多大范围的字节。课件 ch6 p.88–145</figcaption>
 </figure>
@@ -326,7 +363,7 @@ DNS 解析器先问一次域名，一条查询通常能放进一个 UDP 数据�
 
 若第一段已获 ACK 100，而第二段丢失，后面三段仍可各触发一次重复 ACK 100。第三个重复确认抵达时，A 已有缺口的证据，可以在计时器到点前补发 100 段。只要接收端保存了后面的连续数据，缺口补上后 ACK 就会跨过整段数据。
 
-<figure class="lesson-visual" id="net06-tcp-retransmission">
+<figure class="lesson-visual" id="net06-tcp-retransmission" data-figure-title="四种时序里哪些段真的需要重传？">
   <img src="../assets/figs/net06-tcp-retransmission.svg" alt="四个独立时序，分别为 ACK 丢失而超时、过早超时、累计确认避免超时、三个重复 ACK 快速重传">
   <figcaption>先比较第一与第三格，二者都丢 ACK 100，是否补发取决于 ACK 120 能否赶到。第四格丢的是数据段，三个重复 ACK 先于超时到达。课件 ch6 p.108、116–118</figcaption>
 </figure>
@@ -359,6 +396,17 @@ TCP 的累计 ACK 有类似回退 N 帧（Go-Back-N，GBN）的累积特征。�
 
 往返时间（Round-trip Time，RTT）会随着队列变化。计时太短会重传已经在路上的段，计时太长要等很久才发现确实丢失。这里用一次实际观测 `SampleRTT` 更新平滑估计 `EstimatedRTT`，再用平滑偏差 `DevRTT` 表示波动大小。以下 $E$ 是平均，$S$ 是新样本，$D$ 是偏差，$T$ 是超时值。把时间都换成同一单位再计算。
 
+在下面的实测图上找大约 78 秒处最高的一根蓝色尖峰。纵轴读出的是某次往返花费的毫秒数，横轴才是实验经过的秒数。尖峰处的黑线为什么低得多？
+
+<figure class="lesson-visual source-figure" id="net06-samples" data-figure-title="从 RTT 样本跟踪平滑估计">
+  <img src="../assets/slides/networks/net06-samples.webp" alt="横轴为观测时间，蓝色 Sample RTT 在 200 毫秒附近上下波动，约 78 秒处超过 300 毫秒，黑色 Estimated RTT 波动小得多" width="1000" height="601" loading="lazy">
+  <figcaption>教材图 3.32。沿同一个横坐标向上看，比较蓝色样本和黑色平滑估计。Kurose 与 Ross 第 8 版，印刷页 238，PDF p.266。</figcaption>
+</figure>
+
+!!! info "拓展（非课件）"
+
+    实测时，某一次报文恰好赶上队列变长，下一次的排队可能又很短。若把最近一次测量直接当作下一次的预计值，计时器就会跟着尖峰剧烈摆动。黑线综合了更早的样本，保留了路径原来的水平。**黑线表示预计往返时间**，图上并没画出最终的重传超时值。后者还要为波动留出余量。
+
 $$
 E_{\rm new}=\alpha E_{\rm old}+(1-\alpha)S,\qquad \alpha=0.875
 $$
@@ -367,6 +415,15 @@ $$
 D_{\rm new}=(1-\beta)D_{\rm old}+\beta\left|S-E_{\rm new}\right|,
 \qquad \beta=0.25,\qquad T=E_{\rm new}+4D_{\rm new}
 $$
+
+用一组便于手算的数来观察这两部分怎样分工。起点为 \(E=180\) ms、\(D=24\) ms，当前超时值为 \(180+4\times24=276\) ms。接下来两个有效样本为 244 ms 和 188 ms。按本节公式，旧平均占 \(7/8\)，新样本占 \(1/8\)。
+
+| 样本 | 新估计 \(E\) | 本次偏离 \(\lvert S-E\rvert\) | 新偏差 \(D\) | 超时 \(T\) |
+| --- | --- | --- | --- | --- |
+| 244 | \(180+(244-180)/8=188\) | 56 | \(24\times0.75+56\times0.25=32\) | \(188+4\times32=316\) |
+| 188 | \(188+(188-188)/8=188\) | 0 | \(32\times0.75=24\) | \(188+4\times24=284\) |
+
+两次算出的平均值相同，超时值却相差 32 ms。第二个样本恰好落在预计位置，偏差缩小，才把留给波动的余量收回来。若直接把平均值写成超时时间，这两行就会误算成同一个数。
 
 !!! note "算法：区分估计值和实际计时值"
 
@@ -407,7 +464,7 @@ $$
 
 把所有字节按序号从左到右排开。若最近收到 `ack=n, rwnd=w`，ACK 告诉发送方窗口从 $n$ 开始，$w$ 告诉它往右允许覆盖多少字节。因此 $w>0$ 时右端是 $n+w-1$，而窗口内已发、未确认的字节要先占去一部分位置。累计 ACK 前进后，已经确认的字节从窗口左侧退出，新的窗口右端则由这次通告的 $w$ 一起决定。
 
-<figure id="tcp-window-scale" class="lesson-visual study-jump-target" markdown="1">
+<figure id="tcp-window-scale" data-figure-title="沿字节序号移动 TCP 发送窗口" class="lesson-visual study-jump-target" markdown="1">
 
 <div class="tcp-window-demo" data-tcp-window-demo hidden></div>
 
@@ -484,6 +541,19 @@ sequenceDiagram
 
 最长报文段寿命（Maximum Segment Lifetime，MSL）是一个报文段在网络中允许停留的时间上限。主动关闭侧等待 $2\mathrm{MSL}$，让迟到旧段有时间消失，并使最终 ACK 丢失时仍可回应 B 的 FIN 重发。具体等待时长由采用的 MSL 决定，例如取 MSL 为 15 s 时，等待 30 s。如果 B 确认 A 的 FIN 时也已准备结束自己这一方向，表中的第 2、3 步都由 B 发出，可合为一段 FIN+ACK。A 仍需发最后的 ACK。最后确认通常与数据一样携带 Seq 字段，单独的 ACK 本身不推进序号。
 
+### 关闭时，两个进程各在等谁
+
+两边刚才都在 ESTABLISHED，为什么后来一边叫 FIN_WAIT，另一边叫 CLOSE_WAIT？图里左圈是本次主动关闭的客户端，右圈是被动关闭的服务器。先在两边分别找到 ESTABLISHED，再沿箭头走。两幅图是同一次通信的两份本地记录。
+
+<figure class="lesson-visual source-figure" id="net06-close" data-figure-title="双方关闭 TCP 连接经历哪些状态？">
+  <img src="../assets/slides/networks/net06-close.webp" alt="主动方从 ESTABLISHED 经 FIN_WAIT_1、FIN_WAIT_2、TIME_WAIT 到 CLOSED，被动方经 CLOSE_WAIT、LAST_ACK 到 CLOSED" width="1000" height="412" loading="lazy">
+  <figcaption>先沿左圈找到发 FIN 的动作，再到右圈找收 FIN 的动作。左上角 30 秒是本例使用的等待时间。课件 ch6 p.143。</figcaption>
+</figure>
+
+客户端把上传内容发完，告诉服务端“我这边没有后续字节了”。发完 FIN 时，客户端还要等对方确认这条消息，这叫 FIN_WAIT_1。确认一到，客户端知道自己的发送方向已经结束，接下来等的是对方的 FIN，这叫 FIN_WAIT_2。
+
+与此同时，服务器收到 FIN 立即回 ACK，但处理上传文件的程序也许还要计算结果，尚未表示“我也发完了”。服务器的 TCP 因而停在 CLOSE_WAIT，等的是**本机应用结束发送**。应用发完结果并关闭后，TCP 送出自己的 FIN，进入 LAST_ACK，这才是在等对端的最后确认。图上“客户”和“服务器”的写法对应本例谁先关闭。若服务器先发 FIN，两边也要按主动方和被动方重新套用。
+
 以初始序号 91 的传输为例，握手时 A 的 SYN 可以同时声明能接收的 MSS，B 用 SYN+ACK 确认 92，也通告它的 MSS。最后 A 确认 B 的初始序号加 1。等 A 写完文件并用 FIN 关闭发送方向后，B 仍可以传回最后的处理结果，再发自己的 FIN。若 A 的最后 ACK 丢在途中，B 可能重发 FIN。因此 A 留在 TIME_WAIT 一段时间，以便再确认旧 FIN，同时让这一连接的旧报文在网络中消失。
 
 !!! example "例题 6.9｜三次握手、双向数据与 FIN 序号"
@@ -539,7 +609,7 @@ sequenceDiagram
 
 快速重传时后续字节已经送到了，Reno 会先调整门限，并用重复 ACK 暂时放大窗口；收到补发段的新累计确认后再降到门限。超时则迟迟收不到足够的确认信号，重传时窗口回到 1 MSS，重新按慢启动探测。
 
-<figure class="lesson-visual" id="net06-cwnd-reno-sawtooth">
+<figure class="lesson-visual" id="net06-cwnd-reno-sawtooth" data-figure-title="对照丢包信号读 Reno 的窗口折线">
   <img src="../assets/figs/net06-cwnd-reno-sawtooth.svg" alt="Reno 窗口指数上升后按轮线性上升，重复 ACK 后落到一半，超时后回落到 1">
   <figcaption>从左到右先读 1→2→4→8，再看两处红色事件。快速恢复后的斜率延续拥塞避免，超时处则回到慢启动。课件 ch6 p.147–160</figcaption>
 </figure>
@@ -573,6 +643,21 @@ sequenceDiagram
         | 7 | 此后第 2 个正常轮 | 4.5 | 2.5 | 拥塞避免 |
 
         本例假定按字节精确计窗口，不做 MSS 整数取整。第 4 步可暂时比事件前大，因为三个重复 ACK 已表明三个后续段送达。收到推进的 ACK 时会扣去这个临时量。Tahoe 第 4 步得到同样的 $ssthresh=2.5$ KB，窗口直接降为 1 KB。
+
+### 怎样用一张平面图同时读两条连接
+
+接下来的例题要解释加性增大、乘性减小（Additive Increase Multiplicative Decrease，AIMD）为什么会让两条相似的连接逐渐接近均分。图中的一点表示两条流在同一时刻的速率。横轴给出连接 1 的吞吐量，纵轴给出连接 2 的吞吐量。时间顺序藏在箭头里。
+
+<figure class="lesson-visual source-figure" id="net06-aimd" data-figure-title="两条流如何用 AIMD 靠近公平点？">
+  <img src="../assets/slides/networks/net06-aimd.webp" alt="黑色下降直线表示两条流的速率和等于 R，蓝色上升斜线表示两流相等，A 到 B 同增，B 到 C 同比例回落，再到 D" width="710" height="640" loading="lazy">
+  <figcaption>教材图 3.57。先看哪条线代表用满带宽，再看哪条线代表两条连接均分。Kurose 与 Ross 第 8 版，印刷页 278，PDF p.306。</figcaption>
+</figure>
+
+!!! info "拓展（非课件）"
+
+    设横轴为 \(x\)、纵轴为 \(y\)。蓝线上的点满足 \(x=y\)，黑线上的点满足 \(x+y=R\)。两线的交点 \((R/2,R/2)\) 同时满足均分和用满。原点同样落在蓝线上，可是两条流都没发数据。只有均分这一个条件显然不够。
+
+    从 A 到 B，两条流各增加相同速率，箭头与蓝线平行，差值保持不变。超过容量后两者按同一比例退回，B 到 C 指向原点，原来的差距也随之缩小。再从 C 走向 D，重新加大总速率。这张图描述的是两条连接近似同步收到拥塞信号的理想情形。把它画成每轮速率表，就能单独检查“总量”和“差距”各在哪一步变化。
 
 !!! example "例题 6.11｜AIMD 公平性与平均吞吐量"
 
@@ -616,6 +701,17 @@ sequenceDiagram
 二分增窗（Binary Increase Congestion Control，BIC）把新窗口向上次的最大窗口折半靠近。它能比线性逐个试探更快回到那个范围，接近边界时小步变化。它以 ACK 为时钟，RTT 短的连接可更快更新。CUBIC 用自上次拥塞后经过的时间驱动三次曲线。窗口刚减小后先较快恢复，靠近上次拥塞窗口 $W_{\max}$ 时缓慢稳定，越过附近后再次加快以探索可用容量。
 
 瓶颈带宽和往返传播时延（Bottleneck Bandwidth and Round-trip Propagation Time，BBR）则观测可达到的瓶颈交付速率 `BtlBw` 和接近最小的往返时延 `RTprop`。最大交付速率乘以往返传播时延得到带宽时延积（Bandwidth-delay Product，BDP），量纲是数据量。使在途量接近 BDP 时，路径可保持忙碌，过多在途数据会在瓶颈积累队列。为了量到瓶颈带宽，需要有足够数据。为了量到低时延，又需要暂时避免排队。这两种观测可以在不同阶段完成。
+
+把图的上半和下半沿同一条竖线对齐。假设发送端还能再放一批数据进网络，它换来的是更多交付，还是更长等待？
+
+<figure class="lesson-visual source-figure" id="net06-bdp" data-figure-title="在途量超过带宽时延积后会怎样？">
+  <img src="../assets/slides/networks/net06-bdp.webp" alt="上下图共用横轴在途量。BDP 左侧上图 RTT 近似不变、下图交付速率增加，右侧 RTT 上升、交付速率持平" width="1000" height="514" loading="lazy">
+  <figcaption>先读下图交付速率，再在同一横坐标读上图 RTT。两个红圈对齐在 BDP 处。课件 ch6 p.170。</figcaption>
+</figure>
+
+左边蓝色区间里，数据还不够填满路径。增加在途量后，下图交付速率上升，上图时延仍较低。到红圈所在的虚线时，瓶颈恰好能不断收到下一批数据。再往右，下图的绿色线已经水平，上图却开始爬升。多放进去的数据只能在瓶颈前等，等到最右侧连缓存也装满时，就有丢包风险。
+
+假如只在右边取一次 RTT，其中已经混进排队时间。再拿这个偏大的 RTT 乘以带宽，就会把积压的包也当成“填满路径所必需”的包。反过来，只在最左边看交付速率，发送方供数不足又会低估网络能力。图上的两个红点出现在不同横坐标，正好说明最小 RTT 和最大交付速率可以来自不同的观测时刻。
 
 | 本节状态 | 正在改变什么 | 要估计或达到什么 |
 |---|---|---|
@@ -680,6 +776,24 @@ sequenceDiagram
 | 4 | 发送端按子流的 RTT、窗口等调度，接收端将数据映射到整条连接的字节序号 | 合并不同路径，按序交付 |
 | 5 | 关闭单一子流可按 TCP 关闭。本节给出 `MP_FASTCLOSE` 作整条连接快速关闭的例子 | 选择终止部分路径或全体 |
 
+下图服务器有 16 块连续数据，上方是低速路径，下方是高速路径。如果把最前面的几块交给上方，能保证下方先到的内容也能先被应用读走吗？
+
+<figure class="lesson-visual source-figure" id="net06-paths" data-figure-title="两条路径乱序到达，应用什么时候能读？">
+  <img src="../assets/slides/networks/net06-paths.webp" alt="右侧服务器到左侧笔记本分别有上方低速和下方高速两条路径，应用数据块 1 至 4 为橙色，5 至 16 为蓝色" width="1000" height="349" loading="lazy">
+  <figcaption>从右边读到左边，留意右侧的 1–16 是整份数据中的先后顺序。课件 ch6 p.203。</figcaption>
+</figure>
+
+沿用图中编号，假设 1–4 走上路，5–16 走下路。每一块大小相同，接收端允许缓存乱序块。下面给出一种可能的到达顺序，列“应用新读到”时，假设应用随时愿意读走已经连续的字节。
+
+| 先后 | 新到达的块 | 应用新读到 | 仍要缓存 |
+| --- | --- | --- | --- |
+| 1 | 5–10 | 暂无，开头缺 1 | 5–10 |
+| 2 | 1–2 | 1–2 | 5–10 |
+| 3 | 11–16 | 暂无，仍缺 3 | 5–16 |
+| 4 | 3–4 | 3–16 一起交付 | 无 |
+
+第三步时，快路已经把自己的 12 块全部送完，应用仍只能看到最开始的两块。若两条路送的是互不依赖的两张图片，能不能让一张完整的图片先交给应用？下面的 QUIC 把不同流的顺序分开维护，正好可以对照。
+
 若把第一块数据交给慢路径，后来在快路径到达的数据也许暂时交不了应用。整体序号让接收端知道正在等哪一块，调度则尝试减少这类等待。耦合拥塞控制（Coupled Congestion Control）希望取最好路径的吞吐量，同时将共享瓶颈时的流量视作同一条连接去竞争。本节用两个子流与一条普通 TCP 共享瓶颈为例，多路径一方总体应争取约一半。流量可以从明显拥塞的路径挪向较通畅的路径。
 
 ### QUIC 把可靠多流与安全结合在 UDP 上
@@ -705,6 +819,23 @@ QUIC 为握手阶段和应用数据划分包号空间，在同一空间内使用
     ??? success "解答"
 
         在 TCP 字节流里，若乙的数据位置排在缺口后面，乙也要等 TCP 字节流补齐甲的位置。QUIC 可以交付完整的乙流。甲缺失的数据重新发送时采用新的包号，但仍填原来的流内偏移。用各流独立顺序和两个层次的编号即可解释区别。
+
+把甲、乙都缩小为几个字节的流，就能在一张表里检查这两种编号。先判断这次收到的是哪一包，再去相应的流里找它能补上哪个位置。
+
+!!! example "例题 6.14｜为什么补发时既要换号又要保留位置"
+
+    同一 QUIC 连接内有两条独立流甲、乙，两条流各自的首字节偏移从 0 开始。包 20 带甲的前 4 B，包 21 带乙的前 4 B，包 22 带甲的后 4 B。包 20 丢失，后两个包先后到达。发送方使用新包 23 补发。包 23 的流、偏移和长度各是什么？每一步哪些数据可以交付？
+
+    ??? success "解答"
+
+        | 事件 | 流内位置 | 这一步新增的可交付字节 |
+        | --- | --- | --- |
+        | 包 20 丢失 | 甲 0–3 | 无 |
+        | 包 21 到 | 乙 0–3 | 乙 0–3 |
+        | 包 22 到 | 甲 4–7 | 无，甲还缺 0–3 |
+        | 包 23 到 | 甲从偏移 0 起，长 4 B | 甲 0–7 |
+
+        发包顺序要区分最初发送和后来补发，所以用新包号 23。应用要看到同一份数据的原有顺序，所以甲的偏移还是 0。若包 20 只是迟到，在包 23 之后才来，甲的前 4 B 也不能再向应用交付第二遍。
 
 !!! tip "考点（真题 1 次）"
 

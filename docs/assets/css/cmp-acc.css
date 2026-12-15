@@ -1,0 +1,69 @@
+.cmp-acc {
+  padding: .75rem .85rem;
+  margin-block: 1rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: .38rem;
+  font-size: .74rem;
+}
+.cmp-acc-options, .cmp-acc-controls {
+  display: flex;
+  gap: .38rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.cmp-acc-options { justify-content: space-between; }
+.cmp-acc-controls { margin-block: .55rem; }
+.cmp-acc [data-step] { margin-left: auto; }
+.cmp-acc :is(select, button) {
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  background-color: var(--md-default-bg-color);
+  border: 1px solid var(--md-default-fg-color--lighter);
+  border-radius: .2rem;
+  padding: .2rem .4rem;
+}
+.cmp-acc :is(select, button):focus-visible {
+  outline: 2px solid var(--md-typeset-a-color);
+  outline-offset: .11rem;
+}
+.cmp-acc button:disabled { color: var(--md-default-fg-color--light); cursor: default; }
+.cmp-acc button:not(:disabled):hover { border-color: var(--md-typeset-a-color); }
+.cmp-acc select { appearance: auto; max-width: 100%; }
+.cmp-acc-result { min-height: 5.2em; }
+.cmp-acc-result strong { color: var(--md-typeset-a-color); }
+.cmp-acc-trace {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+  text-align: center;
+  font: .73rem/1.52 var(--md-code-font-family);
+}
+.cmp-acc-trace :is(th, td) {
+  padding: .12rem .4rem;
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+}
+.cmp-acc-trace th { font-weight: inherit; }
+.cmp-acc-trace th:first-child { width: 34%; text-align: left; }
+.cmp-acc-trace thead { font-family: var(--md-text-font-family); font-weight: 700; }
+.cmp-acc-trace [aria-current="step"] {
+  box-shadow: inset .15rem 0 var(--md-typeset-a-color);
+  font-weight: bold;
+  background-color: var(--md-code-bg-color);
+  color: var(--md-typeset-a-color);
+}
+.cmp-acc-trace [aria-label] { text-decoration: underline dotted; text-underline-offset: .15em; }
+.cmp-acc-key { color: var(--md-default-fg-color--light); margin-top: .43rem; font-size: .66rem; }
+@media (max-width: 34rem) {
+  .cmp-acc { padding: .55rem; font-size: .72rem; }
+  .cmp-acc-controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: .24rem; }
+  .cmp-acc button { padding-inline: .08rem; }
+  .cmp-acc [data-step] { grid-column: 1 / -1; margin: 0; }
+  .cmp-acc-trace { font-size: .68rem; }
+  .cmp-acc-trace th:first-child { width: 39%; }
+  .cmp-acc-trace :is(th, td) { padding-inline: .23rem; }
+  .cmp-acc-result { min-height: 6.4em; }
+}
+@media print {
+  .cmp-acc { display: none !important; }
+}
