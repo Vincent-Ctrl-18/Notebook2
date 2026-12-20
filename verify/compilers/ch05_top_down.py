@@ -249,6 +249,14 @@ def check_derivations():
 
 
 def check_rewrites():
+    assert predictive_trace(EXPRESSION, "E", "ii")[-1] == ("T′E′#", "i#", "error M[T′,i]")
+    subtract = rules(E="E - i|i")
+    expanded = eliminate_left_recursion(subtract)
+    assert finite_language(subtract, "E", 5) == finite_language(expanded, "E", 5)
+    partial = [9]
+    for value in (3, 2):
+        partial.append(partial[-1] - value)
+    assert partial == [9, 6, 4] and 9 - (3 - 2) == 8
     expected_indirect = rules(S="Q c|c", Q="R b|b", R="b c a R′|c a R′|a R′")
     expected_indirect["R′"] = [("b", "c", "a", "R′"), ()]
     q3 = rules(U="U x|U y|a|b")
@@ -295,6 +303,13 @@ def check_rewrites():
 
 
 def check_sets_and_tables():
+    tail = rules(S="A B c", A="a|", B="b|")
+    _, follow = first_and_follow(tail, "S")
+    assert follow["A"] == {"b", "c"} and follow["B"] == {"c"}
+    assert predictive_trace(tail, "S", "") == [("S#", "#", "error M[S,#]")]
+    assert [r[:2] for r in predictive_trace(tail, "S", "c")] == [
+        ("S#", "c#"), ("ABc#", "c#"), ("Bc#", "c#"), ("c#", "c#"), ("#", "#")
+    ]
     optional = rules(S="A B", A="a|", B="b|")
     assert finite_language(optional, "S", 4) == {"", "a", "b", "ab"}
     first, follow = first_and_follow(optional, "S")

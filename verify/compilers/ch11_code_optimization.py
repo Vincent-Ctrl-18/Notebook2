@@ -36,6 +36,9 @@ def gcd_trace(x, y):
 
 
 def check_control_flow():
+    block = [("t", "+", "a", "b"), ("u", "*", "t", 2)]
+    memory = dict(a=2, b=3, t=7)
+    assert run(block, memory) == [5, 10] and run(block[1:], memory) == [14]
     # Examples 11.1–2, 11.5–6, and Q1–2.
     assert partition(1, 9, {4: 8}, {7: 3}, {9}) == (
         [(1, 2), (3, 4), (5, 7), (8, 9)], {1: {3}, 3: {5, 8}, 5: {3}, 8: set()}, set(),
@@ -143,6 +146,11 @@ def optimized_swap(array, i, j):
 
 
 def check_local_optimization():
+    initial = {"a": 2, "b": 3}
+    base = [("x", "+", "a", "b"), ("y", "*", "x", 2), ("x", ":=", 0, 0)]
+    assert run(base + [("z", "+", "a", "b")], initial) == [5, 10, 0, 5]
+    assert run(base + [("z", ":=", "x", 0)], initial)[-1] == 0
+    assert run([("z", "+", "a", "b"), ("y", "*", "z", 2), base[2]], initial) == [5, 10, 0]
     u, v, s_old = 2, 3, 8
     s = u + v
     p, merged_p = s, u + v
@@ -283,6 +291,15 @@ def array_clear_optimized(base, size, memory):
 
 
 def check_loops():
+    k, p = 5, 120
+    steps = []
+    while k >= 1:
+        assert p == 100 + 4*k and p >= 104
+        steps.append(p)
+        k -= 2
+        p -= 8
+    assert steps == [120, 112, 104]
+    assert (k, p) == (-1, 96) and (120 - 100) % 8 != 0
     # Example 11.5, Q6, Q8.
     k, old_trace = loop_original(2, 3)
     t1, new_trace = loop_optimized(2, 3)

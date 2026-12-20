@@ -117,6 +117,20 @@ def mini_tokenize(source):
 
 
 def main():
+    numbers = [("number", r"[0-9]+(e[+-]?[0-9]+)?"), ("id", "[a-z][a-z0-9]*"), ("plus", r"\+")]
+    assert [longest_by_rules(s, numbers)[0] for s in ("7", "7e", "7e+", "7e+2", "7e+x")] == [1, 1, 1, 4, 1]
+    assert [s for _, s in token_pairs("7e+x", numbers)] == ["7", "e", "+", "x"]
+    priority = [("keyword", "if"), ("name", "[a-z][a-z0-9]*")]
+    assert [longest_by_rules("if", order) for order in (priority, priority[::-1])] == [
+        (2, "keyword"), (2, "name")
+    ]
+    for order in (priority, priority[::-1]):
+        assert longest_by_rules("if2", order) == (3, "name")
+    basic = priority + [("space", " +"), ("op", r"\*|:="), ("num", r"\d+")]
+    assert list(token_pairs("position:=rate*60", basic)) == list(token_pairs("position := rate * 60", basic))
+    assert list(token_pairs("rate2*60", basic)) == [("name", "rate2"), ("op", "*"), ("num", "60")]
+    assert [s for _, s in token_pairs("rate 2*60", basic)] == ["rate", "2", "*", "60"]
+    assert longest_by_rules("@2*60", basic) == (0, None)
     # Examples 4.1 and 4.2, Q1–Q2: preserve p.5 vs p.12 address conventions.
     source = "position := initial + rate * 60"
     table = {}

@@ -280,4 +280,42 @@ assert [live_interval(name, reusable) for name in ("t1", "t2")] == [(1, 2), (3, 
 assert disjoint(*(live_interval(name, reusable) for name in ("t1", "t2")))
 assert [live_interval(name, overlapping) for name in ("t1", "t2")] == [(1, 3), (2, 4)]
 assert not disjoint(*(live_interval(name, overlapping) for name in ("t1", "t2")))
+assert aligned_layout(1002, [(1, 1), (4, 4)])[-1] == (1003, 1004, 1, 1008)
+assert aligned_layout(1004, [(4, 4)])[0] == (1004, 1004, 0, 1008)
+
+
+def recursive_values(shared):
+    frames = []
+    slot = {}
+    results = []
+
+    def f(n):
+        frame = slot if shared else {}
+        frame["x"] = n
+        frames.append(frame)
+        child = f(n - 1) if n else 0
+        results.append(frame["x"] + child)
+        frames.pop()
+        return results[-1]
+
+    f(2)
+    assert not frames
+    return results
+
+
+assert recursive_values(False) == [0, 1, 3] and recursive_values(True) == [0, 0, 0]
+
+# Example 9.5a. Two formal names may share a cell, or refer to separate copies.
+for by_reference in (True, False):
+    cell = [3]
+    x = cell if by_reference else cell.copy()
+    y = cell if by_reference else cell.copy()
+    x[0] += 1
+    y[0] += 2
+    assert (x[0], y[0]) == ((6, 6) if by_reference else (4, 5))
+    if not by_reference:
+        for order, final in [((x, y), 5), ((y, x), 4)]:
+            for source in order:
+                cell[0] = source[0]
+            assert cell[0] == final
 print("Chapter 9 runtime storage: addresses, alignments, parameter traces, frame links and displays passed.")

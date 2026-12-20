@@ -2,6 +2,33 @@
 
 ## 当前任务
 
+**P0-STUDY** 进行中。计网、数据库、机器学习 32 页已复算并检查显示，待汇总本轮统计。
+
+**P0-COMP** 已完成。编译原理 13 页净增 8,940 个汉字和 13 道例题，现有 124 道例题、157 道自测。独立的[动手编译一行程序](docs/compilers/first-compiler.md)另计。先定位同一行赋值算出 25 和 615 的原因，再动手生成指令、改写分析函数，最后回到课内文法、分析表和四元式。提供纸笔路线和只依赖 Python 3 标准库的单文件程序。验证脚本直接执行讲解中的四段 Python，检查初稿与修正后的测试结果，并复算组合表达式。离线和 Pages 两种构建通过，已检查 Edge 中的源码、解答和回到正文的链接。
+
+<details>
+<summary>查看本轮 13 页统计</summary>
+
+汉字按章节 Markdown 源文件统计，净增相对 `e06f04d`。例题和自测为本页总数，截图仅计新增例题在 Edge 中展开解答后的浅色、深色两张，不含窄屏和独立动手页。
+
+| 页面 | 汉字 | 净增 | 例题 | 自测 | 截图 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [编译 · 第1章 引论](docs/compilers/ch01-introduction.md) | 12,321 | +993 | 8 | 13 | 2 |
+| [编译 · 第2章 形式语言概论](docs/compilers/ch02-formal-languages.md) | 11,703 | +698 | 16 | 14 | 2 |
+| [编译 · 第3章 有穷自动机](docs/compilers/ch03-finite-automata.md) | 12,625 | +673 | 13 | 14 | 2 |
+| [编译 · 第4章 词法分析](docs/compilers/ch04-lexical-analysis.md) | 10,386 | +726 | 9 | 12 | 2 |
+| [编译 · 第5章 自上而下语法分析](docs/compilers/ch05-top-down-parsing.md) | 12,638 | +712 | 11 | 13 | 2 |
+| [编译 · 第6章 自下而上语法分析](docs/compilers/ch06-bottom-up-parsing.md) | 8,695 | +657 | 7 | 12 | 2 |
+| [编译 · 第7章 自下而上 LR(k) 分析方法（上）](docs/compilers/ch07-lr-parsing.md) | 7,765 | +563 | 7 | 12 | 2 |
+| [编译 · 第7章 自下而上 LR(k) 分析方法（下）](docs/compilers/ch07b-lr1-lalr.md) | 9,154 | +508 | 10 | 12 | 2 |
+| [编译 · 第8章 语法制导翻译法](docs/compilers/ch08-syntax-directed-translation.md) | 10,912 | +584 | 15 | 14 | 2 |
+| [编译 · 第9章 运行阶段存储组织与分配](docs/compilers/ch09-runtime-storage.md) | 12,841 | +736 | 11 | 13 | 2 |
+| [编译 · 第10章 符号表](docs/compilers/ch10-symbol-tables.md) | 7,749 | +734 | 4 | 9 | 2 |
+| [编译 · 第11章 代码优化](docs/compilers/ch11-code-optimization.md) | 9,347 | +626 | 8 | 10 | 2 |
+| [编译 · 第12章 目标代码生成](docs/compilers/ch12-code-generation.md) | 8,923 | +730 | 5 | 9 | 2 |
+
+</details>
+
 **TERM-FIND** 已完成。搜索“联系的基数”直达班级与学生的读图例子，“关系的基数”直达元组计数。补正了中文词尾匹配、重叠分词和粘贴后查询不刷新的问题。四门课的代表术语已加入构建检查。
 
 **ILLUSTRATE** 已完成。四门课 45 页逐页扩写，正文、图注和题解较 `18058cd` 净增 100,693 个汉字。补入 133 张课件图、49 张教材图、5 幅新绘矢量图和 15 个交互实验。按章从图解目录进正文，也可按原书或课件页码从资料页跳回。全部复算、双版本构建与 Edge 离线检查通过。

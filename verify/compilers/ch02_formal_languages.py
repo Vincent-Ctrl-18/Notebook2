@@ -370,4 +370,17 @@ direct = dict(S=("aBc", "bCd"), B=("eB", "f"), C=("dC", "c"))
 derivation(direct, "S aBc aeBc aefc".split(), "left")
 assert len(parse_trees(direct, "S", "aefc")) == 1
 derivation(dict(S=("aB",), B=("b",)), "S aB ab".split(), "left")
+assert len("rate*60") == 7 and len(["rate", "*", "60"]) == 3
+subtraction = {"E": ("E-E", "i")}
+for chain in ("E E-E E-i E-E-i E-i-i i-i-i", "E E-E E-E-E E-E-i E-i-i i-i-i"):
+    derivation(subtraction, chain.split(), "right")
+assert len(parse_trees(subtraction, "E", "i-i-i")) == 2
+assert (9-3)-2 == 4 and 9-(3-2) == 8
+for grammar, steps, expected in (
+    (dict(S=("AB",), A=("a",), B=("b",)), "S AB aB ab", 2),
+    (dict(S=("aB",), B=("b",)), "S aB ab", 3),
+):
+    derivation(grammar, steps.split(), "left")
+    assert language(grammar, "S", 4) == {"ab"}
+    assert grammar_type(flatten(grammar)) == expected
 print("Chapter 2 formal languages: all derivations, classifications, parse counts and grammar rewrites passed.")

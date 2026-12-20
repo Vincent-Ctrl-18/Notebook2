@@ -96,6 +96,7 @@ nav:
       - 模拟卷: networks/mock-exam.md
   - 编译原理:
       - compilers/index.md
+      - "动手编译一行程序": compilers/first-compiler.md
       - "1 引论": compilers/ch01-introduction.md
       - "2 形式语言概论": compilers/ch02-formal-languages.md
       - "3 有穷自动机": compilers/ch03-finite-automata.md

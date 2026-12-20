@@ -113,6 +113,16 @@ def check_offsets_and_structure():
 
 
 def check_scope_traces():
+    for name in ("x", "y"):
+        scopes = ScopeStack()
+        scopes.enter("outer", ["x"])
+        scopes.enter("inner", [])
+        assert name not in scopes.names[scopes.scopes[-1][1]:]
+        scopes.declare(name)
+        assert name in scopes.names[scopes.scopes[-1][1]:]
+        assert scopes.lookup("x") == (("inner", 1) if name == "x" else ("outer", 0))
+        scopes.leave()
+        assert scopes.lookup("x") == ("outer", 0)
     pair = ScopeStack()
     pair.enter("main", "abxp")
     pair.enter("p", "uv")
@@ -138,6 +148,7 @@ def check_scope_traces():
     ]
     scopes.leave()
     assert scopes.snapshot() == ((1, 7), 9)
+    assert scopes.names[7] == "f"
     assert scopes.lookup("q", with_row=True) == ("p", 1, 9)
     assert scopes.lookup("e", with_row=True) == ("main", 0, 5)
     assert scopes.lookup("y") is None

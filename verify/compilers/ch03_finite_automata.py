@@ -137,6 +137,13 @@ def eliminate_state(edges, removed):
 
 
 def verify_formal_models():
+    assert len(list(product(range(3), "01"))) == 6
+    assert len([s for n in range(3) for s in combinations("pq", n)]) == 4
+    last_digit = {(s, digit): digit for s, digit in product("01", repeat=2)}
+    assert dfa_trace(last_digit, "0", "10") == ["0", "1", "0"]
+    edges = {("s", EPSILON): {"p"}, ("p", "a"): {"q"}, ("q", EPSILON): {"f"}}
+    assert step(edges, {"s", "p"}, "a") == {"q"}
+    assert ndfa_trace(edges, {"s"}, "aa") == [{"s", "p"}, {"q", "f"}, set()]
     # Example 3.1 and Q1: the exact p.9 DFA.
     binary = {(1, "0"): 1, (1, "1"): 2, (2, "0"): 1, (2, "1"): 3,
               (3, "0"): 4, (3, "1"): 3, (4, "0"): 4, (4, "1"): 3}
@@ -280,6 +287,13 @@ def verify_epsilon_and_minimization():
 
 
 def verify_regular_conversions():
+    cycle = {("S", "a"): "A", ("S", "d"): "B", ("A", "b"): "B", ("B", "c"): "A"}
+    for word in words("abcd", 3):
+        correct = bool(re.fullmatch(r"(ab|d)(cb)*", word))
+        assert correct == (dfa_trace(cycle, "S", word)[-1] == "B")
+        if len(word) <= 1:
+            assert correct == bool(re.fullmatch(r"(ab|d)c*b*", word))
+    assert re.fullmatch(r"(ab|d)c*b*", "dc") and dfa_trace(cycle, "S", "dc") == ["S", "B", "A"]
     # Figure cmp03-thompson.svg: substitute one-character fragments into each block.
     concatenation = {
         ("A", EPSILON): {"e1-in"}, ("e1-in", "a"): {"e1-out"},

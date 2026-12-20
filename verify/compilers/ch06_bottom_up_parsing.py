@@ -400,4 +400,19 @@ def adjacent_nonterminals(rhs):
 assert adjacent_nonterminals("<循环子句> <子句>".split()) == [("<循环子句>", "<子句>")]
 assert not adjacent_nonterminals("for <变量> := <循环表> do <语句>".split())
 assert not adjacent_nonterminals("<表达式> to <表达式>".split())
+both = {"S": ("aA", "bB"), "A": ("c",), "B": ("c",)}
+for forms, prime in [("E E+T E+F", (1, 3, "E+F")), ("E E+T E+F E+i", (3, 3, "i"))]:
+    current_tree = derive_rightmost(expressions, "E", forms.split())
+    assert prime_intervals(current_tree, set("+*()i")) == {prime}
+    assert [(i, j) for _, i, j, _, direct in phrase_intervals(current_tree)[0] if direct] == [(3, 3)]
+for first, head in [("a", "A"), ("b", "B")]:
+    steps = ["shift", "shift", (head, "c"), ("S", first + head)]
+    assert [r[0] for r in stack_trace(first + "c", steps, both)] == [
+        "#", "#" + first, "#" + first + "c", "#" + first + head, "#S"
+    ]
+assert "bA" not in both["S"]
+two = {"S": ("AB",), "A": ("a",), "B": ("b",)}
+assert [r[2] for r in stack_trace("ab", ["shift", ("A", "a"), "shift", ("B", "b"), ("S", "AB")], two)] == [
+    "ab", "ab", "Ab", "Ab", "AB", "S"
+]
 print("Chapter 6 bottom-up parsing: both matrices, complete traces, and phrase intervals passed.")

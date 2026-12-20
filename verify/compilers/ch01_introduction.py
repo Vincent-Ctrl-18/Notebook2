@@ -177,6 +177,9 @@ def check_tokens():
 
 
 def check_codegen():
+    initial, rate, seconds = 10, 0.25, 60
+    assert (rate * seconds, initial + rate * seconds) == (15, 25)
+    assert (initial + rate, (initial + rate) * seconds) == (10.25, 615)
     for rate, expected in [(0.25, 25.0), (0.5, 40.0)]:
         values = {"id2": 10.0, "id3": rate}
         assert quadruple_trace(UNOPTIMIZED, values)[:2] == [
@@ -208,6 +211,9 @@ def check_codegen():
 
 
 def check_compiler_construction():
+    for direction, count in [(None, 4), (("X", "Y"), 4), (("Y", "X"), 6)]:
+        assert sum(ir == target or (ir, target) == direction
+                   for ir in ("X", "X", "Y") for target in ("X", "X")) == count
     # Example 1.5 and Q10.
     assert components_and_configurations(
         ("Fortran", "Scheme", "Java", "Smalltalk"), ("SPARC", "i86", "Power PC"),

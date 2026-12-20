@@ -7,6 +7,10 @@ search:
 
 正文和题目可以独立阅读。课件的 p. 指 PDF 从封面开始数的物理页，第 10–12 章按同一合册连续编号。龙书另外标出书页上印的页码，便于拿不同版本核对。
 
+## 动手编译一行程序 { #mini-compiler }
+
+[动手练习](first-compiler.md)借鉴 [MIT 6.035 Computer Language Engineering，2010 春季项目安排](https://ocw.mit.edu/courses/6-035-computer-language-engineering-spring-2010/pages/projects/) 中分阶段交付和用测试输入核对结果的做法。这里的练习代码独立编写，语言缩小到一条赋值语句，采用本课第 1 章的表达式、第 5 章的递归子程序和第 12 章的累加器指令。MIT 使用的 Decaf 语言、工具链和工程要求均不列入本课考查范围。
+
 ## 课件原图与读图练习 { #original-figures }
 
 每个链接都回到所在章节，括号内为课件页码。第 7 章和第 12 章可以逐步检查查表与执行过程。第 2、9、12 章的三幅重绘图用同一份输入并排比较不同解释或方案。

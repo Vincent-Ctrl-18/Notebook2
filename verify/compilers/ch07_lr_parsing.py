@@ -204,6 +204,39 @@ def actions(grammar, table, word):
 def verify():
     arithmetic_states, arithmetic_edges = collection(ARITHMETIC, ARITHMETIC_PATHS)
     arithmetic = make_table(ARITHMETIC, arithmetic_states, arithmetic_edges, "SLR")
+    assert parse(ARITHMETIC, arithmetic, "(i)")[-5:] == [
+        ((0, 4, 8), "#(E", ")#", "S11"), ((0, 4, 8, 11), "#(E)", "#", "r5"),
+        ((0, 3), "#F", "#", "r4"), ((0, 2), "#T", "#", "r2"), ((0, 1), "#E", "#", "acc"),
+    ]
+    for extra, expected in [((("C", ""), ("D", "")), {"c", "d", "#"}),
+                            ((("C", ""),), {"c", "d"}), ((("D", ""),), {"c"})]:
+        extended = Grammar((("A", "xBCD"), ("B", "b"), ("C", "c"), ("D", "d")) + extra, "xbcd#")
+        items = closure(extended, {(0, 1, "#")}, extended.first_sets())
+        assert {look for n, dot, look in items if n == 1 and dot == 0} == expected
+    for word, start, rest, after in [
+        ("i*i+i", (0, 2, 7, 10), "+i#", (0, 2)),
+        ("i+i*i", (0, 1, 6, 9, 7, 10), "#", (0, 1, 6, 9)),
+    ]:
+        trace = parse(ARITHMETIC, arithmetic, word)
+        index = next(i for i, row in enumerate(trace) if row[-1] == "r3")
+        assert trace[index][0] == start and trace[index][1].endswith("T*F")
+        assert trace[index][2] == trace[index + 1][2] == rest
+        assert trace[index + 1][0] == after
+    states, edges = collection(NFA, NFA_PATHS)
+    assert edges[2, "a"] == 2 and states[edges[2, "A"]] == {(1, 2, "")}
+    for nullable in (True, False):
+        rules = (("S", "AB"), ("A", "a"), ("B", "b"))
+        gram = Grammar(rules + ((("B", ""),) if nullable else ()), "ab#")
+        items = closure(gram, {(0, 0, "#")}, gram.first_sets())
+        looks = {"b", "#"} if nullable else {"b"}
+        assert {(n, dot + 1, look) for n, dot, look in items if n == 1} == {(1, 1, x) for x in looks}
+    for store in (True, False):
+        p, x, memory = 80, 3, {80: 7}
+        if store:
+            memory[p] = x
+        else:
+            x = memory[p]
+        assert (memory[80], x) == ((3, 3) if store else (7, 7))
     assert conflicts(make_table(ARITHMETIC, arithmetic_states, arithmetic_edges, "LR0")) == {
         (2, "*"): {"r2", "S7"}, (9, "*"): {"r1", "S7"},
     }

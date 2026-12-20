@@ -127,6 +127,27 @@ def compile_lecture_while():
 
 
 def main():
+    rows = {1: ("+", "b", "c", "T1"), 2: ("*", "a", "T1", "T2"), 3: (":=", "T2", "_", "x")}
+    for c, total in [(4, 14), (5, 16)]:
+        values = run(rows, dict(a=2, b=3, c=c), 1)[1]
+        assert (values["T1"], values["T2"], values["x"]) == (3 + c, total, total)
+        assert run({**rows, 2: ("*", "a", 7, "T2")}, dict(a=2, b=3, c=c), 1)[1]["x"] == 14
+
+    a, b, c = [("jnz", name) for name in "ABC"]
+    old, new = Quads(100), Quads(100)
+    for block, tree, exits in [
+        (old, ("or", a, ("and", b, c)), ([100, 104], [103, 105])),
+        (new, ("and", ("or", a, b), c), ([104], [103, 105])),
+    ]:
+        yes, no = block.condition(tree)
+        assert (yes, no) == exits
+        block.patch(yes, 106)
+        block.patch(no, 111)
+    assert [i for i in new.rows if new.rows[i] != old.rows[i]] == [100]
+    assert [new.rows[i][-1] for i in range(100, 106)] == [104, 102, 104, 111, 106, 111]
+    inputs = dict(A=True, B=False, C=False)
+    assert run(old.rows, inputs, 100)[0] == [100] and old.rows[100][-1] == 106
+    assert run(new.rows, inputs, 100)[0] == [100, 104, 105] and new.rows[105][-1] == 111
     # Dragon fig. 5.9. The numbered write actions need both entry and type.
     dependencies = {5: (4,), 6: (5, 3), 7: (5,), 8: (7, 2), 9: (7,), 10: (9, 1)}
     for order in [(5, 6, 7, 8, 9, 10), (5, 7, 9, 10, 8, 6)]:

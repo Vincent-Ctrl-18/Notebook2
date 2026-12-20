@@ -127,6 +127,16 @@ def check_descriptors():
 
 
 def check_accumulator():
+    memory = {"initial": 10, "rate": 0.25, "T2": 8, "K1": 60}
+    for middle, count, expected in (
+        ([("ST", "T2"), ("LD", "initial"), ("ADD", "T2")], 6, 15),
+        ([("ADD", "initial")], 4, 8),
+        ([("ST", "T2"), ("ADD", "initial")], 5, 15),
+    ):
+        code = [("LD", "rate"), ("MULT", "K1"), *middle, ("ST", "position")]
+        values, result = execute(code, memory)
+        assert len(code) == count and values[1] == 15
+        assert (result["position"], result["T2"]) == (25, expected)
     # Example 12.1 and Q5.
     code, final = generate(EXPRESSION)
     assert final == "T5"
@@ -176,6 +186,13 @@ def check_accumulator():
 
 
 def check_costs_and_peepholes():
+    data = {240: 7, 300: 9}
+    pointers = [240, 240, 300]
+    assert [data[p] for p in pointers] == [7, 7, 9]
+    assert [data[pointers[0]]] * 3 == [7, 7, 7]
+    assert access_cost(["M", "*Ri", "*Ri", "M", "*Ri"])[1] == 10
+    for n, costs in enumerate([(3, 4), (6, 6), (9, 8)], 1):
+        assert (access_cost(["*M"] * n)[1], access_cost(["M"] + ["*Ri"] * n)[1]) == costs
     # Example 12.3 and Q6.
     assert access_cost(["Ri"]) == (0, 1)
     assert access_cost(["M"]) == access_cost(["*Ri"]) == (1, 2)
