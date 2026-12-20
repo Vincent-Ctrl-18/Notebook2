@@ -234,9 +234,22 @@ def check_quantum_key_sifting():
     assert bb84_sift("+X+X+", "+++XX", "10101", {3}) == ([1, 3, 4], "10")
 
 
+def check_alarm_examples():
+    actual = {"乙", "戊"}
+    for alarms, correct, false, missed in [
+        ({"甲", "乙", "丙"}, {"乙"}, {"甲", "丙"}, {"戊"}),
+        ({"乙", "丁", "戊"}, {"乙", "戊"}, {"丁"}, set()),
+    ]:
+        assert len(alarms) == 3
+        assert alarms & actual == correct
+        assert alarms - actual == false
+        assert actual - alarms == missed
+
+
 if __name__ == "__main__":
     check_symmetric_examples()
     check_rsa_and_dh_examples()
     check_elliptic_curve_examples()
     check_quantum_key_sifting()
-    print("NET-08 verified: Feistel, AES operations, RSA, ECC, D-H, and BB84 sifting")
+    check_alarm_examples()
+    print("NET-08 verified: Feistel, AES operations, RSA, ECC, D-H, BB84 sifting and IDS labels")

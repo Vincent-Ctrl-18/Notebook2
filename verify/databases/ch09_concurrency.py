@@ -146,6 +146,28 @@ def check_serialization():
     add_or_double = {("1", "A"): lambda row: row["A"] + 2, ("2", "A"): lambda row: row["A"] * 2}
     assert replay({"A": 3}, schedule("r1A w1A r2A w2A"), add_or_double)[0]["A"] == 10
     assert replay({"A": 3}, schedule("r2A w2A r1A w1A"), add_or_double)[0]["A"] == 8
+    for start, interleaved, double_first, add_first in [(0, 2, 2, 4), (3, 5, 8, 10)]:
+        crossed = schedule("r1A r2A w2A w1A")
+        final, reads, history = replay({"A": start}, crossed, add_or_double)
+        assert [r[2] for r in reads] == [start, start]
+        assert history[3]["A"] == 2 * start and final["A"] == interleaved
+        assert replay({"A": start}, schedule("r2A w2A r1A w1A"), add_or_double)[0]["A"] == double_first
+        assert replay({"A": start}, schedule("r1A w1A r2A w2A"), add_or_double)[0]["A"] == add_first
+        assert precedence(crossed) == {("1", "2"), ("2", "1")}
+    # 9.9a. Only non-adjacent pairs contribute conflict edges.
+    update = {("1", item): lambda _: 1 for item in "AB"}
+    separated = schedule("w1A r2B r2A w1B")
+    assert all(not conflict_pairs(separated[i:i+2]) for i in range(3))
+    assert precedence(separated) == {("1", "2"), ("2", "1")}
+    for ops, observed in [
+        (separated, (0, 1)),
+        (schedule("w1A w1B r2B r2A"), (1, 1)),
+        (schedule("r2B r2A w1A w1B"), (0, 0)),
+    ]:
+        final, reads, trace = replay({"A": 0, "B": 0}, ops, update)
+        assert final == {"A": 1, "B": 1} and tuple(row[2] for row in reads) == observed
+        if ops == separated:
+            assert [tuple(s.values()) for s in trace[1:]] == [(1, 0), (1, 0), (1, 0), (1, 1)]
     for spec, expected in (
         ("r1A r2A", set()), ("r1A w2A", {("1", "2")}),
         ("w1A r2A", {("1", "2")}), ("w1A w2A", {("1", "2")}),
@@ -199,6 +221,18 @@ def check_two_phase_and_deadlock():
     assert follows_two_phase(("SA", "SB", "XC", "UB", "UA", "UC"))
     assert not follows_two_phase(("LA", "LB", "UB", "LC", "UA", "UC"))
     assert not follows_two_phase(("SA", "SB", "UB", "XC"))
+    # Both upgraders keep their S locks while waiting for X.
+    locks = Locks()
+    for txn in ("1", "2"):
+        assert not locks.request(txn, "A", "S")
+    assert locks.request("1", "A", "X") == {"2"} and locks.wait_edges() == {("1", "2")}
+    assert locks.request("2", "A", "X") == {"1"} and locks.wait_edges() == {("1", "2"), ("2", "1")}
+    assert locks.held["A"] == {"1": "S", "2": "S"}
+    locks = Locks()
+    assert not locks.request("1", "A", "X")
+    assert locks.request("2", "A", "X") == {"1"} and locks.wait_edges() == {("2", "1")}
+    locks.release("1", "A")
+    assert not locks.request("2", "A", "X") and not locks.wait_edges()
     # 9.3: requests on different rows succeed until the wait edges close a cycle.
     locks = Locks()
     assert not locks.request("1", "A", "X")

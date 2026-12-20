@@ -140,6 +140,11 @@ def check_fourier():
     assert round(sine, 5) == 0.22508
     assert round(cosine, 5) == 0.09323
 
+    first_interval = 2 / samples * sum(
+        sin(2 * pi * t) for t in times if 1 / 8 < t < 3 / 8
+    )
+    assert isclose(first_interval, (cos(pi / 4) - cos(3 * pi / 4)) / pi, abs_tol=1e-7)
+
     # Each high-level subinterval spans one complete period of harmonic 8.
     for fn in (sin, cos):
         assert abs(sum(a * fn(16 * pi * t) for a, t in zip(waves, times)) / samples) < 1e-12
@@ -271,10 +276,32 @@ def check_cdma():
     assert tuple(sum(amplitude * chip for amplitude, chip in zip(sent, position))
                  for position in zip(*codes)) == received
 
+    # A one-chip change preserves distinct codes but destroys orthogonality.
+    short_a = (1, 1, 1, 1)
+    for short_b, signal, cross in [((1, 1, -1, -1), (0, 0, 2, 2), 0),
+                                   ((1, 1, -1, 1), (0, 0, 2, 0), Fraction(1, 2))]:
+        assert normalized_dot(short_a, short_b) == cross
+        assert tuple(x - y for x, y in zip(short_a, short_b)) == signal
+        assert normalized_dot(short_a, signal) == 1 - cross
+        assert normalized_dot(short_b, signal) == cross - 1
+
 
 def check_examples():
     assert 300_000_000 / 15_000_000 == 20
     check_fourier()
+
+    # Example 2.4a is an inverse question. Check both candidate widths.
+    needed = [24_000 / (2 * log2(8)), 24_000 / log2(1 + 15)]
+    assert needed == [4000, 6000]
+    for width, limit in [(min(needed), 16_000), (max(needed), 24_000)]:
+        assert isclose(channel_limits(width, 8, 10 * log10(15))[-1], limit)
+    for marks, waveform in [(1, "-000-"), (2, "-+-00-"), (0, "-00-")]:
+        pulses, violations = zero_substitution("1" * marks + "0000", "HDB3", previous=1)
+        assert sign_text(pulses) == waveform and violations == [-1]
+
+    assert 8000 * 8 == 16000 * 4 == 64000
+    assert (2**8, 2**4) == (256, 16)
+    assert 8000 < 2 * 6000 == 12000 < 16000
 
     # A disturbance shared by the two conductors cancels exactly.
     def delta(a, b):

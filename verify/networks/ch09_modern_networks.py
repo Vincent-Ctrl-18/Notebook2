@@ -77,6 +77,14 @@ def check_named_data_forwarding():
     assert router.pending == {}
     assert router.interest(name, 1) == ("cached", (1,))
 
+    # Prefix sharing permits a common outgoing interface but no aggregation.
+    node = ContentRouter(router.fib)
+    x, y = "/course/net/x", "/course/net/y"
+    assert node.interest(x, 1) == node.interest(y, 2) == ("forwarded", (7,))
+    assert node.pending == {x: {1}, y: {2}}
+    assert node.data(y) == ("returned", (2,)) and node.pending == {x: {1}}
+    assert node.data(x) == ("returned", (1,)) and not node.pending
+
     # Q15: the second request arrives while pending, after caching, or after eviction.
     for phase, count, result in [("pending", 1, "aggregated"), ("stored", 1, "cached"),
                                  ("evicted", 2, "forwarded")]:
@@ -134,6 +142,10 @@ def check_openflow():
         {"mac_dst": "22:A7:23:11:E1:02"}, [({"mac_dst": "22:A7:23:11:E1:02"}, 3)]
     ) == 3
 
+    matched = [size for ingress, size in [(2, 100), (2, 200), (1, 300)]
+               if match_flow({"ingress": ingress, "ip_dst": "10.2.0.4"}, path_rules["s2"]) == 4]
+    assert (len(matched), sum(matched)) == (2, 300)
+
 
 def check_distance_and_measurement():
     # Timeliness, video-buffer occupancy and systematic sampling.
@@ -151,6 +163,11 @@ def check_distance_and_measurement():
         assert Fraction(sample.count(1000), len(sample)) == ratio
         assert sum(sample) / len(sample) == mean
     assert list(range(1, len(sizes) + 1, 5)) == [1, 6, 11, 16, 21, 26]
+
+    for lead, expected in [(6, (115, 15, 15)), (10, (111, 11, 19))]:
+        received = 121 - lead
+        assert (received, received - 100, 130 - received) == expected
+        assert (received - 100) + (130 - received) == 30
 
     # Examples 9.6–9.7 and Q9, Q11–Q12.
     peers = ("1000", "1011", "0110")

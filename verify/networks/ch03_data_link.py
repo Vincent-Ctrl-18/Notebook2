@@ -263,6 +263,9 @@ def check_framing_and_detection():
     assert polynomial_remainder("101100110000", "10011") == "0100"
     assert polynomial_remainder("101100110100", "10011") == "0000"
 
+    assert [e for e, b in enumerate("110101"[::-1]) if b == "1"] == [0, 2, 4, 5]
+    assert int("101000110100000", 2) ^ int("01110", 2) == int("101000110101110", 2)
+
 
 def check_hamming_and_rs():
     # Examples 3.4–3.5 and Q6–Q7.
@@ -281,12 +284,31 @@ def check_hamming_and_rs():
     assert syndrome("101100111010001"[::-1]) == 12
     assert min(r for r in range(8) if 8 + r + 1 <= 2**r) == 4
 
+    double_error = flip_bit(flip_bit(word, 3), 5)
+    assert [hamming_group(double_error, w).count("1") % 2 for w in (1, 2, 4, 8)] == [0, 1, 1, 0]
+    assert syndrome(double_error) == syndrome(flip_bit(word, 6)) == 6
+    mistaken = flip_bit(double_error, 6)
+    assert syndrome(mistaken) == 0 and sum(i != j for i, j in zip(word, mistaken)) == 3
+
+    assert [{(n - 1) // 4 + 1 for n in bits} for bits in [(1, 2, 3), (1, 5, 9)]] == [{1}, {1, 2, 3}]
+    assert 13 ^ 2 == 15 and 13 ^ 3 == 14
+    assert [rs_generator([1, 2, 4, 8][:i]) for i in range(1, 4)] == [
+        [1, 1], [1, 3, 2], [1, 7, 14, 8]
+    ]
+    assert [gf16_multiply(13, c) for c in [1, 15, 3, 1, 12]] == [13, 7, 4, 13, 3]
+    assert [gf16_multiply(5, c) for c in (9, 10, 2)] == [11, 4, 10]
+    assert 11 ^ 1 == 10 and 4 ^ 9 == 13
+    assert [gf16_multiply(14, c) for c in (13, 10, 2, 4)] == [10, 6, 15, 13]
+    assert gf16_multiply(10, 2) == 7 and 10 ^ 7 == 13 and 2 ^ 4 == 6
+    assert [15 - exponent for exponent in (2, 9)] == [13, 6]
+
     roots = [1, 2, 4, 8]
     message = list(range(1, 12))
     generator = rs_generator(roots)
     assert generator == [1, 15, 3, 1, 12]
     word, division = rs_encode(message, generator)
     assert [lead for lead, _ in division] == [1, 13, 7, 10, 1, 0, 12, 0, 2, 11, 1]
+    assert division[:2] == [(1, [0, 13, 0, 5, 9]), (13, [0, 7, 1, 4, 5])]
     assert word[-4:] == [3, 3, 12, 12]
     assert [gf16_evaluate(word, root) for root in roots] == [0, 0, 0, 0]
     received = [1, 2, 3, 4, 5, 0, 7, 8, 9, 10, 11, 3, 7, 12, 12]
@@ -299,6 +321,7 @@ def check_hamming_and_rs():
     powers_of_two = [1]
     for _ in range(14):
         powers_of_two.append(gf16_multiply(powers_of_two[-1], 2))
+    assert powers_of_two[:10] == [1, 2, 4, 8, 3, 6, 12, 11, 5, 10]
     assert [powers_of_two.index(value) for value in locations[0]] == [2, 9]
     assert solve_gf16(((1, 1), (4, 10)), (s0, s1)) == [(4, 6)]
     for exponent, error in ((2, 4), (9, 6)):
@@ -373,6 +396,12 @@ def check_protocols():
         assert slow[6][0] == missing + 1 and fast[6][0] == 7
         assert len(slow) - len(fast) == 6 - missing
         assert slow[-1][2] == fast[-1][2] == tuple(range(7))
+
+    # Two holes: releasing the prefix stops at the second missing frame.
+    assert receive_frames([3, 5, 6, 2, 4], 5, expected=2, modulus=16) == [
+        (2, (3,), ()), (2, (3, 5), ()), (2, (3, 5, 6), ()),
+        (4, (5, 6), (2, 3)), (7, (), (2, 3, 4, 5, 6)),
+    ]
 
     ppp = (0x7E, 0x7D, 0x03, 0x11, 0x13, 0x91, 0x93)
     escaped_ppp = (0x7D, 0x5E, 0x7D, 0x5D, 0x7D, 0x23, 0x7D, 0x31, 0x7D, 0x33, 0x7D, 0xB1, 0x7D, 0xB3)

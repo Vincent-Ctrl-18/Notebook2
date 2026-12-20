@@ -24,6 +24,12 @@ def check_enrollment():
     alternatives = {(g, 185 - g) for g in range(101) if 0 <= 185 - g <= 100}
     assert {(95, 90), (90, 95)} <= alternatives
 
+    lessons = [("林", "甲"), ("林", "乙")]
+    pays = {("林", "本月"): 1}
+    assert sum(pays[t, "本月"] for t, _ in lessons) == 2 * pays["林", "本月"]
+    combined = [(t, course, pays[t, "本月"] if i == 0 else None) for i, (t, course) in enumerate(lessons)]
+    assert all(amount is None for t, course, amount in combined if course != "甲")
+
     # Each projected pair can be real while the proposed triple is false.
     supplied = {("甲", 1, "螺钉"), ("甲", 2, "螺母"), ("乙", 1, "螺母")}
     target = ("甲", 1, "螺母")
@@ -60,6 +66,13 @@ def check_cardinalities():
     assert [c for c, s in attempted if s == "张春"] == ["一班", "二班"]
     transferred = [pair for pair in attempted if pair != ("一班", "张春")]
     assert [multiplicity(r) for r in (roster, attempted, transferred)] == [(1, 2), (2, 2), (1, 2)]
+    # At one time a pupil has one class. Taking a union over days admits two.
+    history = set(roster) | set(transferred)
+    assert (len(transferred), len(history)) == (3, 4)
+    assert {c for c, s in transferred if s == "张春"} == {"二班"}
+    assert {c for c, s in history if s == "张春"} == {"一班", "二班"}
+    assert multiplicity(history) == (2, 2)
+
     # Q15. Two records cannot have both a shared reader and differing readers.
     options = list(product("林赵", "AB"))
     assert min(n for n in range(1, 5)

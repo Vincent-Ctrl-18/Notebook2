@@ -51,6 +51,20 @@ def verify():
     expected_quarter_seconds = [(1, 2, 3), (2, 3, 4), (3, 4, 5), (4, 5, 6)]
     assert [tuple(t * 4 for t in packet) for packet in timeline] == expected_quarter_seconds
 
+    # Example 1.2a. A separate header occupies each link once per packet.
+    for n, expected in ((4, (3120, 780, 1560)), (10, (1320, 330, 1320)), (40, (420, 105, 1470))):
+        bits = 12_000 // n + 120
+        trace = store_and_forward([bits] * n, link_rates)
+        assert (bits, trace[0][-1] * 1000, trace[-1][-1] * 1000) == expected
+        assert trace[-1][-1] == Fraction((n + 2) * bits, 12_000)
+    assert (40 * 120, 10 * 120) == (4800, 1200)
+
+    split = encapsulated_lengths(300, [20, 20, 18])[-1]
+    assert (split, 2 * split, 2 * split - 658) == (358, 716, 58)
+    for size, required, achieved in [(1000, 1000, 8_000_000), (250, 4000, 4_000_000)]:
+        packets = Fraction(8_000_000, size * 8)
+        assert (packets, min(packets, 2000) * size * 8) == (required, achieved)
+
     # The middle link is half as fast. Compare arrival and link-ready times.
     slow = store_and_forward([3_000] * 4, [12_000, 6_000, 12_000])
     assert [tuple(4 * t for t in row) for row in slow] == [

@@ -157,6 +157,12 @@ def verify_access_and_ethernet():
     assert queue_delay_ms(1_200_000, 1200, 900) == 10
     assert queue_delay_ms(1_200_000, 1200, 900, 3) == 30
 
+    unequal = [300, 200, 200, 100]
+    service = 1_000_000 // 1_000
+    assert sum(unequal) == 800 < service and sum(unequal) / service == 0.8
+    assert [service // 4 - offered for offered in unequal] == [-50, 50, 50, 150]
+    assert [10 + 2 * 9 + backoff * 9 for backoff in (2, 2)] == [46, 46]
+
     # Example 4.2 and Q2: Poisson zero-event probabilities and peak loads.
     for (load, frames), expected in {
         (0.5, 2): (0.3679, 0.1839), (0.5, 1): (0.6065, 0.3033),
@@ -209,6 +215,14 @@ def verify_access_and_ethernet():
     assert Fraction(512 * 200_000_000, 2 * 100_000_000) == 512
     exam_bits = minimum_frame_bits(1_000_000_000, Fraction(5, 250_000))
     assert exam_bits == 40_000 and exam_bits // 8 == 5_000
+
+    # Changing the rate need not change the actual propagation delay.
+    fast_rate = 100_000_000
+    old_delay = Fraction(256, 10_000_000)
+    assert bit_time_us(512, fast_rate) == Fraction("5.12")
+    needed = minimum_frame_bits(fast_rate, old_delay)
+    assert needed == 5120 and needed // 8 == 640
+    assert bit_time_us(512, fast_rate) / 2 == Fraction("2.56")
 
     # Example 4.6 and Q5: retry indices, gap, and independent frame size.
     assert bit_time_us(96, rate) == Fraction(48, 5)
@@ -313,6 +327,12 @@ def verify_switches():
     assert ("A", 2) in designated and not blocked
     assert 2 * 15 == 30
 
+    slow_bc = (*bc[:2], 100)
+    root, costs, roots, designated, blocked = spanning_tree(bridges, [ab, slow_bc, ac])
+    assert root == "B" and costs == {"A": 19, "B": 0, "C": 38}
+    assert roots == {"A": 1, "C": 1}
+    assert designated == [("B", 1), ("B", 2), ("A", 2)] and blocked == {("C", 2)}
+
     # Example 4.14, Q11, and the 2019–2020 paper: path tags and VLAN lookup keys.
     assert two_switch_vlan_path(10, 10, {10, 20}) == [None, 10, None]
     assert two_switch_vlan_path(10, 20, {10, 20}) == []
@@ -326,6 +346,13 @@ def verify_switches():
     ))
     assert addresses == {(1, "A"): 1, (1, "B"): 2, (2, "C"): 5, (2, "D"): 6}
     assert outputs[0] == (2, 3) and 5 not in outputs[0]
+
+    # Example 4.13b: split each four-byte tag back into its constituent fields.
+    for flag, tag in enumerate((bytes.fromhex("81 00 60 0A"), bytes.fromhex("81 00 70 0A"))):
+        tpid = int.from_bytes(tag[:2], "big")
+        tci = int.from_bytes(tag[2:], "big")
+        assert (tpid, tci) == vlan_tag(3, flag, 10)
+        assert f"{tci:016b}" == f"011{flag}000000001010"
 
 
 if __name__ == "__main__":

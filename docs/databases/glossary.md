@@ -85,6 +85,7 @@
 | 主码（主键）／全码 | Primary Key / All-attribute Key | 从候选码选定主码；全码以全体属性成码且无更小候选。 |
 | 主属性／非主属性 | Prime / Nonprime Attribute | 是否属于至少一个候选码。 |
 | 外码（外键） | Foreign Key | 引用另一关系或本关系可被引用的键。 |
+| 复合外码 | Composite Foreign Key | 几列一起引用一个目标。例如[把课号和学期一起查](ch05-integrity.md#offering-key)，才能确定某学期实际开了这门课。 |
 | 参照关系／被参照关系 | Referencing / Referenced Relation | 选课表的学号引用学生表，选课表是参照关系，学生表是被参照关系。 |
 | 实体／参照／用户定义完整性 | Entity / Referential / User-defined Integrity | 主码识别约束、外码引用约束、应用约束。 |
 | 关系代数／关系演算 | Relational Algebra / Relational Calculus | 前者说明如何组合运算，后者说明满足什么逻辑条件。 |
@@ -297,6 +298,7 @@
 | 不可重复读／幻读 | Non-repeatable Read / Phantom Read | 重读同一记录发现值变了；重复按谓词查集合发现记录数或成员变了。 |
 | 封锁／时间戳／乐观控制 | Locking / Timestamp Ordering / Optimistic Concurrency Control | 通过锁、时间顺序或提交前校验协调并发。 |
 | 共享锁／排它锁（排他锁） | Shared Lock，S / Exclusive Lock，X | S 允许具有共享资格的并发读，X 为写者独占。 |
+| 锁升级 | Lock Upgrade | 例如从 S 改为 X。若另一事务仍持有该对象的 S，就要等它释放。 |
 | 锁相容性 | Lock Compatibility | 根据已持有和新请求的锁种类判断能否同时获得。 |
 | 一级／二级／三级封锁协议 | Level 1 / 2 / 3 Locking Protocol | 依次要求写锁到事务结束、再加入读锁、再要求读锁也到结束。 |
 | 活锁／饥饿 | Livelock / Starvation | 课程叫活锁的现象是事务长时间不能取锁，公平排队可缓解。 |

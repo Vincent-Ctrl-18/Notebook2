@@ -91,6 +91,20 @@ assert locate(bplus, 86) == (((51,), (66, 78), (79, 84, 93)), False)
 leaves = [leaf[0] for branch in bplus[1] for leaf in branch[1]]
 assert [key for keys in leaves for key in keys if 20 <= key <= 41] == [20, 25, 30, 41]
 
+# A course and a term that separately exist may not form an offered pair.
+with closing(db_open()) as db:
+    db.executescript("""
+        CREATE TABLE CL(Cno TEXT,Semester TEXT,PRIMARY KEY(Cno,Semester));
+        INSERT INTO CL VALUES ('1','F2026'),('2','F2027');
+        CREATE TABLE Selection(Cno TEXT NOT NULL,Semester TEXT NOT NULL,
+                               FOREIGN KEY(Cno,Semester) REFERENCES CL(Cno,Semester));
+    """)
+    for term in ["F2026", "F2027"]:
+        assert rows(db, "SELECT 1 FROM CL WHERE Cno='1'") == [(1,)]
+        assert rows(db, "SELECT 1 FROM CL WHERE Semester=?", (term,)) == [(1,)]
+    db.execute("INSERT INTO Selection VALUES('1','F2026')")
+    fails(db, "INSERT INTO Selection VALUES('1','F2027')")
+    assert rows(db, "SELECT * FROM Selection") == [("1", "F2026")]
 # Examples 5.2–5.3 and Q4–Q6.
 def sc_database(policy):
     db = db_open()
@@ -317,6 +331,20 @@ with closing(db_open()) as db:
     db.execute("UPDATE TS SET semester='F2026' WHERE sno='s3'")
     assert rows(db, "SELECT COUNT(*) FROM TS WHERE cno='1' AND semester='F2026'") == [(3,)]
 
+    # 5.7a. Reuse the actual trigger; change only timing and the comparison.
+    trigger = db.execute("SELECT sql FROM sqlite_master WHERE name='CountCheck'").fetchone()[0]
+    db.execute("DELETE FROM TS WHERE sno<>'s1'")
+    for timing, comparison, admits_second in [("BEFORE", ">=", True), ("AFTER", ">=", False), ("AFTER", ">", True)]:
+        db.execute("DROP TRIGGER CountCheck")
+        db.execute(trigger.replace("BEFORE INSERT", timing + " INSERT").replace(">=", comparison))
+        new = "INSERT INTO TS VALUES(?,'1','F2026',88)"
+        if admits_second:
+            db.execute(new, ("s2",))
+            fails(db, new, ("s3",))
+        else:
+            fails(db, new, ("s2",))
+        assert rows(db, "SELECT sno FROM TS ORDER BY sno") == ([("s1",), ("s2",)] if admits_second else [("s1",)])
+        db.execute("DELETE FROM TS WHERE sno='s2'")
 # Example 5.8.
 with closing(db_open()) as db:
     db.executescript("""

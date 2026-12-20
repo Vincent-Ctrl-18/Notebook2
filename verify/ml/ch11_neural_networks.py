@@ -243,5 +243,25 @@ def check_reader_examples():
     assert_allclose(-.1*(-.3*local), [0.,.06,.03,-.03])
 
 
+def check_chapter_variants():
+    v = np.arange(1., 7.).reshape(3, 2)
+    x = np.array([1., 2., 3.])
+    assert (v.T @ x)[1] == sum(v[i, 1]*x[i] for i in range(3))
+    def path_loss(w, targets):
+        return .5*np.sum((sigmoid(2*w)-np.array(targets))**2)
+    for targets, value, gradient in [([1], .125, -.25), ([0, 1], .25, 0.), ([0, 0], .25, .5)]:
+        assert_allclose(path_loss(0., targets), value)
+        assert_allclose(central_diff(lambda w: path_loss(w, targets), 0.), gradient, atol=1e-9)
+    for order, states in [([2., -2.], [1., -.5]), ([-2., 2.], [-1., .5])]:
+        assert np.mean(-np.array(order)) == 0
+        w = 0.
+        for y, expected in zip(order, states):
+            w -= .5*(w-y)
+            assert w == expected
+    g = softmax(np.array([np.log(2), 0, 0])) - [0, 1, 0]
+    assert_allclose(g.sum(), 0, atol=1e-12)
+
+
+check_chapter_variants()
 check_reader_examples()
 print("ML-11: activation, all numeric examples and self-tests verified.")

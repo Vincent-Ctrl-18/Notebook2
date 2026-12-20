@@ -47,6 +47,13 @@ def verify_access():
         (True, False), (False, True),
     ]
 
+    # Authorization and mandatory conditions both have to allow the same request.
+    assigned = {("公开", "读"), ("公开", "写"), ("机密", "读"), ("绝密", "写")}
+    allowed = {(target, action)
+               for target, action in assigned
+               if mac("机密", target)[("读", "写").index(action)]}
+    assert allowed == {("公开", "读"), ("机密", "读"), ("绝密", "写")}
+    assert not mac("机密", "绝密")[0]
     # Example 4.2/Q3: U6 can insert but cannot pass INSERT to someone else.
     grants = {Grant("DBA", "U5", "INSERT", True), Grant("U5", "U6", "INSERT", False)}
     active, onward = supported(grants, {("DBA", "INSERT")})
@@ -102,6 +109,16 @@ def verify_access():
     }
 
 
+    # 4.4a. Check all combinations of the three proposed changes.
+    initial = {"SELECT", "INSERT", "UPDATE", "DELETE"}
+    valid = []
+    for actions in range(8):
+        shared = initial - ({"INSERT"} if actions & 2 else set())
+        direct = {"SELECT", "INSERT"} - ({"INSERT"} if actions & 4 else set())
+        u3 = direct if actions & 1 else shared | direct
+        if shared == initial and u3 == {"SELECT"}:
+            valid.append(actions)
+    assert valid == [1 | 4]
 def verify_illustrations():
     grants = {Grant("DBA", u, "read", True) for u in ("U1", "U2", "U3")}
     grants |= {Grant("U1", "U4", "read", False), Grant("U1", "U5", "read", False),

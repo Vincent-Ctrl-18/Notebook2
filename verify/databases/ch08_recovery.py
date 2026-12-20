@@ -44,8 +44,8 @@ def classify(events, active=()):
     return trace
 
 
-def recover(initial, events, *, disk_at_crash=None):
-    """Rebuild the update log, then apply course-style UNDO and REDO."""
+def recover(initial, events, *, disk_at_crash=None, checkpoint=0):
+    """Rebuild the update log. A complete checkpoint covers the first N events."""
     latest = initial.copy()
     logged = []
     journal = defaultdict(list)
@@ -59,14 +59,18 @@ def recover(initial, events, *, disk_at_crash=None):
         elif action == "rollback":
             for _, name, old, _ in reversed(journal[transaction]):
                 latest[name] = old
-    undo, redo = classify(events)[-1]
+    active, _ = classify(events[:checkpoint])[-1]
+    undo, redo = classify(events[checkpoint:], active)[-1]
     disk = latest if disk_at_crash is None else disk_at_crash.copy()
     trace = [disk.copy()]
     for transaction, name, old, _ in reversed(logged):
         if transaction in undo:
             disk[name] = old
             trace.append(disk.copy())
-    for transaction, name, _, new in logged:
+    # A checkpoint flushes page changes without committing the transactions.
+    # It bounds REDO only. UNDO above needs all the before-images.
+    covered = sum(event[0] == "write" for event in events[:checkpoint])
+    for transaction, name, _, new in logged[covered:]:
         if transaction in redo:
             disk[name] = new
             trace.append(disk.copy())
@@ -96,6 +100,14 @@ def check_sql_transfers():
         if available < 30000:
             db.execute("ROLLBACK")
         assert db.execute(get_balances).fetchall() == [(20000,), (13000,)]
+
+        for decision, expected in [("ROLLBACK", 20000), ("COMMIT", 19000)]:
+            db.execute("BEGIN TRANSACTION")
+            assert db.execute("UPDATE Account SET Balance=Balance-1000 WHERE ANO='78001'").rowcount == 1
+            assert db.execute("UPDATE Account SET Balance=Balance+1000 WHERE ANO='78020'").rowcount == 0
+            assert db.execute(get_balances).fetchall() == [(19000,), (13000,)]
+            db.execute(decision)
+            assert db.execute(get_balances).fetchall() == [(expected,), (13000,)]
 
 
 def check_transfer_crashes():
@@ -165,10 +177,34 @@ def check_local_rollback():
     assert overwrite_trace(("first", "undo_first", "second")) == [80, 90, 80, 95]
 
 
+def check_checkpoint_boundary():
+    initial = {"A": 10, "B": 20}
+    before = [("begin", "T2"), ("begin", "T3"), ("write", "T2", "A", 12), ("write", "T3", "B", 25)]
+    after = [("write", "T2", "A", 15), ("commit", "T2"), ("write", "T3", "B", 28)]
+    active, _ = classify(before)[-1]
+    assert active == {"T2", "T3"}
+    assert classify(after, active)[-1] == ({"T3"}, {"T2"})
+    flushed = {"A": 12, "B": 25}
+    for b in (28, 25):
+        disk = dict(A=12, B=b)
+        undo, redo, final, trace = recover(initial, before + after, disk_at_crash=disk, checkpoint=len(before))
+        assert (undo, redo, final) == ({"T3"}, {"T2"}, {"A": 15, "B": 20})
+        assert [(d["A"], d["B"]) for d in trace] == [(12, b), (12, 25), (12, 20), (15, 20)]
+        assert recover(initial, before + after, disk_at_crash=disk)[2] == final
+        # Deliberately omit T3's earlier update to expose the missing UNDO.
+        suffix = [("begin", name) for name in sorted(active)] + after
+        truncated = recover(flushed, suffix, disk_at_crash=disk)[2]
+        assert truncated == {"A": 15, "B": 25} and truncated["B"] - final["B"] == 5
+
 def main():
     check_sql_transfers()
     check_transfer_crashes()
     check_local_rollback()
+    check_checkpoint_boundary()
+    sunday, monday, tuesday = {"甲": 12, "乙": 8}, {"甲": 9}, {"乙": 7}
+    assert sunday | monday == {"甲": 9, "乙": 8}
+    assert sunday | monday | tuesday == {"甲": 9, "乙": 7}
+    assert sunday | tuesday == {"甲": 12, "乙": 7}
     steps = transfer_steps()
     assert steps == [
         (20000, 20000, None, 20000, 13000), (19000, 20000, None, 20000, 13000),

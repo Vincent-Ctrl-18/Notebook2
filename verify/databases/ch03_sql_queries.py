@@ -177,6 +177,14 @@ def check_main_queries(database, sql):
     assert rows(database, "SELECT COUNT(*) FROM Student WHERE sname NOT LIKE '刘%' OR sname NOT LIKE '王%'") == [(7,)]
     assert rows(database, "SELECT COUNT(*) FROM Student WHERE sname NOT LIKE '刘%' AND sname NOT LIKE '王%'") == [(3,)]
 
+    for predicate, truth, negated in (
+        ("cno='005' OR grade>=90", 1, 0),
+        ("cno='001' AND grade>=90", 0, 1),
+        ("cno='005' AND grade>=90", None, None),
+    ):
+        status = f"SELECT ({predicate}), NOT ({predicate}) FROM SC WHERE sno='200105' AND cno='005'"
+        assert rows(database, status) == [(truth, negated)]
+    assert ("欧阳小明", "005", None) in rows(database, sql["or_null"])
     # Left join pads missing matches before applying WHERE.
     joined = sql["keep_roster"]
     filtered = joined.replace("AND sc.grade", "WHERE sc.grade")
@@ -227,7 +235,7 @@ def check_main_queries(database, sql):
     # The indentation belongs to the Markdown fence, so normalize before adapting the inner WHERE.
     all_courses = re.sub(r"y\.sno='200101'\s+AND NOT EXISTS", "NOT EXISTS", all_courses)
     assert rows(database, all_courses) == [("202601", "王萧虎")]
-    for name in expected.keys() - {"covers_peer"}:
+    for name in expected.keys() - {"covers_peer", "keep_roster"}:
         sql.pop(name)
 
     assert rows(database, "SELECT sname FROM Student WHERE sname LIKE '欧阳_'") == [("欧阳明",)]
@@ -300,11 +308,40 @@ def check_slide_queries(sql):
         assert len(natural.description) == 7 and len(natural.fetchall()) == 5
         inner = db.execute("SELECT * FROM Student JOIN SC ON Student.sno=SC.sno")
         assert len(inner.description) == 8 and len(inner.fetchall()) == 5
+        # Same outer tuple, three different populations in the subquery.
+        for where, means, names in (
+            ("WHERE y.sno=x.sno", [265 / 3, 265 / 3], [("200215121", "1"), ("200215122", "2")]),
+            ("WHERE y.cno=x.cno", [87.5, 84], [("200215121", "1"), ("200215121", "3"), ("200215122", "2")]),
+            ("", [87, 87], [("200215121", "1"), ("200215121", "3"), ("200215122", "2")]),
+        ):
+            assert rows(db, f"""SELECT (SELECT AVG(y.grade) FROM SC y {where})
+                                FROM SC x WHERE x.sno='200215121' AND x.cno IN ('2','3')
+                                ORDER BY x.cno""") == [(avg,) for avg in means]
+            assert rows(db, sql["personal_average"].replace("WHERE y.sno=x.sno", where)) == names
+        db.execute("SAVEPOINT compare_means")
+        db.execute("UPDATE SC SET grade=88 WHERE sno='200215122' AND cno='3'")
+        assert rows(db, "SELECT SUM(grade),AVG(grade) FROM SC") == [(443, 88.6)]
+        assert rows(db, "SELECT AVG(grade) FROM SC WHERE cno='3'") == [(88,)]
+        for clause, allowed in [("WHERE y.cno=x.cno", True), ("", False)]:
+            picked = rows(db, sql["personal_average"].replace("WHERE y.sno=x.sno", clause))
+            assert (("200215121", "3") in picked) == allowed
+        db.execute("ROLLBACK TO compare_means")
+        db.execute("RELEASE compare_means")
         assert rows(db, sql.pop("personal_average")) == [("200215121", "1"), ("200215122", "2")]
         assert rows(db, sql.pop("same_department")) == [("200215121", "李勇")]
         on_filter = "SELECT COUNT(*) FROM Student s LEFT JOIN SC ON s.sno=SC.sno AND grade>=90"
         where_filter = "SELECT COUNT(*) FROM Student s LEFT JOIN SC ON s.sno=SC.sno WHERE grade>=90"
         assert rows(db, on_filter) == [(4,)] and rows(db, where_filter) == [(2,)]
+        # A student whose only marks are low distinguishes the two queries.
+        or_null = sql.pop("or_null")
+        on_grade = sql.pop("keep_roster")
+        before = [("李勇", "1", 92), ("刘晨", "2", 90), ("王敏", None, None), ("张立", None, None)]
+        assert rows(db, on_grade) == rows(db, or_null) == before
+        assert db.execute("UPDATE SC SET grade=89 WHERE sno='200215122' AND cno='2'").rowcount == 1
+        assert rows(db, "SELECT cno,grade FROM SC WHERE sno='200215122' ORDER BY cno") == [("2", 89), ("3", 80)]
+        assert rows(db, on_grade) == [before[0], ("刘晨", None, None), *before[2:]]
+        assert rows(db, or_null) == [before[0], *before[2:]]
+        assert rows(db, on_filter) == [(4,)] and rows(db, where_filter) == [(1,)]
         db.executescript("""
             CREATE TABLE R(w,x,y);
             CREATE TABLE S(x,y,z);

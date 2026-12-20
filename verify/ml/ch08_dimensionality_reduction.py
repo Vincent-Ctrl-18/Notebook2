@@ -244,5 +244,31 @@ def check_reader_examples():
         assert_allclose(inv_std @ matrix @ inv_std, np.eye(2))
 
 
+def check_chapter_variants():
+    pairs = np.array([[1., 2., 3.], [1., 2., 1.]])
+    mu, centered, _, _ = pca(pairs)
+    assert_allclose(mu[:, 0], [2., 4/3])
+    assert_allclose(np.prod(centered, axis=0), [1/3, 0, -1/3])
+    assert_allclose(centered @ centered.T / 3, np.diag([2/3, 2/9]), atol=1e-15)
+    assert np.mean(pairs[1] == 2) == 1/3 and np.all(pairs[1, pairs[0] == 2] == 2)
+    points = np.array([[-1., -1, 0, 2, 0], [-2., 0, 0, 1, 1]])
+    translated = points + np.array([[10], [1]])
+    mean, centered, values, _ = pca(translated)
+    assert_allclose(mean.ravel(), [10, 1])
+    assert_allclose(centered, points)
+    for sign in [1, -1]:
+        u = sign*np.ones(2)/np.sqrt(2)
+        coord = u @ centered
+        assert_allclose(np.var(coord), values[0])
+        assert_allclose(np.var(2*coord), 4*values[0])
+        assert_allclose(coord[0], -sign*3/np.sqrt(2))
+        recon = mean[:, 0] + u*coord[0]
+        assert_allclose(recon, [8.5, -.5])
+        assert_allclose(np.sum((translated[:, 0] - recon)**2), .5)
+    weights = np.array([2/3, 1/3])
+    assert_allclose([weights @ np.array([0, 3]), weights @ np.array([6, 9])], [1, 7])
+
+
+check_chapter_variants()
 check_reader_examples()
 print("ML-08: scatter, K-L, PCA, KPCA, graph paths, LLE and MDS verified.")

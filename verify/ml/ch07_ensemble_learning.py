@@ -248,5 +248,20 @@ def check_reader_examples():
     assert_allclose(.5*np.log((1-errors[2])/errors[2]), 0.)
 
 
+def check_chapter_variants():
+    assert_allclose([.6**2*.4, 3*.6**2*.4, .6**3, binomial_majority(3, .6)], [.144, .432, .216, .648])
+    before = .4
+    score = before - .7
+    assert_allclose(score, -.3)
+    assert np.exp(-(-1)*score) < np.exp(-(-1)*before)
+    for a, mean, positive in [(.51, .3467, False), (.99, .5067, True)]:
+        p = np.array([a, .51, .02])
+        assert (p >= .5).sum() == 2 and (p.mean() >= .5) == positive
+        assert_allclose(p.mean(), mean, atol=5e-5)
+    assert_allclose(diversity(4, 1, 1, 4)[3:], [.8, .5, .6])
+    assert_allclose(diversity(8, 1, 1, 0)[3:], [.8, .82, -1/9])
+
+
+check_chapter_variants()
 check_reader_examples()
 print("Lecture 7: majority, AdaBoost, boosting trees, Bagging, Stacking and diversity passed.")

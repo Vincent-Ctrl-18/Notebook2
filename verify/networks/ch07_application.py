@@ -121,6 +121,16 @@ def check_illustrated_cases():
         assert 4 * rate == size and size / 2 == download
         assert max(0, download - 5) == stall and max(0, 5 - download) + 4 == remaining
 
+    for order, expected in [((1, 3), [(0, 7), (0, 5)]), ((3, 1), [(1, 4), (0, 6)])]:
+        buffered = 5
+        history = []
+        for rate in order:
+            duration = Fraction(rate * 4, 2)
+            stall = max(0, duration - buffered)
+            buffered = max(0, buffered - duration) + 4
+            history.append((stall, buffered))
+        assert history == expected and sum(rate * 4 for rate in order) == 16
+
     commands = ["LIST", "RETR first", "RETR second"]
     assert 1 + len(commands) == 4 and 1 + min(1, len(commands)) == 2
 
@@ -158,6 +168,9 @@ def check_dns():
     assert ttl_left("09:00:00", "09:05:01", 300) == 0
     assert ttl_left("10:00:00", "10:02:10", 180) == 50
 
+    assert ttl_left("09:00:00", "09:05:01", 600) == 299
+    assert len(query_trace(("authority",))) == 4
+
 
 def check_http():
     # 例题 7.7、Q7、2023–2024 选择第 20 题。
@@ -171,6 +184,25 @@ def check_http():
         assert http_timing(references, "nonpersistent")[2] == 2 * (1 + references)
         assert http_timing(references, "persistent")[2] == 2 + references
         assert http_timing(references, "pipeline")[2] == 2 + (references > 0)
+
+    # Each address becomes known only when its direct predecessor is complete.
+    dependencies = {"html": None, "style": "html", "image": "style"}
+    for pipeline in (False, True):
+        rounds, finished = [], set()
+        while len(finished) < len(dependencies):
+            usable = [k for k, parent in dependencies.items()
+                      if k not in finished and (parent is None or parent in finished)]
+            batch = usable if pipeline else usable[:1]
+            assert batch
+            rounds.append(batch)
+            finished.update(batch)
+        assert rounds == [["html"], ["style"], ["image"]] and 1 + len(rounds) == 4
+
+    # 同一条线路上分批接收完整对象，再请求依赖它们的下一批。
+    transmit_ms = Fraction(120_000 * 8 * 1000, 8_000_000)
+    assert transmit_ms == 120
+    wait_rounds = (http_timing(2, "pipeline")[2], 1 + len(rounds))
+    assert [n * 30 + transmit_ms for n in wait_rounds] == [210, 240]
 
     # 例题 7.9 与 Q9。Frame 类型和流号为输入，主体按流组装。
     assert 2 ** 14 == 16384
@@ -225,6 +257,18 @@ def check_other_examples():
         assert len(trace) == size // 512 + 1
         assert sum(length for _, length in trace) == size
         assert trace[-1][1] < 512
+
+    # 例题 7.13a。模拟第一次 ACK 1 丢失后的重发与去重。
+    blocks = tftp_blocks(513)
+    expected, written = 1, 0
+    trace = []
+    for block, size in [blocks[0], *blocks]:
+        if block == expected:
+            written += size
+            expected += 1
+        trace.append((block, size, written))
+    assert trace == [(1, 512, 512), (1, 512, 512), (2, 1, 513)]
+    assert sum(size for _, size, _ in trace) == 1025
 
     # 例题 7.14–7.15、Q14、2022–2023 选择第 15 题。
     mib2 = (1, 3, 6, 1, 2, 1)

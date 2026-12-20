@@ -184,6 +184,26 @@ def fd_holds(rows, left, right):
 
 
 def test_examples():
+    # 6.6a. One extra FD introduces a new key and a partial dependency.
+    shared = fds("SC>T", "T>D")
+    single_course = shared + fds("T>C")
+    assert keys("SCTD", shared) == {frozenset("SC")}
+    assert keys("SCTD", single_course) == {frozenset("SC"), frozenset("ST")}
+    assert closure("ST", shared) == set("STD")
+    assert closure("SD", single_course) == set("SD")
+    assert highest_nf("SCTD", shared) == "2NF"
+    assert highest_nf("SCTD", single_course) == "1NF"
+
+    original = fds("A>B", "A>C", "B>C", "C>B")
+    for i in [0, 1]:
+        one_removed = original[:i] + original[i + 1:]
+        assert closure("A", one_removed) == set("ABC") and equivalent(original, one_removed)
+        assert is_minimal(one_removed)
+    assert closure("A", original[2:]) == set("A") and not equivalent(original, original[2:])
+    rows = [("a", "b1", "c1"), ("a", "b2", "c2")]
+    assert [fd_holds(rows, [i], [j]) for i, j in [(0, 1), (0, 2), (1, 2), (2, 1)]] == [
+        False, False, True, True,
+    ]
     # p.9 excerpt, columns SNO, CNO, TNO, ADDRESS, GRADE.
     grades = [
         ("S1", "C1", "T1", "A1", 78),
@@ -393,6 +413,15 @@ def test_examples():
 
 
 def test_decompositions():
+    # Example 6.12. Only the preservation experiment changes a projection.
+    sd = {("S1", "D1"), ("S2", "D1")}
+    for second in ("张老师", "李老师"):
+        sm = {("S1", "张老师"), ("S2", second)}
+        assert fd_holds(sd, [0], [1]) and fd_holds(sm, [0], [1])
+        joined = {(s, d, m) for s, d in sd for student, m in sm if student == s}
+        assert len(joined) == 2 and fd_holds(joined, [1], [2]) == (second == "张老师")
+    assert lossless("SDM", ["SD", "SM"], fds("S>D", "D>M"))
+    assert not preserves(["SD", "SM"], fds("S>D", "D>M"))
     rules = fds("AB>C", "AB>D", "CD>B", "BD>E")
     assert set(keys("ABCDEF", rules)) == {frozenset("ABF"), frozenset("ACDF")}
     for seed in ["ABF", "ACDF", "ABCF", "ABDF", "ABCDF"]:

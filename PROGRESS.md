@@ -2,7 +2,51 @@
 
 ## 当前任务
 
-**P0-STUDY** 进行中。计网、数据库、机器学习 32 页已复算并检查显示，待汇总本轮统计。
+**P0-STUDY** 已完成。数据库 10 页、计网 10 页、机器学习 12 页分别净增 7,764、10,816、10,639 个汉字，新增 10、16、18 道例题。先给出符号所指的对象和使用前提，再用同一份数据逐步计算，最后改变一个条件检查原来的推理还能否成立。SQL 用 SQLite 实测，计网保留原真题口径。
+
+两项 P0 共覆盖四门课 45 页。章节净增 38,159 个汉字和 57 道例题，现有 505 道例题、616 道自测。覆盖清单已核对。通过 77 个复算脚本、笔记结构与文字检查、离线与 Pages 严格构建、14,498 条公式、图示、检索和 4,941 处本地锚点检查。Edge 断网打开本地文件，逐一展开、收起 57 道新题解，检查深浅色、窄屏及动手页。
+
+<details>
+<summary>查看本轮 32 页统计</summary>
+
+汉字按章节 Markdown 源文件统计，净增相对 `e06f04d`。例题和自测为本页总数，截图仅计新增例题在 Edge 中展开解答后的浅色、深色两张，不含窄屏和独立动手页。
+
+| 页面 | 汉字 | 净增 | 例题 | 自测 | 截图 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [数据库 · 第1章 绪论](docs/databases/ch01-introduction.md) | 18,101 | +591 | 6 | 15 | 2 |
+| [数据库 · 第2章 关系模型](docs/databases/ch02-relational-model.md) | 16,808 | +816 | 16 | 15 | 2 |
+| [数据库 · 第3章 关系数据库标准语言 SQL（上）](docs/databases/ch03-sql.md) | 16,113 | +948 | 14 | 15 | 2 |
+| [数据库 · 第3章 关系数据库标准语言 SQL（下）](docs/databases/ch03b-sql-updates-views.md) | 11,076 | +805 | 8 | 14 | 2 |
+| [数据库 · 第4章 数据库安全性](docs/databases/ch04-security.md) | 12,700 | +582 | 9 | 14 | 2 |
+| [数据库 · 第5章 数据库完整性](docs/databases/ch05-integrity.md) | 12,497 | +572 | 11 | 15 | 2 |
+| [数据库 · 第6章 关系数据理论](docs/databases/ch06-relational-design-theory.md) | 20,719 | +1,012 | 18 | 15 | 2 |
+| [数据库 · 第7章 数据库设计](docs/databases/ch07-database-design.md) | 19,901 | +798 | 10 | 14 | 2 |
+| [数据库 · 第8章 数据库恢复技术](docs/databases/ch08-recovery.md) | 12,832 | +872 | 8 | 15 | 2 |
+| [数据库 · 第9章 并发控制](docs/databases/ch09-concurrency.md) | 16,052 | +768 | 17 | 15 | 2 |
+| [计网 · 第1章 引言](docs/networks/ch01-introduction.md) | 17,181 | +1,012 | 10 | 15 | 4 |
+| [计网 · 第2章 物理层](docs/networks/ch02-physical-layer.md) | 19,889 | +868 | 18 | 15 | 2 |
+| [计网 · 第3章 数据链路层](docs/networks/ch03-data-link-layer.md) | 17,935 | +1,270 | 11 | 15 | 2 |
+| [计网 · 第4章 介质访问子层](docs/networks/ch04-mac.md) | 18,927 | +1,256 | 16 | 14 | 4 |
+| [计网 · 第5章 网络层（上）](docs/networks/ch05-network-layer.md) | 17,366 | +1,934 | 14 | 15 | 4 |
+| [计网 · 第5章 网络层（下）](docs/networks/ch05b-routing-ipv6.md) | 12,820 | +846 | 10 | 15 | 4 |
+| [计网 · 第6章 传输层](docs/networks/ch06-transport-layer.md) | 21,526 | +991 | 16 | 15 | 4 |
+| [计网 · 第7章 应用层](docs/networks/ch07-application-layer.md) | 20,741 | +1,076 | 18 | 15 | 4 |
+| [计网 · 第8章 网络安全](docs/networks/ch08-network-security.md) | 23,140 | +812 | 13 | 15 | 2 |
+| [计网 · 第9章 新型网络与技术](docs/networks/ch09-modern-networks.md) | 17,710 | +751 | 8 | 15 | 2 |
+| [机器学习 · 第0讲 数学基础提要](docs/ml/ch00-math-foundations.md) | 9,770 | +1,037 | 11 | 13 | 2 |
+| [机器学习 · 第1讲 概论](docs/ml/ch01-introduction.md) | 9,200 | +1,240 | 8 | 13 | 2 |
+| [机器学习 · 第2讲 模型评估与选择](docs/ml/ch02-model-evaluation.md) | 12,012 | +936 | 13 | 15 | 4 |
+| [机器学习 · 第3讲 线性模型](docs/ml/ch03-linear-models.md) | 9,332 | +982 | 10 | 15 | 2 |
+| [机器学习 · 第4讲 贝叶斯分类器](docs/ml/ch04-bayesian-classifiers.md) | 8,693 | +930 | 11 | 13 | 2 |
+| [机器学习 · 第5讲 支持向量机](docs/ml/ch05-support-vector-machines.md) | 9,999 | +781 | 11 | 14 | 4 |
+| [机器学习 · 第6讲 决策树](docs/ml/ch06-decision-trees.md) | 8,849 | +817 | 12 | 13 | 4 |
+| [机器学习 · 第7讲 集成学习](docs/ml/ch07-ensemble-learning.md) | 8,602 | +747 | 11 | 13 | 4 |
+| [机器学习 · 第8讲 降维与度量学习](docs/ml/ch08-dimensionality-reduction.md) | 9,119 | +754 | 9 | 13 | 2 |
+| [机器学习 · 第9讲 聚类](docs/ml/ch09-clustering.md) | 9,124 | +703 | 11 | 13 | 4 |
+| [机器学习 · 第10讲 强化学习](docs/ml/ch10-reinforcement-learning.md) | 9,202 | +878 | 9 | 14 | 2 |
+| [机器学习 · 第11讲 神经网络](docs/ml/ch11-neural-networks.md) | 10,281 | +834 | 14 | 14 | 4 |
+
+</details>
 
 **P0-COMP** 已完成。编译原理 13 页净增 8,940 个汉字和 13 道例题，现有 124 道例题、157 道自测。独立的[动手编译一行程序](docs/compilers/first-compiler.md)另计。先定位同一行赋值算出 25 和 615 的原因，再动手生成指令、改写分析函数，最后回到课内文法、分析表和四元式。提供纸笔路线和只依赖 Python 3 标准库的单文件程序。验证脚本直接执行讲解中的四段 Python，检查初稿与修正后的测试结果，并复算组合表达式。离线和 Pages 两种构建通过，已检查 Edge 中的源码、解答和回到正文的链接。
 

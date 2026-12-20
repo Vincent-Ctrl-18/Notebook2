@@ -46,6 +46,10 @@ receipts = {(i,) + row for i, row in enumerate(sorted(slips))}
 assert len(project(receipts, 0)) == len(project(receipts, 1, 2)) == len(receipts)
 assert len(project(receipts, 1)) < len(receipts) and len(project(receipts, 2)) < len(receipts)
 
+today = {("一班", "胡伟"), ("二班", "张春"), ("二班", "程军")}
+history = today | {("一班", "张春")}
+assert len([p for p in today if p[0] == "二班"]) == 2
+assert (len(today), len(history), len(history | {("一班", "张春")})) == (3, 4, 4)
 # 2.1–2.2 and questions 1–3.
 men = ("王强", "李东", "张兵")
 women = ("赵红", "吴芳")
@@ -95,6 +99,15 @@ assert len(top_mini) == 3 and project(top_mini, 0) == {("9801",), ("9802",)}
 assert sc_mini - slips == {("9802", 3, 92), ("9803", 2, 80)}
 assert project({row for row in project(sc_mini, 0, 2) if row[1] >= 90}, 0) == project(top_mini, 0)
 
+def same_course_or_same_student(rows):
+    first = {r for r in rows if r[1] == 1}
+    high = {r for r in rows if r[2] >= 90}
+    return project(first & high, 0), project(first, 0) & project(high, 0)
+
+
+assert same_course_or_same_student(sc_mini) == ({("9801",)}, {("9801",), ("9802",)})
+changed = sc_mini - {("9802", 1, 88)} | {("9802", 1, 90)}
+assert same_course_or_same_student(changed) == ({("9801",), ("9802",)},) * 2
 r_join = {("a1", "b1", 5), ("a1", "b2", 6), ("a2", "b3", 8), ("a2", "b4", 12)}
 s_join = {("b1", 3), ("b2", 7), ("b3", 10), ("b3", 2), ("b5", 2)}
 assert join(r_join, s_join, lambda a, b: a[2] < b[1]) == {
@@ -287,6 +300,10 @@ assert merge_trace == [
     (121, 122, 2, False), (122, 122, 2, True), (122, 122, 3, True),
 ]
 assert {row for row in sc_rows if row[0] in buckets[row[0] % 2]} == set(sc_rows)
+clubs = [(200215121, "棋社"), (200215121, "合唱团")]
+club_pairs = join(clubs, sc_rows, lambda a, b: a[0] == b[0])
+assert len(club_pairs) == 6 and project(club_pairs, 3) == {(1,), (2,), (3,)}
+assert project(club_pairs, 1, 3) == set(product(("棋社", "合唱团"), (1, 2, 3)))
 # Fig. 16.1: project the course department away before the natural join.
 instructors = {("I1", "林老师", "Music"), ("I2", "吴老师", "Math")}
 teaches = {("I1", "M1"), ("I1", "C1"), ("I2", "C1")}

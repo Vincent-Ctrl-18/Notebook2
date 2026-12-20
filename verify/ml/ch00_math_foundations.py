@@ -288,7 +288,33 @@ def check_bill_question():
     assert_allclose(a @ [4, 2], b)
 
 
+def check_chapter_variants():
+    u, w = np.array([1, 2]), np.array([4, 2])
+    assert u @ w == 8
+    assert_allclose(np.outer(w, u), [[4, 8], [2, 4]])
+    a = np.stack((u, 2*u))
+    assert np.linalg.matrix_rank(a) == 1
+    for total, expected_rank in ((16, 1), (17, 2)):
+        augmented = np.column_stack([a, [8, total]])
+        assert_allclose(augmented[1] - 2*augmented[0], [0, 0, total-16])
+        assert np.linalg.matrix_rank(augmented) == expected_rank
+    diag = np.diag([2, -1])
+    for value, vector in zip([2, -1], np.eye(2)):
+        m = value*np.eye(2) - diag
+        assert np.linalg.det(m) == 0 and np.linalg.matrix_rank(m) == 1
+        assert_allclose(m @ vector, np.zeros(2))
+    f = np.poly1d([1, -3])**2
+    assert f.deriv()(1) == -4 and (f(1), f(6)) == (4, 9)
+    for h in [.25, .125, -.25]:
+        assert (f(1+h)-f(1))/h == -4+h
+    b = np.array([[1, 2], [2, 1]])
+    vectors = np.array([[1, 1], [1, -1]])
+    assert_allclose(vectors @ b, [[3, 3], [-1, 1]])
+    assert_allclose(np.diag(vectors @ b @ vectors.T), [6, -2])
+
+
 if __name__ == "__main__":
+    check_chapter_variants()
     check_bill_question()
     check_matrix_appendix()
     check_reading_diagrams()

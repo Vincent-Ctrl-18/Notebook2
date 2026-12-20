@@ -191,7 +191,34 @@ def check_reader_examples():
     np.testing.assert_allclose(detected[[77,65]] / bad.sum(), [1/4,1/4])
 
 
+def check_chapter_variants():
+    gaps = np.abs(np.array([.02, .06]) - .09)
+    np.testing.assert_allclose(gaps, [.07, .03])
+    assert (gaps > .05).tolist() == [True, False]
+    pred, prob = np.array([1, 5]), np.array([.75, .25])
+    mean = pred @ prob
+    assert mean == 2 and (pred - mean) @ prob == 0 and (pred-mean)**2 @ prob == 3
+    assert isclose(sqrt((pred-mean)**2 @ prob), sqrt(3))
+    train = np.array([1, 3])
+    assert train.mean() == 2 and train.std() == 1
+    np.testing.assert_allclose((np.array([1, 3, 20])-train.mean())/train.std(), [-1, 1, 18])
+    paired = np.array([[1., 1.], [3., 3.]])
+    a, noise = (paired - 2).T
+    assert a.mean() == noise.mean() == 0
+    assert a.var() == noise.var() == (a*noise).mean() == 1
+    assert ((a-noise)**2).mean() == 0 and (-2*a*noise).mean() == -2
+    new = SCORES.copy()
+    new[3] = .55
+    assert [r[1:3] for r in roc_steps(new, LABELS)[2:5]] == [(1, 1), (2, 1), (2, 2)]
+    for level, count in [(.55, 4), (.555, 3), (.56, 3), (.561, 2)]:
+        assert np.count_nonzero(new >= level) == count
+    tp, fp, tn, fn = binary_counts(LABELS, new >= .56)
+    assert tp/(tp+fp) == 2/3 and tp/(tp+fn) == 2/4
+    assert roc_auc_score(LABELS, new) == 22/32 == roc_auc_score(LABELS, SCORES) + 1/32
+
+
 if __name__ == "__main__":
+    check_chapter_variants()
     check_reader_examples()
     check_neighbors_and_bias()
     check_validation()

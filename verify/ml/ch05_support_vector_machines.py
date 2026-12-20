@@ -195,7 +195,29 @@ def check_reader_examples():
         check(a.sum() - w**2/2, .5*w**2)
 
 
+def check_chapter_variants():
+    xs, y = np.array([1., 3.]), np.array([-1, 1])
+    np.testing.assert_allclose((1-.6) * np.array([0, 10, 100]), [0, 4, 40])
+    for c, expected_a, value in [(None, .5, .5), (.25, .25, .375)]:
+        alpha, optimum = dual(np.outer(xs, xs), y, C=c)
+        np.testing.assert_allclose(alpha, [expected_a]*2)
+        assert isclose(optimum, value)
+        w = (alpha*y) @ xs
+        assert isclose(w, 2*expected_a)
+        if c is None:
+            np.testing.assert_allclose(y - w*xs, [-2, -2])
+            assert isclose(w*w/2, value)
+        else:
+            np.testing.assert_allclose(y - w*xs, [-1.5, -.5])
+            for b, expected_t in [(-1., [.5, .5]), (-.75, [.25, .75]), (-1.5, [1, 0]), (-.5, [0, 1])]:
+                margin = y*(w*xs+b)
+                np.testing.assert_allclose(margin, expected_t, atol=1e-12)
+                slack = np.maximum(0, 1-margin)
+                assert isclose(slack.sum(), 1) and isclose(w*w/2+c*slack.sum(), value)
+
+
 if __name__ == "__main__":
+    check_chapter_variants()
     check_reader_examples()
     check_distance_and_hard_margin()
     check_soft_margin()

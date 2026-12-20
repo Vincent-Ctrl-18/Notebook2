@@ -10,7 +10,9 @@ from ch06_relational_design_theory import closure, fds, minimal_cover
 
 def check_conceptual_model():
     # Read the order-flow example and the two participation diagrams.
-    assert max(0, 12 - 5) == 7
+    available = [5 - reserved for reserved in (0, 3)]
+    assert available == [5, 2]
+    assert [max(0, 12 - count) for count in available] == [7, 10]
     for lower, upper, role in [(1, 1, "1:n"), (0, 1, "1:n"), (1, 2, "m:n")]:
         legal = [count for count in range(4) if lower <= count <= upper]
         assert (0 in legal) == (lower == 0)
@@ -66,6 +68,17 @@ def material_usage(factors):
     return amounts, sum(amounts)
 
 
+def check_clustered_reads():
+    records = list(product(["S1", "S2"], ["C1", "C2"]))
+    block_count = []
+    for key in (0, 1):
+        layout = sorted(records, key=lambda record: record[key])
+        blocks = [{i // 2 for i, item in enumerate(layout) if item[column] == value}
+                  for column, value in [(1, "C1"), (0, "S1")]]
+        block_count.append(tuple(map(len, blocks)))
+    assert block_count == [(2, 1), (1, 2)]
+    for c, s, expected in [(7, 3, [17, 13]), (3, 7, [13, 17])]:
+        assert [c * a + s * b for a, b in block_count] == expected
 def check_mapping_examples():
     # Example 7.3 and Q6.
     assert material_usage([(2, 5), (3, 4)]) == ([10, 12], 22)
@@ -127,6 +140,11 @@ def check_identifiers():
         assert db.execute("SELECT id FROM Student WHERE class='B1' ORDER BY id").fetchall() == [
             ("S1",), ("S2",)
         ]
+        with db:
+            db.execute("INSERT INTO Teacher VALUES ('T2')")
+        assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+        idle = "SELECT id FROM Teacher EXCEPT SELECT head FROM Class"
+        assert db.execute(idle).fetchall() == [("T2",)]
         rejects(db, "INSERT INTO Student VALUES('S3','B9')")
         rejects(db, "INSERT INTO Class VALUES('B2','T1')")
         rejects(db, "INSERT INTO Class VALUES('B2',NULL)")
@@ -243,6 +261,7 @@ def check_sql_and_constraints():
 
 if __name__ == "__main__":
     check_conceptual_model()
+    check_clustered_reads()
     check_mapping_examples()
     check_identifiers()
     check_sql_and_constraints()

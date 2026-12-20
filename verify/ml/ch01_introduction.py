@@ -112,5 +112,26 @@ def check_visual_examples():
     np.testing.assert_allclose((e**2).mean(axis=1), [8, 4])
 
 
+def check_chapter_variants():
+    links = np.array([1, 4, 2])
+    labels = np.array([0, 1, 0])
+    thresholds = np.array([2, 3, 4])
+    predictions = links >= thresholds[:, None]
+    np.testing.assert_array_equal(predictions, [[0, 1, 1], [0, 1, 0], [0, 1, 0]])
+    errors = (predictions != labels).sum(axis=1)
+    assert errors.tolist() == [1, 0, 0] and errors[0]/len(labels) == 1/3
+    assert np.array([.5, .2, .3]) @ (predictions[0] != labels) == .3
+    best = thresholds[errors == errors.min()]
+    assert max(best) == 4 and (3 >= best).tolist() == [True, False]
+    np.testing.assert_allclose([binary_cross_entropy(y, .8) for y in (1, 0)], [.2231, 1.6094], atol=5e-5)
+    risk, penalty = np.array([0, 1]), np.array([3, .5])
+    switch = (risk[1]-risk[0])/(penalty[0]-penalty[1])
+    assert switch == .4
+    np.testing.assert_allclose(risk + .2*penalty, [.6, 1.1])
+    np.testing.assert_allclose(risk + switch*penalty, [1.2, 1.2])
+    assert (risk + .5*penalty).argmin() == 1
+
+
+check_chapter_variants()
 check_visual_examples()
 print("Lecture 1: tensor axes, one-hot, loss and risk, kNN and predictions passed.")

@@ -167,5 +167,17 @@ def check_reader_examples():
     assert_allclose([updated @ test_x,params[0],updated[0]], [0.,.5,.9])
 
 
+def check_chapter_variants():
+    r = np.array([2., -1., 4.])
+    assert r[1:].mean() == 1.5 and (r[0]+2*r[1:].mean())/3 == r.mean() == 5/3
+    assert discounted(r[1:], .5) == 1 and discounted(r, .5) == r[0]+.5*discounted(r[1:], .5) == 2.5
+    rewards = np.array([sum(p*v for p, v in edges) for edges in transitions[2:6]]).reshape(2, 2)
+    assert_allclose(rewards, [[1, -.2], [-40.6, .2]])
+    assert_allclose(rewards.mean(axis=0), [-19.8, 0], atol=1e-14)
+    assert_allclose(rewards.max(axis=1).mean()-rewards.mean(axis=0).max(), .6)
+    assert_allclose(np.array([8, 2]) * np.array([1, 0])/np.array([.8, .2]), [10, 0])
+
+
+check_chapter_variants()
 check_reader_examples()
 print("Lecture 10: MDP transitions, bandit, Bellman, policy iteration, MC, TD, and features passed.")

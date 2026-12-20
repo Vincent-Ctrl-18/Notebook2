@@ -18,6 +18,9 @@
 
 | 中文 | 英文或缩写 | 闭卷识别要点 |
 | --- | --- | --- |
+| 向量、矩阵、转置 | Vector, Matrix, Transpose | 把若干数有序排列，按行列组织。转置交换行与列，矩阵乘法看中间尺寸是否一致。 |
+| 消元、单位矩阵、齐次线性方程组 | Elimination, Identity Matrix, Homogeneous Linear System | 可逆的行变换保持解集。单位矩阵乘向量保留原值。齐次方程右端全零。 |
+| 导数、偏导数、列梯度 | Derivative, Partial Derivative, Column Gradient | 单个参数微调时的局部变化率。固定其余参数求偏导，按参数顺序把它们排成一列。 |
 | 秩、自由变量、行最简阶梯形 | Rank, Free Variable, Reduced Row Echelon Form (RREF) | 主元数为秩，非主元列对应自由变量，最简形便于读解。 |
 | 线性相关、线性无关、基、维数 | Linear Dependence, Linear Independence, Basis, Dimension | 判断向量是否冗余，独立且张成的向量组是基，基向量数为维数。 |
 | 零空间、列空间、行空间 | Null Space, Column Space, Row Space | 分别对应方程的齐次解和列、行向量张成的空间。 |
@@ -45,6 +48,9 @@
 
 | 中文 | 英文或缩写 | 闭卷识别要点 |
 | --- | --- | --- |
+| 阈值 | Threshold | 把连续分数变为离散判定时使用的门槛，恰好等于门槛时按题设处理。 |
+| 期望 | Expectation | 把每种结果乘上其概率再相加，等概率时才是各结果的简单平均。 |
+| 概率分布、相互独立 | Probability Distribution, Mutual Independence | 分布给出各结果集合的概率。独立抽取时，已知前面各次的结果不改变下一次的分布。 |
 | 样本、训练数据、特征、属性值、标签 | Sample, Training Data, Feature, Attribute Value, Label | 一条记录由输入属性值构成，监督任务另有真值标签。 |
 | 特征空间、标签空间、独热编码、张量 | Feature Space, Label Space, One-hot Encoding, Tensor | 区分输入与输出集合，独热向量只用一个位置表示类别，张量容纳多维数组。 |
 | 独立同分布 | Independent and Identically Distributed，i.i.d. | 样本相互独立，且来自同一概率分布。 |
@@ -85,6 +91,7 @@
 | 宏平均、微平均 | Macro-average, Micro-average | 前者先各类得分再平均，后者合并计数后算一次。 |
 | ROC、AUC、代价曲线 | Receiver Operating Characteristic, Area Under Curve, Cost Curve | ROC 比较 FPR 与 TPR，AUC 量化排序能力，代价曲线考虑错判后果。 |
 | 均方误差、均方根误差、平均绝对误差、决定系数 | Mean Squared Error (MSE), Root Mean Squared Error (RMSE), Mean Absolute Error (MAE), Coefficient of Determination (R²) | 按残差、误差平方或相对均值基准评价回归。 |
+| 标准差、标准化 | Standard Deviation, Standardization | 标准差是方差的非负平方根。按训练均值和标准差做标准化时，验证和测试也沿用这一组数。 |
 | 统计假设检验、显著性水平 | Hypothesis Test, Significance Level | 在假设和抽样条件下判断差异是否达到拒绝阈值。 |
 
 ## 3 线性模型
@@ -93,6 +100,7 @@
 
 | 中文 | 英文或缩写 | 闭卷识别要点 |
 | --- | --- | --- |
+| 外积 | Outer Product | 一列乘一行得到矩阵。计算类内散度时，对每个中心化向量与自身的外积求和。 |
 | 线性模型、线性回归、偏置项 | Linear Model, Linear Regression, Bias Term (Intercept) | 按特征加权再加常数，增广时可在特征尾附 1。 |
 | 梯度下降、学习率、牛顿法 | Gradient Descent, Learning Rate, Newton Method | 沿负梯度更新，步长控制变化，牛顿法额外利用二阶曲率。 |
 | 岭回归、L1／L2 正则化 | Ridge Regression, L1 / L2 Regularization | 分别以平方参数范数稳定拟合，或以绝对值惩罚鼓励稀疏。 |
@@ -115,6 +123,8 @@
 
 | 中文 | 英文或缩写 | 闭卷识别要点 |
 | --- | --- | --- |
+| 概率密度 | Probability Density | 连续分布的密度在区间上的积分是落在该区间的概率，单点的密度值可以大于 1。 |
+| 条件概率 | Conditional Probability | 已给定某事件，就以它为新的范围，在其中计算目标事件的概率。 |
 | 先验、似然、类条件概率或密度、证据、后验 | Prior, Likelihood, Class-conditional Probability or Density, Evidence, Posterior | 固定类别看数据的可能性是类条件项，与先验相乘再用证据归一得到后验。 |
 | 最小错误率、最大后验、条件风险 | Minimum Error Rate, Maximum a Posteriori (MAP), Conditional Risk | 零一损失下比较后验，任意代价表下对每项动作求后验加权损失。 |
 | 似然比检验 | Likelihood-ratio Test | 将两个类条件密度之比与先验和损失决定的阈值比较。 |
@@ -132,6 +142,7 @@
 
 | 中文 | 英文或缩写 | 闭卷识别要点 |
 | --- | --- | --- |
+| 上确界、下确界 | Supremum, Infimum | 分别是最小上界、最大下界。优化中即使取不到最大或最小值也可以讨论它们。 |
 | 支持向量机、支持向量、支持面 | Support Vector Machine (SVM), Support Vector, Supporting Hyperplane | 以最大间隔分隔类别，支持向量的约束影响解的位置。 |
 | 函数间隔、几何间隔、硬间隔、软间隔 | Functional Margin, Geometric Margin, Hard Margin, Soft Margin | 几何间隔消去参数尺度，硬间隔要求全部满足约束，软间隔允许违约。 |
 | 凸二次规划、原始问题、对偶问题 | Convex Quadratic Programming, Primal Problem, Dual Problem | 可在线性约束下直接求权重，也可对拉格朗日乘子求解。 |
@@ -165,6 +176,7 @@
 
 | 中文 | 英文或缩写 | 闭卷识别要点 |
 | --- | --- | --- |
+| 组合数、二项分布 | Binomial Coefficient, Binomial Distribution | 从多个投票人里选择答对者的位置。相互独立且答对概率相同时，可算恰好答对给定票数的概率。 |
 | 集成学习、基学习器、弱学习器 | Ensemble Learning, Base Learner, Weak Learner | 组合多个有一定预测能力的模型，利用各自误差差异。 |
 | 同质、异质集成、多专家组合 | Homogeneous, Heterogeneous Ensemble, Multiexpert Combination | 基模型同类或异类，也可让不同专家处理样本区间。 |
 | 全局融合、局部选择、多级组合 | Fusion, Selection, Multistage Combination | 同时汇总、按输入选择，或分阶段传递预测。 |
@@ -185,6 +197,7 @@
 
 | 中文 | 英文或缩写 | 闭卷识别要点 |
 | --- | --- | --- |
+| 协方差、协方差矩阵 | Covariance, Covariance Matrix | 两个变量各自离均值的偏移相乘后取期望，排成矩阵的对角项就是方差。 |
 | 降维、特征选择、特征提取 | Dimensionality Reduction, Feature Selection, Feature Extraction | 选原特征的子集，或将原坐标变换成新表示。 |
 | 可分性判据、散度、维数灾难 | Separability Criterion, Divergence, Curse of Dimensionality | 用类别统计差异判断特征，高维数据可能稀疏且难以可靠估计距离。 |
 | K-L 变换、自相关矩阵 | Karhunen–Loève Transform, Autocorrelation Matrix | 按本节的约定先对特征二阶矩做特征分解，分清是否中心化。 |
@@ -213,6 +226,7 @@
 | 连续、离散、有序、无序 | Continuous, Discrete, Ordinal, Nominal | 可取值的稀密程度与是否有自然次序属于两项性质。 |
 | 值差度量、混合属性距离、加权距离 | Value Difference Metric (VDM), MinkovDM, Weighted Distance | 用簇比例差比较无序值，也可与加权数值距离组合。 |
 | 相似性度量、非度量距离 | Similarity Measure, Non-metric Distance | 距离越大常越不相似，但合用的距离函数可能违反三角不等式。 |
+| 队列 | Queue | 从队尾加入，从队首取出。密度聚类中将已发现而未处理的点按次序保留。 |
 | 原型聚类、原型、质心、k 均值 | Prototype-based Clustering, Prototype, Centroid, k-means | 以代表描述簇，k 均值交替找最近质心并更新簇均值。 |
 | 局部最优、肘部法 | Local Optimum, Elbow Method | 初始化不同可能收敛于不同解，从误差随簇数变平的位置挑候选。 |
 | 理想相似度矩阵、邻近度矩阵 | Ideal Similarity Matrix, Proximity Matrix | 前者由同簇关系构造，后者由样本距离或相似度构造。 |
@@ -257,6 +271,7 @@
 
 | 中文 | 英文或缩写 | 闭卷识别要点 |
 | --- | --- | --- |
+| 链式法则 | Chain Rule | 沿一条依赖路径连乘各段的局部导数。同一个量经多条路径影响损失时，把贡献相加。 |
 | 树突、细胞体、轴突、突触 | Dendrite, Cell Body, Axon, Synapse | 这里用生物神经元的输入、整合、输出及连接作类比。 |
 | 人工神经元、连接权重、净输入 | Artificial Neuron, Weight, Net Input | 对输入线性组合并加偏置后，交给激活函数。 |
 | 激活函数、Sigmoid、双曲正切 | Activation Function, Logistic Sigmoid, Hyperbolic Tangent (Tanh) | 激活带来非线性，Sigmoid 输出 0 至 1，Tanh 输出 −1 至 1。 |
@@ -265,7 +280,7 @@
 | 前馈神经网络、多层感知机 | Feedforward Neural Network, Multilayer Perceptron (MLP) | 信息沿层前传，非线性隐藏层扩展表示能力。 |
 | 异或 | Exclusive OR (XOR) | 两个二值输入不相同时输出 1。单个仿射阈值单元不能分开正方形两条对角线上的两组点。 |
 | 赫布学习、Delta 规则 | Hebbian Learning, Delta Rule | 前者按共同活动修改权重，后者按预测误差及梯度修正。 |
-| 反向传播、误差信号、链式法则 | Backpropagation (BP), Error Signal, Chain Rule | 利用输出误差沿网络逆向传递，得到各层梯度。 |
+| 反向传播、误差信号 | Backpropagation (BP), Error Signal | 利用输出误差沿网络逆向传递，得到各层梯度。 |
 | 计算图、自动微分 | Computation Graph, Automatic Differentiation | 表达运算依赖并复用局部导数计算完整梯度。 |
 | 批量、随机、小批量梯度下降 | Batch, Stochastic (SGD), Mini-batch Gradient Descent | 每次用全数据、单个样本或样本批估计梯度。 |
 | 批大小、迭代、训练轮 | Batch Size, Iteration, Epoch | 每次更新的样本量、一步参数更新、遍历一轮训练集。 |

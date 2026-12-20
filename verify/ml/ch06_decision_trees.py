@@ -243,6 +243,25 @@ def check_reader_examples():
     assert_allclose(known+2*known/known.sum(), [6.25, 3.75])
 
 
+def check_chapter_variants():
+    p = np.array([.8, .2])
+    info = -np.log(p) / np.log(2)
+    assert_allclose(info, [.3219, 2.3219], atol=5e-5)
+    assert_allclose(p*info, [.2575, .4644], atol=5e-5)
+    for branches, expected in [([(4, 1), (1, 4)], .2781), ([(3, 0), (2, 5)], .3958)]:
+        assert sum(min(b) for b in branches) == 2
+        child_entropy = sum(sum(b)*entropy(b) for b in branches)/10
+        assert_allclose(entropy([5, 5]) - child_entropy, expected, atol=5e-5)
+    assert entropy([5, 5]) == 1 and entropy([10, 0]) == 0
+    y = np.array([0., 0., 0., 0., 2., 4.])
+    for i, means, sse, sum_mse in [(4, [0, 3], [0, 2], 1), (5, [.4, 4], [3.2, 0], .64)]:
+        groups = [y[:i], y[i:]]
+        assert_allclose([np.mean(g) for g in groups], means)
+        assert_allclose([np.sum((g-np.mean(g))**2) for g in groups], sse)
+        assert_allclose(sum(np.var(g) for g in groups), sum_mse)
+
+
 if __name__ == "__main__":
+    check_chapter_variants()
     check_reader_examples()
     main()

@@ -220,6 +220,28 @@ def check_reader_examples():
     assert_allclose(np.mean([.5,19/3]), 41/12)
 
 
+def check_chapter_variants():
+    for extra, expected in [([], [2, 2, 2, 4]), ([3], [2, 2, 2, 9])]:
+        counts = pair_counts([1, 1, 1, 2, 2]+extra, [1, 1, 2, 2, 2]+extra)
+        assert counts.tolist() == expected
+        a, b, c, d = counts
+        assert a/(a+b+c) == 1/3
+        assert (a+d)/counts.sum() == (11/15 if extra else .6)
+    x = np.array([0., 3., 7.])
+    for start, boundaries, final, error in [([0, 3], [1.5, 2.5], [0, 5], 8), ([3, 7], [5, 4.25], [1.5, 7], 4.5)]:
+        centers = np.array(start)
+        for boundary in boundaries:
+            assert centers.mean() == boundary
+            assignment = np.argmin(abs(x[:, None] - centers), axis=1)
+            centers = np.array([x[assignment == i].mean() for i in range(2)])
+            assert_allclose(centers, final)
+        assert np.sum((x-centers[assignment])**2) == error
+    squared = np.array([1, 2, 5])**2
+    old = np.array([squared[:2].mean(), squared[-1]])
+    assert old.mean() == 13.75 and old @ [2, 1]/3 == 10 == squared.mean()
+
+
 if __name__ == "__main__":
+    check_chapter_variants()
     check_reader_examples()
     main()

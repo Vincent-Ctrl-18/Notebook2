@@ -285,7 +285,29 @@ def check_reader_examples():
         assert_allclose([r.sum(), r @ r], [total, sse])
 
 
+def check_chapter_variants():
+    x = np.ones((2, 2))
+    y = np.array([1, 5])
+    assert np.linalg.det(x.T @ x) == 0
+    for w, intercept in [([0, 3], 3), ([2, 1], 1)]:
+        assert np.sum((x @ w-y)**2) == 8
+        assert np.array([0, 1]) @ w == intercept
+    for strength in [.1, 1, 100]:
+        ridge = np.linalg.solve(x.T @ x + strength*np.diag([1, 0]), x.T @ y)
+        assert_allclose(ridge, [0, 3], atol=1e-12)
+    w = np.array([2, -3])
+    assert [w @ row for row in [[1, 1], [-1, -1], [-1, 1]]] == [-1, 1, -5]
+    assert_allclose(sigmoid(np.log([4., 2.])), [.8, 2/3])
+    likelihood = .8*(1-.3)
+    assert_allclose(likelihood, .56)
+    assert_allclose(-np.log(likelihood), .5798, atol=5e-5)
+    scatter, delta = np.diag([16, 4]), np.array([-2, -2])
+    for v, result in [([1, 1], .8), ([-1/8, -1/2], 5/4)]:
+        assert (delta @ v)**2/(np.array(v) @ scatter @ v) == result
+
+
 if __name__ == "__main__":
+    check_chapter_variants()
     check_reader_examples()
     check_regression()
     check_discriminants()

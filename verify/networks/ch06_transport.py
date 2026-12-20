@@ -231,6 +231,22 @@ def main():
     ]
     assert cumulative_acks(201, [301, 401, 201, 501], 100) == [201, 201, 501, 601]
 
+    # A pure ACK leaves the sender's sequence number free for its echo data.
+    separated, following = exchange(42, 79, [
+        ("A", 1, ""), ("B", 0, ""), ("B", 1, ""), ("A", 0, "")
+    ], connection_open=True)
+    assert separated == [(42, 79), (79, 43), (79, 43), (43, 80)]
+    assert following == {"A": 43, "B": 80}
+    reordered = cumulative_acks(100, [110, 120, 100, 130], 10)
+    assert reordered == [100, 100, 130, 140] and reordered.count(100) == 2
+
+    # Example 6.9a. One read at the receiver, no new data on the path.
+    rcvd, sent, buffer = 200, 300, 400
+    announcements = [(rcvd + 1, buffer - (rcvd - read)) for read in (100, 200)]
+    assert announcements == [(201, 300), (201, 400)]
+    for cwnd, expected in [(2, [100, 100]), (5, [200, 300])]:
+        assert [min(width, cwnd * 100) - (sent - (ack - 1)) for ack, width in announcements] == expected
+
     # The interactive example starts its display at 1001, not sequence offset 1.
     demo_events = [("new", 200, None), ("ack", 101, 500), ("new", 300, None),
                    ("ack", 501, 100), ("new", 100, None), ("ack", 601, 0)]
@@ -256,6 +272,20 @@ def main():
     # Ex 6.10–6.12: window states, fair-share trajectory and the BDP units.
     assert normal_rounds(1, 4, 3) == [1, 2, 4, 5]
     assert reno_recovery(5, 2) == [Fraction(11, 2), Fraction(5, 2), Fraction(7, 2), Fraction(9, 2)]
+
+    # Ex 6.10a: which combinations of protocol and signal fit this trace?
+    before, observed = 8, [1, 2, 4, 5]
+    event_traces = {}
+    for version in ("Tahoe", "Reno"):
+        for signal in ("timeout", "dupacks"):
+            if version == "Reno" and signal == "dupacks":
+                trace = reno_recovery(before, 2)
+                assert trace == [7, 4, 5, 6]
+            else:
+                trace = normal_rounds(1, Fraction(before, 2), 3)
+            event_traces[version, signal] = trace
+    matches = {case for case, trace in event_traces.items() if trace == observed}
+    assert matches == {("Tahoe", "timeout"), ("Tahoe", "dupacks"), ("Reno", "timeout")}
     # Reading the cwnd axis: round in MSS only if required by the exercise.
     kibibyte = 1024
     mss_bytes = 2 * kibibyte

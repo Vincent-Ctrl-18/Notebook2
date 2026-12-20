@@ -130,6 +130,18 @@ with closing(student_book()) as db:
     ]
     assert query(db, "SELECT grade FROM SC WHERE sno='200101' AND cno='1'") == [(89,)]
 
+# 3.15a. The second execution reads the updated average.
+with closing(student_book()) as db:
+    adjust = """UPDATE SC SET grade=grade*1.05
+                WHERE cno='008' AND grade < (SELECT AVG(grade) FROM SC WHERE cno='008')"""
+    for mean, size, values in [
+        (80, 1, [73.5, 90, 80, 80]),
+        (80.875, 3, [77.175, 90, 84, 84]),
+    ]:
+        assert query(db, "SELECT AVG(grade) FROM SC WHERE cno='008'") == [(mean,)]
+        assert db.execute(adjust).rowcount == size
+        scores = query(db, "SELECT grade FROM SC WHERE cno='008' ORDER BY sno")
+        assert all(math.isclose(r[0], expected) for r, expected in zip(scores, values, strict=True))
 with closing(student_book()) as db:
     modified = db.execute("""
         UPDATE SC SET grade = grade * 1.05
@@ -273,6 +285,12 @@ with closing(student_book()) as db:
     ]
     rejects(db, "UPDATE BT_S SET sbirth=2010 WHERE sno='200101'", sqlite3.OperationalError)
     rejects(db, "UPDATE S_G SET gavg=100 WHERE sno='200101'", sqlite3.OperationalError)
+    for grade, dept, expected in [(89, "信息系", [("周敏", 89)]), (94, "数学系", [])]:
+        db.execute("UPDATE SC SET grade=? WHERE sno='200102' AND cno='1'", (grade,))
+        db.execute("UPDATE Student SET dept=? WHERE sno='200102'", (dept,))
+        assert query(db, "SELECT grade FROM SC WHERE sno='200102' AND cno='1'") == [(grade,)]
+        assert query(db, "SELECT sname,grade FROM IS_S1 WHERE sno='200102'") == expected
+        assert query(db, "SELECT sname,grade FROM IS_S2 WHERE sno='200102'") == []
     db.execute("DROP VIEW IS_S2")
     db.execute("DROP VIEW IS_S1")
     assert query(db, "SELECT COUNT(*) FROM SC") == [(10,)]
@@ -304,6 +322,11 @@ with closing(connection()) as db:
     assert result.fetchone() is None
     result.close()
 
+    empty_class = " FROM SC WHERE Cno='CS315' AND Semester='F2025'"
+    aggregate = db.execute("SELECT COUNT(*)" + empty_class)
+    assert (aggregate.fetchone(), aggregate.fetchone()) == ((0,), None)
+    grouped = db.execute("SELECT Cno, COUNT(*)" + empty_class + " GROUP BY Cno")
+    assert grouped.fetchone() is None
 with closing(student_book()) as db:
     assert query(db, "SELECT sno,cno,grade FROM SC WHERE sno=:st_no ORDER BY cno", {"st_no": "200102"}) == [
         ("200102", "001", 95), ("200102", "008", 90), ("200102", "1", 94)

@@ -37,6 +37,9 @@
 | 无源分光器 | Passive Optical Splitter | 将局端的一条光路分至多户，图中在局端 OLT 和用户侧 ONT 之间。[看连接](ch01-introduction.md#net01-pon)。 |
 | 数字用户线 | Digital Subscriber Line，DSL | 利用既有铜质电话线接入。局端 DSLAM 汇聚多条线。 |
 | 分组 | Packet | 网络层传递的基本单元。交换方式题还可泛指被交换的数据单元。 |
+| 载荷 | Payload | 这一次封装所承载的内容。上一层加好的首部也可能落在本层载荷里。 |
+| 字节 | Byte，B | 一字节为八比特。网络上传输的速率常按每秒多少比特标明。 |
+| 包转发率 | Packets per Second，PPS | 每秒能转发的包数。包越小，同样线速所需的转发率越高。 |
 | 网络协议 | Network Protocol | 同层对等实体交换消息的规则，常考语法、语义、时序。 另见 [6](ch06-transport-layer.md)、[7](ch07-application-layer.md)。 |
 | 服务访问点 | Service Access Point，SAP | 上层使用相邻下层服务的逻辑位置。 |
 | 网络体系结构 | Network Architecture | 网络分层以及各层协议组成的整体。 |
@@ -546,10 +549,15 @@
 | 网际协议第 4 版 | Internet Protocol Version 4，IPv4 | 32 位地址。总长含首部，分片偏移以 8 B 为单位。 |
 | 生存时间 | Time To Live，TTL | 每路由跳减 1。到 0 通常丢弃并反馈。 另见 [7](ch07-application-layer.md)。 |
 | 子网掩码 | Subnet Mask | 前缀位为 1、主机位为 0。地址和掩码按位与得到网络号。 |
+| 按位与 | Bitwise AND | 逐对比较同一位置的二进制位，只有两值都是 1 才得 1。 |
+| 代价 | Cost | 路由算法用来比较走法的度量。本章最短路题将各段代价相加。 |
 | 无类域间路由 | Classless Inter-Domain Routing，CIDR | 用 /n 显式表示前 n 个前缀位，可进一步划分、查表或聚合。 |
 | 路由聚合 | Route Aggregation | 连续且对齐的块可用更短前缀覆盖，须核对转发语义。 |
 | 最长前缀匹配 | Longest Prefix Match，LPM | 先判断哪些条目匹配，再选前缀最长的那一项。 |
 | 动态主机配置协议 | Dynamic Host Configuration Protocol，DHCP | 用 Discover、Offer、Request、ACK 协商地址等，UDP 服务器 67、客户端 68。 |
+| 默认网关 | Default Gateway | 没有更具体路线时，主机交给这个本地路由器接口继续转发。 |
+| 私有地址 | Private IP Address | 可以在彼此独立的内网分别分配，不能直接在公网路由。 |
+| 公网地址 | Public IP Address | 按全球统一协调的分配方式取得，可用于公网路由。 |
 | 地址解析协议 | Address Resolution Protocol，ARP | 把本链路的 IPv4 下一跳解析为 MAC，跨网先查网关的 MAC。 另见 [8](ch08-network-security.md)。 |
 | 网络地址与端口转换 | Network Address and Port Translation，NAPT | 内外地址和端口映射。去程通常改源，回包按映射改目的。 |
 | 互联网控制报文协议 | Internet Control Message Protocol，ICMP | IP 层的差错与诊断反馈。Ping 是回送，TTL 耗尽常见类型 11。 |
@@ -618,6 +626,7 @@
 | 网际协议第 6 版 | Internet Protocol Version 6，IPv6 | 128 位地址，基本首部固定 40 B，普通路由器不执行途中分片。 |
 | 下一个首部 | Next Header | IPv6 指向后继扩展首部或最终承载的上层协议。 |
 | 跳数限制 | Hop Limit | IPv6 的逐跳限制，功能对应 IPv4 转发语境中的 TTL。 |
+| 十六进制 | Hexadecimal | 每个数字占 4 bit，a 到 f 依次代表十进制的 10 到 15。 |
 | 无状态地址自动配置 | Stateless Address Autoconfiguration，SLAAC | 按 RA 前缀形成本机地址，按需检测地址重复。 |
 | 邻居发现 | Neighbor Discovery，ND | 用 ICMPv6 消息发现本地路由器、获取邻居链路地址等。 |
 | 路由器请求 | Router Solicitation，RS | 主机问路由器以加快收到配置通知。 |

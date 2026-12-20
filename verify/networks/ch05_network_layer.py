@@ -183,6 +183,14 @@ def verify_network_services_and_routing():
         ("v", 2), ("x", 3), ("x", 1), ("x", 2), ("x", 4)
     ]
 
+    # Example 5.3a. A worse xy edge changes two tentative predecessors.
+    changed = [(a, b, 5 if (a, b) == ("x", "y") else c) for a, b, c in graph]
+    fixed, distance, previous, snapshots = dijkstra(changed, "u", "uxyvwz")
+    assert "".join(fixed) == "uxvwyz"
+    assert snapshots[1]["y"] == (6, "x") and snapshots[1]["w"] == snapshots[2]["w"] == (4, "x")
+    assert snapshots[3]["y"] == (5, "w") and snapshots[3]["z"] == (9, "w")
+    assert snapshots[4]["z"] == (7, "y") and route(previous, "z") == tuple("uxwyz")
+
     graph = [("A", "B", 2), ("A", "G", 6), ("B", "E", 2), ("B", "C", 7),
              ("E", "G", 1), ("E", "F", 2), ("F", "C", 3), ("F", "H", 2),
              ("G", "H", 4), ("C", "D", 3), ("H", "D", 2)]
@@ -251,6 +259,30 @@ def verify_ipv4():
         (1480, 1500, 555, 1), (60, 80, 740, 0)
     ]
 
+    _, total, offset, more = first[-1]
+    assert more == 0 and offset * 8 == 2800 and offset * 8 + total - 20 == 3800
+    smaller = IPv4Interface("172.16.2.160/27").network
+    assert [int(a) & 255 for a in (smaller.network_address, next(smaller.hosts()), smaller.broadcast_address)] == [160, 161, 191]
+    assert format(160, "08b") == "10100000" and 128 + 64 == 192
+    misaligned = list(summarize_address_range(IPv4Address("206.0.71.64"), IPv4Address("206.0.71.191")))
+    assert [str(net) for net in misaligned] == ["206.0.71.64/26", "206.0.71.128/26"]
+    assert misaligned[0].supernet() != misaligned[1].supernet()
+    assert misaligned[0].supernet(2) == misaligned[1].supernet(2) == IPv4Network("206.0.71.0/24")
+
+    assert format(0x46, "08b") == "01000110" and (0x46 >> 4, 0x46 & 15) == (4, 6)
+    assert (0x46 & 15) * 4 - 20 == 4
+    assert next(h for h in range(33) if 2**h >= 400 + 2) == 9
+    assert [(needed, next(32 - h for h in range(33) if 2**h >= needed))
+            for needed in (64, 66)] == [(64, 26), (66, 25)]
+    for prefix, own, remote, query in [
+        (24, "223.1.1.0", "223.1.2.0", "223.1.1.4"),
+        (16, "223.1.0.0", "223.1.0.0", "223.1.2.2"),
+    ]:
+        source = f"223.1.1.1/{prefix}"
+        assert str(IPv4Interface(source).network.network_address) == own
+        assert str(IPv4Interface(f"223.1.2.2/{prefix}").network.network_address) == remote
+        assert next_hop(source, "223.1.2.2", "223.1.1.4") == query
+
     # Examples 5.8–5.9, Q10, and the 2021–2022 final: addresses, ranges, capacities.
     subnet = IPv4Interface("172.16.2.160/26").network
     assert str(subnet.netmask) == "255.255.255.192" and str(subnet.network_address) == "172.16.2.128"
@@ -309,6 +341,19 @@ def verify_ipv4():
     assert next_hop("223.1.1.1/24", "223.1.2.2", "223.1.1.4") == "223.1.1.4"
     assert next_hop("223.1.2.9/24", "223.1.2.2", None) == "223.1.2.2"
     assert next_hop("223.1.1.1/24", "223.1.1.2", "223.1.1.4") == "223.1.1.2"
+    # 同一终端先判断本地前缀，再决定邻居解析要找哪个地址。
+    laptop = "192.168.1.20/24"
+    assert IPv4Interface(laptop).ip in IPv4Network("192.168.0.0/16")
+    laptop_prefix = IPv4Interface(laptop).network
+    assert str(laptop_prefix.netmask) == "255.255.255.0"
+    for address, masked in (
+        ("192.168.1.20", "192.168.1.0"),
+        ("203.0.113.9", "203.0.113.0"),
+        ("192.168.1.1", "192.168.1.0"),
+    ):
+        assert IPv4Address(int(IPv4Address(address)) & int(laptop_prefix.netmask)) == IPv4Address(masked)
+    assert next_hop(laptop, "203.0.113.9", "192.168.1.1") == "192.168.1.1"
+
     # Q15: first hop is shared. Final unicast frames differ.
     for host, target in (("223.1.1.2/24", "223.1.2.1"), ("223.1.1.1/24", "223.1.2.2")):
         assert next_hop(host, target, "223.1.1.4") == "223.1.1.4"
@@ -412,6 +457,14 @@ def verify_routing_protocols_and_ipv6():
     }
     assert 4 + 25 * 20 == 504
 
+    # Example 5.14a: each update acts on the result of the preceding one.
+    current = rip
+    trace = []
+    for peer, distance in (("Y", 3), ("X", 16), ("Y", 16)):
+        current = rip_update(current, peer, {"N1": distance})
+        trace.append(current["N1"])
+    assert trace == [(4, "Y"), (4, "Y"), (16, "Y")]
+
     # The two states of the AS1 route diagram. Only the local preference changes.
     for preference, selected in ((100, "AS3"), (120, "AS2")):
         routes = [("AS2", preference, (2, 3), 1), ("AS3", 100, (3,), 1)]
@@ -435,6 +488,19 @@ def verify_routing_protocols_and_ipv6():
     assert selected == "静态" and min(("OSPF", "RIP"), key=preferences.get) == "OSPF"
     fib = {"10.1.0.0/16": selected, "10.1.2.0/24": "RIP"}
     assert [longest_prefix(fib, dest) for dest in ("10.1.2.3", "10.1.8.3")] == ["RIP", "静态"]
+
+    fib["10.1.0.0/16"] = "OSPF"
+    assert [longest_prefix(fib, dest) for dest in ("10.1.2.3", "10.1.8.3")] == ["RIP", "OSPF"]
+    del fib["10.1.2.0/24"]
+    assert longest_prefix(fib, "10.1.2.3") == "OSPF"
+    assert IPv6Address("2001:db8::1:0:2").exploded.split(":")[2:5] == ["0000"] * 3
+    assert IPv6Address("2001:db8:0:0:0:1:0:2") != IPv6Address("2001:db8:0:0:1:0:0:2")
+    try:
+        IPv6Address("2001:db8::1::2")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("IPv6 cannot have two compressed runs")
 
     # Examples 5.18–5.19, Q7, Q9, and Q10: IPv6 sizes, addresses, and SRH state.
     assert ipv6_sizes(8, 1252) == (1260, 1300)

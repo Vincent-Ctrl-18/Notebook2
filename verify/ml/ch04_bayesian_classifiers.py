@@ -240,5 +240,30 @@ def check_reader_examples():
         assert_allclose(params, [.66, .66])
 
 
+def check_chapter_variants():
+    for factor, expected in [(1, 3.9894), (100, .039894)]:
+        center = 1.60 * factor
+        sigma = .10 * factor
+        assert_allclose(normal_density(center, center, sigma**2), expected, rtol=1e-5)
+        assert_allclose((1.61-1.60)*factor/sigma, .1)
+    costs = np.array([[1, 3], [5, 2]])
+    for q in (np.array([2., 3.]), np.array([1., 6.])):
+        risks = costs @ (q/q.sum())
+        assert (risks[0] < risks[1]) == ((costs[0, 1]-costs[1, 1])*q[1] < (costs[1, 0]-costs[0, 0])*q[0])
+    for observations in (np.array([1., 3., 7.]), np.array([3., 3., 3.])):
+        s = np.sum((observations-observations.mean())**2)
+        n = len(observations)
+        assert_allclose(s/n, np.var(observations))
+        if s > 0:
+            candidates = np.array([.9, 1, 1.1])*s/n
+            ll = np.log(normal_density(observations[:, None], observations.mean(), candidates)).sum(axis=0)
+            assert ll.argmax() == 1
+        else:
+            assert normal_density(3, 3, .1) > normal_density(3, 3, .2)
+    h = coin_likelihood(np.array([5]), np.array([5]), .6)[0, 0]
+    assert_allclose(h/(h+.5**10), .4491, atol=5e-5)
+
+
+check_chapter_variants()
 check_reader_examples()
 print("Lecture 4: Bayesian decisions, Gaussian estimates, naive Bayes, smoothing and coin EM passed.")
